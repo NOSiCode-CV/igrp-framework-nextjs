@@ -28,7 +28,9 @@ interface IGRPSwitchProps extends React.ComponentProps<typeof Switch>, Pick<IGRP
    * the row shows the reason: reject with a string written for the user, or anything else for a
    * generic message (an `Error`'s text is technical, so it is never shown). `onCheckedChange`
    * fires only after a successful save; a controlled `checked` need not follow it, the switch
-   * keeps the saved value until `checked` changes.
+   * keeps the saved value until `checked` changes. So a caller that refetches the value must set
+   * `checked` in `onCheckedChange`: if `checked` stays at the old value, a refetch that returns
+   * that same value changes nothing and the switch keeps showing the saved one.
    *
    * A switch that saves on change must never sit in a form with a Save button: the user could not
    * tell what is already active from what waits for Save. Use `IGRPCheckbox` in such forms.
@@ -87,8 +89,7 @@ function IGRPSwitch({
     // A failed save clears `pending`, which reverts the switch to `savedChecked`.
     const checkedProps = onSave ? { checked: status.pending ?? savedChecked } : { checked, defaultChecked }
     const describedBy =
-      [shownError && `${fielName}-error`, helperText && `${fielName}-helper`].filter(Boolean).join(" ") ||
-      undefined
+      [shownError && `${fielName}-error`, helperText && `${fielName}-helper`].filter(Boolean).join(" ") || undefined
 
     const handleCheckedChange = async (next: boolean) => {
       if (!onSave) return onCheckedChange?.(next)
@@ -168,11 +169,7 @@ function IGRPSwitch({
         <Switch
           name={fielName}
           required={required}
-          className={cn(
-            "bg-backsground",
-            (fieldState.error || error) && "border-destructive",
-            className
-          )}
+          className={cn("bg-backsground", (fieldState.error || error) && "border-destructive", className)}
           ref={igrpMergeRefs(field.ref, ref)}
           checked={field.value === true}
           onCheckedChange={(checked) => {

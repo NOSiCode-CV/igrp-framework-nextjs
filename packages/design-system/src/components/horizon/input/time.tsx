@@ -6,7 +6,7 @@ import { useFormContext, Controller } from "react-hook-form"
 import { cn } from "../cn.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { IGRPLabel } from "../label.js"
 import { Field } from "../../primitives/field.js"
@@ -16,7 +16,7 @@ import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from ".
  * Props for the IGRPInputTime component.
  * @see IGRPInputTime
  */
-interface IGRPInputTimeProps extends Omit<IGRPInputProps, "onChange"> {
+interface IGRPInputTimeProps extends Omit<IGRPInputProps, "onChange">, IGRPDisabledReasonProps {
   /** Controlled time value (HH:mm). */
   value?: string
   /** Default time value. */

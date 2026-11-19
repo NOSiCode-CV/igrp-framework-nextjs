@@ -131,7 +131,7 @@ function IGRPCopyTo({
                 copied ? "scale-100 opacity-100" : "scale-0 opacity-0"
               )}
             >
-              <IGRPIcon iconName="Check" className={cn("stroke-primary")} strokeWidth={2} />
+              <IGRPIcon iconName="Check" className={cn("stroke-link")} strokeWidth={2} />
             </div>
             <div
               className={cn(

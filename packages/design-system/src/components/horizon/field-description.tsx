@@ -29,12 +29,20 @@ function igrpFieldDescribedBy(id: string, { error, disabledReason, helperText }:
   return helperText ? `${id}-helper` : undefined
 }
 
+/** Enter in a read-only input still submits its form; a disabled one cannot. */
+function preventImplicitSubmit(event: React.KeyboardEvent) {
+  if (event.key === "Enter") event.preventDefault()
+}
+
 /**
  * A disabled field that says why stays focusable: it is `aria-disabled` and read-only instead of `disabled`.
+ * Like a disabled field, it is left out of the form data (no `name`) and Enter does not submit the form.
  * Spread it after the caller's props, with `disabled` destructured out of them.
  */
 function igrpDisabledProps(disabled: boolean | undefined, disabledReason: string | undefined) {
-  return disabled && disabledReason ? { readOnly: true, "aria-disabled": true as const } : { disabled }
+  return disabled && disabledReason
+    ? { readOnly: true, "aria-disabled": true as const, name: undefined, onKeyDown: preventImplicitSubmit }
+    : { disabled }
 }
 
 /**

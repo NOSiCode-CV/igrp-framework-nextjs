@@ -13,4 +13,10 @@ describe('IGRP_BRANDING_CORE_TOKENS', () => {
   it('does not offer --radius, which is not editable in v1', () => {
     expect(IGRP_BRANDING_CORE_TOKENS.map((t) => t.name)).not.toContain('--radius');
   });
+
+  it('offers the destructive button fill, not --ring: the focus ring never follows the brand', () => {
+    const names = IGRP_BRANDING_CORE_TOKENS.map((t) => t.name);
+    expect(names).toContain('--destructive-solid');
+    expect(names).not.toContain('--ring');
+  });
 });

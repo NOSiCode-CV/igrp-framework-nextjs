@@ -4,7 +4,7 @@ import { useId, useState, useCallback } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 
 import { cn } from "../cn.js"
-import type { IGRPInputProps, IGRPOptionsProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps, IGRPOptionsProps } from "../../../types.js"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/input-group.js"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
@@ -18,7 +18,7 @@ import { useIGRPi18n } from "../../../i18n/index.js"
  * Props for the IGRPInputUrl component.
  * @see IGRPInputUrl
  */
-interface IGRPInputUrlProps extends Omit<IGRPInputProps, "onChange"> {
+interface IGRPInputUrlProps extends Omit<IGRPInputProps, "onChange">, IGRPDisabledReasonProps {
   /** Field name. */
   name: string
   /** Field label. */
@@ -134,12 +134,12 @@ function IGRPInputUrl({
       <Field className={className} data-invalid={error ? true : undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
 
-        <InputGroup>
+        <InputGroup className={cn("has-[[data-slot=select-trigger]:focus-visible]:focus-ring")}>
           <InputGroupAddon align="inline-start" className={cn("p-0")}>
             <Select value={displayProtocol} onValueChange={handleStandaloneProtocolChange} disabled={disabled}>
               <SelectTrigger
                 aria-label={i18n.inputUrl.protocolLabel}
-                className={cn("h-auto min-w-[100px] border-0 bg-transparent shadow-none focus-visible:ring-0")}
+                className={cn("h-auto min-w-[100px] border-0 bg-transparent shadow-none focus-visible:outline-none")}
               >
                 <SelectValue placeholder={defaultProtocol} />
               </SelectTrigger>
@@ -215,7 +215,7 @@ function IGRPInputUrl({
           <Field className={className} data-invalid={fieldState.error || error ? true : undefined}>
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
 
-            <InputGroup>
+            <InputGroup className={cn("has-[[data-slot=select-trigger]:focus-visible]:focus-ring")}>
               <InputGroupAddon align="inline-start" className={cn("p-0")}>
                 <Select
                   value={String(fieldProtocol)}
@@ -225,7 +225,9 @@ function IGRPInputUrl({
                 >
                   <SelectTrigger
                     aria-label={i18n.inputUrl.protocolLabel}
-                    className={cn("h-auto min-w-[100px] border-0 bg-transparent shadow-none focus-visible:ring-0")}
+                    className={cn(
+                      "h-auto min-w-[100px] border-0 bg-transparent shadow-none focus-visible:outline-none"
+                    )}
                   >
                     <SelectValue placeholder={defaultProtocol} />
                   </SelectTrigger>

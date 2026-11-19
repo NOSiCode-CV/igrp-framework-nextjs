@@ -49,8 +49,8 @@ describe("igrpColorText", () => {
 })
 
 describe("primary as a text colour", () => {
-  // `--primary` is Atlântico in both themes, so `text-primary` on the dark page is 1.88:1.
-  // `--link` is the primary-as-text token: Atlântico in light, Névoa in dark.
+  // `--primary` is AtlÃ¢ntico in both themes, so `text-primary` on the dark page is 1.88:1.
+  // `--link` is the primary-as-text token: AtlÃ¢ntico in light, NÃ©voa in dark.
   const src = join(import.meta.dirname, "..")
   const sources = (readdirSync(src, { recursive: true }) as string[])
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|__tests__/.test(f))
@@ -60,8 +60,10 @@ describe("primary as a text colour", () => {
     expect(sources.length).toBeGreaterThan(100)
   })
 
-  it("no source uses text-primary; it uses text-link", () => {
-    const offenders = sources.filter(([, code]) => /(?<![\w-])text-primary(?![\w-])/.test(code)).map(([f]) => f)
+  it("no source uses text-, stroke- or fill-primary; it uses the link colour", () => {
+    const offenders = sources
+      .filter(([, code]) => /(?<![\w-])(text|stroke|fill)-primary(?![\w-])/.test(code))
+      .map(([f]) => f)
     expect(offenders).toEqual([])
   })
 })

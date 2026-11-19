@@ -11,7 +11,6 @@ const GROUPS: Record<IGRPBrandingTokenGroup, string[]> = {
     '--secondary-foreground',
     '--accent',
     '--accent-foreground',
-    '--ring',
   ],
   surface: [
     '--background',
@@ -26,6 +25,7 @@ const GROUPS: Record<IGRPBrandingTokenGroup, string[]> = {
   text: ['--foreground', '--muted-foreground'],
   status: [
     '--destructive',
+    '--destructive-solid',
     '--destructive-foreground',
     '--success',
     '--success-foreground',

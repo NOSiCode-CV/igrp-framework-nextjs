@@ -6,7 +6,7 @@ import { useFormContext, Controller } from "react-hook-form"
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../../primitives/input-group.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel } from "../label.js"
@@ -17,7 +17,7 @@ import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from ".
  * Props for the IGRPInputPassword component.
  * @see IGRPInputPassword
  */
-interface IGRPInputPasswordProps extends Omit<IGRPInputProps, "onChange"> {
+interface IGRPInputPasswordProps extends Omit<IGRPInputProps, "onChange">, IGRPDisabledReasonProps {
   /** Controlled password value. */
   value?: string
   /** Default password value. */

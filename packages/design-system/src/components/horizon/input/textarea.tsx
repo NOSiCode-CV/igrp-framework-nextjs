@@ -7,7 +7,7 @@ import { cn } from "../cn.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Textarea } from "../../primitives/textarea.js"
 import { IGRPLabel } from "../label.js"
 import { Field } from "../../primitives/field.js"
@@ -22,15 +22,9 @@ interface IGRPTextareaProps
     React.ComponentProps<typeof Textarea>,
     Pick<
       IGRPInputProps,
-      | "label"
-      | "labelClassName"
-      | "helperText"
-      | "className"
-      | "inputClassName"
-      | "required"
-      | "error"
-      | "disabledReason"
-    > {
+      "label" | "labelClassName" | "helperText" | "className" | "inputClassName" | "required" | "error"
+    >,
+    IGRPDisabledReasonProps {
   /** Show the "n / max" counter. Requires `maxLength`. */
   showCounter?: boolean
   /** Show the fill bar above the counter. Requires `maxLength`. Default: follows `showCounter`. */

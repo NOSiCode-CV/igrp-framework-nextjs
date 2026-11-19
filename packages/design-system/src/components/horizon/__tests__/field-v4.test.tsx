@@ -58,6 +58,17 @@ describe.each(family)("%s (campo v4)", (_name, Field) => {
     expect(input.value).toBe(before)
   })
 
+  it("desativado com motivo: fica fora dos dados do formulário e Enter não o submete", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn((e: React.FormEvent<HTMLFormElement>) => e.preventDefault())
+    render(<form onSubmit={onSubmit}>{Field({ disabled: true, disabledReason: "Bloqueado" })}</form>)
+
+    expect(new FormData(control().form!).has("campo")).toBe(false)
+    await user.click(control())
+    await user.keyboard("{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it("sem rótulo nem mensagem, não reserva a linha (campo em linha com um botão)", () => {
     const { container } = render(Field({ label: undefined }))
     expect(container.querySelector("[data-slot='field-message']")).toBeNull()

@@ -130,7 +130,7 @@ Mensagem para abrir a sessão, trocando o número:
 
 | Onda | Tickets | Estado |
 |---|---|---|
-| 0 | preparar | por fazer |
+| 0 | preparar | feito (2026-11-19: `feature/ds-v4` criada; build, test, lint e typecheck do DS passam) |
 | 1 | 01 | por fazer |
 | 2 | 02 a 07 | por fazer |
 | 3 | 08 a 14, 20 | por fazer |

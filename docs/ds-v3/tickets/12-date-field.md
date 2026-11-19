@@ -2,7 +2,7 @@
 
 **What to build:** A data escreve-se como dd/mm/aaaa, com o calendário só como ajuda por botão e o dia por extenso por baixo para confirmar. Datas impossíveis e fora do intervalo dizem porquê. Evolui o seletor de datas existente.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

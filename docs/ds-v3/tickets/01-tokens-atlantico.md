@@ -1,6 +1,6 @@
 # 01: Tokens Atlântico
 
-**What to build:** As apps passam a ver a paleta do DS v4 nos dois temas só por atualizarem o pacote: Atlântico como primária com texto branco, Basalto e Névoa no texto, Névoa e Marian na seleção, e os tokens com nome para foco, barra ativa, marca de selecionado, destrutivo sólido, ligação e sombras. Os nomes antigos continuam a funcionar.
+**What to build:** As apps passam a ver a paleta do DS v3 nos dois temas só por atualizarem o pacote: Atlântico como primária com texto branco, Basalto e Névoa no texto, Névoa e Marian na seleção, e os tokens com nome para foco, barra ativa, marca de selecionado, destrutivo sólido, ligação e sombras. Os nomes antigos continuam a funcionar.
 
 **Blocked by:** None (can start immediately)
 

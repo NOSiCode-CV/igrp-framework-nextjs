@@ -1,8 +1,8 @@
-# 08: Formulário v4
+# 08: Formulário v3
 
 **What to build:** O `IGRPForm` valida ao sair do campo e, depois do primeiro erro, a cada alteração. Ao submeter com erros mostra no topo um resumo com o número de campos a corrigir, foca-o, e cada item leva o foco ao campo. A barra de ações fixa fica acima da área segura do telemóvel.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

@@ -2,7 +2,7 @@
 
 **What to build:** Os números leem-se como em Cabo Verde: ponto nos milhares em todos os números (exceto NIF e telefones), e os escudos com o cifrão antes dos centavos. O `IGRPCurrencyField` escreve-se como número, formata ao sair e guarda em centavos; o `IGRPMoney` mostra o valor numa só linha.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

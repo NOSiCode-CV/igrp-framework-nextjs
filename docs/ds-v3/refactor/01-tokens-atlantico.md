@@ -4,7 +4,7 @@
 
 ## O que se fez
 
-As apps passam a receber a paleta do DS v4 só por atualizarem o pacote. O `/tokens` traz:
+As apps passam a receber a paleta do DS v3 só por atualizarem o pacote. O `/tokens` traz:
 - os valores Atlântico nos dois temas;
 - os tokens com nome para o foco, a barra ativa, a marca de selecionado, o destrutivo sólido, a ligação e as sombras;
 - os raios com nome e a letra Atkinson Hyperlegible.

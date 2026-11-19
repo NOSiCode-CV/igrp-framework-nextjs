@@ -2,7 +2,7 @@
 
 **What to build:** A morada em Cabo Verde escolhe-se por ilha, concelho e freguesia, por esta ordem, com cada nível desativado até haver o anterior e o motivo à vista. As listas vêm da app.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

@@ -2,7 +2,7 @@
 
 **What to build:** Campo para NIF, CNI, passaporte e título de residência, escrito à mão, com um botão «Pesquisar» que só fica ativo no mínimo de algarismos do documento. O resultado aparece por baixo; a pesquisa é uma função passada pela app.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

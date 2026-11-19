@@ -2,7 +2,7 @@
 
 **What to build:** O telefone tem o indicativo à parte, com +238 primeiro, e o número em grupos. Ao colar com indicativo, o indicativo passa para o seletor. Evolui o campo de telefone existente.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

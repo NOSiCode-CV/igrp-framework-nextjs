@@ -1,6 +1,6 @@
-# 07: Campo v4
+# 07: Campo v3
 
-**Data:** 19/11/2026 · **Branch:** `refactor/ds-v3-07-campo-v4` · **Ticket:** [07-campo-v4.md](../tickets/07-campo-v4.md) · **Estado:** integrado na `refactor/ds-v3` por merge local (`51d3cbed`), depois de rebase sobre o 02, o 04, o 05 e o 06
+**Data:** 19/11/2026 · **Branch:** `refactor/ds-v3-07-campo-v3` · **Ticket:** [07-campo-v3.md](../tickets/07-campo-v3.md) · **Estado:** integrado na `refactor/ds-v3` por merge local (`51d3cbed`), depois de rebase sobre o 02, o 04, o 05 e o 06
 
 ## O que se fez
 
@@ -44,7 +44,7 @@ Os campos de texto reservam a linha do erro, por isso nada salta quando o erro a
   - os `date-picker`, que o ticket 12 refaz.
   - O `IGRPFormField` genérico também ficou de fora, porque é do ticket 08.
 - **`inputMode="numeric"`:** nenhum campo do DS usava `type="number"`, por isso não havia nada para trocar. O `IGRPInputText` continua a aceitar `type="number"`, para não partir as apps, e a documentação passa a mandar usar `inputMode="numeric"` em identificadores e códigos. Um teste falha se algum ficheiro de `components/horizon/input` voltar a usar `type="number"`. O ticket 11 (`IGRPIdentifierField`) aplica a regra.
-- **O ícone vai nos primitivos e não no wrapper:** o `FieldError` e o `FormMessage` são o único sítio por onde passam todos os erros. Os dois já tinham alterações IGRP e ficam marcados com `IGRP CUSTOM (DS v4)`.
+- **O ícone vai nos primitivos e não no wrapper:** o `FieldError` e o `FormMessage` são o único sítio por onde passam todos os erros. Os dois já tinham alterações IGRP e ficam marcados com `IGRP CUSTOM (DS v3)`.
 - **Um valor desativado com motivo continua a ir no envio:** o campo está só de leitura e não `disabled`, por isso o react-hook-form e o envio nativo mantêm o valor. Para um campo bloqueado, isto é o que se espera.
 - **O anel de foco (`ring-*`) não mudou:** é do ticket 02.
 

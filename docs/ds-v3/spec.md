@@ -1,4 +1,4 @@
-# Spec: Horizon DS v4 no design system
+# Spec: Horizon DS v3 no design system
 
 **Estado:** ready-for-agent · **Data:** 19/11/2026
 
@@ -8,15 +8,15 @@
 2. `DESIGN.md`, no root do workspace.
 3. O ADR 0002 sobre os componentes do Astryx a portar.
 4. Os canvases publicados:
-   - Horizon DS v4: fundações e componentes;
-   - Templates v4;
-   - Application Center v4.
+   - Horizon DS v3: fundações e componentes;
+   - Templates v3;
+   - Application Center v3.
 
 Se o canvas e o código divergirem, ganha o canvas. Se o canvas for ambíguo, pergunta-se antes de decidir.
 
 ## Problem Statement
 
-As equipas que fazem as apps do iGRP Horizon usam o `@igrp/igrp-framework-react-design-system`. Esse pacote ainda tem a paleta e os comportamentos anteriores ao DS v4, e isso cria três problemas.
+As equipas que fazem as apps do iGRP Horizon usam o `@igrp/igrp-framework-react-design-system`. Esse pacote ainda tem a paleta e os comportamentos anteriores ao DS v3, e isso cria três problemas.
 
 **A identidade não chega aos ecrãs:**
 - o `--primary` claro é quase preto e o escuro quase branco;
@@ -24,7 +24,7 @@ As equipas que fazem as apps do iGRP Horizon usam o `@igrp/igrp-framework-react-
 - não há sombras com nome;
 - o vermelho de erro do escuro serve para tudo, incluindo o fundo do botão destrutivo.
 
-**Cada app resolve à sua maneira o que o DS v4 já decidiu:**
+**Cada app resolve à sua maneira o que o DS v3 já decidiu:**
 - quando validar um campo;
 - onde fica o erro;
 - o resumo de erros ao submeter;
@@ -49,7 +49,7 @@ Há também componentes que existem mas não têm os estados pedidos:
 
 ## Solution
 
-O pacote do design system passa a implementar o DS v4. Uma app que atualize a versão do pacote recebe, sem trabalho extra:
+O pacote do design system passa a implementar o DS v3. Uma app que atualize a versão do pacote recebe, sem trabalho extra:
 - a paleta Atlântico nos dois temas;
 - o foco, a seleção e as sombras com nome;
 - os comportamentos de formulário decididos.
@@ -261,7 +261,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 ## Out of Scope
 
 - A migração das apps: application-center, process-management-ui, process-studio-ui, notifications-ui e portal. Cada uma terá o seu spec, depois de sair a versão do pacote com os tokens novos.
-- Os templates de página do canvas Templates v4, como a caixa de trabalho, o dossiê, o comprovativo, as tarefas de processo e o dashboard. Cada template terá um spec à parte, construído sobre estes componentes.
+- Os templates de página do canvas Templates v3, como a caixa de trabalho, o dossiê, o comprovativo, as tarefas de processo e o dashboard. Cada template terá um spec à parte, construído sobre estes componentes.
 - O PowerSearch, o ComplexSelector e o Timer do Astryx, que o ADR 0002 deixa para mais tarde.
 - Tornar o Chromatic bloqueante.
 - O backend dos serviços de identificação, de divisão territorial e de feriados. Os componentes recebem funções e listas da app.

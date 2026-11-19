@@ -1,8 +1,8 @@
-# 20: Envio de ficheiros v4
+# 20: Envio de ficheiros v3
 
 **What to build:** A zona de envio dá três sinais ao arrastar, cada ficheiro mostra miniatura, tipo e tamanho, o progresso diz o tempo que falta, e um envio que falhou repete-se sem escolher o ficheiro outra vez, sem travar os outros.
 
-**Blocked by:** 07 (Campo v4)
+**Blocked by:** 07 (Campo v3)
 
 **Status:** ready-for-agent
 

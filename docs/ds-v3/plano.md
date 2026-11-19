@@ -1,4 +1,4 @@
-# Plano de execução: DS v4 no design system
+# Plano de execução: DS v3 no design system
 
 Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria do Claude Code, com uma branch própria. Este plano diz a ordem, o que cada sessão faz e que skills usa.
 
@@ -77,7 +77,7 @@ Uma onda só começa quando os tickets de que depende já entraram na `refactor/
 | [04 Item ativo e linha selecionada](tickets/04-item-ativo-linha-selecionada.md) | 01 | `tanstack-table` |
 | [05 Checkbox parcial](tickets/05-checkbox-parcial.md) | 01 | `shadcn` |
 | [06 Switch que grava](tickets/06-switch-gravacao.md) | 01 | `shadcn` |
-| [07 Campo v4](tickets/07-campo-v4.md) | 01 | `shadcn` |
+| [07 Campo v3](tickets/07-campo-v3.md) | 01 | `shadcn` |
 
 O 02 e o 07 tocam nos mesmos primitivos de campo. Fazê-los em sessões diferentes, com merge do 02 primeiro; o 07 faz rebase a seguir.
 
@@ -85,14 +85,14 @@ O 02 e o 07 tocam nos mesmos primitivos de campo. Fazê-los em sessões diferent
 
 | Ticket | Bloqueado por | Skills extra |
 |---|---|---|
-| [08 Formulário v4](tickets/08-formulario-v4.md) | 07 | — |
+| [08 Formulário v3](tickets/08-formulario-v3.md) | 07 | — |
 | [09 Escudos e números](tickets/09-escudos-numeros.md) | 07 | — |
 | [10 IGRPAssignmentList](tickets/10-assignment-list.md) | 05, 06 | `codebase-design` (forma da API) |
 | [11 IGRPIdentifierField](tickets/11-identifier-field.md) | 07 | — |
 | [12 IGRPDateField](tickets/12-date-field.md) | 07 | — |
 | [13 IGRPPhoneField](tickets/13-phone-field.md) | 07 | — |
 | [14 IGRPAddressField](tickets/14-address-field.md) | 07 | `codebase-design` |
-| [20 Envio de ficheiros v4](tickets/20-envio-ficheiros-v4.md) | 07 | — |
+| [20 Envio de ficheiros v3](tickets/20-envio-ficheiros-v3.md) | 07 | — |
 
 ### Onda 4: ADR 0002 (até 5 sessões em paralelo; pode sobrepor-se à onda 3)
 

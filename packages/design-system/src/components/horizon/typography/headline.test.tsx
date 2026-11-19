@@ -37,7 +37,7 @@ describe("IGRPHeadline", () => {
     expect(wrapper).toHaveAttribute("id", "education-headline")
     expect(wrapper).toHaveAttribute("aria-label", "Education area heading")
     expect(wrapper).toHaveClass("text-success")
-    expect(wrapper).not.toHaveClass("text-primary")
+    expect(wrapper).not.toHaveClass("text-link")
     expect(heading.parentElement).toHaveClass("gap-2", "text-info")
     expect(screen.getByText("Manage education areas")).toBeInTheDocument()
     expect(wrapper.querySelector("svg")).toBeInTheDocument()

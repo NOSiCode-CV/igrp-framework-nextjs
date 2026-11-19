@@ -81,7 +81,7 @@ function IGRPHeadline({
     <div
       id={ref}
       className={cn(
-        "flex items-start gap-2 text-primary",
+        "flex items-start gap-2 text-link",
         iconPlacement === "end" && "flex-row-reverse justify-between",
         className
       )}

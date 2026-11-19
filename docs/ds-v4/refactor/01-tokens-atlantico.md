@@ -106,16 +106,37 @@ Ficam até nenhum consumidor os usar. Nenhum token foi retirado.
 
 O teste foi escrito antes dos tokens. Na primeira execução, 80 casos falharam pelas razões esperadas.
 
-**Não verificado:**
-- o axe só correu no tema claro e na largura por omissão; o tema escuro e os 375 px não foram testados à parte;
-- não abri o template no browser com a letra nova.
+**Tema escuro e 375 px:** corridos à parte, com uma configuração temporária do test-runner. Essa configuração mantém o `.dark` no `<html>` e pinta a tela com o `--background`, porque o addon de fundos usa #333. Em cada story, confirma também o tema e a largura em que correu.
+
+A primeira passagem no escuro deu 40 falhas, todas por `color-contrast`, e foram corrigidas neste ticket (ver «Correções do tema escuro»). Depois da correção:
+
+| Passagem | Resultado |
+|---|---|
+| Tema claro, largura por omissão (`ci:local --only=storybook`) | 512 de 512 passam |
+| Tema claro, 375 px | 512 de 512 passam |
+| Tema escuro, largura por omissão | 512 de 512 passam |
+| Tema escuro, 375 px | 512 de 512 passam |
+
+### Correções do tema escuro
+
+- **`text-primary` passou a `text-link` em todo o `src` do DS.** São 15 ficheiros, entre eles o `IGRPColors`, o `IGRPHeadline`, o `IGRPTextList` (através do `IGRPColors`), o `IGRPPdfViewer`, o `IGRPStatsCard`, o `Badge`, a variante `link` do `Button` e as ligações dentro do `Empty`, do `Field`, do `Item` e do rich text.
+  - Porquê: o `--primary` é Atlântico nos dois temas. Usado como texto sobre o fundo escuro, ficava a 1,88:1.
+  - No claro não muda nada: o `--link` do claro é `var(--primary)`, e o acento de uma entidade continua a mudá-lo.
+  - Um teste novo em `colors.test.ts` falha se algum ficheiro do `src` voltar a usar `text-primary`.
+  - O `Badge` outline em primary passou também a `border-link`, para a borda acompanhar o texto.
+- **`Select` dentro de um `InputGroupAddon`:** o primitivo `input-group` passa a pôr o fundo do `select-trigger` transparente no escuro, como o `InputGroupInput` já fazia. O trigger somava o seu tom ao do grupo, e o texto do prefixo do `IGRPInputUrl` ficava a 3,8:1.
+- **Stories:** no RadioGroup, `text-gray-500` passou a `text-muted-foreground`. No RichText, a amostra perdeu a cor inline #1d4ed8, porque nenhum hex fixo passa nos dois temas.
+
+**Não verificado:** o template no browser com a letra nova.
 
 ## O que fica para depois
 
 - **Ticket 02:** os primitivos ainda usam `ring-ring/50`. Como `--ring` agora é `--focus-ring`, o anel já tem a cor nova, mas a 50 % de opacidade. O ticket 02 passa-o a anel opaco de 2 px com 2 px de folga.
 - **Ticket 03:** o `Badge` destrutivo do escuro usa `bg-destructive/60` com texto branco, e o contraste é fraco (já era antes). O ticket 03 passa-o para `--destructive-solid`.
 - **Ticket 04:** o `--sidebar-active` continua a ser 10 % do `--sidebar-primary` (18 % no escuro). O item ativo com a barra e a seleção é o ticket 04.
+- **Fora do DS:** ainda há `text-primary` no `templates/demo-v1/src/components/home-overview.tsx`, no `packages/framework/next-ui/src/templates/loading.tsx` e no `plugins/igrp/skills/design-system/references/horizon.md`. No template, a mudança obriga a uma migração.
 - **Ticket 21 (nota de migração):**
+  - nas apps, `text-primary` como texto fica ilegível no escuro e passa a `text-link`;
   - todas as cores mudam de valor, por isso o estilo próprio das apps assente no slate antigo tem de ser revisto;
   - a letra é mais larga do que a Geist;
   - as apps têm de copiar o `fonts.ts` ou aplicar a migração 99.

@@ -274,7 +274,7 @@ function IGRPMenuNavigation({
                     "px-4 py-2.5 text-sm",
                     section.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
                     activeSection === section.id
-                      ? "bg-primary/5 font-medium text-primary"
+                      ? "bg-primary/5 font-medium text-link"
                       : "text-muted-foreground hover:bg-muted/30"
                   )}
                 >
@@ -288,7 +288,7 @@ function IGRPMenuNavigation({
                       iconName="ChevronRight"
                       className={cn(
                         "size-4 shrink-0 transition-colors",
-                        activeSection === section.id ? "text-primary" : "text-muted-foreground"
+                        activeSection === section.id ? "text-link" : "text-muted-foreground"
                       )}
                       aria-hidden="true"
                     />

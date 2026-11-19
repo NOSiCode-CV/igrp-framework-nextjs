@@ -165,7 +165,7 @@ function IGRPServerDataTable<TData, TValue>({
         </div>
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/60">
-            <Spinner className="size-12 text-primary" role={undefined} aria-label={undefined} aria-hidden="true" />
+            <Spinner className="size-12 text-link" role={undefined} aria-label={undefined} aria-hidden="true" />
           </div>
         )}
       </div>

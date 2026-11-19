@@ -24,7 +24,7 @@ const SAMPLE = [
   '<ul><li><p>Levante o alvará no balcão.</p></li><li><p>Traga o documento de identificação.</p></li></ul>',
   '<blockquote><p>Prazo de levantamento: 30 dias.</p></blockquote>',
   '<table><tbody><tr><th><p>Taxa</p></th><th><p>Valor</p></th></tr><tr><td><p>Emissão</p></td><td><p>1 500 CVE</p></td></tr></tbody></table>',
-  '<p style="text-align: center"><span style="color: #1d4ed8">Mais informação em </span><a href="https://igrp.cv">igrp.cv</a></p>',
+  '<p style="text-align: center">Mais informação em <a href="https://igrp.cv">igrp.cv</a></p>',
 ].join('');
 
 export default {

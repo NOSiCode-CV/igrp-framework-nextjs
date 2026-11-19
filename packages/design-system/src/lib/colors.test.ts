@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import { IGRPColors, IGRPColorObjectRole, IGRPColorObjectVariants, igrpColorText } from "./colors.js"
@@ -37,10 +40,28 @@ describe("IGRPColors", () => {
 describe("igrpColorText", () => {
   it("returns the coloured text class, not the on-fill foreground", () => {
     expect(igrpColorText("success")).toBe("text-success")
-    expect(igrpColorText("primary")).toBe("text-primary")
+    expect(igrpColorText("primary")).toBe("text-link")
   })
 
   it.each(IGRPColorObjectVariants)("%s is not the on-fill (solid) text class", (color) => {
     expect(igrpColorText(color)).not.toBe(IGRPColors.solid[color].text)
+  })
+})
+
+describe("primary as a text colour", () => {
+  // `--primary` is Atlântico in both themes, so `text-primary` on the dark page is 1.88:1.
+  // `--link` is the primary-as-text token: Atlântico in light, Névoa in dark.
+  const src = join(import.meta.dirname, "..")
+  const sources = (readdirSync(src, { recursive: true }) as string[])
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|__tests__/.test(f))
+    .map((f) => [f, readFileSync(join(src, f), "utf8")] as const)
+
+  it("inspects the component sources", () => {
+    expect(sources.length).toBeGreaterThan(100)
+  })
+
+  it("no source uses text-primary; it uses text-link", () => {
+    const offenders = sources.filter(([, code]) => /(?<![\w-])text-primary(?![\w-])/.test(code)).map(([f]) => f)
+    expect(offenders).toEqual([])
   })
 })

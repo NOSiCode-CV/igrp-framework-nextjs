@@ -1,6 +1,6 @@
 # 04: Item ativo e linha selecionada
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-04-item-ativo-linha-selecionada` · **Ticket:** [04-item-ativo-linha-selecionada.md](../tickets/04-item-ativo-linha-selecionada.md) · **Estado:** feito, por fazer commit
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-04-item-ativo-linha-selecionada` · **Ticket:** [04-item-ativo-linha-selecionada.md](../tickets/04-item-ativo-linha-selecionada.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`8e7fc149`)
 
 ## O que se fez
 

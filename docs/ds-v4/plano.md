@@ -20,7 +20,7 @@ Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria 
   - no teste de contraste, cada ticket põe os seus casos num `describe` próprio no fim do ficheiro, e não no meio dos blocos que já existem;
   - antes de lançar as sessões de uma onda, o coordenador lista os ficheiros partilhados de cada ticket, para prever os conflitos e a ordem de integração.
 - **Versões:** um changeset `patch` por ticket, nunca `major` nem `minor`. Não se publica no registo durante o plano.
-- **Commits:** sem trailers `Co-Authored-By`. Commit e push só quando a pessoa pedir.
+- **Commits:** commit e push só quando a pessoa pedir.
 - **Textos de interface:** todos através das traduções do framework. O `lint:i18n:framework` tem de passar.
 - **Ambiguidade:** se o canvas e o spec divergirem, pergunta-se à pessoa antes de decidir.
 - **Ticket fechado:**
@@ -142,7 +142,7 @@ Mensagem para abrir a sessão, trocando o número:
 |---|---|---|
 | 0 | preparar | feito (2026-11-19: `feature/ds-v4` criada; build, test, lint e typecheck do DS passam) |
 | 1 | 01 | feito (2026-11-19: `feature/ds-v4-01-tokens-atlantico` integrada na `feature/ds-v4` por merge local, `de8ab3a2`) |
-| 2 | 02 a 07 | em curso (2026-11-19: 03 integrado na `feature/ds-v4` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`) |
+| 2 | 02 a 07 | em curso (2026-11-19: 03 integrado na `feature/ds-v4` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`; 04 integrado por merge local, `8e7fc149`) |
 | 3 | 08 a 14, 20 | por fazer |
 | 4 | 15 a 19 | por fazer |
 | 5 | 21, revisão, MR final | por fazer |

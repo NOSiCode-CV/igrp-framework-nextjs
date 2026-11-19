@@ -136,7 +136,7 @@ Mensagem para abrir a sessão, trocando o número:
 | Onda | Tickets | Estado |
 |---|---|---|
 | 0 | preparar | feito (2026-11-19: `feature/ds-v4` criada; build, test, lint e typecheck do DS passam) |
-| 1 | 01 | feito (2026-11-19: branch `feature/ds-v4-01-tokens-atlantico`, por entrar na `feature/ds-v4`) |
+| 1 | 01 | feito (2026-11-19: `feature/ds-v4-01-tokens-atlantico` integrada na `feature/ds-v4` por merge local, `de8ab3a2`) |
 | 2 | 02 a 07 | por fazer |
 | 3 | 08 a 14, 20 | por fazer |
 | 4 | 15 a 19 | por fazer |

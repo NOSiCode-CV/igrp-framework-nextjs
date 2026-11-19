@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   IGRPSwitch,
   type IGRPSwitchProps,
@@ -111,5 +112,68 @@ export const WithError: Story = {
     error: 'You must agree before proceeding.',
     checked: false,
     helperText: '',
+  },
+};
+
+// --- Saves on change (DS v4): never next to a Save button. ---
+
+const SAVE_DOCS =
+  'With `onSave` the switch saves the moment it changes: the row is `aria-busy` and says «A guardar…» while saving, «Preferência guardada.» after, and on failure it reverts and shows the reason. Never use it in a form with a Save button — use `IGRPCheckbox` there.';
+
+function SaveRow(args: IGRPSwitchProps) {
+  return (
+    <StoryContainer>
+      <IGRPSwitch {...args} />
+    </StoryContainer>
+  );
+}
+
+export const SavesOnChange: Story = {
+  name: 'Saves on change — saved',
+  parameters: { docs: { description: { story: SAVE_DOCS } } },
+  render: (args) => <SaveRow {...args} />,
+  args: {
+    name: 'email-alerts',
+    label: 'Alertas por email',
+    helperText: 'Receba um email quando um pedido mudar de estado.',
+    onSave: () => new Promise((resolve) => setTimeout(resolve, 300)),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('switch'));
+    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Preferência guardada.'));
+  },
+};
+
+export const Saving: Story = {
+  name: 'Saves on change — saving',
+  parameters: { docs: { description: { story: SAVE_DOCS } } },
+  render: (args) => <SaveRow {...args} />,
+  args: {
+    ...SavesOnChange.args,
+    onSave: () => new Promise(() => {}),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('switch'));
+    await expect(canvas.getByRole('group')).toHaveAttribute('aria-busy', 'true');
+    await expect(canvas.getByRole('status')).toHaveTextContent('A guardar…');
+  },
+};
+
+export const SaveFailed: Story = {
+  name: 'Saves on change — failed and reverted',
+  parameters: { docs: { description: { story: SAVE_DOCS } } },
+  render: (args) => <SaveRow {...args} />,
+  args: {
+    ...SavesOnChange.args,
+    onSave: () => Promise.reject('Sem ligação ao servidor. A preferência não mudou.'),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('switch');
+    await userEvent.click(control);
+    await waitFor(() => expect(canvas.getByRole('alert')).toBeInTheDocument());
+    await expect(control).toHaveAttribute('aria-checked', 'false');
   },
 };

@@ -1,9 +1,10 @@
 "use client"
 
-import { useId } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useFormContext } from "react-hook-form"
 
 import { cn } from "../cn.js"
+import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import type { IGRPInputProps } from "../../../types.js"
@@ -21,10 +22,24 @@ interface IGRPSwitchProps extends React.ComponentProps<typeof Switch>, Pick<IGRP
   labelClassName?: string
   /** Validation error message. */
   error?: string
+  /**
+   * Saves the new value the moment the switch changes. While the promise is pending the row is
+   * `aria-busy` and says «A guardar…» in a `role="status"`; when it rejects the switch reverts and
+   * the row shows the reason: reject with a string written for the user, or anything else for a
+   * generic message (an `Error`'s text is technical, so it is never shown). `onCheckedChange`
+   * fires only after a successful save; a controlled `checked` need not follow it, the switch
+   * keeps the saved value until `checked` changes.
+   *
+   * A switch that saves on change must never sit in a form with a Save button: the user could not
+   * tell what is already active from what waits for Save. Use `IGRPCheckbox` in such forms.
+   * With `onSave` the switch is not bound to an enclosing `react-hook-form` form.
+   */
+  onSave?: (checked: boolean) => Promise<unknown>
 }
 
 /**
  * Switch/toggle with label, helper text, and form integration.
+ * With `onSave` it saves on change (never next to a Save button — see `onSave`).
  */
 function IGRPSwitch({
   name,
@@ -36,41 +51,98 @@ function IGRPSwitch({
   required,
   error,
   onCheckedChange,
+  onSave,
   ...props
 }: IGRPSwitchProps) {
   const _id = useId()
   const fielName = name ?? id ?? _id
+  const i18n = useIGRPi18n().switch
 
   const formContext = useFormContext()
 
-  if (!formContext) {
+  const [savedChecked, setSavedChecked] = useState(props.checked ?? props.defaultChecked ?? false)
+  // A newer `checked` from the caller replaces the last saved value; a caller that never
+  // updates it still sees the value it saved.
+  const [prevChecked, setPrevChecked] = useState(props.checked)
+  if (props.checked !== prevChecked) {
+    setPrevChecked(props.checked)
+    if (props.checked !== undefined) setSavedChecked(props.checked)
+  }
+  const [status, setStatus] = useState<{ pending?: boolean; saved?: boolean; error?: string }>({})
+  // Refs, not state: two change events in one tick would both see a stale `saving`, and a save
+  // that settles after unmount must not reach the caller.
+  const savingRef = useRef(false)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  if (!formContext || onSave) {
+    const { checked, defaultChecked, ...domProps } = igrpOmitNonDomProps(props)
+    const saving = status.pending !== undefined
+    const shownError = status.error ?? error
+    // A failed save clears `pending`, which reverts the switch to `savedChecked`.
+    const checkedProps = onSave ? { checked: status.pending ?? savedChecked } : { checked, defaultChecked }
+    const describedBy =
+      [shownError && `${fielName}-error`, helperText && `${fielName}-helper`].filter(Boolean).join(" ") ||
+      undefined
+
+    const handleCheckedChange = async (next: boolean) => {
+      if (!onSave) return onCheckedChange?.(next)
+      if (savingRef.current) return
+      savingRef.current = true
+      setStatus({ pending: next })
+      try {
+        await onSave(next)
+        if (!mountedRef.current) return
+        setSavedChecked(next)
+        setStatus({ saved: true })
+        onCheckedChange?.(next)
+      } catch (reason) {
+        // Only a string rejection is meant for the user; an Error carries technical text.
+        if (mountedRef.current) setStatus({ error: typeof reason === "string" && reason ? reason : i18n.saveFailed })
+      } finally {
+        savingRef.current = false
+      }
+    }
+
     return (
-      <Field>
+      <Field aria-busy={saving || undefined}>
         <div className={cn("flex items-center gap-2")}>
           <Switch
             id={fielName}
             name={fielName}
-            className={cn(className, error && "border-destructive focus-visible:ring-destructive/20")}
-            onCheckedChange={onCheckedChange}
-            aria-invalid={!!error}
-            aria-describedby={error ? `${fielName}-error` : helperText ? `${fielName}-helper` : undefined}
+            className={cn(className, shownError && "border-destructive focus-visible:ring-destructive/20")}
+            {...checkedProps}
+            onCheckedChange={handleCheckedChange}
+            aria-invalid={!!shownError}
+            aria-describedby={describedBy}
             aria-required={required || undefined}
-            {...igrpOmitNonDomProps(props)}
+            {...domProps}
           />
 
           {label && (
             <IGRPLabel
               label={label}
-              className={cn(labelClassName, error && "text-destructive")}
+              className={cn(labelClassName, shownError && "text-destructive")}
               required={required}
               id={fielName}
             />
           )}
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fielName}-helper`}>{helperText}</FieldDescription>}
+        {helperText && <FieldDescription id={`${fielName}-helper`}>{helperText}</FieldDescription>}
 
-        {error && <FieldError id={`${fielName}-error`}>{error}</FieldError>}
+        {onSave && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {saving ? i18n.saving : status.saved ? i18n.saved : ""}
+          </p>
+        )}
+
+        {shownError && <FieldError id={`${fielName}-error`}>{shownError}</FieldError>}
       </Field>
     )
   }

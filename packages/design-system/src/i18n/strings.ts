@@ -186,6 +186,14 @@ export interface IGRPI18nStrings {
     /** Shown instead of the options when a radio group has none. */
     empty: string
   }
+  switch: {
+    /** Status line while an `onSave` switch is saving. */
+    saving: string
+    /** Status line after an `onSave` switch saved. */
+    saved: string
+    /** Row error when the save failed without an Error message. */
+    saveFailed: string
+  }
   alertDialog: {
     /** Default confirm-button label. */
     action: string
@@ -603,6 +611,11 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   },
   radioGroup: {
     empty: "Sem opções disponíveis.",
+  },
+  switch: {
+    saving: "A guardar…",
+    saved: "Preferência guardada.",
+    saveFailed: "Não foi possível guardar. Tente novamente.",
   },
   alertDialog: {
     action: "Continuar",

@@ -128,6 +128,7 @@ Options for every choice field are `IGRPOptionsProps`: `{ value, label, descript
 - **Grid spans:** `IGRPTextarea`, `IGRPInputTime`, `IGRPInputFile`, `IGRPCheckbox` and `IGRPSwitch` put `className` on the control, not on the grid cell. Wrap them in a `<div className="sm:col-span-2">` to span columns.
 - **`IGRPInputAddOn` is not form-bound.** It's a controlled prefix/suffix input (`options`, `selectValue`, `onSelectValueChange`). Inside a form, use an `IGRPInputText` plus a separate `IGRPSelect`, or wrap it in `IGRPFormField`.
 - Your own `onChange` / `onBlur` on a field runs after the binding and can't replace it.
+- **A switch saves on change; a checkbox waits for Save.** Never put `IGRPSwitch` in a form with a Save button: the user can't tell what is already active from what waits for Save. For settings that apply at once, use `IGRPSwitch` outside the form with `onSave={(checked) => savePreference(checked)}`: the row says «A guardar…» while the promise is pending, «Preferência guardada.» when it resolves, and when it rejects the switch reverts and shows the reason. Reject with a string written for the user; any other rejection (an `Error` included, whose text is technical) shows a generic message. `onCheckedChange` fires only after a successful save; the switch keeps the saved value even if a controlled `checked` isn't updated. With `onSave`, the switch never binds to an enclosing form.
 
 ## Option cards: `IGRPRadioGroup variant="card"`
 

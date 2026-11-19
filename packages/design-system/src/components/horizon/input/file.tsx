@@ -507,7 +507,7 @@ function IGRPInputFile({
           name={fieldName}
           className={cn(
             "cursor-pointer p-0 pe-3 file:me-3 file:border-0 file:border-e file:border-input file:px-4 file:py-2 file:transition-colors",
-            error && "border-destructive focus-visible:ring-destructive/20",
+            error && "border-destructive",
             className
           )}
           type="file"
@@ -547,7 +547,7 @@ function IGRPInputFile({
               id={fieldName}
               className={cn(
                 "cursor-pointer p-0 pe-3 file:me-3 file:border-0 file:border-e file:border-input file:px-4 file:py-2 file:transition-colors",
-                (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+                (fieldState.error || error) && "border-destructive",
                 className
               )}
               type="file"

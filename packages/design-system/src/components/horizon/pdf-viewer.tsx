@@ -248,7 +248,7 @@ function IGRPPdfViewerCard({ document: pdfDocument, onView, clickable = true }: 
       className={cn(
         "py-3 transition-shadow",
         clickable &&
-          "cursor-pointer hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          "cursor-pointer hover:shadow-md focus-visible:focus-ring"
       )}
       onClick={clickable ? () => onView(pdfDocument) : undefined}
       role={clickable ? "button" : undefined}

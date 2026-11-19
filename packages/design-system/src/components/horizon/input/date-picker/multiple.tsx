@@ -48,7 +48,7 @@ function DatePickerMultipleTrigger({
     <div
       className={cn(
         "relative flex items-center gap-2",
-        "group h-10 w-full justify-between rounded-md border border-input bg-background px-3 font-normal outline-offset-0 outline-none hover:bg-background focus-visible:outline-[3px]",
+        "group h-10 w-full justify-between rounded-md border border-input bg-background px-3 font-normal outline-none hover:bg-background focus-visible:focus-ring",
         !value?.length && "text-muted-foreground",
         disabledPicker && "cursor-not-allowed opacity-50"
       )}

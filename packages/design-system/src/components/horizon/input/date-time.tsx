@@ -118,7 +118,7 @@ function IGRPDateTimeInput({
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
           aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
-          className={cn(error && "border-destructive focus-visible:ring-destructive/20", inputClassName)}
+          className={cn(error && "border-destructive", inputClassName)}
           {...igrpOmitNonDomProps(props)}
         />
 
@@ -178,7 +178,7 @@ function IGRPDateTimeInput({
                 error || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
               }
               className={cn(
-                (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+                (fieldState.error || error) && "border-destructive",
                 inputClassName
               )}
               {...callerProps}

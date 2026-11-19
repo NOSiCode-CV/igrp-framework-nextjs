@@ -14,7 +14,6 @@ import { IGRPLink } from "../typography/link.js"
 import { IGRPBanner } from "../banner.js"
 import { IGRPDataTableCellCheckbox, IGRPDataTableCellExpander } from "../data-table/cell.js"
 import { IGRPDataTablePaginationNumeric } from "../data-table/pagination.js"
-import { IGRPMenubar, IGRPMenubarMenu, IGRPMenubarTrigger } from "../menubar.js"
 import { IGRPPdfViewer } from "../pdf-viewer.js"
 import { IGRP_I18N_DEFAULTS_PT } from "../../../i18n/index.js"
 
@@ -98,22 +97,6 @@ describe("IGRPDataTablePaginationNumeric", () => {
     render(<Table withPagination />)
     expect(screen.getByRole("button", { name: "Página 1" })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("button", { name: "Página 2" })).not.toHaveAttribute("aria-current")
-  })
-})
-
-describe("IGRPMenubarTrigger focus", () => {
-  it("shows a focus-visible ring the primitive lacks", () => {
-    render(
-      <IGRPMenubar>
-        <IGRPMenubarMenu>
-          <IGRPMenubarTrigger>Ficheiro</IGRPMenubarTrigger>
-        </IGRPMenubarMenu>
-      </IGRPMenubar>
-    )
-    expect(screen.getByRole("menuitem", { name: "Ficheiro" })).toHaveClass(
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50"
-    )
   })
 })
 

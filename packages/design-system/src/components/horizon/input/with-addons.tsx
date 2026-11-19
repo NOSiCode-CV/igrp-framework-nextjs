@@ -73,14 +73,14 @@ function IGRPInputAddOn({
       {/* The embedded select/input drop their own rings, so the wrapper shows focus. */}
       <div
         className={cn(
-          "flex overflow-hidden rounded-md border transition-[color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50"
+          "flex overflow-hidden rounded-md border transition-[color,box-shadow] has-[:focus-visible]:focus-ring"
         )}
       >
         <Select value={selectValue} onValueChange={onSelectValueChange}>
           <SelectTrigger
             aria-label={optionLabel ?? i18n.inputAddons.selectOption}
             className={cn(
-              "min-w-20 rounded-none border-0 border-r px-3 py-2 shadow-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              "min-w-20 rounded-none border-0 border-r px-3 py-2 shadow-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none"
             )}
           >
             <SelectValue>
@@ -109,7 +109,7 @@ function IGRPInputAddOn({
         <Input
           id={ref}
           className={cn(
-            "flex-1 rounded-none border-0 px-3 py-2 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            "flex-1 rounded-none border-0 px-3 py-2 shadow-none focus-visible:ring-0 focus-visible:outline-none"
           )}
           {...igrpOmitNonDomProps(props)}
         />

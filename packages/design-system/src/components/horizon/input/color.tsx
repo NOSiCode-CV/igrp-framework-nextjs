@@ -192,7 +192,7 @@ function ColorField({
         <div
           className={cn(
             "relative size-9 shrink-0 rounded-md border border-input shadow-xs",
-            "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
+            "has-[:focus-visible]:focus-ring",
             invalid && "border-destructive",
             disabled && "opacity-50"
           )}

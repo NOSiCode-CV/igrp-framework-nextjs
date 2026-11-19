@@ -57,7 +57,7 @@ function PhoneInput({ className, ...props }: React.ComponentProps<"input">) {
     <Input
       data-slot="phone-input"
       autoComplete="tel"
-      className={cn("-ms-px rounded-s-none shadow-none focus-visible:z-10", className)}
+      className={cn("-ms-px rounded-s-none shadow-none focus-visible:z-10 focus-visible:outline-none", className)}
       {...props}
     />
   )
@@ -80,7 +80,7 @@ function CountrySelect({ disabled, value, onChange, options }: CountrySelectProp
   return (
     <div
       className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive/60 has-aria-invalid:ring-ring-invalid"
+        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive/60 has-aria-invalid:ring-ring-invalid"
       )}
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
@@ -194,7 +194,7 @@ function IGRPInputPhone({
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
 
         <RPNInput.default
-          className={cn("flex rounded-md shadow-xs")}
+          className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
           international={international}
           flagComponent={FlagComponent}
           labels={labels}
@@ -241,7 +241,7 @@ function IGRPInputPhone({
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
 
           <RPNInput.default
-            className={cn("flex rounded-md shadow-xs")}
+            className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
             international={international}
             flagComponent={FlagComponent}
             labels={labels}

@@ -4,15 +4,15 @@
 
 **Blocked by:** 01 (Tokens Atlântico)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Todos os primitivos focáveis usam `--focus-ring` e não `--primary` nem `--ring` direto
-- [ ] O anel leva o contorno transparente que aparece em cores forçadas
-- [ ] Campo com prefixo e controlos compostos mostram um só anel à volta do grupo
-- [ ] Mudar o acento da entidade não muda o anel (teste ou story que o prova)
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Todos os primitivos focáveis usam `--focus-ring` e não `--primary` nem `--ring` direto
+- [x] O anel leva o contorno transparente que aparece em cores forçadas
+- [x] Campo com prefixo e controlos compostos mostram um só anel à volta do grupo
+- [x] Mudar o acento da entidade não muda o anel (teste ou story que o prova)
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

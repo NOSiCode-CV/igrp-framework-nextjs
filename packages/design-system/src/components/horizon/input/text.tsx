@@ -84,7 +84,7 @@ function IGRPInputText({
                   className={cn(
                     "peer bg-background py-3 text-sm outline-hidden",
                     showIcon && positionParentIcon,
-                    (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+                    (fieldState.error || error) && "border-destructive",
                     inputClassName
                   )}
                   ref={igrpMergeRefs(field.ref, ref)}
@@ -124,7 +124,7 @@ function IGRPInputText({
           className={cn(
             "peer bg-background py-3 text-sm outline-hidden",
             showIcon && positionParentIcon,
-            error && "border-destructive focus-visible:ring-destructive/20",
+            error && "border-destructive",
             inputClassName
           )}
           {...props}

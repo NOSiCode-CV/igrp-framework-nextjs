@@ -51,7 +51,7 @@ function IGRPCheckbox({
           <Checkbox
             id={fieldName}
             name={fieldName}
-            className={cn(className, error && "border-destructive focus-visible:ring-destructive/20")}
+            className={cn(className, error && "border-destructive")}
             onCheckedChange={onCheckedChange}
             aria-invalid={!!error}
             aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
@@ -98,7 +98,7 @@ function IGRPCheckbox({
           required={required}
           className={cn(
             "bg-backsground",
-            (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+            (fieldState.error || error) && "border-destructive",
             className
           )}
           ref={igrpMergeRefs(field.ref, ref)}

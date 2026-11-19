@@ -71,7 +71,7 @@ function IGRPInputTime({
             aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
             className={cn(
               "peer bg-background py-3 text-sm outline-hidden",
-              error && "border-destructive focus-visible:ring-destructive/20",
+              error && "border-destructive",
               className,
               inputClassName
             )}
@@ -115,7 +115,7 @@ function IGRPInputTime({
               }
               className={cn(
                 "peer bg-background py-3 text-sm outline-hidden",
-                (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+                (fieldState.error || error) && "border-destructive",
                 className,
                 inputClassName
               )}

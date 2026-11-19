@@ -95,6 +95,18 @@
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
 }
 
+/* The one focus indicator (R02): 2px of --focus-ring with a 2px transparent gap, on any surface.
+   An outline, not a box-shadow ring: forced-colours mode keeps outlines and repaints them in a
+   system colour. Apply it under a state variant: `focus-visible:focus-ring`, and on a composite
+   control's wrapper `has-[…:focus-visible]:focus-ring` with the inner control's outline removed. */
+@utility focus-ring {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  /* Tailwind's default transition list minus the outline, so `transition-all` never animates the ring in. */
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity,
+    box-shadow, transform, translate, scale, rotate, filter, backdrop-filter;
+}
+
 /* DS v4, identidade Atlântico. Each OKLCH value equals the hex in DESIGN.md (workspace root),
    which is the reference; tokens-contrast.test.ts checks both the equality and the contrast pairs. */
 :root {

@@ -1,0 +1,33 @@
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { describe, expect, it } from "vitest"
+
+/**
+ * R02: one focus indicator everywhere, the `focus-ring` utility in tokens.css (2px of
+ * --focus-ring, 2px gap). A component that draws its own ring from `--ring` or `--primary`
+ * follows the entity accent or the shadcn 50 % halo, and two rings appear on composites.
+ */
+describe("focus indicator", () => {
+  const src = join(import.meta.dirname, "..")
+  const sources = (readdirSync(src, { recursive: true }) as string[])
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|__tests__/.test(f))
+    .map((f) => [f, readFileSync(join(src, f), "utf8")] as const)
+
+  const offenders = (pattern: RegExp) => sources.filter(([, code]) => pattern.test(code)).map(([f]) => f)
+
+  it("inspects the component sources", () => {
+    expect(sources.length).toBeGreaterThan(100)
+  })
+
+  it("no source colours a ring, outline or border from --ring, --sidebar-ring or --primary", () => {
+    expect(offenders(/(?<![\w-])(ring|outline|border)-(ring|sidebar-ring)(?![\w-])/)).toEqual([])
+    expect(offenders(/(?<![\w-])(ring|outline)-primary(?![\w-])/)).toEqual([])
+  })
+
+  it("no source draws a focus ring of its own instead of focus-ring", () => {
+    // A ring width or outline width under a focus state; `ring-0` / `outline-none` (turning one off) is fine.
+    const ownRing = /(focus(-visible|-within)?(\/[\w-]+)?|:focus-visible\]|focused=true\]\/day|active=true\]):(ring|outline)-(?!0(?![\w-])|none|hidden)(\d|\[)/
+    expect(offenders(ownRing)).toEqual([])
+  })
+})

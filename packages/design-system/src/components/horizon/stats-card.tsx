@@ -33,7 +33,7 @@ const igrpStatsCardVariants = cva(
         right: "border-t-0 border-r-4 border-b-0 border-l-0",
       },
       interactive: {
-        true: "cursor-pointer hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        true: "cursor-pointer hover:shadow-md focus-visible:focus-ring",
         false: "",
       },
     },

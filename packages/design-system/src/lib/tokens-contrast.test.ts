@@ -360,3 +360,16 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
     })
   })
 })
+
+describe("focus ring (R02)", () => {
+  it("one utility draws a 2px --focus-ring outline with a 2px gap", () => {
+    // An outline, not a box-shadow: forced-colours mode keeps outlines and repaints them in a system colour.
+    const body = /@utility focus-ring\s*\{([^}]*)\}/.exec(css)?.[1]
+    expect(body).toMatch(/outline:\s*2px solid var\(--focus-ring\);/)
+    expect(body).toMatch(/outline-offset:\s*2px;/)
+  })
+
+  it.each([":root {", ".dark {"])("--focus-ring in %s is a literal colour, so an entity accent cannot change it", (selector) => {
+    expect(rawValue(selector, "focus-ring")).toMatch(/^oklch\(/)
+  })
+})

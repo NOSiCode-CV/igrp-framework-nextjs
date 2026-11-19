@@ -11,7 +11,6 @@ vi.mock("recharts", async (importOriginal) => ({
 
 import IGRPLineChartInner from "../charts/line-chart-inner.js"
 import { IGRPStepperProcess } from "../process/stepper.js"
-import { IGRPInputAddOn } from "../input/with-addons.js"
 import { IGRPBadge } from "../badge.js"
 
 describe("chart text alternative", () => {
@@ -45,14 +44,6 @@ describe("IGRPStepperProcess completed step", () => {
       </IGRPStepperProcess>
     )
     expect(screen.getByRole("button", { name: /Pedido.*concluído/ })).toBeInTheDocument()
-  })
-})
-
-describe("IGRPInputAddOn focus", () => {
-  it("shows a focus ring on the wrapper since the inner controls drop theirs", () => {
-    render(<IGRPInputAddOn name="r" options={[{ value: "a", label: "A" }]} />)
-    const wrapper = screen.getByRole("textbox").parentElement
-    expect(wrapper).toHaveClass("focus-within:ring-2", "focus-within:ring-ring/50")
   })
 })
 

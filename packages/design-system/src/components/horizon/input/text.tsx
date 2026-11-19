@@ -8,7 +8,13 @@ import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import type { IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+} from "../field-description.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
 
@@ -18,7 +24,11 @@ import { IGRPLabel, IGRPRequiredMark } from "../label.js"
  * @see IGRPInputText
  */
 interface IGRPInputTextProps extends IGRPInputProps {
-  /** Input type. Use IGRPInputPassword, IGRPInputNumber or IGRPInputUrl for a toggle, stepper or protocol picker. */
+  /**
+   * Input type. Use IGRPInputPassword, IGRPInputNumber or IGRPInputUrl for a toggle, stepper or protocol picker.
+   * For identifiers and codes (NIF, postal codes) keep `"text"` and pass `inputMode="numeric"`, never `"number"`:
+   * a number input drops leading zeros and changes the value on scroll.
+   */
   type?: "text" | "email" | "number" | "url" | "tel" | "search"
   /** Validation error message (overrides form field error). */
   error?: string
@@ -44,8 +54,11 @@ function IGRPInputText({
   required,
   inputClassName,
   error,
+  disabled,
+  disabledReason,
   ...props
 }: IGRPInputTextProps) {
+  const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
 
@@ -92,6 +105,7 @@ function IGRPInputText({
                   onChange={igrpChainHandlers(field.onChange, onChange)}
                   onBlur={igrpChainHandlers(field.onBlur, onBlur)}
                   {...callerProps}
+                  {...igrpDisabledProps(disabled, reason)}
                 />
               </FormControl>
               {showIcon && (
@@ -100,8 +114,12 @@ function IGRPInputText({
                 </div>
               )}
             </div>
-            {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-            <FormMessage className={cn("text-xs")} message={error} />
+            <IGRPFieldMessageSlot reserve={!!label}>
+              {(reason || helperText) && !fieldState.error && !error && (
+                <FormDescription>{reason || helperText}</FormDescription>
+              )}
+              <FormMessage className={cn("text-xs")} message={error} />
+            </IGRPFieldMessageSlot>
           </FormItem>
         )}
       />
@@ -120,7 +138,7 @@ function IGRPInputText({
           required={required}
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
-          aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+          aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
           className={cn(
             "peer bg-background py-3 text-sm outline-hidden",
             showIcon && positionParentIcon,
@@ -128,6 +146,7 @@ function IGRPInputText({
             inputClassName
           )}
           {...props}
+          {...igrpDisabledProps(disabled, reason)}
         />
         {showIcon && (
           <div className={cn("pointer-events-none absolute inset-y-0 flex items-center", positionIcon)}>
@@ -136,9 +155,13 @@ function IGRPInputText({
         )}
       </div>
 
-      {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldName}
+        error={error}
+        disabledReason={reason}
+        helperText={helperText}
+      />
     </Field>
   )
 }

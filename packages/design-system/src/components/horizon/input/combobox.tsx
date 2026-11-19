@@ -513,7 +513,7 @@ function IGRPCombobox({
         aria-required={required}
       />
 
-      <IGRPFieldDescription id={fieldName} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription reserve={!!label} id={fieldName} error={errorText} helperText={helperText} />
     </Field>
   )
 }

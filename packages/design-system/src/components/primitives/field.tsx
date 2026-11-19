@@ -3,6 +3,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { CircleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Label } from "./label.js"
@@ -197,9 +198,11 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn("flex items-start gap-1.5 text-sm font-normal text-destructive", className)}
       {...props}
     >
+      {/* IGRP CUSTOM (DS v4): the error carries an icon, so it never relies on colour alone. */}
+      <CircleAlertIcon aria-hidden="true" className="mt-[calc((1lh_-_1em)/2)] size-[1em] shrink-0" />
       {content}
     </div>
   )

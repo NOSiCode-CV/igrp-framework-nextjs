@@ -10,7 +10,8 @@ import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import type { IGRPInputProps } from "../../../types.js"
 import { Textarea } from "../../primitives/textarea.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPTextarea component.
@@ -21,7 +22,14 @@ interface IGRPTextareaProps
     React.ComponentProps<typeof Textarea>,
     Pick<
       IGRPInputProps,
-      "label" | "labelClassName" | "helperText" | "className" | "inputClassName" | "required" | "error"
+      | "label"
+      | "labelClassName"
+      | "helperText"
+      | "className"
+      | "inputClassName"
+      | "required"
+      | "error"
+      | "disabledReason"
     > {
   /** Show the "n / max" counter. Requires `maxLength`. */
   showCounter?: boolean
@@ -134,8 +142,11 @@ function IGRPTextarea({
   warnAt = 0.9,
   enforceMaxLength = true,
   "aria-describedby": callerDescribedBy,
+  disabled,
+  disabledReason,
   ...props
 }: IGRPTextareaProps) {
+  const reason = disabled ? disabledReason : undefined
   // Whatever is left belongs to the native element; the IGRP-only keys would
   // otherwise be rendered as invalid DOM attributes.
   const domProps = igrpOmitNonDomProps(props)
@@ -162,7 +173,7 @@ function IGRPTextarea({
             aria-required={required}
             aria-invalid={!!error}
             aria-describedby={describedBy(
-              error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
+              igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })
             )}
             maxLength={maxLength}
             className={cn(
@@ -173,6 +184,7 @@ function IGRPTextarea({
             )}
             rows={rows}
             {...domProps}
+            {...igrpDisabledProps(disabled, reason)}
             onChange={igrpChainHandlers(
               (e: React.ChangeEvent<HTMLTextAreaElement>) => setStateLength(e.target.value.length),
               domProps.onChange
@@ -189,9 +201,13 @@ function IGRPTextarea({
           showProgress={showProgress}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={error}
+          disabledReason={reason}
+          helperText={helperText}
+        />
       </Field>
     )
   }
@@ -221,7 +237,11 @@ function IGRPTextarea({
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error}
               aria-describedby={describedBy(
-                errorMessage || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
+                igrpFieldDescribedBy(fieldName, {
+                  error: errorMessage || fieldState.error?.message,
+                  disabledReason: reason,
+                  helperText,
+                })
               )}
               maxLength={maxLength}
               className={cn(
@@ -236,6 +256,7 @@ function IGRPTextarea({
               onChange={igrpChainHandlers(field.onChange, onChange)}
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
+              {...igrpDisabledProps(disabled, reason)}
             />
             {enforceMaxLength && max > 0 && (
               <TextareaMaxLengthGuard name={fieldName} value={field.value} maxLength={max} />
@@ -251,13 +272,13 @@ function IGRPTextarea({
             showProgress={showProgress}
           />
 
-          {helperText && !errorMessage && !fieldState.error && (
-            <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>
-          )}
-
-          {(errorMessage || fieldState.error) && (
-            <FieldError id={`${fieldName}-error`}>{errorMessage || fieldState.error?.message}</FieldError>
-          )}
+          <IGRPFieldDescription
+            reserve={!!label}
+            id={fieldName}
+            error={errorMessage || fieldState.error?.message}
+            disabledReason={reason}
+            helperText={helperText}
+          />
         </Field>
       )}
     />

@@ -19,6 +19,7 @@ const IGRP_ONLY_PROP_KEYS = [
   "iconClassName",
   "inputClassName",
   "error",
+  "disabledReason",
 ] as const
 
 type IGRPOnlyPropKey = (typeof IGRP_ONLY_PROP_KEYS)[number]

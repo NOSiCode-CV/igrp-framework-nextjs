@@ -10,7 +10,8 @@ import type { IGRPInputProps } from "../../../types.js"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../../primitives/input-group.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPInputPassword component.
@@ -48,8 +49,11 @@ function IGRPInputPassword({
   defaultValue,
   onChange,
   showPasswordToggle = true,
+  disabled,
+  disabledReason,
   ...props
 }: IGRPInputPasswordProps) {
+  const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
@@ -88,11 +92,12 @@ function IGRPInputPassword({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
             value={value !== undefined ? value : localValue}
             defaultValue={defaultValue}
             onChange={handleStandaloneChange}
             {...domProps}
+            {...igrpDisabledProps(disabled, reason)}
           />
 
           {showPasswordToggle && (
@@ -109,9 +114,13 @@ function IGRPInputPassword({
           )}
         </InputGroup>
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={error}
+          disabledReason={reason}
+          helperText={helperText}
+        />
       </Field>
     )
   }
@@ -139,9 +148,11 @@ function IGRPInputPassword({
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-              aria-describedby={
-                error || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
-              }
+              aria-describedby={igrpFieldDescribedBy(fieldName, {
+                error: error || fieldState.error?.message,
+                disabledReason: reason,
+                helperText,
+              })}
               ref={igrpMergeRefs(field.ref, ref)}
               value={field.value ?? ""}
               onChange={(e) => {
@@ -150,6 +161,7 @@ function IGRPInputPassword({
               }}
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
+              {...igrpDisabledProps(disabled, reason)}
             />
 
             {showPasswordToggle && (
@@ -161,13 +173,13 @@ function IGRPInputPassword({
             )}
           </InputGroup>
 
-          {helperText && !error && !fieldState.error && (
-            <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>
-          )}
-
-          {(error || fieldState.error) && (
-            <FieldError id={`${fieldName}-error`}>{error || fieldState.error?.message}</FieldError>
-          )}
+          <IGRPFieldDescription
+            reserve={!!label}
+            id={fieldName}
+            error={error || fieldState.error?.message}
+            disabledReason={reason}
+            helperText={helperText}
+          />
         </Field>
       )}
     />

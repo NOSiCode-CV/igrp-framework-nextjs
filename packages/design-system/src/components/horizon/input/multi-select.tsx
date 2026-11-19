@@ -440,7 +440,7 @@ function IGRPMultiSelect({
         aria-required={required || undefined}
         aria-describedby={errorText ? `${triggerId}-error` : helperText ? `${triggerId}-helper` : undefined}
       />
-      <IGRPFieldDescription id={triggerId} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription reserve={!!label} id={triggerId} error={errorText} helperText={helperText} />
     </Field>
   )
 }

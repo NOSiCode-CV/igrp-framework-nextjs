@@ -12,7 +12,8 @@ import { Input } from "../../primitives/input.js"
 import { IGRPLabel } from "../label.js"
 import { Button } from "../../primitives/button.js"
 import { ChevronDown, ChevronUp } from "lucide-react"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPInputNumber component.
@@ -300,6 +301,8 @@ type FormNumberInputProps = {
   numberInputFieldProps: Omit<NumberInputFieldProps, "value" | "onValueChange" | "fieldError">
   helperOrDescription: string | undefined
   error: string | undefined
+  /** Why the field is disabled, while it is. */
+  disabledReason: string | undefined
   errorMessage: string
   validationError: boolean
   setValidationError: (v: boolean) => void
@@ -316,6 +319,7 @@ function FormNumberInput({
   numberInputFieldProps,
   helperOrDescription,
   error,
+  disabledReason,
   errorMessage,
   validationError,
   setValidationError,
@@ -354,7 +358,8 @@ function FormNumberInput({
   }
 
   const { fieldName } = numberInputFieldProps
-  const showError = !!(error || fieldState.error || validationError)
+  const errorText =
+    error || fieldState.error?.message || (fieldState.error || validationError ? errorMessage : undefined)
 
   return (
     <div className={cn("w-full", className)}>
@@ -365,14 +370,19 @@ function FormNumberInput({
         fieldError={!!fieldState.error}
         fieldRef={field.ref}
         onFieldTouched={field.onBlur}
-        ariaDescribedBy={showError ? `${fieldName}-error` : helperOrDescription ? `${fieldName}-helper` : undefined}
+        ariaDescribedBy={igrpFieldDescribedBy(fieldName, {
+          error: errorText,
+          disabledReason,
+          helperText: helperOrDescription,
+        })}
       />
-      {helperOrDescription && !showError && (
-        <FieldDescription id={`${fieldName}-helper`}>{helperOrDescription}</FieldDescription>
-      )}
-      {showError && (
-        <FieldError id={`${fieldName}-error`}>{error || fieldState.error?.message || errorMessage}</FieldError>
-      )}
+      <IGRPFieldDescription
+        reserve={!!numberInputFieldProps.label}
+        id={fieldName}
+        error={errorText}
+        disabledReason={disabledReason}
+        helperText={helperOrDescription}
+      />
     </div>
   )
 }
@@ -400,8 +410,11 @@ function IGRPInputNumber({
   error,
   errorMessage,
   required,
+  disabledReason,
   ...props
 }: IGRPInputNumberProps) {
+  // A disabled field that says why stays focusable: read-only and aria-disabled instead of disabled.
+  const reason = disabled ? disabledReason : undefined
   const i18n = useIGRPi18n()
   const locale = useIGRPLocale()
   const resolvedErrorMessage = errorMessage ?? i18n.inputNumber.invalidValueMessage
@@ -553,32 +566,39 @@ function IGRPInputNumber({
     formatOptions,
     min,
     max,
-    disabled,
-    readOnly,
+    disabled: disabled && !reason,
+    readOnly: readOnly || !!reason,
     required,
     onIncrement: increment,
     onDecrement: decrement,
     getDisplayValue,
     ...inputProps,
+    ...(reason && { "aria-disabled": true }),
   }
 
   const helperOrDescription = helperText || description
 
   if (!formContext) {
-    const showError = !!(error || validationError)
+    const errorText = error || (validationError ? resolvedErrorMessage : undefined)
     return (
       <div className={cn("w-full", className)}>
         <NumberInputField
           {...numberInputFieldProps}
           value={displayValue}
-          ariaDescribedBy={showError ? `${fieldName}-error` : helperOrDescription ? `${fieldName}-helper` : undefined}
+          ariaDescribedBy={igrpFieldDescribedBy(fieldName, {
+            error: errorText,
+            disabledReason: reason,
+            helperText: helperOrDescription,
+          })}
         />
 
-        {helperOrDescription && !showError && (
-          <FieldDescription id={`${fieldName}-helper`}>{helperOrDescription}</FieldDescription>
-        )}
-
-        {showError && <FieldError id={`${fieldName}-error`}>{error || resolvedErrorMessage}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={errorText}
+          disabledReason={reason}
+          helperText={helperOrDescription}
+        />
       </div>
     )
   }
@@ -601,6 +621,7 @@ function IGRPInputNumber({
           numberInputFieldProps={numberInputFieldProps}
           helperOrDescription={helperOrDescription}
           error={error}
+          disabledReason={reason}
           errorMessage={resolvedErrorMessage}
           validationError={validationError}
           setValidationError={setValidationError}

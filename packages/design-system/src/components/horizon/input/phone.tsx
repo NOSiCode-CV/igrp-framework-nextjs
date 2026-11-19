@@ -12,7 +12,8 @@ import { IGRPIcon } from "../icon/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers } from "../../../lib/form-binding.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPInputPhone component.
@@ -66,12 +67,14 @@ function PhoneInput({ className, ...props }: React.ComponentProps<"input">) {
 /** @internal Country selector for phone input. */
 type CountrySelectProps = {
   disabled?: boolean
+  /** Set by the phone input while it is disabled with a reason; the country cannot change either. */
+  readOnly?: boolean
   value: RPNInput.Country
   onChange: (value: RPNInput.Country) => void
   options: { label: string; value: RPNInput.Country | undefined }[]
 }
 
-function CountrySelect({ disabled, value, onChange, options }: CountrySelectProps) {
+function CountrySelect({ disabled, readOnly, value, onChange, options }: CountrySelectProps) {
   const i18n = useIGRPi18n()
   const handleSelect = (event: React.ChangeEvent<HTMLSelectElement>) => {
     onChange(event.target.value as RPNInput.Country)
@@ -90,7 +93,7 @@ function CountrySelect({ disabled, value, onChange, options }: CountrySelectProp
         </span>
       </div>
       <select
-        disabled={disabled}
+        disabled={disabled || readOnly}
         value={value}
         onChange={handleSelect}
         className={cn("absolute inset-0 text-sm opacity-0")}
@@ -163,8 +166,11 @@ function IGRPInputPhone({
   inputClassName,
   required,
   dir = "ltr",
+  disabledReason,
   ...props
 }: IGRPInputPhoneProps) {
+  const reason = disabled ? disabledReason : undefined
+  const hint = description || helperText
   const _id = useId()
   const fieldName = name ?? id ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
@@ -205,24 +211,22 @@ function IGRPInputPhone({
           placeholder={resolvedPlaceholder}
           value={value !== undefined ? value : localValue}
           onChange={handleStandaloneChange}
-          disabled={disabled}
           defaultCountry={defaultCountry}
           countries={countries}
           aria-invalid={!!error || undefined}
           aria-required={required || undefined}
-          aria-describedby={
-            error ? `${fieldName}-error` : description || helperText ? `${fieldName}-helper` : undefined
-          }
+          aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText: hint })}
           {...domProps}
+          {...igrpDisabledProps(disabled, reason)}
         />
 
-        {(description || helperText) && !error && (
-          <p id={`${fieldName}-helper`} className={cn("text-xs text-muted-foreground")} aria-live="polite">
-            {description || helperText}
-          </p>
-        )}
-
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={error}
+          disabledReason={reason}
+          helperText={hint}
+        />
       </Field>
     )
   }
@@ -259,30 +263,26 @@ function IGRPInputPhone({
               onChange?.(newValue)
             }}
             onBlur={igrpChainHandlers(field.onBlur, onBlur)}
-            disabled={disabled}
             defaultCountry={defaultCountry}
             countries={countries}
             aria-invalid={!!fieldState.error || !!error || undefined}
             aria-required={required || undefined}
-            aria-describedby={
-              error || fieldState.error
-                ? `${fieldName}-error`
-                : description || helperText
-                  ? `${fieldName}-helper`
-                  : undefined
-            }
+            aria-describedby={igrpFieldDescribedBy(fieldName, {
+              error: error || fieldState.error?.message,
+              disabledReason: reason,
+              helperText: hint,
+            })}
             {...callerProps}
+            {...igrpDisabledProps(disabled, reason)}
           />
 
-          {(description || helperText) && !error && !fieldState.error && (
-            <p id={`${fieldName}-helper`} className={cn("text-xs text-muted-foreground")} aria-live="polite">
-              {description || helperText}
-            </p>
-          )}
-
-          {(error || fieldState.error) && (
-            <FieldError id={`${fieldName}-error`}>{error || fieldState.error?.message}</FieldError>
-          )}
+          <IGRPFieldDescription
+            reserve={!!label}
+            id={fieldName}
+            error={error || fieldState.error?.message}
+            disabledReason={reason}
+            helperText={hint}
+          />
         </Field>
       )}
     />

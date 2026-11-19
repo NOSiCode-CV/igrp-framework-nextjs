@@ -5,6 +5,7 @@
 
 import * as React from "react"
 import { Slot } from "radix-ui"
+import { CircleAlertIcon } from "lucide-react"
 import {
   Controller,
   FormProvider,
@@ -171,9 +172,11 @@ function FormMessage({ className, message, ...props }: React.ComponentProps<"p">
       data-slot="form-message"
       id={formMessageId}
       role="alert"
-      className={cn("text-sm text-destructive", className)}
+      className={cn("flex items-start gap-1.5 text-sm text-destructive", className)}
       {...props}
     >
+      {/* IGRP CUSTOM (DS v4): the error carries an icon, so it never relies on colour alone. */}
+      <CircleAlertIcon aria-hidden="true" className="mt-[calc((1lh_-_1em)/2)] size-[1em] shrink-0" />
       {body}
     </p>
   )

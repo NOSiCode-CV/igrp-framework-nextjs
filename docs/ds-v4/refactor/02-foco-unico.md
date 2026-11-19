@@ -1,6 +1,6 @@
 # 02: Foco único
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-02-foco-unico` · **Ticket:** [02-foco-unico.md](../tickets/02-foco-unico.md) · **Estado:** feito, por fazer commit
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-02-foco-unico` · **Ticket:** [02-foco-unico.md](../tickets/02-foco-unico.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`d137fd66`), depois de rebase sobre o 03 e o 06
 
 ## O que se fez
 
@@ -112,6 +112,8 @@ O `pnpm ci:local -- --only=storybook` tem o mesmo problema nas worktrees.
 Ficou por resolver: o Vitest do Storybook (`test:vitest`) não corre nenhuma story nesta worktree, nem as antigas. O Vite não resolve `react/compiler-runtime` a partir do `dist` do DS, e a sessão do Chromium não liga. As três stories passaram no test-runner, nas quatro passagens (claro e escuro, largura por omissão e 375 px).
 
 Depois destas correções corri só as stories do foco nas 4 passagens, os testes de `src/lib` e `__tests__` (746), o lint, o typecheck e o i18n. A passagem completa das 514 stories é de antes; as mudanças seguintes só tiram classes mortas e mudam a transição.
+
+**Depois do rebase sobre o 03 e o 06:** conflitos no `button.tsx`, no `badge.tsx`, no `IGRPSwitch` e na tabela de estado do plano. Ficaram as linhas do 03 e do 06, sem as classes de foco destrutivas. Na base nova: 1279 testes do DS passam, lint (0 erros), typecheck e i18n passam, e o axe dá 519 de 519 nas quatro passagens.
 
 ## O que fica para depois
 

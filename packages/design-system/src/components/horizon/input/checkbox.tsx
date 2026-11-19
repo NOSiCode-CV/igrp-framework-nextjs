@@ -102,7 +102,7 @@ function IGRPCheckbox({
             className
           )}
           ref={igrpMergeRefs(field.ref, ref)}
-          checked={field.value === true}
+          checked={field.value === "indeterminate" ? "indeterminate" : field.value === true}
           onCheckedChange={(checked) => {
             field.onChange(checked)
             if (onCheckedChange) {

@@ -697,6 +697,7 @@ export {
 } from "./components/horizon/info-card.js"
 
 export { IGRPCheckbox, type IGRPCheckboxProps } from "./components/horizon/input/checkbox.js"
+export { igrpCheckboxParentState } from "./lib/checkbox-group.js"
 
 export { IGRPInputColor, type IGRPInputColorProps } from "./components/horizon/input/color.js"
 

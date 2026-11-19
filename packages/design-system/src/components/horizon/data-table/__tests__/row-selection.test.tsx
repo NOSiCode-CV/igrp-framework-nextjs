@@ -63,6 +63,18 @@ describe("IGRPDataTable row selection", () => {
     expect(rowBoxes().some((box) => box.getAttribute("data-state") === "checked")).toBe(false)
   })
 
+  it("select-all is mixed while some rows are selected, and a click selects them all", async () => {
+    render(<IGRPDataTable columns={columns} data={data} getRowId={getRowId} />)
+    expect(selectAll()).toHaveAttribute("aria-checked", "false")
+
+    await userEvent.click(rowBoxes()[1]!)
+    expect(selectAll()).toHaveAttribute("aria-checked", "mixed")
+
+    await userEvent.click(selectAll())
+    expect(selectAll()).toHaveAttribute("aria-checked", "true")
+    for (const box of rowBoxes()) expect(box).toBeChecked()
+  })
+
   it("select-all selects the current page only", async () => {
     const onSelectionChange = vi.fn()
     render(

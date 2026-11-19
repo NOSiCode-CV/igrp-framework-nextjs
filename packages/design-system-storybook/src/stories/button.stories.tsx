@@ -6,7 +6,7 @@ import {
   IGRPIconObject,
 } from '@igrp/igrp-framework-react-design-system';
 
-import { fn } from 'storybook/test';
+import { fn, within } from 'storybook/test';
 
 const meta = {
   title: 'Components/Button',
@@ -237,4 +237,46 @@ export const Variants: StoryObj<IGRPButtonProps> = {
 export const Sizes: StoryObj<IGRPButtonProps> = {
   render: Template,
   args: {},
+};
+
+/**
+ * DS v4 ticket 03: the destructive button is solid #B42318 with white text in both
+ * themes. Gated at 'error' (the file-level 'todo' covers other variants' backlog).
+ */
+export const DestructiveStates: StoryObj<IGRPButtonProps> = {
+  parameters: { a11y: { test: 'error' } },
+  render: () => (
+    <div className='p-4 flex flex-wrap gap-2'>
+      <IGRPButton variant='destructive'>Eliminar utilizador</IGRPButton>
+      <IGRPButton
+        variant='destructive'
+        showIcon
+        iconName='Trash2'
+      >
+        Eliminar documento
+      </IGRPButton>
+      <IGRPButton
+        variant='destructive'
+        size='icon'
+        iconName='Trash2'
+        aria-label='Eliminar linha'
+      />
+      <IGRPButton
+        variant='destructive'
+        loading
+        loadingText='A eliminar…'
+      >
+        Eliminar utilizador
+      </IGRPButton>
+      <IGRPButton
+        variant='destructive'
+        disabled
+      >
+        Eliminar utilizador
+      </IGRPButton>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    within(canvasElement).getAllByRole('button', { name: 'Eliminar utilizador' })[0]?.focus();
+  },
 };

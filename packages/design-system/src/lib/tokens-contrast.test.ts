@@ -3,6 +3,8 @@ import { resolve } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { badgeVariants } from "../components/primitives/badge.js"
+import { buttonVariants } from "../components/primitives/button.js"
 import { IGRPColors } from "./colors.js"
 
 /**
@@ -120,6 +122,7 @@ const DESIGN_HEX = {
     "control-checked": "#023E8A",
     "control-checked-border": "#023E8A",
     "destructive-solid": "#B42318",
+    "destructive-solid-hover": "#961D14",
     link: "#023E8A",
     sidebar: "#FFFFFF",
     "chart-1": "#145EC1",
@@ -150,6 +153,7 @@ const DESIGN_HEX = {
     "control-checked": "#E8EDF7",
     "control-checked-border": "#5F86C6",
     "destructive-solid": "#B42318",
+    "destructive-solid-hover": "#961D14",
     link: "#E8EDF7",
     sidebar: "#081A33",
     "chart-1": "#438AF1",
@@ -222,7 +226,9 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
 
   describe.each(SEMANTIC)("%s", (color) => {
     it(`solid: --${color}-foreground on --${color}`, () => {
-      expectRatio(tok(`${color}-foreground`).rgb, tok(color).rgb, AA_TEXT, `solid ${color}`)
+      // The destructive fill is --destructive-solid; dark --destructive is text-only (ticket 03).
+      const fill = color === "destructive" ? "destructive-solid" : color
+      expectRatio(tok(`${color}-foreground`).rgb, tok(fill).rgb, AA_TEXT, `solid ${color}`)
     })
 
     it.each(SURFACES)(`outline: text-${color} on --%s`, (bg) => {
@@ -310,6 +316,35 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
         else expect(value).toMatch(/^0 0 0 1px rgb\(0 0 0 \//)
       },
     )
+  })
+
+  // Ticket 03: a filled destructive surface (button, badge, solid IGRPColors) reads white
+  // text on --destructive-solid in both themes; the dark --destructive is for text only.
+  describe("filled destructive surfaces (4.5:1, hover included)", () => {
+    const solid = IGRPColors.solid.destructive
+    it.each([
+      ["Button destructive", buttonVariants({ variant: "destructive" })],
+      ["Badge destructive", badgeVariants({ variant: "destructive" })],
+      ["IGRPColors.solid.destructive.bg", `${solid.bg} ${solid.text}`],
+      ["IGRPColors.solid.destructive.badge", solid.badge],
+      ["IGRPColors.solid.destructive.alert", solid.alert],
+    ])("%s", (_, classes) => {
+      const own = classes
+        .split(/\s+/)
+        .filter((c) => c !== "bg-clip-padding" && (mode === "dark" || !/^dark:/.test(c)))
+      const fgName = own.map((c) => /^(?:dark:)?text-([a-z-]+)$/.exec(c)?.[1]).filter(Boolean).at(-1)
+      expect(fgName, "text colour").toBeDefined()
+      const fg = fgName === "white" ? WHITE : tok(fgName as string).rgb
+      const fills = own.flatMap((c) => {
+        const m = /^(?:dark:)?(?:hover:|\[a&\]:hover:)?bg-([a-z-]+)(?:\/(\d+))?$/.exec(c)
+        return m ? [{ name: m[1] as string, alpha: m[2] ? Number(m[2]) / 100 : 1 }] : []
+      })
+      expect(fills.length, "fills").toBeGreaterThan(0)
+      for (const { name, alpha } of fills) {
+        const fill = flatten({ rgb: tok(name).rgb, alpha: alpha * tok(name).alpha }, surface("background"))
+        expectRatio(fg, fill, AA_TEXT, `${fgName} on bg-${name}/${alpha * 100}`)
+      }
+    })
   })
 
   if (mode === "light") {

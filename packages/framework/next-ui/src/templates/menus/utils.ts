@@ -132,8 +132,8 @@ export const ACTIVE_MENU_ITEM_CLASS = [
 ].join(' ');
 
 /**
- * Brand bar on the left edge of an active top-level button. The tinted fill
- * alone is a 10% wash in light mode and barely separates from the sidebar.
+ * 2px `--active-bar` on the left edge of an active top-level button, the same
+ * mark as a selected table row (DS v4); `--sidebar-primary` fell to 1.88:1 in dark.
  * Sub-items draw theirs on the submenu rail instead (`ACTIVE_SUB_ITEM_RAIL_CLASS`).
  */
 export const ACTIVE_MENU_BAR_CLASS = [
@@ -142,12 +142,12 @@ export const ACTIVE_MENU_BAR_CLASS = [
   'data-[active=true]:before:inset-y-1.5',
   'data-[active=true]:before:left-0',
   'data-[active=true]:before:w-0.5',
-  'data-[active=true]:before:bg-sidebar-primary',
+  'data-[active=true]:before:bg-active-bar',
 ].join(' ');
 
 /** On the sub-item `<li>`: the sub-button clips overflow, and the rail is the `<ul>`'s border 11px to the left. */
 export const ACTIVE_SUB_ITEM_RAIL_CLASS =
-  'before:absolute before:inset-y-1 before:-left-[11px] before:w-0.5 before:bg-sidebar-primary';
+  'before:absolute before:inset-y-1 before:-left-[11px] before:w-0.5 before:bg-active-bar';
 
 export function buildMenuSections(menus: IGRPMenuItemArgs[]): Section[] {
   const byPosition = (a: IGRPMenuItemArgs, b: IGRPMenuItemArgs) =>

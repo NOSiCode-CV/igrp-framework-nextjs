@@ -96,7 +96,12 @@ function IGRPDataTableBodyRows<TData>({
     <>
       {rows.map((row) => (
         <Fragment key={row.id}>
-          <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+          <TableRow
+            key={row.id}
+            data-state={row.getIsSelected() && "selected"}
+            // Selection tint plus the 2px bar on the first cell: a box-shadow on <tr> is unreliable.
+            className="data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]"
+          >
             {row.getVisibleCells().map((cell) => (
               <TableCell
                 key={cell.id}

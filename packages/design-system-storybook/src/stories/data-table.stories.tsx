@@ -15,7 +15,7 @@ import {
   type ColumnDef,
   type IGRPDataTableProps,
 } from '@igrp/igrp-framework-react-design-system';
-import { useReducer } from 'react';
+import { useReducer, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 type UserRow = {
@@ -340,5 +340,28 @@ export const ColumnModelStable: Story = {
     const after = await headerText();
     // Identical header markup ⇒ the column model was not rebuilt on the parent re-render.
     expect(after).toBe(before);
+  },
+};
+
+/** DS v4: a selected row carries the selection tint and the 2px active bar, besides the checked box. */
+export const WithSelectedRows: Story = {
+  args: {
+    data: rows,
+    columns,
+  },
+  render: function Render(args) {
+    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '0': true, '2': true });
+    return (
+      <div className="mx-auto w-full max-w-7xl p-4">
+        <IGRPDataTable {...args} rowSelection={rowSelection} onRowSelectionChange={setRowSelection} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const boxes = await canvas.findAllByRole('checkbox', { name: /^(Selecionar linha|Select row)$/ });
+    expect(boxes[0]).toBeChecked();
+    expect(boxes[1]).not.toBeChecked();
+    expect(boxes[2]).toBeChecked();
   },
 };

@@ -1,6 +1,6 @@
 # 07: Campo v4
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-07-campo-v4` · **Ticket:** [07-campo-v4.md](../tickets/07-campo-v4.md) · **Estado:** feito, por fazer commit
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-07-campo-v4` · **Ticket:** [07-campo-v4.md](../tickets/07-campo-v4.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`51d3cbed`), depois de rebase sobre o 02, o 04, o 05 e o 06
 
 ## O que se fez
 
@@ -80,6 +80,8 @@ A passagem por omissão (claro, largura por omissão) é a do `ci:local --only=s
 **Não verificado:**
 - O autofill num browser real, porque não se pode disparar por código. Confirmou-se que o CSS compilado do Storybook tem as duas regras do `:-webkit-autofill`.
 - O template.
+
+**Depois do rebase sobre o 02, o 04, o 05 e o 06:** conflitos só no `input.tsx` e no `textarea.tsx`. Ficaram as linhas do 02 mais a linha nova deste ticket. Na base nova: 1347 testes do DS passam, lint (0 erros), typecheck e i18n passam, e o axe dá 528 de 528 nas quatro passagens.
 
 ## O que fica para depois
 

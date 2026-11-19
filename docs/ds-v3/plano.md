@@ -11,11 +11,11 @@ Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria 
   - o `KNOWN-ISSUES.md` do pacote, se existir;
   - o spec e o ticket.
 - **Branches:**
-  - uma branch de integração, `feature/ds-v3`, criada a partir do `development` na onda 0;
-  - cada ticket numa branch `feature/ds-v3-NN-<slug>` (o slug é o do nome do ficheiro do ticket), criada a partir da `feature/ds-v3` atualizada;
-  - o ticket entra na `feature/ds-v3` por merge request. A `feature/ds-v3` só entra no `development` no fim, na onda 5.
+  - uma branch de integração, `refactor/ds-v3`, criada a partir do `development` na onda 0;
+  - cada ticket numa branch `refactor/ds-v3-NN-<slug>` (o slug é o do nome do ficheiro do ticket), criada a partir da `refactor/ds-v3` atualizada;
+  - o ticket entra na `refactor/ds-v3` por merge request. A `refactor/ds-v3` só entra no `development` no fim, na onda 5.
 - **Integração dos tickets de uma onda:** os tickets de uma onda não dependem uns dos outros, mas partilham ficheiros. Os mais comuns são o `tokens.css`, o `tokens-contrast.test.ts`, os primitivos e o `COMPONENTS.md`. Na onda 2, o 03 deu conflito com o 02 (linha `destructive` do `button.tsx` e do `badge.tsx`) e com o 04 (o mesmo ponto do teste de contraste). Para os conflitos serem pequenos e aparecerem uma só vez:
-  - integra-se um ticket de cada vez: antes do merge, rebase sobre a `feature/ds-v3` atual e de novo os testes;
+  - integra-se um ticket de cada vez: antes do merge, rebase sobre a `refactor/ds-v3` atual e de novo os testes;
   - entra primeiro o ticket que toca em mais ficheiros partilhados (na onda 2, o 02, que muda o foco de todos os primitivos);
   - no teste de contraste, cada ticket põe os seus casos num `describe` próprio no fim do ficheiro, e não no meio dos blocos que já existem;
   - antes de lançar as sessões de uma onda, o coordenador lista os ficheiros partilhados de cada ticket, para prever os conflitos e a ordem de integração.
@@ -47,18 +47,18 @@ Cada sessão de ticket segue estas fases.
 | Erro difícil | `diagnosing-bugs` | Só quando um teste falha sem causa óbvia |
 | Rever | `code-review` e `ponytail-review` | Contra os padrões do repositório e contra o spec, antes do merge request |
 | Textos | `unslop` | Changeset, mensagem de commit e notas do merge request |
-| Merge request | `pr` | Corpo do merge request para a `feature/ds-v3` |
+| Merge request | `pr` | Corpo do merge request para a `refactor/ds-v3` |
 | Fim de sessão | `handoff` | Só se a sessão parar a meio: deixa o estado para a sessão seguinte |
 
 Skills específicas de cada ticket estão na coluna «Skills extra» das ondas.
 
 ## Ondas
 
-Uma onda só começa quando os tickets de que depende já entraram na `feature/ds-v3`. Dentro de cada onda, os tickets correm em paralelo, uma sessão por ticket.
+Uma onda só começa quando os tickets de que depende já entraram na `refactor/ds-v3`. Dentro de cada onda, os tickets correm em paralelo, uma sessão por ticket.
 
 ### Onda 0: preparar (1 sessão)
 
-- Criar a `feature/ds-v3` a partir do `development` e enviá-la.
+- Criar a `refactor/ds-v3` a partir do `development` e enviá-la.
 - Correr `pnpm install:deps` e `pnpm build:framework` uma vez, para confirmar que o ponto de partida passa (`test`, `lint`, `typecheck` do design system).
 - Se algo falhar já no ponto de partida, registar no `KNOWN-ISSUES.md` e avisar a pessoa antes da onda 1.
 
@@ -114,9 +114,9 @@ Nos tickets que portam código do Astryx (16 e 17), o aviso de licença MIT da M
 
 A seguir ao 21:
 
-- **Revisão:** `code-review` de toda a `feature/ds-v3` contra o `development`, e `ponytail-review`.
+- **Revisão:** `code-review` de toda a `refactor/ds-v3` contra o `development`, e `ponytail-review`.
 - **Verificação completa:** `pnpm ci:local`.
-- **Merge request:** da `feature/ds-v3` para o `development`, com o corpo escrito com a skill `pr`. Só se abre quando a pessoa pedir.
+- **Merge request:** da `refactor/ds-v3` para o `development`, com o corpo escrito com a skill `pr`. Só se abre quando a pessoa pedir.
 - **Workspace:** no root, um commit só com a atualização do ponteiro do submódulo, depois do merge.
 
 ## Verificação (em cada ticket)
@@ -134,15 +134,15 @@ Dentro de `shared/frontend/nextjs`:
 
 Mensagem para abrir a sessão, trocando o número:
 
-> Implementa o ticket `shared/frontend/nextjs/docs/ds-v3/tickets/NN-<slug>.md` seguindo o plano `shared/frontend/nextjs/docs/ds-v3/plano.md`. Usa as skills `implement` e `tdd`, e as skills extra que o plano indica para este ticket. Trabalha na branch `feature/ds-v3-NN-<slug>`, criada a partir da `feature/ds-v3`. No fim, corre a verificação e a revisão, e pergunta antes de fazer commit, push ou merge request.
+> Implementa o ticket `shared/frontend/nextjs/docs/ds-v3/tickets/NN-<slug>.md` seguindo o plano `shared/frontend/nextjs/docs/ds-v3/plano.md`. Usa as skills `implement` e `tdd`, e as skills extra que o plano indica para este ticket. Trabalha na branch `refactor/ds-v3-NN-<slug>`, criada a partir da `refactor/ds-v3`. No fim, corre a verificação e a revisão, e pergunta antes de fazer commit, push ou merge request.
 
 ## Estado
 
 | Onda | Tickets | Estado |
 |---|---|---|
-| 0 | preparar | feito (2026-11-19: `feature/ds-v3` criada; build, test, lint e typecheck do DS passam) |
-| 1 | 01 | feito (2026-11-19: `feature/ds-v3-01-tokens-atlantico` integrada na `feature/ds-v3` por merge local, `de8ab3a2`) |
-| 2 | 02 a 07 | feito (2026-11-19: 03 integrado na `feature/ds-v3` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`; 04 integrado por merge local, `8e7fc149`; 05 integrado por merge local, `19cb80be`; 07 integrado por merge local, `51d3cbed`) |
+| 0 | preparar | feito (2026-11-19: `refactor/ds-v3` criada; build, test, lint e typecheck do DS passam) |
+| 1 | 01 | feito (2026-11-19: `refactor/ds-v3-01-tokens-atlantico` integrada na `refactor/ds-v3` por merge local, `de8ab3a2`) |
+| 2 | 02 a 07 | feito (2026-11-19: 03 integrado na `refactor/ds-v3` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`; 04 integrado por merge local, `8e7fc149`; 05 integrado por merge local, `19cb80be`; 07 integrado por merge local, `51d3cbed`) |
 | 3 | 08 a 14, 20 | por fazer |
 | 4 | 15 a 19 | por fazer |
 | 5 | 21, revisão, MR final | por fazer |

@@ -1,6 +1,6 @@
 # 01: Tokens Atlântico
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v3-01-tokens-atlantico` · **Ticket:** [01-tokens-atlantico.md](../tickets/01-tokens-atlantico.md) · **Estado:** feito, por fazer commit
+**Data:** 19/11/2026 · **Branch:** `refactor/ds-v3-01-tokens-atlantico` · **Ticket:** [01-tokens-atlantico.md](../tickets/01-tokens-atlantico.md) · **Estado:** feito, por fazer commit
 
 ## O que se fez
 

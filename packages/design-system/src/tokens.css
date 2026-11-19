@@ -20,6 +20,11 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* DS v4 named radii (R36): fixed, not derived from --radius. */
+  --radius-checkbox: 4px;
+  --radius-control: 6px;
+  --radius-inner: 10px;
+  --radius-surface: 12px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -54,6 +59,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-invalid: var(--ring-invalid);
+  --color-focus-ring: var(--focus-ring);
+  --color-active-bar: var(--active-bar);
+  --color-control-checked: var(--control-checked);
+  --color-control-checked-border: var(--control-checked-border);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-link: var(--link);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -76,129 +87,157 @@
   --color-process-active: var(--process-active);
 }
 
+/* Not `inline`: an app's next/font sets --font-sans / --font-mono on <html> to its self-hosted
+   face, and the utilities must read that variable. These stacks are the fallback (Storybook). */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+}
+
+/* DS v4, identidade Atlântico. Each OKLCH value equals the hex in DESIGN.md (workspace root),
+   which is the reference; tokens-contrast.test.ts checks both the equality and the contrast pairs. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.9814 0.0045 258.324); /* Papel #F7F9FC */
+  --foreground: oklch(0.2469 0.0458 251.254); /* Basalto #0F2236 */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.2469 0.0458 251.254);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.544 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.562 0.245 27.325);
+  --popover-foreground: oklch(0.2469 0.0458 251.254);
+  --primary: oklch(0.3803 0.1386 258.028); /* Atlântico #023E8A */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.9618 0.0086 247.915);
+  --secondary-foreground: oklch(0.2469 0.0458 251.254);
+  --muted: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
+  --muted-foreground: oklch(0.4717 0.0407 252.561); /* #4B5D72 */
+  --accent: oklch(0.9452 0.0145 264.498); /* Névoa #E8EDF7: selection */
+  --accent-foreground: oklch(0.2469 0.0458 251.254);
+  /* Error text, icons and borders. The solid destructive button uses --destructive-solid. */
+  --destructive: oklch(0.5003 0.1821 29.513); /* #B42318 */
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --success: oklch(0.527 0.154 150.069);
+  --destructive-solid: oklch(0.5003 0.1821 29.513); /* #B42318, white text in both themes */
+  --success: oklch(0.4987 0.1168 157.07); /* #067647 */
   --success-foreground: oklch(0.985 0.002 150);
-  --warning: oklch(0.554 0.188 70.08);
+  --warning: oklch(0.5014 0.1268 51.654); /* #9A4A06 */
   --warning-foreground: oklch(0.985 0.002 70);
   /* Stepper states alias existing brand/success tokens. */
   --step-active: var(--primary);
   --step-active-foreground: var(--primary-foreground);
   --step-complete: var(--success);
   --step-complete-foreground: var(--success-foreground);
-  --info: oklch(0.488 0.243 264.376);
+  --info: oklch(0.4843 0.1243 245.932); /* #0063A0 */
   --info-foreground: oklch(0.984 0.003 247.858);
-  --indigo: oklch(0.576 0.25 292.717);
+  --indigo: oklch(0.56 0.25 292.717); /* darkened (hue kept) for 4.5:1 on its tint over Papel */
   --indigo-foreground: oklch(0.984 0.003 247.858);
   --highlight: oklch(0.905 0.182 98.111);
   --highlight-foreground: oklch(0.279 0.041 260.031);
-  /* --border is decorative (separators, cards, table rules) and stays light.
-     --input / --ring outline controls and keep 0.64 for WCAG 1.4.11 (3:1). */
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.64 0.013 255.508);
-  --ring: oklch(0.64 0.04 256.788);
+  /* --border is decorative (separators, cards, table rules) and never outlines a control.
+     --input outlines every control and holds 3:1 for WCAG 1.4.11. */
+  --border: oklch(0.9157 0.0161 253.907); /* #DCE4EE */
+  --input: oklch(0.6438 0.0372 253.809); /* #7E8FA4 */
+  /* Focus is its own token and never derives from --primary, so an entity accent cannot change it (R02). */
+  --focus-ring: oklch(0.3803 0.1386 258.028);
+  --ring: var(--focus-ring); /* expand–contract alias, kept until no consumer uses it */
   --ring-invalid: color-mix(in oklch, var(--destructive) 20%, transparent);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  /* chart-4/5/8 darkened (hue kept) to hold 3:1 against --background (WCAG 1.4.11). */
-  --chart-4: oklch(0.66 0.17 84.429);
-  --chart-5: oklch(0.58 0.17 70.08);
+  --active-bar: var(--primary);
+  --control-checked: oklch(0.3803 0.1386 258.028);
+  --control-checked-border: oklch(0.3803 0.1386 258.028);
+  --link: var(--primary);
+  /* Shadows only on layers above the content; never tinted. */
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.05);
+  --shadow-overlay: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 16px -4px rgb(0 0 0 / 0.12), 0 16px 32px -8px rgb(0 0 0 / 0.1);
+  --chart-1: oklch(0.4986 0.1701 258.064); /* #145EC1 */
+  --chart-2: oklch(0.6399 0.1692 45.266); /* #DC631E */
+  --chart-3: oklch(0.5606 0.1107 169.549); /* #04896A */
+  --chart-4: oklch(0.4402 0.1894 330.263); /* #871082 */
+  --chart-5: oklch(0.6204 0.1251 92.333); /* #A18308 */
   --chart-6: oklch(0.606 0.25 292.717);
   --chart-7: oklch(0.637 0.237 25.331);
   --chart-8: oklch(0.63 0.2 130.85);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.4717 0.0407 252.561);
+  --sidebar-primary: oklch(0.3803 0.1386 258.028);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.9452 0.0145 264.498);
+  --sidebar-accent-foreground: oklch(0.2469 0.0458 251.254);
   /* Selected menu item. Defaults to a 10% tint of the brand (--sidebar-primary)
      so it tracks the active theme; override --sidebar-active for independent control. */
   --sidebar-active: color-mix(in oklab, var(--sidebar-primary) 10%, transparent);
   --sidebar-active-foreground: var(--sidebar-accent-foreground);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.64 0.04 256.788);
-  --process-completed: oklch(0.6471 0.1544 148.24);
+  --sidebar-border: oklch(0.9157 0.0161 253.907);
+  --sidebar-ring: var(--focus-ring);
+  --process-completed: var(--success);
   --process-active: oklch(0.3908 0.1256 254.49);
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.1682 0.04 256.577); /* #040F20 */
+  --foreground: oklch(0.9452 0.0145 264.498); /* Névoa #E8EDF7 */
+  --card: oklch(0.2525 0.0634 256.899); /* #0C2240 */
+  --card-foreground: oklch(0.9452 0.0145 264.498);
+  --popover: oklch(0.2525 0.0634 256.899);
+  --popover-foreground: oklch(0.9452 0.0145 264.498);
+  /* Same Atlântico button with white text as in light (The Same Button Rule). */
+  --primary: oklch(0.3803 0.1386 258.028);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.3161 0.0848 257.815);
+  --secondary-foreground: oklch(0.9452 0.0145 264.498);
+  --muted: oklch(0.3161 0.0848 257.815); /* #13315C */
+  --muted-foreground: oklch(0.7549 0.029 253.286); /* #A3B1C2 */
+  --accent: oklch(0.3832 0.1256 263.054); /* Marian #1D3E85: selection */
+  --accent-foreground: oklch(0.9452 0.0145 264.498);
+  /* #FF9585 is only for error text, icons and borders; the solid button stays #B42318. */
+  --destructive: oklch(0.7777 0.1306 29.474);
   --destructive-foreground: oklch(0.28 0.048 22.216);
-  --success: oklch(0.627 0.194 150.069);
+  --destructive-solid: oklch(0.5003 0.1821 29.513);
+  --success: oklch(0.7545 0.1479 157.646); /* #4ACB8A */
   --success-foreground: oklch(0.26 0.049 150.069);
-  --warning: oklch(0.828 0.189 84.429);
+  --warning: oklch(0.8109 0.1634 75.647); /* #FDB022 */
   --warning-foreground: oklch(0.28 0.07 84);
   /* Aliases compute where declared, so a .dark on a descendant needs its own copies. */
   --step-active: var(--primary);
   --step-active-foreground: var(--primary-foreground);
   --step-complete: var(--success);
   --step-complete-foreground: var(--success-foreground);
-  --info: oklch(0.666 0.2 264.376);
+  --info: oklch(0.7894 0.0957 236.581); /* #7CC4F0 */
   --info-foreground: oklch(0.24 0.05 264.376);
   --indigo: oklch(0.702 0.183 293.541);
   --indigo-foreground: oklch(0.28 0.046 293.541);
   --highlight: oklch(0.476 0.114 95.62);
   --highlight-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 20%);
-  /* Opaque mid-grey for WCAG 1.4.11: 3.67:1 on --background, 3.24:1 on --card;
-     primitives' bg-input/30 field fill stays subtle (~1.3:1). */
-  --input: oklch(0.52 0.02 257);
-  --ring: oklch(0.551 0.027 264.364);
+  --border: oklch(0.4081 0.0865 257.552); /* #2A4A78 */
+  --input: oklch(0.6372 0.0735 257.361); /* #6F8DB8 */
+  /* Névoa is the one light tone for focus, the active bar, the checked mark and links. */
+  --focus-ring: oklch(0.9452 0.0145 264.498);
+  --ring: var(--focus-ring);
   --ring-invalid: color-mix(in oklch, var(--destructive) 40%, transparent);
-  /* Lightened (hue kept) to hold 3:1 against --background. */
-  --chart-1: oklch(0.53 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --active-bar: oklch(0.9452 0.0145 264.498);
+  --control-checked: oklch(0.9452 0.0145 264.498);
+  --control-checked-border: oklch(0.6189 0.1069 259.944); /* #5F86C6, the checked checkbox's edge */
+  --link: oklch(0.9452 0.0145 264.498); /* always underlined in dark */
+  /* Shadows are invisible on dark surfaces: a 1px ring instead. */
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 8%);
+  --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 12%);
+  --chart-1: oklch(0.6393 0.1703 257.979); /* #438AF1 */
+  --chart-2: oklch(0.601 0.1704 45.009); /* #CF5604 */
+  --chart-3: oklch(0.6692 0.1296 170.202); /* #11AE89 */
+  --chart-4: oklch(0.5593 0.1905 329.975); /* #AE3EA8 */
+  --chart-5: oklch(0.6609 0.1303 92.129); /* #AF8F15 */
   --chart-6: oklch(0.702 0.183 293.541);
   --chart-7: oklch(0.704 0.191 22.216);
   --chart-8: oklch(0.841 0.238 128.85);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar: oklch(0.2184 0.0547 257.072); /* #081A33 */
+  --sidebar-foreground: oklch(0.7549 0.029 253.286);
+  --sidebar-primary: oklch(0.3803 0.1386 258.028);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.3832 0.1256 263.054);
+  --sidebar-accent-foreground: oklch(0.9452 0.0145 264.498);
   /* Dark sidebars need more saturation to read; 18% vs 10% in light. */
   --sidebar-active: color-mix(in oklab, var(--sidebar-primary) 18%, transparent);
   --sidebar-active-foreground: var(--sidebar-accent-foreground);
-  --sidebar-border: oklch(1 0 0 / 20%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
-  --process-completed: oklch(0.85 0.1544 148.24);
+  --sidebar-border: oklch(0.4081 0.0865 257.552);
+  --sidebar-ring: var(--focus-ring);
+  --process-completed: var(--success);
   --process-active: oklch(0.75 0.1256 254.49);
 }
 

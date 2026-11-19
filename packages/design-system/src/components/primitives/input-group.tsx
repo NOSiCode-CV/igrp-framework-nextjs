@@ -24,8 +24,10 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// IGRP: a Select inside an addon sits on the group's dark tint already; its own tint doubled it
+// and dropped the muted text to 3.8:1 (same reason InputGroupInput carries dark:bg-transparent).
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 dark:[&_[data-slot=select-trigger]]:bg-transparent [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {

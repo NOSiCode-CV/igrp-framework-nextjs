@@ -694,6 +694,13 @@
       "cliVersion": "0.2.0-beta.27",
       "manifestHash": "b3225996a28b77bc",
       "payloadHash": "f031f71a29fa0073"
+    },
+    {
+      "id": "99-fonts-atkinson-hyperlegible",
+      "appliedAt": "2026-11-19T00:00:00.000Z",
+      "cliVersion": "0.2.0-beta.27",
+      "manifestHash": "e4ddd6b17dfb1436",
+      "payloadHash": "1458f48dcd021377"
     }
   ]
 }

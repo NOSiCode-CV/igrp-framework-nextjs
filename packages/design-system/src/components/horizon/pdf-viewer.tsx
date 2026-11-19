@@ -291,7 +291,7 @@ function PdfFrameStatus({
 
       {frameStatus === "loading" && (
         <div className={cn("absolute inset-0 flex items-center justify-center bg-background/70")}>
-          <Spinner className="size-12 text-primary" role={undefined} aria-label={undefined} aria-hidden="true" />
+          <Spinner className="size-12 text-link" role={undefined} aria-label={undefined} aria-hidden="true" />
         </div>
       )}
 
@@ -377,16 +377,16 @@ function IGRPPdfViewerInline({
       <div className={cn("flex flex-col")}>
         <div className={cn("flex items-center justify-between")}>
           <div>
-            <HeadingTag className={cn(igrpHeadlineVariants({ variant: "h6" }), "mb-1 text-primary")}>
+            <HeadingTag className={cn(igrpHeadlineVariants({ variant: "h6" }), "mb-1 text-link")}>
               {title}
             </HeadingTag>
             <div className={cn("flex items-center gap-2 text-sm text-muted-foreground")}>
               <div className={cn("flex items-center gap-1 text-xs")}>
-                <IGRPIcon iconName="User" className={cn("text-primary")} />
+                <IGRPIcon iconName="User" className={cn("text-link")} />
                 {author}
               </div>
               <div className={cn("flex items-center gap-1 text-xs")}>
-                <IGRPIcon iconName="Calendar" className={cn("text-primary")} />
+                <IGRPIcon iconName="Calendar" className={cn("text-link")} />
                 {safeFormatDate(date, locale, timeZone)}
               </div>
             </div>
@@ -500,11 +500,11 @@ function IGRPPdfViewerModal({
           <DialogDescription asChild className={cn("mt-1 flex items-center gap-4")}>
             <div>
               <div className={cn("flex items-center gap-1")}>
-                <IGRPIcon iconName="User" className={cn("text-primary")} />
+                <IGRPIcon iconName="User" className={cn("text-link")} />
                 {author}
               </div>
               <div className={cn("flex items-center gap-1")}>
-                <IGRPIcon iconName="Calendar" className={cn("text-primary")} />
+                <IGRPIcon iconName="Calendar" className={cn("text-link")} />
                 {safeFormatDate(date, locale, timeZone)}
               </div>
             </div>

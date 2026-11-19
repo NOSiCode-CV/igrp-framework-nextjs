@@ -63,14 +63,20 @@ function parseBlock(css: string, selector: string): Record<string, Token> {
   const body = css.slice(start, css.indexOf("}", start))
 
   const out: Record<string, Token> = {}
+  const aliases: [string, string][] = []
   for (const [, name, value] of body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) {
-    const m = value === undefined ? null : OKLCH.exec(value)
-    if (!m || name === undefined) continue // color-mix()/var() indirections are not gated here
+    if (name === undefined || value === undefined) continue
+    const alias = /^var\(--([a-z0-9-]+)\)$/.exec(value.trim())?.[1]
+    if (alias) aliases.push([name, alias])
+    const m = OKLCH.exec(value)
+    if (!m) continue // color-mix() indirections are not gated here
     out[name] = {
       rgb: oklchToRgb(Number(m[1]), Number(m[2]), Number(m[3])),
       alpha: m[4] === undefined ? 1 : Number(m[4]) / 100,
     }
   }
+  // A plain alias (`--ring: var(--focus-ring)`) is judged as the token it points at.
+  for (const [name, target] of aliases) if (out[target]) out[name] = out[target]
   return out
 }
 
@@ -79,6 +85,87 @@ const MODES = {
   light: parseBlock(css, ":root {"),
   dark: parseBlock(css, ".dark {"),
 } as const
+
+const WHITE: Rgb = [1, 1, 1]
+
+/** Linear sRGB → 8-bit hex channels, to compare an OKLCH token with the hex DESIGN.md documents. */
+const toHexChannels = (rgb: Rgb) =>
+  rgb.map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)))
+const hexChannels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+/**
+ * DS v4 (Atlântico) values from DESIGN.md, the reference the OKLCH in tokens.css must equal.
+ * Céu (#BCD3F5) is deliberately absent: it is only a chart-ramp step, never an interface token.
+ */
+const DESIGN_HEX = {
+  light: {
+    background: "#F7F9FC",
+    card: "#FFFFFF",
+    popover: "#FFFFFF",
+    foreground: "#0F2236",
+    "card-foreground": "#0F2236",
+    "muted-foreground": "#4B5D72",
+    muted: "#EEF3F8",
+    accent: "#E8EDF7",
+    border: "#DCE4EE",
+    input: "#7E8FA4",
+    primary: "#023E8A",
+    "primary-foreground": "#FFFFFF",
+    destructive: "#B42318",
+    success: "#067647",
+    warning: "#9A4A06",
+    info: "#0063A0",
+    "focus-ring": "#023E8A",
+    "active-bar": "#023E8A",
+    "control-checked": "#023E8A",
+    "control-checked-border": "#023E8A",
+    "destructive-solid": "#B42318",
+    link: "#023E8A",
+    sidebar: "#FFFFFF",
+    "chart-1": "#145EC1",
+    "chart-2": "#DC631E",
+    "chart-3": "#04896A",
+    "chart-4": "#871082",
+    "chart-5": "#A18308",
+  },
+  dark: {
+    background: "#040F20",
+    card: "#0C2240",
+    popover: "#0C2240",
+    foreground: "#E8EDF7",
+    "card-foreground": "#E8EDF7",
+    "muted-foreground": "#A3B1C2",
+    muted: "#13315C",
+    accent: "#1D3E85",
+    border: "#2A4A78",
+    input: "#6F8DB8",
+    primary: "#023E8A",
+    "primary-foreground": "#FFFFFF",
+    destructive: "#FF9585",
+    success: "#4ACB8A",
+    warning: "#FDB022",
+    info: "#7CC4F0",
+    "focus-ring": "#E8EDF7",
+    "active-bar": "#E8EDF7",
+    "control-checked": "#E8EDF7",
+    "control-checked-border": "#5F86C6",
+    "destructive-solid": "#B42318",
+    link: "#E8EDF7",
+    sidebar: "#081A33",
+    "chart-1": "#438AF1",
+    "chart-2": "#CF5604",
+    "chart-3": "#11AE89",
+    "chart-4": "#AE3EA8",
+    "chart-5": "#AF8F15",
+  },
+} as const
+
+/** Raw declaration text of one token in a block, for values that are not colours (shadows). */
+const rawValue = (selector: string, name: string) => {
+  const start = css.indexOf(selector)
+  const body = css.slice(start, css.indexOf("}", start))
+  return new RegExp(`--${name}:\\s*([^;]+);`).exec(body)?.[1]?.trim()
+}
 
 /** Semantic colours that ship an outline / solid / soft trio. */
 const SEMANTIC = ["destructive", "success", "warning", "info", "indigo"] as const
@@ -171,12 +258,65 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       ["ring", "background"],
       ["ring", "card"],
       ["sidebar-ring", "sidebar"],
+      ["focus-ring", "background"],
+      ["focus-ring", "card"],
+      ["active-bar", "accent"],
+      ["control-checked", "card"],
+      ["control-checked-border", "card"],
     ])("--%s against --%s", (token, bg) => {
       const against = surface(bg)
       const resolved = tok(token).alpha === 1 ? tok(token).rgb : flatten(tok(token), against)
       expectRatio(resolved, against, AA_NON_TEXT, `--${token} on --${bg}`)
     })
   })
+
+  describe("DS v4 named tokens", () => {
+    it("--ring and --sidebar-ring are aliases of --focus-ring", () => {
+      const selector = mode === "light" ? ":root {" : ".dark {"
+      expect(rawValue(selector, "ring")).toBe("var(--focus-ring)")
+      expect(rawValue(selector, "sidebar-ring")).toBe("var(--focus-ring)")
+    })
+
+    it.each(["background", "card", "accent"])("--link on --%s (4.5:1)", (bg) => {
+      expectRatio(tok("link").rgb, surface(bg), AA_TEXT, `--link on --${bg}`)
+    })
+
+    it.each(["primary", "destructive-solid"])("white text on --%s (4.5:1)", (bg) => {
+      expectRatio(WHITE, surface(bg), AA_TEXT, `white on --${bg}`)
+    })
+
+    it.each(Object.entries(DESIGN_HEX[mode]))("--%s equals DESIGN.md %s", (name, hex) => {
+      const got = toHexChannels(tok(name).rgb)
+      hexChannels(hex).forEach((want, i) =>
+        expect(Math.abs((got[i] ?? 0) - want), `--${name} channel ${i}`).toBeLessThanOrEqual(1),
+      )
+    })
+
+    it("Céu (#BCD3F5) is not an interface token", () => {
+      const ceu = hexChannels("#BCD3F5")
+      const matches = Object.entries(T).filter(
+        ([name, t]) =>
+          !name.startsWith("seq-") && toHexChannels(t.rgb).every((v, i) => Math.abs(v - (ceu[i] ?? 0)) <= 1),
+      )
+      expect(matches.map(([name]) => name)).toEqual([])
+    })
+
+    it.each(["shadow-raised", "shadow-overlay"])(
+      mode === "light" ? "--%s is a neutral shadow" : "--%s is a 1px ring",
+      (name) => {
+        const value = rawValue(mode === "light" ? ":root {" : ".dark {", name)
+        expect(value).toBeDefined()
+        if (mode === "dark") expect(value).toMatch(/^0 0 0 1px rgb\(255 255 255 \/ \d+%\)$/)
+        else expect(value).toMatch(/^0 0 0 1px rgb\(0 0 0 \//)
+      },
+    )
+  })
+
+  if (mode === "light") {
+    it("--focus-ring against --input (3:1, R02)", () => {
+      expectRatio(tok("focus-ring").rgb, tok("input").rgb, AA_NON_TEXT, "--focus-ring vs --input")
+    })
+  }
 
   // Series are the only cue for which line, bar or slice is which.
   describe("chart series (1.4.11 — 3:1)", () => {

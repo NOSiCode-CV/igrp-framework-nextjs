@@ -1,14 +1,22 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Atkinson_Hyperlegible_Mono,
+  Atkinson_Hyperlegible_Next,
+} from "next/font/google";
 
-const fontSans = Geist({
-  subsets: ["latin"],
+// The design system's four weights (700 only in Display).
+const weight = ["400", "500", "600", "700"];
+
+const fontSans = Atkinson_Hyperlegible_Next({
+  subsets: ["latin", "latin-ext"],
+  weight,
   variable: "--font-sans",
 });
 
 // Not preloaded: only the `font-mono` utilities use it,
 // so a preload would put it on the critical path of every page for nothing.
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
+const fontMono = Atkinson_Hyperlegible_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight,
   variable: "--font-mono",
   preload: false,
 });

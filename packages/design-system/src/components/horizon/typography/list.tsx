@@ -36,7 +36,8 @@ const igrpTextlistItemVariants = cva("flex items-center gap-2 transition-colors 
       false: "",
     },
     completed: {
-      true: "line-through opacity-60",
+      // No reduced opacity on text (R01): the strike-through and the icon carry the state.
+      true: "line-through",
       false: "",
     },
   },

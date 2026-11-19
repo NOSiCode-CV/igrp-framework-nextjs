@@ -21,7 +21,12 @@ Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria 
 - **Ticket fechado:**
   - o ticket é marcado `done` no seu ficheiro, com os critérios assinalados;
   - os comandos de verificação passam (secção «Verificação»);
-  - a revisão foi feita.
+  - a revisão foi feita;
+  - existe o registo da fase em `docs/ds-v4/refactor/` (ver a secção seguinte).
+- **Registo de cada fase:** cada onda sem tickets e cada ticket deixa um ficheiro em `docs/ds-v4/refactor/`:
+  - `onda-N-<slug>.md` para uma onda sem tickets e `NN-<slug>.md` para um ticket, com o mesmo slug do ticket;
+  - diz o que se fez, o que mudou (ficheiros, tokens, API e comportamento), as decisões tomadas fora do ticket, a verificação feita e o que fica para depois;
+  - serve de fonte à nota de migração do ticket 21.
 
 ## Skills por fase de cada ticket
 
@@ -131,7 +136,7 @@ Mensagem para abrir a sessão, trocando o número:
 | Onda | Tickets | Estado |
 |---|---|---|
 | 0 | preparar | feito (2026-11-19: `feature/ds-v4` criada; build, test, lint e typecheck do DS passam) |
-| 1 | 01 | por fazer |
+| 1 | 01 | feito (2026-11-19: branch `feature/ds-v4-01-tokens-atlantico`, por entrar na `feature/ds-v4`) |
 | 2 | 02 a 07 | por fazer |
 | 3 | 08 a 14, 20 | por fazer |
 | 4 | 15 a 19 | por fazer |

@@ -275,7 +275,7 @@ function IGRPDropzoneInternal({
         <UploadCloud
           className={cn(
             "size-10",
-            isDragActive && !isDragReject ? "text-primary" : "text-muted-foreground",
+            isDragActive && !isDragReject ? "text-link" : "text-muted-foreground",
             isDragReject && "text-destructive"
           )}
         />

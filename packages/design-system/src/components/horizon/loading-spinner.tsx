@@ -39,7 +39,7 @@ function IGRPLoadingSpinner({ parentClassName, className, id, label: labelProp }
       aria-live="polite"
     >
       <Spinner
-        className={cn("size-12 text-primary", className)}
+        className={cn("size-12 text-link", className)}
         role={undefined}
         aria-label={undefined}
         aria-hidden="true"

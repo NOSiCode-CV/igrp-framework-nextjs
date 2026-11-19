@@ -114,7 +114,7 @@ const igrpStstaCardIconVariants = cva("flex shrink-0 items-center justify-center
       showBackground: true,
       background: ["rounded", "square"],
       variant: "primary",
-      className: "bg-primary/10 text-primary",
+      className: "bg-primary/10 text-link",
     },
     {
       showBackground: true,
@@ -193,7 +193,7 @@ const igrpStstaCardIconVariants = cva("flex shrink-0 items-center justify-center
       showBackground: false,
       background: "none",
       variant: "primary",
-      className: "text-primary",
+      className: "text-link",
     },
     {
       showBackground: false,

@@ -139,7 +139,7 @@ function CardOption({
             {option.icon && (
               <span
                 aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-has-data-checked/field:bg-primary/10 group-has-data-checked/field:text-primary"
+                className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-has-data-checked/field:bg-primary/10 group-has-data-checked/field:text-link"
               >
                 <IGRPIcon iconName={option.icon} className="size-4" />
               </span>

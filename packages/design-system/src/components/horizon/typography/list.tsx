@@ -32,7 +32,7 @@ const igrpTextlistVariants = cva("", {
 const igrpTextlistItemVariants = cva("flex items-center gap-2 transition-colors duration-200", {
   variants: {
     interactive: {
-      true: "cursor-pointer rounded-md p-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+      true: "cursor-pointer rounded-md p-2 hover:bg-muted focus-visible:focus-ring",
       false: "",
     },
     completed: {

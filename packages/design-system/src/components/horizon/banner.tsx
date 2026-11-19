@@ -85,7 +85,7 @@ function IGRPBanner({
         {learnMoreHref && (
           <a
             href={learnMoreHref}
-            className="ml-2 rounded-sm underline underline-offset-4 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none"
+            className="ml-2 rounded-sm underline underline-offset-4 hover:opacity-80 focus-visible:focus-ring"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -96,7 +96,7 @@ function IGRPBanner({
       <button
         type="button"
         aria-label={i18n.banner.dismiss}
-        className="shrink-0 rounded-sm opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="shrink-0 rounded-sm opacity-70 hover:opacity-100 focus-visible:focus-ring"
         onClick={() => {
           setVisible(false)
           onDismiss?.()

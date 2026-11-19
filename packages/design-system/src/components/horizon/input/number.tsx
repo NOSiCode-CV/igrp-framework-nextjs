@@ -213,7 +213,7 @@ function NumberInputField({
       <div
         className={cn(
           "relative inline-flex h-10 w-full items-center overflow-hidden rounded-md border border-input text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none",
-          isFocused && "border-ring ring-2 ring-ring/50",
+          isFocused && "focus-ring",
           (error || validationError || fieldError) && "border-destructive ring-ring-invalid",
           disabled && "opacity-50"
         )}
@@ -245,7 +245,7 @@ function NumberInputField({
             onBlur?.(e)
           }}
           className={cn(
-            "flex-1 rounded-none border-none bg-background px-3 py-2 text-foreground tabular-nums outline-none focus-visible:ring-0 focus-visible:ring-ring/0 focus-visible:outline-none"
+            "flex-1 rounded-none border-none bg-background px-3 py-2 text-foreground tabular-nums outline-none focus-visible:outline-none"
           )}
           disabled={disabled}
           readOnly={readOnly}

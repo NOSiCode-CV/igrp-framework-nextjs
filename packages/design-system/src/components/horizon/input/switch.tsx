@@ -115,7 +115,7 @@ function IGRPSwitch({
           <Switch
             id={fielName}
             name={fielName}
-            className={cn(className, shownError && "border-destructive focus-visible:ring-destructive/20")}
+            className={cn(className, shownError && "border-destructive")}
             {...checkedProps}
             onCheckedChange={handleCheckedChange}
             aria-invalid={!!shownError}
@@ -170,7 +170,7 @@ function IGRPSwitch({
           required={required}
           className={cn(
             "bg-backsground",
-            (fieldState.error || error) && "border-destructive focus-visible:ring-destructive/20",
+            (fieldState.error || error) && "border-destructive",
             className
           )}
           ref={igrpMergeRefs(field.ref, ref)}

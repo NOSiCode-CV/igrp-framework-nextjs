@@ -197,8 +197,8 @@ function RichTextField({
       <div
         className={cn(
           "rounded-lg border bg-background shadow-xs",
-          "focus-within:ring-[3px] focus-within:ring-ring/50",
-          error && "border-destructive focus-within:ring-destructive/20",
+          "has-[[contenteditable=true]:focus-visible]:focus-ring",
+          error && "border-destructive",
           disabled && "cursor-not-allowed opacity-50",
           editorClassName
         )}

@@ -432,7 +432,7 @@ function IGRPTabs({
           value={item.value}
           forceMount={item.keepMounted ? true : undefined}
           className={cn(
-            "w-full rounded-md border border-transparent p-4 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "w-full rounded-md border border-transparent p-4 focus-visible:focus-ring",
             item.keepMounted && "data-[state=inactive]:hidden",
             contentBorder === true && "border-border",
             tabContentClassName

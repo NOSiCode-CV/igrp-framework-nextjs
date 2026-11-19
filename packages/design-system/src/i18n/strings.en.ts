@@ -104,6 +104,11 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   radioGroup: {
     empty: "No options available.",
   },
+  switch: {
+    saving: "Saving…",
+    saved: "Preference saved.",
+    saveFailed: "Could not save. Please try again.",
+  },
   alertDialog: {
     action: "Continue",
     cancel: "Cancel",

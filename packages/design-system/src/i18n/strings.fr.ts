@@ -104,6 +104,11 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   radioGroup: {
     empty: "Aucune option disponible.",
   },
+  switch: {
+    saving: "Enregistrement…",
+    saved: "Préférence enregistrée.",
+    saveFailed: "Impossible d’enregistrer. Veuillez réessayer.",
+  },
   alertDialog: {
     action: "Continuer",
     cancel: "Annuler",

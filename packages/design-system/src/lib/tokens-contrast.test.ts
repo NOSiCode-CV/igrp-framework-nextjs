@@ -359,6 +359,28 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       expectRatio(tok(`chart-${n}`).rgb, surface("background"), AA_NON_TEXT, `--chart-${n} on --background`)
     })
   })
+
+  // Ticket 04: the active nav item is marked like a selected row, with the selection tint and the 2px --active-bar.
+  describe("active item and selected row (ticket 04)", () => {
+    it("--sidebar-active is the selection tint (--sidebar-accent)", () => {
+      expect(rawValue(mode === "light" ? ":root {" : ".dark {", "sidebar-active")).toBe("var(--sidebar-accent)")
+    })
+
+    it("--active-bar against --sidebar-active (3:1)", () => {
+      expectRatio(tok("active-bar").rgb, surface("sidebar-active"), AA_NON_TEXT, "--active-bar on --sidebar-active")
+    })
+
+    it("--sidebar-active-foreground on --sidebar-active (4.5:1)", () => {
+      expectRatio(tok("sidebar-active-foreground").rgb, surface("sidebar-active"), AA_TEXT, "active nav text")
+    })
+
+    // A batch-action bar sits on --muted and must not read as a selected row (--accent).
+    if (mode === "dark") {
+      it("--muted differs from --accent", () => {
+        expect(toHexChannels(tok("muted").rgb)).not.toEqual(toHexChannels(tok("accent").rgb))
+      })
+    }
+  })
 })
 
 describe("focus ring (R02)", () => {

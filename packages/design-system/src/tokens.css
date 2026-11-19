@@ -174,9 +174,9 @@
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.9452 0.0145 264.498);
   --sidebar-accent-foreground: oklch(0.2469 0.0458 251.254);
-  /* Selected menu item. Defaults to a 10% tint of the brand (--sidebar-primary)
-     so it tracks the active theme; override --sidebar-active for independent control. */
-  --sidebar-active: color-mix(in oklab, var(--sidebar-primary) 10%, transparent);
+  /* Active menu item: the selection tint, like a selected table row (DS v4). Paired
+     with a 2px --active-bar; override --sidebar-active for independent control. */
+  --sidebar-active: var(--sidebar-accent);
   --sidebar-active-foreground: var(--sidebar-accent-foreground);
   --sidebar-border: oklch(0.9157 0.0161 253.907);
   --sidebar-ring: var(--focus-ring);
@@ -247,8 +247,7 @@
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.3832 0.1256 263.054);
   --sidebar-accent-foreground: oklch(0.9452 0.0145 264.498);
-  /* Dark sidebars need more saturation to read; 18% vs 10% in light. */
-  --sidebar-active: color-mix(in oklab, var(--sidebar-primary) 18%, transparent);
+  --sidebar-active: var(--sidebar-accent);
   --sidebar-active-foreground: var(--sidebar-accent-foreground);
   --sidebar-border: oklch(0.4081 0.0865 257.552);
   --sidebar-ring: var(--focus-ring);

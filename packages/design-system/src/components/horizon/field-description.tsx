@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "./cn.js"
 import { FieldDescription, FieldError } from "../primitives/field.js"
 
 /**
@@ -11,21 +12,66 @@ interface IGRPFieldDescriptionProps {
   helperText?: string
   /** Validation error message. */
   error?: string
-  /** Field id: the helper renders as `{id}-helper` and the error as `{id}-error`, for the control's `aria-describedby`. */
+  /** Why the field is disabled. Pass it only while the field is disabled; it replaces the helper text. */
+  disabledReason?: string
+  /** Reserve the line even when it is empty. Pass `false` for a field without a label, which usually sits in a row next to a button. */
+  reserve?: boolean
+  /** Field id: the helper renders as `{id}-helper`, the reason as `{id}-reason` and the error as `{id}-error`, for the control's `aria-describedby`. */
   id?: string
 }
 
-/**
- * Renders helper text or error message for form fields.
- */
-function IGRPFieldDescription({ helperText, error, id }: IGRPFieldDescriptionProps) {
-  return (
-    <>
-      {helperText && !error && <FieldDescription id={id && `${id}-helper`}>{helperText}</FieldDescription>}
+type IGRPFieldMessages = Pick<IGRPFieldDescriptionProps, "helperText" | "error" | "disabledReason">
 
-      {error && <FieldError id={id && `${id}-error`}>{error}</FieldError>}
-    </>
+/** The id of the one message {@link IGRPFieldDescription} shows for `id`, for the control's `aria-describedby`. */
+function igrpFieldDescribedBy(id: string, { error, disabledReason, helperText }: IGRPFieldMessages) {
+  if (error) return `${id}-error`
+  if (disabledReason) return `${id}-reason`
+  return helperText ? `${id}-helper` : undefined
+}
+
+/**
+ * A disabled field that says why stays focusable: it is `aria-disabled` and read-only instead of `disabled`.
+ * Spread it after the caller's props, with `disabled` destructured out of them.
+ */
+function igrpDisabledProps(disabled: boolean | undefined, disabledReason: string | undefined) {
+  return disabled && disabledReason ? { readOnly: true, "aria-disabled": true as const } : { disabled }
+}
+
+/**
+ * Reserves one line under a field, so the content below does not move when an error appears.
+ * With `reserve={false}` it renders only its children: an empty wrapper would still add the field's gap.
+ */
+function IGRPFieldMessageSlot({
+  className,
+  reserve = true,
+  ...props
+}: React.ComponentProps<"div"> & { reserve?: boolean }) {
+  if (!reserve) return <>{props.children}</>
+  return <div data-slot="field-message" className={cn("min-h-5", className)} {...props} />
+}
+
+/**
+ * The line under a field: the error, else the reason a disabled field gives, else the helper text.
+ * The line is reserved even when empty, unless `reserve` is false.
+ */
+function IGRPFieldDescription({ helperText, error, disabledReason, id, reserve = true }: IGRPFieldDescriptionProps) {
+  const hint = disabledReason || helperText
+
+  return (
+    <IGRPFieldMessageSlot reserve={reserve}>
+      {error ? (
+        <FieldError id={id && `${id}-error`}>{error}</FieldError>
+      ) : (
+        hint && <FieldDescription id={id && `${id}-${disabledReason ? "reason" : "helper"}`}>{hint}</FieldDescription>
+      )}
+    </IGRPFieldMessageSlot>
   )
 }
 
-export { IGRPFieldDescription, type IGRPFieldDescriptionProps }
+export {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+  type IGRPFieldDescriptionProps,
+}

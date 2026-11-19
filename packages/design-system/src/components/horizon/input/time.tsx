@@ -9,7 +9,8 @@ import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import type { IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPInputTime component.
@@ -40,8 +41,11 @@ function IGRPInputTime({
   value,
   defaultValue,
   onChange,
+  disabled,
+  disabledReason,
   ...props
 }: IGRPInputTimeProps) {
+  const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
@@ -68,7 +72,7 @@ function IGRPInputTime({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
             className={cn(
               "peer bg-background py-3 text-sm outline-hidden",
               error && "border-destructive",
@@ -79,12 +83,17 @@ function IGRPInputTime({
             defaultValue={defaultValue}
             onChange={handleChange}
             {...domProps}
+            {...igrpDisabledProps(disabled, reason)}
           />
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={error}
+          disabledReason={reason}
+          helperText={helperText}
+        />
       </Field>
     )
   }
@@ -110,9 +119,11 @@ function IGRPInputTime({
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-              aria-describedby={
-                error || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
-              }
+              aria-describedby={igrpFieldDescribedBy(fieldName, {
+                error: error || fieldState.error?.message,
+                disabledReason: reason,
+                helperText,
+              })}
               className={cn(
                 "peer bg-background py-3 text-sm outline-hidden",
                 (fieldState.error || error) && "border-destructive",
@@ -127,16 +138,17 @@ function IGRPInputTime({
               }}
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
+              {...igrpDisabledProps(disabled, reason)}
             />
           </div>
 
-          {helperText && !error && !fieldState.error && (
-            <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>
-          )}
-
-          {(error || fieldState.error) && (
-            <FieldError id={`${fieldName}-error`}>{error || fieldState.error?.message}</FieldError>
-          )}
+          <IGRPFieldDescription
+            reserve={!!label}
+            id={fieldName}
+            error={error || fieldState.error?.message}
+            disabledReason={reason}
+            helperText={helperText}
+          />
         </Field>
       )}
     />

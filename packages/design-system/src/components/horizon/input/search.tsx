@@ -11,7 +11,12 @@ import { type IGRPInputProps } from "../../../types.js"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/input-group.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
 import { IGRPButton } from "../button.js"
-import { IGRPFieldDescription } from "../field-description.js"
+import {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+} from "../field-description.js"
 import { IGRPIcon, type IGRPIconName } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
 import { Field } from "../../primitives/field.js"
@@ -243,8 +248,11 @@ function IGRPInputSearch({
   iconPlacement,
   submitVariant = "ghost",
   loading,
+  disabled,
+  disabledReason,
   ...props
 }: IGRPInputSearchProps) {
+  const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
 
@@ -281,7 +289,7 @@ function IGRPInputSearch({
     onSearch,
     iconPlacement,
     showIcon,
-    disabled: props.disabled,
+    disabled,
   }
 
   if (formContext) {
@@ -326,21 +334,25 @@ function IGRPInputSearch({
                       callerOnChange?.(e)
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") {
+                      if (e.key === "Enter" && !disabled) {
                         e.preventDefault()
                         onSearch?.(field.value ?? "")
                       }
                       callerOnKeyDown?.(e)
                     }}
                     onBlur={igrpChainHandlers(field.onBlur, callerOnBlur)}
-                    disabled={props.disabled}
                     {...callerProps}
+                    {...igrpDisabledProps(disabled, reason)}
                   />
                 </FormControl>
               }
             />
-            {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-            <FormMessage className={cn("text-xs")} message={error} />
+            <IGRPFieldMessageSlot reserve={!!label}>
+              {(reason || helperText) && !fieldState.error && !error && (
+                <FormDescription>{reason || helperText}</FormDescription>
+              )}
+              <FormMessage className={cn("text-xs")} message={error} />
+            </IGRPFieldMessageSlot>
           </FormItem>
         )}
       />
@@ -362,23 +374,29 @@ function IGRPInputSearch({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
             className={inputClassName}
             value={displayValue}
             onChange={(e) => handleInputChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !disabled) {
                 e.preventDefault()
                 onSearch?.(displayValue)
               }
             }}
-            disabled={props.disabled}
             {...igrpOmitNonDomProps(props)}
+            {...igrpDisabledProps(disabled, reason)}
           />
         }
       />
 
-      <IGRPFieldDescription id={fieldName} error={error} helperText={helperText} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldName}
+        error={error}
+        disabledReason={reason}
+        helperText={helperText}
+      />
     </Field>
   )
 }

@@ -39,6 +39,11 @@ export type IGRPInputProps = {
   inputClassName?: string
   /** Validation error message. */
   error?: string
+  /**
+   * Why the field is disabled. Used only with `disabled`: the field then stays focusable
+   * (`aria-disabled`, read-only) and shows the reason under it, linked by `aria-describedby`.
+   */
+  disabledReason?: string
 } & Omit<React.ComponentProps<"input">, "type"> &
   IGRPBaseAttributes
 

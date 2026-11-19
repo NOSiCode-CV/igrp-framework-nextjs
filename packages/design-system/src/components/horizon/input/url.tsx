@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
 
 /**
@@ -67,8 +68,11 @@ function IGRPInputUrl({
   onChange,
   protocols = DEFAULT_PROTOCOLS,
   defaultProtocol = "https://",
+  disabled,
+  disabledReason,
   ...props
 }: IGRPInputUrlProps) {
+  const reason = disabled ? disabledReason : undefined
   const i18n = useIGRPi18n()
   const _id = useId()
   const fieldName = name ?? id ?? _id
@@ -132,7 +136,7 @@ function IGRPInputUrl({
 
         <InputGroup>
           <InputGroupAddon align="inline-start" className={cn("p-0")}>
-            <Select value={displayProtocol} onValueChange={handleStandaloneProtocolChange} disabled={props.disabled}>
+            <Select value={displayProtocol} onValueChange={handleStandaloneProtocolChange} disabled={disabled}>
               <SelectTrigger
                 aria-label={i18n.inputUrl.protocolLabel}
                 className={cn("h-auto min-w-[100px] border-0 bg-transparent shadow-none focus-visible:ring-0")}
@@ -162,14 +166,19 @@ function IGRPInputUrl({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
             {...domProps}
+            {...igrpDisabledProps(disabled, reason)}
           />
         </InputGroup>
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldName}
+          error={error}
+          disabledReason={reason}
+          helperText={helperText}
+        />
       </Field>
     )
   }
@@ -211,7 +220,7 @@ function IGRPInputUrl({
                 <Select
                   value={String(fieldProtocol)}
                   onValueChange={handleProtocolChange}
-                  disabled={props.disabled}
+                  disabled={disabled}
                   onOpenChange={() => field.onBlur()}
                 >
                   <SelectTrigger
@@ -245,20 +254,23 @@ function IGRPInputUrl({
                 required={required}
                 aria-required={required}
                 aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-                aria-describedby={
-                  error || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
-                }
+                aria-describedby={igrpFieldDescribedBy(fieldName, {
+                  error: error || fieldState.error?.message,
+                  disabledReason: reason,
+                  helperText,
+                })}
                 {...callerProps}
+                {...igrpDisabledProps(disabled, reason)}
               />
             </InputGroup>
 
-            {helperText && !error && !fieldState.error && (
-              <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>
-            )}
-
-            {(error || fieldState.error) && (
-              <FieldError id={`${fieldName}-error`}>{error || fieldState.error?.message}</FieldError>
-            )}
+            <IGRPFieldDescription
+              reserve={!!label}
+              id={fieldName}
+              error={error || fieldState.error?.message}
+              disabledReason={reason}
+              helperText={helperText}
+            />
           </Field>
         )
       }}

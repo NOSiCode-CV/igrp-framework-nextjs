@@ -14,6 +14,11 @@ Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria 
   - uma branch de integração, `feature/ds-v4`, criada a partir do `development` na onda 0;
   - cada ticket numa branch `feature/ds-v4-NN-<slug>` (o slug é o do nome do ficheiro do ticket), criada a partir da `feature/ds-v4` atualizada;
   - o ticket entra na `feature/ds-v4` por merge request. A `feature/ds-v4` só entra no `development` no fim, na onda 5.
+- **Integração dos tickets de uma onda:** os tickets de uma onda não dependem uns dos outros, mas partilham ficheiros. Os mais comuns são o `tokens.css`, o `tokens-contrast.test.ts`, os primitivos e o `COMPONENTS.md`. Na onda 2, o 03 deu conflito com o 02 (linha `destructive` do `button.tsx` e do `badge.tsx`) e com o 04 (o mesmo ponto do teste de contraste). Para os conflitos serem pequenos e aparecerem uma só vez:
+  - integra-se um ticket de cada vez: antes do merge, rebase sobre a `feature/ds-v4` atual e de novo os testes;
+  - entra primeiro o ticket que toca em mais ficheiros partilhados (na onda 2, o 02, que muda o foco de todos os primitivos);
+  - no teste de contraste, cada ticket põe os seus casos num `describe` próprio no fim do ficheiro, e não no meio dos blocos que já existem;
+  - antes de lançar as sessões de uma onda, o coordenador lista os ficheiros partilhados de cada ticket, para prever os conflitos e a ordem de integração.
 - **Versões:** um changeset `patch` por ticket, nunca `major` nem `minor`. Não se publica no registo durante o plano.
 - **Commits:** sem trailers `Co-Authored-By`. Commit e push só quando a pessoa pedir.
 - **Textos de interface:** todos através das traduções do framework. O `lint:i18n:framework` tem de passar.
@@ -137,7 +142,7 @@ Mensagem para abrir a sessão, trocando o número:
 |---|---|---|
 | 0 | preparar | feito (2026-11-19: `feature/ds-v4` criada; build, test, lint e typecheck do DS passam) |
 | 1 | 01 | feito (2026-11-19: `feature/ds-v4-01-tokens-atlantico` integrada na `feature/ds-v4` por merge local, `de8ab3a2`) |
-| 2 | 02 a 07 | por fazer |
+| 2 | 02 a 07 | em curso (2026-11-19: 03 integrado na `feature/ds-v4` por merge local, `6be16d29`) |
 | 3 | 08 a 14, 20 | por fazer |
 | 4 | 15 a 19 | por fazer |
 | 5 | 21, revisão, MR final | por fazer |

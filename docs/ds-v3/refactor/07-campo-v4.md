@@ -1,6 +1,6 @@
 # 07: Campo v4
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-07-campo-v4` · **Ticket:** [07-campo-v4.md](../tickets/07-campo-v4.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`51d3cbed`), depois de rebase sobre o 02, o 04, o 05 e o 06
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v3-07-campo-v4` · **Ticket:** [07-campo-v4.md](../tickets/07-campo-v4.md) · **Estado:** integrado na `feature/ds-v3` por merge local (`51d3cbed`), depois de rebase sobre o 02, o 04, o 05 e o 06
 
 ## O que se fez
 

@@ -1,6 +1,6 @@
 # Ticket 05: checkbox com estado parcial
 
-**Branch:** `feature/ds-v4-05-checkbox-parcial`, a partir da `feature/ds-v4` (`874042d3`).
+**Branch:** `feature/ds-v3-05-checkbox-parcial`, a partir da `feature/ds-v3` (`874042d3`).
 
 ## O que se fez
 
@@ -75,7 +75,7 @@ Apaga-se no fim, como o `.storybook-axe`. Para não colidir com as outras sessõ
 
 ## Integração
 
-Rebase sobre a `feature/ds-v4` depois dos tickets 02, 03, 04 e 06. Houve um conflito, previsto, com o 02, na linha de classes do `primitives/checkbox.tsx`: o 02 trocou o foco pelo utilitário `focus-ring` e tirou as classes `group-has-focus-visible/field-label:*`. Ficou a linha do 02, com as quatro mudanças deste ticket por cima: `rounded-checkbox`, a borda `control-checked-border` (no marcado e no marcado inválido) e as classes `data-[state=indeterminate]`.
+Rebase sobre a `feature/ds-v3` depois dos tickets 02, 03, 04 e 06. Houve um conflito, previsto, com o 02, na linha de classes do `primitives/checkbox.tsx`: o 02 trocou o foco pelo utilitário `focus-ring` e tirou as classes `group-has-focus-visible/field-label:*`. Ficou a linha do 02, com as quatro mudanças deste ticket por cima: `rounded-checkbox`, a borda `control-checked-border` (no marcado e no marcado inválido) e as classes `data-[state=indeterminate]`.
 
 Depois do rebase:
 

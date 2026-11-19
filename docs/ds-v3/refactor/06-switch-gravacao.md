@@ -1,6 +1,6 @@
 # 06: Switch que grava ao mudar
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-06-switch-gravacao` · **Ticket:** [06-switch-gravacao.md](../tickets/06-switch-gravacao.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`b9b927ff`)
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v3-06-switch-gravacao` · **Ticket:** [06-switch-gravacao.md](../tickets/06-switch-gravacao.md) · **Estado:** integrado na `feature/ds-v3` por merge local (`b9b927ff`)
 
 ## O que se fez
 

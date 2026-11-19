@@ -1,6 +1,6 @@
 # Ticket 03: botão destrutivo sólido
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-03-destrutivo-solido`, a partir da `feature/ds-v4` (`874042d3`) · **Ticket:** [03-destrutivo-solido.md](../tickets/03-destrutivo-solido.md)
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v3-03-destrutivo-solido`, a partir da `feature/ds-v3` (`874042d3`) · **Ticket:** [03-destrutivo-solido.md](../tickets/03-destrutivo-solido.md)
 
 ## O que se fez
 
@@ -54,7 +54,7 @@ Nenhuma prop nova nem retirada.
 | `pnpm lint:i18n:framework` | sem textos escritos no código |
 | `… build` e `build-storybook` | passam |
 
-**O timeout:** o caso «emits the production JSX runtime even with NODE_ENV unset», do `src/build-pipeline.test.ts`, passou dos 5 s por omissão. Com outras cinco sessões a correr na mesma máquina, nem o worker do Vitest arrancava. Corrido isolado com `--testTimeout 60000`, os 6 casos do ficheiro passam em 37 s. O caso compila o `button.tsx` com Babel, e a única mudança neste ficheiro é a string da variante. Não comparei com a `feature/ds-v4` nesta máquina.
+**O timeout:** o caso «emits the production JSX runtime even with NODE_ENV unset», do `src/build-pipeline.test.ts`, passou dos 5 s por omissão. Com outras cinco sessões a correr na mesma máquina, nem o worker do Vitest arrancava. Corrido isolado com `--testTimeout 60000`, os 6 casos do ficheiro passam em 37 s. O caso compila o `button.tsx` com Babel, e a única mudança neste ficheiro é a string da variante. Não comparei com a `feature/ds-v3` nesta máquina.
 
 **Axe do Storybook:** 513 stories (as 512 de antes e a nova `DestructiveStates`), servidas a partir do Storybook construído e corridas com a configuração temporária do handoff.
 

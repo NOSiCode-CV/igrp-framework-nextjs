@@ -4,7 +4,7 @@
 
 The DS v4 spec draws a bar of batch actions over a table with selected rows, on `--muted` in dark so it stays distinct from the selected rows (`--accent`). `IGRPDataTable` has no such bar: an app that wants one builds it itself.
 
-- Left out of ticket 04 by decision (see `docs/ds-v4/refactor/04-item-ativo-linha-selecionada.md`).
+- Left out of ticket 04 by decision (see `docs/ds-v3/refactor/04-item-ativo-linha-selecionada.md`).
 - What already holds: in dark, `--muted` (#13315C) differs from `--accent` (#1D3E85), and `src/lib/tokens-contrast.test.ts` fails if they become equal.
 - When it is built: the bar uses `bg-muted`, announces the selected count in a live region and takes its strings from `src/i18n/strings.ts`.
 

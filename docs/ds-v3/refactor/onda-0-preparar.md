@@ -1,10 +1,10 @@
 # Onda 0: preparar
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4` · **Commit:** `2d0e20bf`
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v3` · **Commit:** `2d0e20bf`
 
 ## O que se fez
 
-- Criei a branch de integração `feature/ds-v4` a partir do `development` (`dca6c690`) e enviei-a para o `origin`.
+- Criei a branch de integração `feature/ds-v3` a partir do `development` (`dca6c690`) e enviei-a para o `origin`.
 - Corri `pnpm install:deps` e `pnpm build:framework` uma vez, para confirmar que o ponto de partida passa.
 - Marquei a onda 0 como feita na tabela de estado do plano.
 

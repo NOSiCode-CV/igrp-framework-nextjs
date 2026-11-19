@@ -1,6 +1,6 @@
 # 02: Foco único
 
-**Data:** 19/11/2026 · **Branch:** `feature/ds-v4-02-foco-unico` · **Ticket:** [02-foco-unico.md](../tickets/02-foco-unico.md) · **Estado:** integrado na `feature/ds-v4` por merge local (`d137fd66`), depois de rebase sobre o 03 e o 06
+**Data:** 19/11/2026 · **Branch:** `feature/ds-v3-02-foco-unico` · **Ticket:** [02-foco-unico.md](../tickets/02-foco-unico.md) · **Estado:** integrado na `feature/ds-v3` por merge local (`d137fd66`), depois de rebase sobre o 03 e o 06
 
 ## O que se fez
 

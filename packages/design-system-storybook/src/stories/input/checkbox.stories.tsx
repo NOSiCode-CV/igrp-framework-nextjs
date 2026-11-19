@@ -5,7 +5,9 @@ import {
   IGRPCheckbox,
   type IGRPCheckboxProps,
   Button,
+  igrpCheckboxParentState,
 } from '@igrp/igrp-framework-react-design-system';
+import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -135,6 +137,80 @@ export const WithError: StoryObj<IGRPCheckboxProps> = {
     name: 'errorCheckbox',
     label: 'Opção com erro',
     error: 'Este campo é obrigatório',
+  },
+};
+
+export const Partial: StoryObj<IGRPCheckboxProps> = {
+  render: Template,
+  args: {
+    name: 'partialOption',
+    label: 'Alguns perfis selecionados',
+    checked: 'indeterminate',
+  },
+};
+
+export const PartialDisabled: StoryObj<IGRPCheckboxProps> = {
+  render: Template,
+  args: {
+    name: 'partialDisabled',
+    label: 'Alguns perfis selecionados',
+    checked: 'indeterminate',
+    disabled: true,
+  },
+};
+
+const PROFILES = ['Gestor de processos', 'Auditor', 'Leitor'];
+
+// Pai de grupo: parcial → todos marcados → todos desmarcados.
+export const GroupParent: StoryObj = {
+  render: () => {
+    const [checked, setChecked] = useState([true, false, false]);
+    return (
+      <div className='container my-10 mx-auto p-4 border rounded-lg shadow-sm'>
+        <fieldset className='space-y-3'>
+          <legend className='sr-only'>Perfis</legend>
+          <IGRPCheckbox
+            name='allProfiles'
+            label='Todos os perfis'
+            checked={igrpCheckboxParentState(checked)}
+            onCheckedChange={(value) => setChecked(checked.map(() => value === true))}
+          />
+          <div className='space-y-3 ps-6'>
+            {PROFILES.map((profile, i) => (
+              <IGRPCheckbox
+                key={profile}
+                name={`profile-${i}`}
+                label={profile}
+                checked={checked[i]}
+                onCheckedChange={(value) =>
+                  setChecked(checked.map((c, j) => (j === i ? value === true : c)))
+                }
+              />
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    );
+  },
+};
+
+// Num formulário, o valor 'indeterminate' mantém-se até a pessoa clicar.
+export const PartialInForm: StoryObj<IGRPCheckboxProps> = {
+  render: (args) => {
+    const form = useForm({ defaultValues: { [args.name as string]: 'indeterminate' } });
+    return (
+      <div className='container my-10 mx-auto p-4 border rounded-lg shadow-sm max-w-md'>
+        <FormProvider {...form}>
+          <form className='space-y-4'>
+            <IGRPCheckbox {...args} />
+          </form>
+        </FormProvider>
+      </div>
+    );
+  },
+  args: {
+    name: 'partialInForm',
+    label: 'Todos os perfis',
   },
 };
 

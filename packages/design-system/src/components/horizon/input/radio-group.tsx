@@ -214,7 +214,7 @@ function RadioGroupOptions({
         variant === "card"
           ? cn(
               orientation !== "vertical" && "sm:grid-cols-2 lg:grid-cols-3",
-              "aria-invalid:*:data-[slot=field-label]:border-destructive/50"
+              "aria-invalid:*:data-[slot=field-label]:border-destructive"
             )
           : cn("flex flex-row", orientation === "vertical" && "flex-col")
       )}

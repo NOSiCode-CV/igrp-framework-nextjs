@@ -7,7 +7,7 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../cn.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
-import { type IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/input-group.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
 import { IGRPButton } from "../button.js"
@@ -25,10 +25,10 @@ import { Field } from "../../primitives/field.js"
  * Props for the IGRPInputSearch component.
  * @see IGRPInputSearch
  */
-interface IGRPInputSearchProps extends Omit<
-  IGRPInputProps,
-  "value" | "defaultValue" | "iconName" | "showIcon" | "iconPlacement"
-> {
+interface IGRPInputSearchProps
+  extends
+    Omit<IGRPInputProps, "value" | "defaultValue" | "iconName" | "showIcon" | "iconPlacement">,
+    IGRPDisabledReasonProps {
   /** Controlled search value. */
   value?: string
   /** Default search value. */

@@ -2,7 +2,7 @@
 "@igrp/igrp-framework-react-design-system": patch
 ---
 
-Um só anel de foco em todos os componentes (DS v4, ticket 02).
+Um só anel de foco em todos os componentes (DS v3, ticket 02).
 
 - O `tokens.css` traz o utilitário `focus-ring`: contorno de 2 px em `--focus-ring` com 2 px de folga. Usa-se com uma variante, por exemplo `focus-visible:focus-ring`.
 - Os primitivos e os componentes `IGRP*` deixam o halo do shadcn (`ring-3` com `--ring` a 50 %) e a borda colorida ao focar. Passam todos a este anel.

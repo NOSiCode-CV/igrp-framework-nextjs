@@ -30,7 +30,7 @@ function IGRPTemplateLoading({ text, appCode, className }: IGRPTemplateLoadingPr
           <LoaderCircleIcon
             size={16}
             strokeWidth={1}
-            className={cn('size-16 animate-spin mx-auto mb-4 text-primary')}
+            className={cn('size-16 animate-spin mx-auto mb-4 text-link')}
             aria-hidden="true"
           />
           <p className={cn('text-lg font-medium text-foreground')}>{text ?? chrome.loading.text}</p>

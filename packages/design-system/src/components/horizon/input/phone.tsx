@@ -6,7 +6,7 @@ import * as RPNInput from "react-phone-number-input"
 
 import { cn } from "../cn.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { IGRPIcon } from "../icon/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
@@ -19,7 +19,7 @@ import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from ".
  * Props for the IGRPInputPhone component.
  * @see IGRPInputPhone
  */
-interface IGRPInputPhoneProps extends Omit<IGRPInputProps, "onChange" | "ref"> {
+interface IGRPInputPhoneProps extends Omit<IGRPInputProps, "onChange" | "ref">, IGRPDisabledReasonProps {
   /** Description text. */
   description?: string
   /** Helper text below the input. */
@@ -83,7 +83,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
   return (
     <div
       className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive/60 has-aria-invalid:ring-ring-invalid"
+        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
       )}
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">

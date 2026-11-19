@@ -27,7 +27,25 @@ describe("focus indicator", () => {
 
   it("no source draws a focus ring of its own instead of focus-ring", () => {
     // A ring width or outline width under a focus state; `ring-0` / `outline-none` (turning one off) is fine.
-    const ownRing = /(focus(-visible|-within)?(\/[\w-]+)?|:focus-visible\]|focused=true\]\/day|active=true\]):(ring|outline)-(?!0(?![\w-])|none|hidden)(\d|\[)/
+    const ownRing =
+      /(focus(-visible|-within)?(\/[\w-]+)?|:focus-visible\]|focused=true\]\/day|active=true\]):(ring|outline)-(?!0(?![\w-])|none|hidden)(\d|\[)/
     expect(offenders(ownRing)).toEqual([])
+  })
+})
+
+describe("invalid border", () => {
+  // R03: a translucent --destructive edge falls under 3:1 on the dark card (/50 is about 2.8:1).
+  const src = join(import.meta.dirname, "..")
+  const sources = (readdirSync(src, { recursive: true }) as string[])
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|__tests__/.test(f))
+    .map((f) => [f, readFileSync(join(src, f), "utf8")] as const)
+
+  it("inspects the component sources", () => {
+    expect(sources.length).toBeGreaterThan(100)
+  })
+
+  it("is solid --destructive, never a translucent one", () => {
+    const translucent = /invalid[\w\-[\]=*:]*:border-destructive\//
+    expect(sources.filter(([, code]) => translucent.test(code)).map(([f]) => f)).toEqual([])
   })
 })

@@ -5,7 +5,7 @@ import { useFormContext } from "react-hook-form"
 
 import { cn } from "../cn.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
 import { Field } from "../../primitives/field.js"
@@ -23,7 +23,7 @@ import { IGRPLabel, IGRPRequiredMark } from "../label.js"
  * Extends IGRPInputProps with text input specifics.
  * @see IGRPInputText
  */
-interface IGRPInputTextProps extends IGRPInputProps {
+interface IGRPInputTextProps extends IGRPInputProps, IGRPDisabledReasonProps {
   /**
    * Input type. Use IGRPInputPassword, IGRPInputNumber or IGRPInputUrl for a toggle, stepper or protocol picker.
    * For identifiers and codes (NIF, postal codes) keep `"text"` and pass `inputMode="numeric"`, never `"number"`:

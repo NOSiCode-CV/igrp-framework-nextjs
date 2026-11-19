@@ -911,6 +911,7 @@ export type {
   IGRPPlacementProps,
   IGRPBaseAttributes,
   IGRPInputProps,
+  IGRPDisabledReasonProps,
   IGRPOptionsProps,
   IGRPCalendarProps,
   IGRPCalendarTimeProps,

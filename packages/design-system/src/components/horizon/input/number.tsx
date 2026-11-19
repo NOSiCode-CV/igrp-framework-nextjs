@@ -7,7 +7,7 @@ import { cn } from "../cn.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpMergeRefs } from "../../../lib/form-binding.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
-import type { IGRPInputProps } from "../../../types.js"
+import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { IGRPLabel } from "../label.js"
 import { Button } from "../../primitives/button.js"
@@ -19,7 +19,7 @@ import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description
  * Props for the IGRPInputNumber component.
  * @see IGRPInputNumber
  */
-interface IGRPInputNumberProps extends Omit<IGRPInputProps, "onChange"> {
+interface IGRPInputNumberProps extends Omit<IGRPInputProps, "onChange">, IGRPDisabledReasonProps {
   /** Field label. */
   label?: string
   /** Helper text below the input. */
@@ -221,7 +221,8 @@ function NumberInputField({
       >
         <Input
           id={fieldName}
-          name={fieldName}
+          // With a reason the field is read-only, not disabled: keep it out of the form data like a disabled one.
+          name={inputProps["aria-disabled"] ? undefined : fieldName}
           type="text"
           ref={igrpMergeRefs(fieldRef, ref)}
           value={displayValue}
@@ -233,6 +234,8 @@ function NumberInputField({
             } else if (e.key === "ArrowDown") {
               e.preventDefault()
               onDecrement(value, onValueChange)
+            } else if (e.key === "Enter" && inputProps["aria-disabled"]) {
+              e.preventDefault() // a read-only input still submits on Enter; a disabled one cannot
             }
             onKeyDown?.(e)
           }}

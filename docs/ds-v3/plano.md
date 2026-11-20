@@ -143,7 +143,7 @@ Mensagem para abrir a sessão, trocando o número:
 | 0 | preparar | feito (2026-11-19: `refactor/ds-v3` criada; build, test, lint e typecheck do DS passam) |
 | 1 | 01 | feito (2026-11-19: `refactor/ds-v3-01-tokens-atlantico` integrada na `refactor/ds-v3` por merge local, `de8ab3a2`) |
 | 2 | 02 a 07 | feito (2026-11-19: 03 integrado na `refactor/ds-v3` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`; 04 integrado por merge local, `8e7fc149`; 05 integrado por merge local, `19cb80be`; 07 integrado por merge local, `51d3cbed`) |
-| 3 | 08 a 14, 20 | por fazer |
+| 3 | 08 a 14, 20 | feito (2026-11-19: os oito tickets numa só sessão, na árvore de trabalho da `refactor/ds-v3`, sem commit; verificação em [onda-3-verificacao.md](refactor/onda-3-verificacao.md)) |
 | 4 | 15 a 19 | por fazer |
 | 5 | 21, revisão, MR final | por fazer |
 

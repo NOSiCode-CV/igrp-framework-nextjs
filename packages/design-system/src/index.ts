@@ -724,6 +724,7 @@ export { IGRPDatePickerRange, type IGRPDatePickerRangeProps } from "./components
 export { IGRPDatePicker, type IGRPDatePickerProps } from "./components/horizon/input/date-picker/date-picker.js"
 
 export { IGRPDatePickerSingle, type IGRPDatePickerSingleProps } from "./components/horizon/input/date-picker/single.js"
+export { IGRPDateField, type IGRPDateFieldProps } from "./components/horizon/input/date-field.js"
 
 export { IGRPDateTimeInput, type IGRPDateTimeInputProps } from "./components/horizon/input/date-time.js"
 export { IGRPInputFile, type IGRPInputFileProps } from "./components/horizon/input/file.js"

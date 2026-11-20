@@ -4,15 +4,15 @@
 
 **Blocked by:** 07 (Campo v3)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Escrita à mão com as barras a entrarem sozinhas; o calendário abre pelo botão «Escolher data, {data atual}»
-- [ ] Semana a começar à segunda; teclado do calendário como na prancheta
-- [ ] «Novembro tem 30 dias.» e mensagens de intervalo com o limite
-- [ ] Guardada em ISO 8601
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Escrita à mão com as barras a entrarem sozinhas; o calendário abre pelo botão «Escolher data, {data atual}»
+- [x] Semana a começar à segunda; teclado do calendário como na prancheta
+- [x] «Novembro tem 30 dias.» e mensagens de intervalo com o limite
+- [x] Guardada em ISO 8601
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

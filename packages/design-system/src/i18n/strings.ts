@@ -368,6 +368,12 @@ export interface IGRPI18nStrings {
     /** Error when the date is after the last allowed one. `{date}` is that date (dd/mm/aaaa). */
     max: string
   }
+  phoneField: {
+    /** Error when a Cabo Verde number does not have its 7 digits. */
+    invalidCv: string
+    /** Error when a phone number is not valid for its country. */
+    invalid: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -759,6 +765,10 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     daysInMonth: "{month} tem {days} dias.",
     min: "Indique uma data a partir de {date}.",
     max: "Indique uma data até {date}.",
+  },
+  phoneField: {
+    invalidCv: "Indique os 7 algarismos do número.",
+    invalid: "Indique um número de telefone válido para o país escolhido.",
   },
   formList: {
     addItem: "Adicionar",

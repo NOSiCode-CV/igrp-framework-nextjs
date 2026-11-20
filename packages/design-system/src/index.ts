@@ -734,6 +734,7 @@ export { IGRPInputNumber, type IGRPInputNumberProps } from "./components/horizon
 export { IGRPCurrencyField, type IGRPCurrencyFieldProps } from "./components/horizon/input/currency.js"
 export { IGRPInputPassword, type IGRPInputPasswordProps } from "./components/horizon/input/password.js"
 export { IGRPInputPhone, type IGRPInputPhoneProps } from "./components/horizon/input/phone.js"
+export { IGRPPhoneField, type IGRPPhoneFieldProps } from "./components/horizon/input/phone-field.js"
 export { IGRPInputSearch, type IGRPInputSearchProps } from "./components/horizon/input/search.js"
 export { IGRPSelect, type IGRPSelectProps } from "./components/horizon/input/select.js"
 export { IGRPSwitch, type IGRPSwitchProps } from "./components/horizon/input/switch.js"

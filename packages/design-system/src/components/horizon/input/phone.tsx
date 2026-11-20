@@ -42,6 +42,24 @@ interface IGRPInputPhoneProps extends Omit<IGRPInputProps, "onChange" | "ref">, 
 
 const noopSubscribe = () => () => {}
 
+/**
+ * Pasting a number with its calling code ("+351 912 345 678", "00351…") takes the whole number, so the code moves
+ * to the selector. Typed in a national field, the "+" would otherwise be dropped and the code read as digits.
+ */
+function pasteInto(change: (value: string | undefined) => void) {
+  return (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = event.clipboardData.getData("text").trim().replace(/^00/, "+")
+    if (!text.startsWith("+")) return
+    const parsed = RPNInput.parsePhoneNumber(text)
+    if (!parsed) return
+    event.preventDefault()
+    change(parsed.number)
+  }
+}
+
+/** Cabo Verde first (+238), then every country by name. */
+const COUNTRY_ORDER: RPNInput.Props<typeof RPNInput.default>["countryOptionsOrder"] = ["CV", "|", "..."]
+
 /** @internal Country names in `locale`, in the shape react-phone-number-input expects for `labels`. */
 function useCountryLabels(locale: string) {
   return useMemo(() => {
@@ -88,14 +106,22 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
         <FlagComponent country={value} countryName={value} aria-hidden="true" />
+        {/* The calling code shows apart from the number (DS v3, R44); the select carries the accessible name. */}
+        {value && <span className={cn("text-sm text-foreground tabular-nums")}>+{RPNInput.getCountryCallingCode(value)}</span>}
         <span className={cn("text-muted-foreground/80")}>
           <IGRPIcon iconName="ChevronDown" size={16} aria-hidden="true" />
         </span>
       </div>
+      {/* Read-only (disabled with a reason) stays legible at full contrast (R01): aria-disabled, not disabled. */}
       <select
-        disabled={disabled || readOnly}
+        disabled={disabled}
+        aria-disabled={readOnly || undefined}
+        // One tab stop for a read-only field: the number, which carries the reason.
+        tabIndex={readOnly ? -1 : undefined}
         value={value}
-        onChange={handleSelect}
+        onChange={(event) => {
+          if (!readOnly) handleSelect(event)
+        }}
         className={cn("absolute inset-0 text-sm opacity-0")}
         aria-label={i18n.inputPhone.countrySelectorLabel}
       >
@@ -205,8 +231,10 @@ function IGRPInputPhone({
           flagComponent={FlagComponent}
           labels={labels}
           countrySelectComponent={CountrySelect}
+          countryOptionsOrder={COUNTRY_ORDER}
+          limitMaxLength
           inputComponent={PhoneInput}
-          numberInputProps={{ className: inputClassName }}
+          numberInputProps={{ className: inputClassName, onPaste: pasteInto(handleStandaloneChange) }}
           id={fieldName}
           placeholder={resolvedPlaceholder}
           value={value !== undefined ? value : localValue}
@@ -250,8 +278,16 @@ function IGRPInputPhone({
             flagComponent={FlagComponent}
             labels={labels}
             countrySelectComponent={CountrySelect}
+            countryOptionsOrder={COUNTRY_ORDER}
+            limitMaxLength
             inputComponent={PhoneInput}
-            numberInputProps={{ className: inputClassName }}
+            numberInputProps={{
+              className: inputClassName,
+              onPaste: pasteInto((newValue) => {
+                field.onChange(newValue ?? "")
+                onChange?.(newValue)
+              }),
+            }}
             id={fieldName}
             placeholder={resolvedPlaceholder}
             ref={field.ref}

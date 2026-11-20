@@ -4,14 +4,14 @@
 
 **Blocked by:** 07 (Campo v3)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Seletor de indicativo com +238 primeiro
-- [ ] Número em grupos («991 23 45»); 7 algarismos para Cabo Verde
-- [ ] Guardado em E.164
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Seletor de indicativo com +238 primeiro
+- [x] Número em grupos («991 23 45»); 7 algarismos para Cabo Verde
+- [x] Guardado em E.164
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

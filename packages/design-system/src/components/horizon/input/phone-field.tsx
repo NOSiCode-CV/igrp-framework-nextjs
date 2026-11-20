@@ -1,0 +1,53 @@
+"use client"
+
+import { useState } from "react"
+import { isValidPhoneNumber, parsePhoneNumber } from "react-phone-number-input"
+
+import { useIGRPi18n } from "../../../i18n/index.js"
+import { IGRPInputPhone, type IGRPInputPhoneProps } from "./phone.js"
+
+/**
+ * Props for the IGRPPhoneField component.
+ * @see IGRPPhoneField
+ */
+type IGRPPhoneFieldProps = Omit<IGRPInputPhoneProps, "international">
+
+/**
+ * A phone number as it is written in Cabo Verde: the calling code apart, in a selector with +238 first,
+ * and the national number in groups ("991 23 45"). The value is E.164 (`+2389912345`). Pasting a number
+ * with its calling code moves the code to the selector. When the field is left, a number that is not valid
+ * for its country says so: 7 digits for Cabo Verde, each country's own rules for the others.
+ * Binds to IGRPForm by `name` when inside one.
+ */
+function IGRPPhoneField({ defaultCountry = "CV", error, onChange, onBlur, ...props }: IGRPPhoneFieldProps) {
+  const i18n = useIGRPi18n()
+  const [current, setCurrent] = useState(props.value ?? props.defaultValue ?? "")
+  const [ownError, setOwnError] = useState<string | undefined>()
+
+  const check = (value: string) => {
+    if (!value || isValidPhoneNumber(value)) return undefined
+    const country = parsePhoneNumber(value)?.country ?? defaultCountry
+    return country === "CV" ? i18n.phoneField.invalidCv : i18n.phoneField.invalid
+  }
+
+  return (
+    <IGRPInputPhone
+      {...props}
+      international={false}
+      defaultCountry={defaultCountry}
+      error={error || ownError}
+      onChange={(value) => {
+        setCurrent(value ?? "")
+        // After the first error the field re-checks on every change, so the error goes as soon as it is right.
+        if (ownError) setOwnError(check(value ?? ""))
+        onChange?.(value)
+      }}
+      onBlur={(event) => {
+        setOwnError(check(current))
+        onBlur?.(event)
+      }}
+    />
+  )
+}
+
+export { IGRPPhoneField, type IGRPPhoneFieldProps }

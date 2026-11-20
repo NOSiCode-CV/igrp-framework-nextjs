@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from "vitest"
+import { createRef } from "react"
+import { render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { z } from "zod"
+
+import { IGRPPhoneField } from "../input/phone-field.js"
+import { IGRPForm, type IGRPFormHandle } from "../form/index.js"
+
+const number = () => screen.getByRole("textbox", { name: "Telemóvel" })
+const country = () => screen.getByRole("combobox", { name: "Selecionar país" })
+
+describe("IGRPPhoneField", () => {
+  it("tem o indicativo à parte, com +238 primeiro", () => {
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" />)
+    expect(country()).toHaveValue("CV")
+    const options = within(country()).getAllByRole("option").filter((option) => option.getAttribute("value"))
+    expect(options[0]).toHaveTextContent("+238")
+    expect(screen.getByText("+238")).toBeInTheDocument()
+  })
+
+  it("escreve o número em grupos e guarda em E.164", async () => {
+    const onChange = vi.fn()
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" onChange={onChange} />)
+    await userEvent.type(number(), "9912345")
+    expect(number()).toHaveValue("991 23 45")
+    expect(onChange).toHaveBeenLastCalledWith("+2389912345")
+  })
+
+  it("não deixa passar dos 7 algarismos de Cabo Verde", async () => {
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" />)
+    await userEvent.type(number(), "991234567")
+    expect(number()).toHaveValue("991 23 45")
+  })
+
+  it("ao colar com indicativo, o indicativo passa para o seletor", async () => {
+    const onChange = vi.fn()
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" onChange={onChange} />)
+    await userEvent.click(number())
+    await userEvent.paste("+351 912 345 678")
+    await waitFor(() => expect(country()).toHaveValue("PT"))
+    expect(number()).toHaveValue("912 345 678")
+    expect(onChange).toHaveBeenLastCalledWith("+351912345678")
+  })
+
+  it("um número curto diz quantos algarismos faltam ao sair do campo", async () => {
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" />)
+    await userEvent.type(number(), "99123")
+    expect(number()).not.toHaveAttribute("aria-invalid", "true")
+    await userEvent.tab()
+    expect(number()).toHaveAttribute("aria-invalid", "true")
+    expect(number()).toHaveAccessibleDescription("Indique os 7 algarismos do número.")
+  })
+
+  it("dentro do IGRPForm o valor é E.164", async () => {
+    const schema = z.object({ telemovel: z.string() })
+    const onSubmit = vi.fn()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ telemovel: "" }}
+      >
+        <IGRPPhoneField name="telemovel" label="Telemóvel" />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.type(number(), "9912345")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ telemovel: "+2389912345" }))
+  })
+})

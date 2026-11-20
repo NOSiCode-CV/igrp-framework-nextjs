@@ -640,6 +640,7 @@ export type {
   IGRPDataTablePaginationConfig,
   IGRPDataTableQuery,
   IGRPServerPaginationState,
+  IGRPDataTableVirtualizeConfig,
 } from "./components/horizon/data-table/types.js"
 
 export {

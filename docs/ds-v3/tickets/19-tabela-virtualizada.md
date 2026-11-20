@@ -4,14 +4,14 @@
 
 **Blocked by:** 04 (Item ativo e linha selecionada)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Virtualização opcional com a biblioteca de virtualização do TanStack
-- [ ] `aria-rowcount` com o total e `aria-rowindex` em cada linha
-- [ ] Cabeçalho fixo e contagem da seleção sem regressão
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Virtualização opcional com a biblioteca de virtualização do TanStack
+- [x] `aria-rowcount` com o total e `aria-rowindex` em cada linha
+- [x] Cabeçalho fixo e contagem da seleção sem regressão
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

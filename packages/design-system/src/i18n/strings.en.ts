@@ -208,6 +208,16 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     unit: "in escudos",
     invalid: "Enter an amount, e.g. 12.500$50.",
   },
+  dateField: {
+    placeholder: "dd/mm/yyyy",
+    pick: "Choose date, {date}",
+    pickEmpty: "Choose date",
+    format: "Write the date as dd/mm/yyyy.",
+    month: "The month goes from 1 to 12.",
+    daysInMonth: "{month} has {days} days.",
+    min: "Enter a date from {date}.",
+    max: "Enter a date up to {date}.",
+  },
   formList: {
     addItem: "Add",
     removeItem: "Remove item {index}",

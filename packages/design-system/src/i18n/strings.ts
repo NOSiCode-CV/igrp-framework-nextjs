@@ -350,6 +350,24 @@ export interface IGRPI18nStrings {
     /** Error when the text in a field of escudos is not an amount. */
     invalid: string
   }
+  dateField: {
+    /** Placeholder of a date field: the format to type. */
+    placeholder: string
+    /** Accessible name of the button that opens the calendar of a date field with a date. `{date}` is the date in full. */
+    pick: string
+    /** Accessible name of the button that opens the calendar of an empty date field. */
+    pickEmpty: string
+    /** Error when the typed text is not a whole date. */
+    format: string
+    /** Error when the typed month does not exist. */
+    month: string
+    /** Error when the typed day does not exist in its month. `{month}` is the month name and `{days}` its number of days. */
+    daysInMonth: string
+    /** Error when the date is before the first allowed one. `{date}` is that date (dd/mm/aaaa). */
+    min: string
+    /** Error when the date is after the last allowed one. `{date}` is that date (dd/mm/aaaa). */
+    max: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -731,6 +749,16 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   currencyField: {
     unit: "em escudos",
     invalid: "Indique um montante, p. ex. 12.500$50.",
+  },
+  dateField: {
+    placeholder: "dd/mm/aaaa",
+    pick: "Escolher data, {date}",
+    pickEmpty: "Escolher data",
+    format: "Escreva a data como dd/mm/aaaa.",
+    month: "O mês vai de 1 a 12.",
+    daysInMonth: "{month} tem {days} dias.",
+    min: "Indique uma data a partir de {date}.",
+    max: "Indique uma data até {date}.",
   },
   formList: {
     addItem: "Adicionar",

@@ -39,6 +39,10 @@ export interface IGRPI18nStrings {
     toggleRow: string
     /** aria-label for the per-row actions trigger. */
     openActions: string
+    /** Name of the per-row actions trigger, and title of its bottom sheet, when the row has a label (`{name}`). */
+    actionsFor: string
+    /** Screen-reader name of the row-actions column header. */
+    actionsColumn: string
     /** Label for the column-visibility menu. */
     toggleColumns: string
     /** Label for the column-visibility trigger button. */
@@ -678,6 +682,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     selectRow: "Selecionar linha",
     toggleRow: "Alternar linha",
     openActions: "Abrir ações",
+    actionsFor: "Ações para {name}",
+    actionsColumn: "Ações",
     toggleColumns: "Alternar colunas",
     view: "Ver",
     firstPage: "Ir para a primeira página",

@@ -100,6 +100,7 @@ export function UsersTable({ data, onDelete }: { data: User[]; onDelete: (u: Use
 | `notFoundLabel` | i18n `dataTable.notFound` | |
 | `rowSelection`, `onRowSelectionChange` | internal | Controlled selection in TanStack's shape (`{ [rowId]: true }`, updater callback); `useState`'s setter fits. See Row selection. |
 | `onSelectionChange` | | `(rows: TData[]) => void` with the selected rows' data on every change (not on mount). |
+| `getRowLabel` | | `(row: TData) => string`: the row's name for the ⋯ trigger, «Ações para {name}». An inline function is fine. |
 | `virtualize` | `false` | `true` or `{ maxHeight, estimateRowHeight }` (px; default 600 and 45). Renders only the rows in view, inside a scrolling box with the header fixed, and sets `aria-rowcount` on the table (every row, on every page, plus open details) and `aria-rowindex` on each row. Meant for long lists without pagination; selection, sorting and filtering still cover every row. Inside a card the fixed header takes `bg-card`. |
 | `className`, `filterClassName`, `tableClassName`, `tableHeaderClassName`, `tableBodyClassName`, `paginationClassName`, `id` | | |
 
@@ -133,6 +134,8 @@ A union discriminated by `type`. Every action has `label`, `icon?` and `hidden?(
 | `"custom"` | `render: (row) => ReactNode` | Yes. The returned element becomes the menu item and its `onClick` runs on select. |
 
 - **Inline vs dropdown:** up to 2 *visible* actions (after `hidden`) render as icon buttons. With 3 or more they collapse into a dropdown, which keeps `disabled` (a disabled link item does not navigate) and shows `icon` on link, alert and modal items (a `custom` item is the node you render). This is decided per row.
+- **Touch screens:** where the primary pointer is a finger (`(pointer: coarse)`), the ⋯ trigger opens a bottom sheet instead of the dropdown, with the same actions in the same order. The choice follows the pointer, not the width. An alert or modal action closes the sheet and then opens its dialog. A `custom` element closes the sheet when chosen, so, as in the dropdown, any overlay it opens must live outside the sheet. The server render assumes a mouse.
+- **Trigger name:** pass `getRowLabel={(row) => row.name}` and the ⋯ trigger is called «Ações para {name}» (i18n `dataTable.actionsFor`), in both presentations; the sheet takes it as its title. Without it the trigger stays «Abrir ações».
 - **`custom` in the dropdown:** return **one element** (e.g. an `IGRPButton` with `onClick`). Any overlay it opens must live outside the menu, because the menu closes on select.
 - **`modal`:** the dialog shows a cancel button, so put your own submit controls inside `render` and call `close` after saving.
 - **Default icons:** link `Eye`, alert `Trash2`, modal `Edit`.

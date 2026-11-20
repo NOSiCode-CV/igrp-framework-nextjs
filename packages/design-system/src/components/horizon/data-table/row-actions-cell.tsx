@@ -11,11 +11,16 @@ import {
   IGRPDataTableDropdownMenuNode,
   type IGRPDataTableActionDropdown,
 } from "./action-dropdown-menu.js"
+import { IGRPDataTableActionSheet } from "./action-sheet.js"
 import type { IGRPDataTableAction } from "./types.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
+import { useIGRPCoarsePointer } from "../../../hooks/use-coarse-pointer.js"
 
 interface IGRPDataTableRowActionsCellProps<TData> {
   row: Row<TData>
   actions: IGRPDataTableAction<TData>[]
+  /** The row's name, for «Ações para {name}» on the ⋯ trigger. */
+  rowLabel?: string
 }
 
 /**
@@ -25,7 +30,10 @@ interface IGRPDataTableRowActionsCellProps<TData> {
  * because `useReactTable` mutates state in ways the compiler can't reason about.
  * @internal
  */
-function IGRPDataTableRowActionsCell<TData>({ row, actions }: IGRPDataTableRowActionsCellProps<TData>) {
+function IGRPDataTableRowActionsCell<TData>({ row, actions, rowLabel }: IGRPDataTableRowActionsCellProps<TData>) {
+  const i18n = useIGRPi18n()
+  // Touch screens get a bottom sheet, a mouse gets the dropdown: same name, same order.
+  const coarsePointer = useIGRPCoarsePointer()
   const visibleActions = actions.filter((a) => !a.hidden?.(row))
   if (visibleActions.length === 0) return null
 
@@ -79,6 +87,11 @@ function IGRPDataTableRowActionsCell<TData>({ row, actions }: IGRPDataTableRowAc
     )
   }
 
+  const menuLabel = rowLabel
+    ? igrpFormatMessage(i18n.dataTable.actionsFor, { name: rowLabel })
+    : i18n.dataTable.openActions
+  if (coarsePointer) return <IGRPDataTableActionSheet row={row} actions={visibleActions} label={menuLabel} />
+
   // >2 actions: dropdown
   const dropdownItems: IGRPDataTableActionDropdown[] = []
   for (const action of visibleActions) {
@@ -125,7 +138,7 @@ function IGRPDataTableRowActionsCell<TData>({ row, actions }: IGRPDataTableRowAc
     }
   }
 
-  return <IGRPDataTableDropdownMenu items={dropdownItems} />
+  return <IGRPDataTableDropdownMenu items={dropdownItems} label={menuLabel} />
 }
 
 export { IGRPDataTableRowActionsCell }

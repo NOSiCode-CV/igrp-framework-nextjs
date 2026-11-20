@@ -174,12 +174,21 @@ interface IGRPDataTableProps<TData, TValue> {
    */
   onSelectionChange?: (rows: TData[]) => void
   /**
+   * The row's name, for the row actions' ⋯ trigger: «Ações para {name}» (i18n
+   * `dataTable.actionsFor`). Without it the trigger keeps «Abrir ações». The latest
+   * function is used, so an inline one does not rebuild the columns.
+   */
+  getRowLabel?: (row: TData) => string
+  /**
    * Render only the rows in view, for long lists without pagination. The table scrolls
    * inside a box (600px high by default) with the header fixed at the top, and announces
    * the total with `aria-rowcount` and each row's position with `aria-rowindex`.
    */
   virtualize?: boolean | IGRPDataTableVirtualizeConfig
 }
+
+/** What the table hands its own columns through TanStack's `meta`. */
+type IGRPDataTableMeta<TData> = { getRowLabel?: (row: TData) => string }
 
 type TableState = {
   columnFilters: ColumnFiltersState
@@ -265,6 +274,7 @@ function IGRPDataTable<TData, TValue>({
   onQueryChange,
   pagination,
   virtualize,
+  getRowLabel,
 }: IGRPDataTableProps<TData, TValue>) {
   const i18n = useIGRPi18n()
   const resolvedClearLabel = clientClearLabel ?? i18n.dataTable.clearFilters
@@ -360,6 +370,7 @@ function IGRPDataTable<TData, TValue>({
   // Column helper is identity-stable per instance (the compiler is off here via
   // "use no memo", so React's own useMemo owns stabilization).
   const tableHelper = useMemo(() => createColumnHelper<TData>(), [])
+  const actionsColumnLabel = i18n.dataTable.actionsColumn
 
   // allColumns is rebuilt only when the caller's columns or actions change.
   // Re-running this every render forces useReactTable to reset its column model
@@ -370,8 +381,17 @@ function IGRPDataTable<TData, TValue>({
         ? [
             tableHelper.display({
               id: "__igrp_actions__",
-              header: "",
-              cell: ({ row }) => <IGRPDataTableRowActionsCell row={row} actions={actions} />,
+              // A column header needs a name; the icons speak for themselves visually.
+              header: () => <span className="sr-only">{actionsColumnLabel}</span>,
+              // getRowLabel comes through the table's meta, so an inline function neither
+              // rebuilds the columns nor goes stale.
+              cell: ({ row, table }) => (
+                <IGRPDataTableRowActionsCell
+                  row={row}
+                  actions={actions}
+                  rowLabel={(table.options.meta as IGRPDataTableMeta<TData> | undefined)?.getRowLabel?.(row.original)}
+                />
+              ),
               enableSorting: false,
               enableHiding: false,
               meta: { isActionsColumn: true },
@@ -380,7 +400,7 @@ function IGRPDataTable<TData, TValue>({
           ]
         : []
     return [...columns, ...actionColumn] as ColumnDef<TData, TValue>[]
-  }, [columns, actions, tableHelper])
+  }, [columns, actions, tableHelper, actionsColumnLabel])
 
   useIGRPDataTableRowIdWarning("IGRPDataTable", !!renderSubComponent, !!getRowId)
 
@@ -416,6 +436,8 @@ function IGRPDataTable<TData, TValue>({
       pagination: state.pagination,
       expanded: state.expanded,
     },
+
+    meta: { getRowLabel } satisfies IGRPDataTableMeta<TData>,
 
     enableRowSelection: true,
     enableSortingRemoval: false,

@@ -14,6 +14,7 @@ import { Button } from "../../primitives/button.js"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { Field } from "../../primitives/field.js"
 import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
+import { igrpNumberFormat } from "../../../lib/intl.js"
 
 /**
  * Props for the IGRPInputNumber component.
@@ -67,7 +68,7 @@ function getLocaleSeparators(locale: string): { group: string; decimal: string }
   const cached = separatorCache.get(locale)
   if (cached) return cached
 
-  const parts = new Intl.NumberFormat(locale, { minimumFractionDigits: 1 }).formatToParts(12345.6)
+  const parts = igrpNumberFormat(locale, { minimumFractionDigits: 1 }).formatToParts(12345.6)
   const separators = {
     group: parts.find((part) => part.type === "group")?.value ?? ",",
     decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
@@ -90,7 +91,12 @@ function parseInputToNumber(inputValue: string, locale: string, formatOptions?: 
     return parseFloat(normalized.replace(/[^\d.-]/g, ""))
   }
 
-  let cleaned = inputValue.split(group).join("")
+  let cleaned = inputValue
+  // With a dot between thousands (pt), a lone dot that is not followed by a group of three is the decimal mark: "12.5".
+  if (group === "." && !cleaned.includes(decimal) && /^[^.]*\.(\d{0,2}|\d{4,})$/.test(cleaned)) {
+    cleaned = cleaned.replace(".", decimal)
+  }
+  cleaned = cleaned.split(group).join("")
   cleaned = cleaned.replace(/[\s\u00a0\u202f]/g, "")
   if (decimal !== ".") cleaned = cleaned.split(decimal).join(".")
   cleaned = cleaned.replace(/[^\d.-]/g, "")
@@ -123,14 +129,14 @@ function roundToPrecision(value: number, decimals: number): number {
 /**
  * @internal Turns the stored value into the string the user edits while the
  * field is focused — unformatted, and in the same unit they type in (percent
- * fields are edited as 25, not 0.25).
+ * fields are edited as 25, not 0.25). A formatted field is edited with the
+ * locale decimal mark, which its parser reads back ("12,55" in pt).
  */
-function toEditableString(value: NumberValue, formatOptions?: Intl.NumberFormatOptions): string {
+function toEditableString(value: NumberValue, formatOptions: Intl.NumberFormatOptions | undefined, locale: string): string {
   if (value === "") return ""
-  if (formatOptions?.style === "percent") {
-    return String(roundToPrecision(value * 100, countDecimals(value) + 2))
-  }
-  return String(value)
+  const text =
+    formatOptions?.style === "percent" ? String(roundToPrecision(value * 100, countDecimals(value) + 2)) : String(value)
+  return formatOptions ? text.replace(".", getLocaleSeparators(locale).decimal) : text
 }
 
 /** @internal Props for the number input field UI. */
@@ -437,7 +443,7 @@ function IGRPInputNumber({
   // Rebuilt only when the locale or the format options actually change. This used
   // to be constructed on every render, and `Intl.NumberFormat` construction is
   // expensive enough to show up in a table full of number inputs.
-  const formatter = useMemo(() => new Intl.NumberFormat(locale, formatOptions), [locale, formatOptions])
+  const formatter = useMemo(() => igrpNumberFormat(locale, formatOptions), [locale, formatOptions])
 
   const displayValue = !formContext && controlledValue !== undefined ? controlledValue : localValue
 
@@ -480,7 +486,7 @@ function IGRPInputNumber({
       updateStandaloneValue(newValue)
     }
     // Keep the edited text in sync when stepping with the arrow keys.
-    if (draft !== null) setDraft(toEditableString(newValue, formatOptions))
+    if (draft !== null) setDraft(toEditableString(newValue, formatOptions, locale))
   }
 
   const increment = (currentValue: NumberValue, updateFn?: (value: NumberValue) => void) => {
@@ -521,7 +527,7 @@ function IGRPInputNumber({
     setIsFocused(true)
     if (disabled || readOnly) return
     // Swap the formatted display for an editable one while the user types.
-    setDraft(toEditableString(currentValue, formatOptions))
+    setDraft(toEditableString(currentValue, formatOptions, locale))
   }
 
   const handleFieldBlur = (updateFn?: (value: NumberValue) => void) => {

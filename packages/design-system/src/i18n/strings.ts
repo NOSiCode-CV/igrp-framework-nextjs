@@ -338,6 +338,18 @@ export interface IGRPI18nStrings {
     /** Wizard "submit" button label (last step). */
     submit: string
   }
+  money: {
+    /** What a screen reader says for an amount in escudos. `{amount}` is the amount with a decimal comma (12.500,50), since the cifrão reads as "dollar". */
+    accessible: string
+    /** The amount in euros, at the fixed rate, shown for information. `{amount}` is the formatted amount in euros. */
+    euros: string
+  }
+  currencyField: {
+    /** Visually hidden end of the label of a field of escudos, so its name says the currency. */
+    unit: string
+    /** Error when the text in a field of escudos is not an amount. */
+    invalid: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -711,6 +723,14 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     previous: "Anterior",
     next: "Próximo",
     submit: "Submeter",
+  },
+  money: {
+    accessible: "{amount} escudos",
+    euros: "≈ {amount}",
+  },
+  currencyField: {
+    unit: "em escudos",
+    invalid: "Indique um montante, p. ex. 12.500$50.",
   },
   formList: {
     addItem: "Adicionar",

@@ -73,6 +73,16 @@ export interface IGRPDataTablePaginationConfig {
   defaultPageSize?: number
 }
 
+// ─── Virtualization ──────────────────────────────────────────────────────────
+
+/** Options for `IGRPDataTable`'s `virtualize`. */
+export interface IGRPDataTableVirtualizeConfig {
+  /** Height of the scrolling box, in px. Default 600. */
+  maxHeight?: number
+  /** Row height to plan with before a row is measured, in px. Default 45. */
+  estimateRowHeight?: number
+}
+
 // ─── Server-side query ───────────────────────────────────────────────────────
 
 export interface IGRPDataTableQuery {

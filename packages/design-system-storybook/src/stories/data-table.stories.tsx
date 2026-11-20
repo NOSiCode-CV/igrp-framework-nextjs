@@ -365,3 +365,37 @@ export const WithSelectedRows: Story = {
     expect(boxes[2]).toBeChecked();
   },
 };
+
+const manyRows: UserRow[] = Array.from({ length: 2000 }, (_, index) => ({
+  ...rows[index % rows.length]!,
+  id: index + 1,
+  name: `User ${index + 1}`,
+}));
+
+/** DS v3: 2000 rows, only the ones in view rendered; the header stays fixed and the table announces the total. */
+export const Virtualized: Story = {
+  args: {
+    data: manyRows,
+    columns,
+    virtualize: { maxHeight: 480 },
+  },
+  render: function Render(args) {
+    const [selected, setSelected] = useState(0);
+    return (
+      <div className="mx-auto w-full max-w-7xl p-4">
+        <p className="mb-2 text-sm text-muted-foreground" aria-live="polite">
+          {selected} / {manyRows.length}
+        </p>
+        <IGRPDataTable {...args} onSelectionChange={(picked) => setSelected(picked.length)} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = await canvas.findByRole('table');
+    expect(table).toHaveAttribute('aria-rowcount', '2001');
+    expect(canvas.getAllByRole('row').length).toBeLessThan(100);
+    await userEvent.click(canvas.getByRole('checkbox', { name: /^(Selecionar tudo|Select all)$/ }));
+    await waitFor(() => expect(canvas.getByText('2000 / 2000')).toBeInTheDocument());
+  },
+};

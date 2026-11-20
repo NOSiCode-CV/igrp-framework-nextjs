@@ -15,13 +15,19 @@ import type { IGRPDataTableLayout } from "./types.js"
 interface IGRPDataTableHeaderRowsProps<TData> {
   table: Table<TData>
   layout: IGRPDataTableLayout
+  /** Give each header row its `aria-rowindex` (a virtualized body leaves rows out of the DOM). */
+  indexRows?: boolean
 }
 
-function IGRPDataTableHeaderRows<TData>({ table, layout }: IGRPDataTableHeaderRowsProps<TData>): ReactElement {
+function IGRPDataTableHeaderRows<TData>({
+  table,
+  layout,
+  indexRows,
+}: IGRPDataTableHeaderRowsProps<TData>): ReactElement {
   return (
     <>
-      {table.getHeaderGroups().map((headerGroup) => (
-        <TableRow key={headerGroup.id} className={cn("border-b")}>
+      {table.getHeaderGroups().map((headerGroup, i) => (
+        <TableRow key={headerGroup.id} className={cn("border-b")} aria-rowindex={indexRows ? i + 1 : undefined}>
           {headerGroup.headers.map((header) => {
             // aria-sort is only honoured on the columnheader itself, never on a
             // wrapper inside it — so it is resolved here rather than in header.tsx.
@@ -61,6 +67,21 @@ interface IGRPDataTableBodyRowsProps<TData> {
   renderSubComponent?: (row: Row<TData>) => ReactElement | undefined
   /** Classes for the full-width cell of an expanded row. */
   expandedCellClassName?: string
+  /** Render only these rows, with spacers for the rest (see `IGRPDataTable`'s `virtualize`). */
+  virtual?: IGRPDataTableVirtualRows
+}
+
+interface IGRPDataTableVirtualRows {
+  /** Rows in view, by index in the row model. */
+  items: { index: number; start: number; end: number }[]
+  /** Height of every row together, in px. */
+  totalSize: number
+  /** `aria-rowindex` of the first row in the row model (after the header rows and earlier pages). */
+  firstRowIndex: number
+  /** Open details before each row of the row model, by position: each detail is a row too. */
+  openBefore: number[]
+  /** Measures a rendered row, so rows taller than the estimate scroll right. */
+  measureElement: (element: Element | null) => void
 }
 
 function IGRPDataTableBodyRows<TData>({
@@ -70,6 +91,7 @@ function IGRPDataTableBodyRows<TData>({
   notFoundLabel,
   renderSubComponent,
   expandedCellClassName,
+  virtual,
 }: IGRPDataTableBodyRowsProps<TData>): ReactElement {
   const i18n = useIGRPi18n()
 
@@ -84,7 +106,7 @@ function IGRPDataTableBodyRows<TData>({
 
   if (!rows?.length) {
     return (
-      <TableRow>
+      <TableRow aria-rowindex={virtual?.firstRowIndex}>
         <TableCell colSpan={emptyColSpan} className={cn("h-24 text-center font-semibold")}>
           {notFoundLabel}
         </TableCell>
@@ -92,38 +114,65 @@ function IGRPDataTableBodyRows<TData>({
     )
   }
 
+  // Position in the row model (after sorting and filtering), not `row.index` in `data`.
+  const shown = virtual
+    ? virtual.items.map((item) => ({ row: rows[item.index]!, at: item.index }))
+    : rows.map((row, at) => ({ row, at }))
+  const padTop = virtual?.items[0]?.start ?? 0
+  const padBottom = virtual ? virtual.totalSize - (virtual.items.at(-1)?.end ?? 0) : 0
+
   return (
     <>
-      {rows.map((row) => (
-        <Fragment key={row.id}>
-          <TableRow
-            key={row.id}
-            data-state={row.getIsSelected() && "selected"}
-            // Selection tint plus the 2px bar on the first cell: a box-shadow on <tr> is unreliable.
-            className="data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]"
-          >
-            {row.getVisibleCells().map((cell) => (
-              <TableCell
-                key={cell.id}
-                className={cn(
-                  "h-[inherit] p-3 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
-                  igrpDataTableCellClassName(cell.column.columnDef.meta, layout)
-                )}
-              >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </TableCell>
-            ))}
-          </TableRow>
-
-          {row.getIsExpanded() && (
-            <TableRow key={`${row.id}-expanded`}>
-              <TableCell colSpan={row.getVisibleCells().length} className={expandedCellClassName}>
-                {renderSubComponent ? renderSubComponent(row) : NotFoundRowSubComponent}
-              </TableCell>
+      {padTop > 0 && <tr aria-hidden="true" style={{ height: padTop }} />}
+      {shown.map(({ row, at }) => {
+        const rowIndex = virtual ? virtual.firstRowIndex + at + (virtual.openBefore[at] ?? 0) : undefined
+        return (
+          <Fragment key={row.id}>
+            <TableRow
+              key={row.id}
+              // While a detail is open, a new callback each render re-measures the row with it;
+              // swapping back to the stable one re-measures it when the detail closes.
+              ref={
+                !virtual
+                  ? undefined
+                  : row.getIsExpanded()
+                    ? (element) => virtual.measureElement(element)
+                    : virtual.measureElement
+              }
+              data-index={virtual ? at : undefined}
+              aria-rowindex={rowIndex}
+              data-state={row.getIsSelected() && "selected"}
+              // Selection tint plus the 2px bar on the first cell: a box-shadow on <tr> is unreliable.
+              className="data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]"
+            >
+              {row.getVisibleCells().map((cell) => (
+                <TableCell
+                  key={cell.id}
+                  className={cn(
+                    "h-[inherit] p-3 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
+                    igrpDataTableCellClassName(cell.column.columnDef.meta, layout)
+                  )}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ))}
             </TableRow>
-          )}
-        </Fragment>
-      ))}
+
+            {row.getIsExpanded() && (
+              <TableRow
+                key={`${row.id}-expanded`}
+                data-expanded-detail=""
+                aria-rowindex={rowIndex === undefined ? undefined : rowIndex + 1}
+              >
+                <TableCell colSpan={row.getVisibleCells().length} className={expandedCellClassName}>
+                  {renderSubComponent ? renderSubComponent(row) : NotFoundRowSubComponent}
+                </TableCell>
+              </TableRow>
+            )}
+          </Fragment>
+        )
+      })}
+      {padBottom > 0 && <tr aria-hidden="true" style={{ height: padBottom }} />}
     </>
   )
 }
@@ -143,6 +192,7 @@ function useIGRPDataTableRowIdWarning(componentName: string, hasSubComponent: bo
 export {
   IGRPDataTableBodyRows,
   type IGRPDataTableBodyRowsProps,
+  type IGRPDataTableVirtualRows,
   IGRPDataTableHeaderRows,
   type IGRPDataTableHeaderRowsProps,
   useIGRPDataTableRowIdWarning,

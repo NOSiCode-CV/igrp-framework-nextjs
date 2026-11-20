@@ -100,6 +100,7 @@ export function UsersTable({ data, onDelete }: { data: User[]; onDelete: (u: Use
 | `notFoundLabel` | i18n `dataTable.notFound` | |
 | `rowSelection`, `onRowSelectionChange` | internal | Controlled selection in TanStack's shape (`{ [rowId]: true }`, updater callback); `useState`'s setter fits. See Row selection. |
 | `onSelectionChange` | | `(rows: TData[]) => void` with the selected rows' data on every change (not on mount). |
+| `virtualize` | `false` | `true` or `{ maxHeight, estimateRowHeight }` (px; default 600 and 45). Renders only the rows in view, inside a scrolling box with the header fixed, and sets `aria-rowcount` on the table (every row, on every page, plus open details) and `aria-rowindex` on each row. Meant for long lists without pagination; selection, sorting and filtering still cover every row. Inside a card the fixed header takes `bg-card`. |
 | `className`, `filterClassName`, `tableClassName`, `tableHeaderClassName`, `tableBodyClassName`, `paginationClassName`, `id` | | |
 
 ### Row selection

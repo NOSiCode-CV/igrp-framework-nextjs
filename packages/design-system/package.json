@@ -71,6 +71,7 @@
     "@date-fns/tz": "1.5.0",
     "@hookform/resolvers": "5.9.1",
     "@origin-space/image-cropper": "0.1.9",
+    "@tanstack/react-virtual": "3.14.26",
     "@tiptap/core": "3.32.2",
     "@tiptap/extension-highlight": "3.32.2",
     "@tiptap/extension-placeholder": "3.32.2",

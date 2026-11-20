@@ -26,6 +26,7 @@ import {
   type Row,
   type TableOptions,
 } from "@tanstack/react-table"
+import { useVirtualizer } from "@tanstack/react-virtual"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
@@ -50,6 +51,7 @@ import type {
   IGRPDataTableLayout,
   IGRPDataTablePaginationConfig,
   IGRPDataTableQuery,
+  IGRPDataTableVirtualizeConfig,
 } from "./types.js"
 
 /**
@@ -171,6 +173,12 @@ interface IGRPDataTableProps<TData, TValue> {
    * callback is used, so an inline function does not refire it.
    */
   onSelectionChange?: (rows: TData[]) => void
+  /**
+   * Render only the rows in view, for long lists without pagination. The table scrolls
+   * inside a box (600px high by default) with the header fixed at the top, and announces
+   * the total with `aria-rowcount` and each row's position with `aria-rowindex`.
+   */
+  virtualize?: boolean | IGRPDataTableVirtualizeConfig
 }
 
 type TableState = {
@@ -256,6 +264,7 @@ function IGRPDataTable<TData, TValue>({
   rowCount,
   onQueryChange,
   pagination,
+  virtualize,
 }: IGRPDataTableProps<TData, TValue>) {
   const i18n = useIGRPi18n()
   const resolvedClearLabel = clientClearLabel ?? i18n.dataTable.clearFilters
@@ -270,7 +279,7 @@ function IGRPDataTable<TData, TValue>({
 
   // Client mode without pagination renders every row; `content-visibility` can't help
   // here (containment doesn't apply to table rows), so say it instead.
-  const rendersEveryRow = !onQueryChange && !showPagination && data.length > 500
+  const rendersEveryRow = !onQueryChange && !showPagination && !virtualize && data.length > 500
   useEffect(() => {
     if (process.env.NODE_ENV === "production" || !rendersEveryRow) return
     console.warn(
@@ -434,6 +443,40 @@ function IGRPDataTable<TData, TValue>({
     dispatch({ type: "pagination", payload: { pageIndex: Math.max(0, pageCount - 1), pageSize } })
   }
   const pageSizeOptions = pagination?.pageSizeOptions ?? pageSizePagination
+
+  const virtualConfig = virtualize === true ? {} : virtualize || undefined
+  const maxHeight = virtualConfig?.maxHeight ?? 600
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const modelRows = table.getRowModel().rows
+  const headerRowCount = table.getHeaderGroups().length
+  // aria-rowcount and aria-rowindex count every row, not only the page: earlier pages, and each
+  // open detail, which is a row of its own.
+  const rowOffset = showPagination || onQueryChange ? pageIndex * pageSize : 0
+  const totalRows = onQueryChange ? (rowCount ?? modelRows.length) : table.getPrePaginationRowModel().rows.length
+  let openDetails = 0
+  const openBefore = virtualConfig
+    ? modelRows.map((row) => {
+        const before = openDetails
+        if (row.getIsExpanded()) openDetails++
+        return before
+      })
+    : []
+  const virtualizer = useVirtualizer({
+    count: virtualConfig ? modelRows.length : 0,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => virtualConfig?.estimateRowHeight ?? 45,
+    overscan: 10,
+    // A row and its open detail (the next <tr>) scroll as one item.
+    measureElement: (element, entry) => {
+      const detail = element.nextElementSibling
+      const detailHeight =
+        detail instanceof HTMLElement && detail.hasAttribute("data-expanded-detail") ? detail.offsetHeight : 0
+      const rowHeight = entry?.borderBoxSize?.[0]?.blockSize ?? (element as HTMLElement).offsetHeight
+      return rowHeight + detailHeight
+    },
+    // Rows to render before the box is measured (server render, first paint).
+    initialRect: { width: 0, height: maxHeight },
+  })
   const sorting = table.getState().sorting
   const columnFilters = table.getState().columnFilters
 
@@ -482,6 +525,41 @@ function IGRPDataTable<TData, TValue>({
 
   // The filter block has always rendered whenever the toolbar row did (showFilter or showToggleColumn).
   const showFilters = showFilter || showToggleColumn
+
+  const tableRows = (
+    <>
+      <TableHeader
+        className={cn(
+          // Opaque while it sticks: the page's background, or the card's inside a card.
+          virtualConfig && "sticky top-0 z-10 bg-background in-data-[slot=card]:bg-card",
+          tableHeaderClassName
+        )}
+      >
+        <IGRPDataTableHeaderRows table={table} layout={layout} indexRows={!!virtualConfig} />
+      </TableHeader>
+      <TableBody className={cn(tableBodyClassName)}>
+        <IGRPDataTableBodyRows
+          table={table}
+          layout={layout}
+          emptyColSpan={allColumns.length}
+          notFoundLabel={resolvedNotFoundLabel}
+          renderSubComponent={renderSubComponent}
+          virtual={
+            virtualConfig && {
+              items: virtualizer.getVirtualItems(),
+              totalSize: virtualizer.getTotalSize(),
+              firstRowIndex: headerRowCount + rowOffset + 1,
+              openBefore,
+              measureElement: virtualizer.measureElement,
+            }
+          }
+        />
+      </TableBody>
+      <tbody aria-hidden="true">
+        <tr className={cn("h-1")} />
+      </tbody>
+    </>
+  )
 
   return (
     <div className={cn("flex flex-col gap-4", className)} id={ref}>
@@ -555,26 +633,24 @@ function IGRPDataTable<TData, TValue>({
         </div>
       ) : null}
 
-      <div className={cn("overflow-hidden rounded-md border")}>
-        <Table className={cn(igrpDataTableTableClassName(layout), tableClassName)}>
-          <TableHeader className={tableHeaderClassName}>
-            <IGRPDataTableHeaderRows table={table} layout={layout} />
-          </TableHeader>
-
-          <TableBody className={cn(tableBodyClassName)}>
-            <IGRPDataTableBodyRows
-              table={table}
-              layout={layout}
-              emptyColSpan={allColumns.length}
-              notFoundLabel={resolvedNotFoundLabel}
-              renderSubComponent={renderSubComponent}
-            />
-          </TableBody>
-          <tbody aria-hidden="true">
-            <tr className={cn("h-1")} />
-          </tbody>
-        </Table>
-      </div>
+      {virtualConfig ? (
+        // The box itself scrolls, so the sticky header holds; `Table` would add its own
+        // overflow wrapper in between.
+        <div ref={scrollRef} className={cn("relative overflow-auto rounded-md border")} style={{ maxHeight }}>
+          <table
+            data-slot="table"
+            className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}
+            // The empty state is one row too.
+            aria-rowcount={headerRowCount + Math.max(totalRows, 1) + openDetails}
+          >
+            {tableRows}
+          </table>
+        </div>
+      ) : (
+        <div className={cn("overflow-hidden rounded-md border")}>
+          <Table className={cn(igrpDataTableTableClassName(layout), tableClassName)}>{tableRows}</Table>
+        </div>
+      )}
 
       {/* Against the smallest of the options and the current size: picking a size >= the row
           count must not hide the selector that would undo it, and a default size below every

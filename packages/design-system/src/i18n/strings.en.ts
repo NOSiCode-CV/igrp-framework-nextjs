@@ -192,6 +192,8 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     submissionErrorTitle: "Error submitting the form",
     submissionErrorFallback: "An unexpected error occurred",
     required: "required",
+    errorSummaryOne: "Fix 1 field to continue",
+    errorSummaryOther: "Fix {count} fields to continue",
   },
   multiStepForm: {
     previous: "Previous",

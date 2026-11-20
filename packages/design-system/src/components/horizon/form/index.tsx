@@ -3,7 +3,7 @@
 "use no memo"
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
-import { type Mode, useForm, type UseFormReturn, type Resolver } from "react-hook-form"
+import { type FieldErrors, type Mode, useForm, useFormContext, useFormState, type UseFormReturn, type Resolver } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Form } from "../../primitives/form.js"
 import { FieldSet } from "../../primitives/field.js"
 import { cn } from "../cn.js"
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { IGRPFormContext } from "./form-context.js"
 
 // `useForm`'s `TFieldValues` generic is constrained to react-hook-form's
@@ -54,7 +54,10 @@ export interface IGRPFormProps<TSchema extends AnyZod> {
   schema: TSchema
   /** Initial form values. */
   defaultValues?: InputOf<TSchema>
-  /** Validation mode: 'onSubmit' | 'onChange' | 'onBlur' | 'onTouched' | 'all'. */
+  /**
+   * Validation mode: 'onSubmit' | 'onChange' | 'onBlur' | 'onTouched' | 'all'. Default 'onTouched': a field is
+   * validated when it loses focus, then on every change once it has an error.
+   */
   validationMode?: Mode
   /** When fields re-validate after a failed validation: 'onChange' | 'onBlur' | 'onSubmit'. Default 'onChange'. */
   reValidationMode?: "onChange" | "onBlur" | "onSubmit"
@@ -103,7 +106,7 @@ export interface IGRPFormProps<TSchema extends AnyZod> {
 function IGRPForm<TSchema extends AnyZod>({
   schema,
   defaultValues,
-  validationMode = "onSubmit",
+  validationMode = "onTouched",
   reValidationMode,
   onSubmit,
   resetAfterSubmit = false,
@@ -124,13 +127,19 @@ function IGRPForm<TSchema extends AnyZod>({
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | undefined>()
+  // Bumped on every submit that fails validation: opens the error summary and moves focus to it.
+  const [invalidSubmits, setInvalidSubmits] = useState(0)
+  const onInvalid = useCallback(() => setInvalidSubmits((n) => n + 1), [])
   const internalFormRef = useRef<IGRPFormHandle<TSchema> | null>(null)
 
   const form = useForm<InputOf<TSchema>, unknown, OutputOf<TSchema>>({
     resolver: zodResolver(schema) as Resolver<InputOf<TSchema>, unknown, OutputOf<TSchema>>,
     defaultValues,
     mode: validationMode,
-    reValidateMode: reValidationMode,
+    // `undefined` would override react-hook-form's own default and switch re-validation off.
+    reValidateMode: reValidationMode ?? "onChange",
+    // The error summary takes focus on submit; its links lead to each field.
+    shouldFocusError: false,
   })
 
   // Sync defaultValues to form when they change. Three safety rails to avoid clobbering state:
@@ -206,7 +215,10 @@ function IGRPForm<TSchema extends AnyZod>({
     ]
   )
 
-  const submitForm = useCallback(async () => form.handleSubmit(handleSubmit)(), [form, handleSubmit])
+  const submitForm = useCallback(
+    async () => form.handleSubmit(handleSubmit, onInvalid)(),
+    [form, handleSubmit, onInvalid]
+  )
 
   useEffect(() => {
     const handle: IGRPFormHandle<TSchema> = {
@@ -230,9 +242,9 @@ function IGRPForm<TSchema extends AnyZod>({
         e.preventDefault()
         return
       }
-      form.handleSubmit(handleSubmit)(e)
+      form.handleSubmit(handleSubmit, onInvalid)(e)
     },
-    [disabled, form, handleSubmit]
+    [disabled, form, handleSubmit, onInvalid]
   )
 
   // The compiler is off in this file, so memoize by hand: a fresh object re-renders every consumer.
@@ -245,6 +257,7 @@ function IGRPForm<TSchema extends AnyZod>({
     <IGRPFormContext value={contextValue}>
       <Form {...form}>
         <form className={className} onSubmit={handleFormSubmit} noValidate id={ref}>
+          <IGRPFormErrorSummary focusKey={invalidSubmits} />
           {formError && (
             <div
               className={cn("mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive")}
@@ -260,6 +273,80 @@ function IGRPForm<TSchema extends AnyZod>({
         </form>
       </Form>
     </IGRPFormContext>
+  )
+}
+
+type FieldError = { name: string; message: string }
+
+/** Every field error with a message, in form order, with its dotted path (`items.0.name`). */
+function collectFieldErrors(errors: FieldErrors, prefix = ""): FieldError[] {
+  return Object.entries(errors).flatMap(([key, error]) => {
+    if (!error || typeof error !== "object") return []
+    const name = key === "root" ? prefix : prefix ? `${prefix}.${key}` : key
+    // A field error has a message string, and `setError` may leave out `type`; one without a message still ends here,
+    // so the walk never goes into its `ref` (a DOM element) or into a string.
+    if (typeof error.message === "string") return error.message ? [{ name, message: error.message }] : []
+    if ("type" in error || "ref" in error) return []
+    return collectFieldErrors(error as FieldErrors, name)
+  })
+}
+
+/**
+ * The summary at the top of the form after a submit with errors: it takes focus, counts the fields to fix and
+ * links each error to its field. The count follows the corrections and it closes when every field is right.
+ */
+function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
+  const i18n = useIGRPi18n()
+  const titleId = useId()
+  const ref = useRef<HTMLDivElement>(null)
+  const { errors } = useFormState()
+  const { setFocus } = useFormContext()
+  const items = collectFieldErrors(errors)
+  // The submit (`focusKey`) whose summary was closed because every field became right; it stays closed until the next.
+  const [closedAt, setClosedAt] = useState(0)
+  if (focusKey !== 0 && items.length === 0 && closedAt !== focusKey) setClosedAt(focusKey)
+  const open = focusKey !== 0 && closedAt !== focusKey && items.length > 0
+
+  // Focus when a submit opens it, not each time the count changes.
+  useEffect(() => {
+    if (focusKey !== 0) ref.current?.focus()
+  }, [focusKey])
+
+  if (!open) return null
+
+  const title =
+    items.length === 1
+      ? i18n.form.errorSummaryOne
+      : igrpFormatMessage(i18n.form.errorSummaryOther, { count: items.length })
+
+  const goTo = (event: React.MouseEvent, name: string) => {
+    event.preventDefault()
+    setFocus(name)
+    // Centred, so the field lands clear of a sticky header or action bar.
+    document.activeElement?.scrollIntoView?.({ block: "center" })
+  }
+
+  return (
+    <div
+      ref={ref}
+      role="region"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className={cn("mb-4 rounded-md border border-destructive bg-card p-4 text-sm outline-none focus:focus-ring")}
+    >
+      <p id={titleId} className={cn("font-semibold text-foreground")}>
+        {title}
+      </p>
+      <ul className={cn("mt-2 list-disc space-y-1 ps-5 text-destructive")}>
+        {items.map((item) => (
+          <li key={item.name}>
+            <a href={`#${item.name}`} className={cn("underline underline-offset-2")} onClick={(e) => goTo(e, item.name)}>
+              {item.message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

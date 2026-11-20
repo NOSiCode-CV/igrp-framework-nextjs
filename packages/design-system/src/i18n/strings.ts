@@ -325,6 +325,10 @@ export interface IGRPI18nStrings {
     submissionErrorFallback: string
     /** Visually hidden text after a required field's asterisk. */
     required: string
+    /** Title of the error summary shown on submit, with one field to fix. */
+    errorSummaryOne: string
+    /** Title of the error summary shown on submit. `{count}` is replaced with the number of fields to fix. */
+    errorSummaryOther: string
   }
   multiStepForm: {
     /** Wizard "previous step" button label. */
@@ -700,6 +704,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     submissionErrorTitle: "Erro ao submeter formulário",
     submissionErrorFallback: "Ocorreu um erro inesperado",
     required: "obrigatório",
+    errorSummaryOne: "Corrija 1 campo para continuar",
+    errorSummaryOther: "Corrija {count} campos para continuar",
   },
   multiStepForm: {
     previous: "Anterior",

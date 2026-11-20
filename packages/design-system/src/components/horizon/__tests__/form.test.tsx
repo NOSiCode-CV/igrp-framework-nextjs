@@ -93,8 +93,9 @@ describe("IGRPForm", () => {
 
     await formRef.current!.submit()
 
+    // Once under the field and once in the error summary.
     await waitFor(() => {
-      expect(screen.getByText("Name is required")).toBeInTheDocument()
+      expect(screen.getAllByText("Name is required")).toHaveLength(2)
     })
     expect(onSubmit).not.toHaveBeenCalled()
   })

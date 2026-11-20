@@ -208,13 +208,15 @@ describe("IGRPRichTextEditor — form state", () => {
     expect(box).toHaveAttribute("aria-disabled", "true")
   })
 
-  it("is focused when an invalid submit lands on it", async () => {
+  it("is focused from the error summary after an invalid submit", async () => {
     const { formRef } = renderInForm({ corpo: "" })
     const box = await surface()
     await editorOf()
     await act(async () => {
       await formRef.current?.submit()
     })
+    const [link] = await screen.findAllByRole("link")
+    fireEvent.click(link!)
     await waitFor(() => expect(box.contains(document.activeElement)).toBe(true))
   })
 })

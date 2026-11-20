@@ -39,7 +39,7 @@ describe("ChartTooltipContent number formatting", () => {
         <ChartTooltipContent active payload={payload} />
       </ChartContainer>
     )
-    expect(screen.getByText((1234.5).toLocaleString("pt-PT"))).toBeInTheDocument()
+    expect(screen.getByText("1.234,5")).toBeInTheDocument()
   })
   it("uses valueFormatter over the locale default when given", () => {
     render(

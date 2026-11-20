@@ -99,7 +99,8 @@ describe("IGRPInputNumber", () => {
       expect(onChange).toHaveBeenLastCalledWith(1234.56)
 
       await userEvent.tab()
-      expect(input).toHaveValue(typed)
+      // Shown with a dot between thousands (DS v3, R45).
+      expect(input).toHaveValue("1.234,56")
     })
 
     it("edits a formatted value without corrupting it", async () => {
@@ -121,7 +122,7 @@ describe("IGRPInputNumber", () => {
       const input = screen.getByRole("spinbutton")
       await userEvent.click(input)
       // Focusing swaps the formatted display for an editable, unformatted one.
-      expect(input).toHaveValue("12.55")
+      expect(input).toHaveValue("12,55")
 
       await userEvent.type(input, "5")
       expect(onChange).toHaveBeenLastCalledWith(12.555)

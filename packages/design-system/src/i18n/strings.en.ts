@@ -200,6 +200,14 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     next: "Next",
     submit: "Submit",
   },
+  money: {
+    accessible: "{amount} escudos",
+    euros: "≈ {amount}",
+  },
+  currencyField: {
+    unit: "in escudos",
+    invalid: "Enter an amount, e.g. 12.500$50.",
+  },
   formList: {
     addItem: "Add",
     removeItem: "Remove item {index}",

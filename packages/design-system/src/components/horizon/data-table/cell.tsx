@@ -18,6 +18,7 @@ import { useIGRPi18n, useIGRPLocale, useIGRPTimeZone } from "../../../i18n/index
 import { igrpDateFnsLocale } from "../../../i18n/date-fns-locale.js"
 import { igrpIsDateOnly, parseLocalDate } from "../../../lib/utilities.js"
 import { igrpDateTimeFormat, igrpNumberFormat } from "../../../lib/intl.js"
+import { IGRPMoney } from "../money.js"
 
 /**
  * Props for the IGRPDataTableCellCheckbox component.
@@ -132,6 +133,8 @@ function IGRPDataTableCellAmount({
   const locale = useIGRPLocale()
   const amount = Number.parseFloat(field)
   if (Number.isNaN(amount)) return null
+  // Escudos are written 12.500$50 and must not be read as dollars.
+  if (formatStyle === "currency" && currency === "CVE") return <IGRPMoney cents={Math.round(amount * 100)} />
   const formatted = igrpNumberFormat(language ?? locale, {
     // Intl throws on style "currency" without a currency; no currency means a plain number.
     style: formatStyle === "currency" && !currency ? "decimal" : formatStyle,

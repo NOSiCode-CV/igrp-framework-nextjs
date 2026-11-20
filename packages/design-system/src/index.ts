@@ -730,6 +730,7 @@ export { IGRPInputFile, type IGRPInputFileProps } from "./components/horizon/inp
 export { IGRPInputHidden } from "./components/horizon/input/hidden.js"
 export { IGRPLookupField, type IGRPLookupFieldProps } from "./components/horizon/input/lookup.js"
 export { IGRPInputNumber, type IGRPInputNumberProps } from "./components/horizon/input/number.js"
+export { IGRPCurrencyField, type IGRPCurrencyFieldProps } from "./components/horizon/input/currency.js"
 export { IGRPInputPassword, type IGRPInputPasswordProps } from "./components/horizon/input/password.js"
 export { IGRPInputPhone, type IGRPInputPhoneProps } from "./components/horizon/input/phone.js"
 export { IGRPInputSearch, type IGRPInputSearchProps } from "./components/horizon/input/search.js"
@@ -749,6 +750,7 @@ export { IGRPInputAddOn, type IGRPInputAddOnProps } from "./components/horizon/i
 export { IGRPLabel, type IGRPLabelProps } from "./components/horizon/label.js"
 
 export { IGRPLoadingSpinner } from "./components/horizon/loading-spinner.js"
+export { IGRPMoney, type IGRPMoneyProps } from "./components/horizon/money.js"
 
 export {
   IGRPMenuNavigationProvider,

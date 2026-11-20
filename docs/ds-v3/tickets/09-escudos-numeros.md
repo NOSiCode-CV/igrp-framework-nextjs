@@ -4,15 +4,15 @@
 
 **Blocked by:** 07 (Campo v3)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Um só utilitário de formatação com ponto nos milhares, usado pelos componentes existentes que mostram números
-- [ ] 1250050 centavos aparece como 12.500$50 e é anunciado como escudos, nunca dólar
-- [ ] Negativos com sinal de menos; o montante nunca parte de linha; figuras grandes descem de 32 para 24 px abaixo de 768 px
-- [ ] O valor em euros só como informação, ao câmbio fixo
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Um só utilitário de formatação com ponto nos milhares, usado pelos componentes existentes que mostram números
+- [x] 1250050 centavos aparece como 12.500$50 e é anunciado como escudos, nunca dólar
+- [x] Negativos com sinal de menos; o montante nunca parte de linha; figuras grandes descem de 32 para 24 px abaixo de 768 px
+- [x] O valor em euros só como informação, ao câmbio fixo
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

@@ -13,7 +13,7 @@ Executa o [spec](spec.md) por ondas. Cada ticket é feito numa sessão própria 
 - **Branches:**
   - uma branch de integração, `refactor/ds-v3`, criada a partir do `development` na onda 0;
   - cada ticket numa branch `refactor/ds-v3-NN-<slug>` (o slug é o do nome do ficheiro do ticket), criada a partir da `refactor/ds-v3` atualizada;
-  - o ticket entra na `refactor/ds-v3` por merge request. A `refactor/ds-v3` só entra no `development` no fim, na onda 5.
+  - o ticket entra na `refactor/ds-v3` por merge request. Não se abre merge request da `refactor/ds-v3` para o `development`.
 - **Integração dos tickets de uma onda:** os tickets de uma onda não dependem uns dos outros, mas partilham ficheiros. Os mais comuns são o `tokens.css`, o `tokens-contrast.test.ts`, os primitivos e o `COMPONENTS.md`. Na onda 2, o 03 deu conflito com o 02 (linha `destructive` do `button.tsx` e do `badge.tsx`) e com o 04 (o mesmo ponto do teste de contraste). Para os conflitos serem pequenos e aparecerem uma só vez:
   - integra-se um ticket de cada vez: antes do merge, rebase sobre a `refactor/ds-v3` atual e de novo os testes;
   - entra primeiro o ticket que toca em mais ficheiros partilhados (na onda 2, o 02, que muda o foco de todos os primitivos);
@@ -110,14 +110,14 @@ Nos tickets que portam código do Astryx (16 e 17), o aviso de licença MIT da M
 
 | Ticket | Bloqueado por | Skills |
 |---|---|---|
-| [21 Nota de migração](tickets/21-nota-migracao.md) | 01 a 08 | `unslop` (nota), `pr` |
+| [21 Nota de migração](tickets/21-nota-migracao.md) | 01 a 08 | `unslop` (nota) |
 
 A seguir ao 21:
 
 - **Revisão:** `code-review` de toda a `refactor/ds-v3` contra o `development`, e `ponytail-review`.
 - **Verificação completa:** `pnpm ci:local`.
-- **Merge request:** da `refactor/ds-v3` para o `development`, com o corpo escrito com a skill `pr`. Só se abre quando a pessoa pedir.
-- **Workspace:** no root, um commit só com a atualização do ponteiro do submódulo, depois do merge.
+- **Sem merge request para o `development`:** a `refactor/ds-v3` fica como branch de integração.
+- **Workspace:** no root, um commit só com a atualização do ponteiro do submódulo, quando a pessoa pedir.
 
 ## Verificação (em cada ticket)
 
@@ -145,6 +145,6 @@ Mensagem para abrir a sessão, trocando o número:
 | 2 | 02 a 07 | feito (2026-11-19: 03 integrado na `refactor/ds-v3` por merge local, `6be16d29`; 06 integrado por merge local, `b9b927ff`; 02 integrado por merge local, `d137fd66`; 04 integrado por merge local, `8e7fc149`; 05 integrado por merge local, `19cb80be`; 07 integrado por merge local, `51d3cbed`) |
 | 3 | 08 a 14, 20 | feito (2026-11-19: os oito tickets numa só sessão, na árvore de trabalho da `refactor/ds-v3`, sem commit; verificação em [onda-3-verificacao.md](refactor/onda-3-verificacao.md)) |
 | 4 | 15 a 19 | por fazer |
-| 5 | 21, revisão, MR final | por fazer |
+| 5 | 21 e revisão | por fazer |
 
 Cada sessão atualiza esta tabela e o estado do seu ticket quando termina.

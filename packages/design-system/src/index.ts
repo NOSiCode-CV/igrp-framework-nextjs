@@ -742,6 +742,14 @@ export {
   type IGRPIdentifierLookup,
   type IGRPIdentifierResult,
 } from "./components/horizon/input/identifier-field.js"
+export {
+  IGRPAddressField,
+  type IGRPAddressFieldProps,
+  type IGRPAddress,
+  type IGRPTerritoryIsland,
+  type IGRPTerritoryMunicipality,
+  type IGRPTerritoryOption,
+} from "./components/horizon/input/address-field.js"
 export { IGRPInputSearch, type IGRPInputSearchProps } from "./components/horizon/input/search.js"
 export { IGRPSelect, type IGRPSelectProps } from "./components/horizon/input/select.js"
 export { IGRPSwitch, type IGRPSwitchProps } from "./components/horizon/input/switch.js"

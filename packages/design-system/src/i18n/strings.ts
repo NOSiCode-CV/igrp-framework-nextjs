@@ -422,6 +422,32 @@ export interface IGRPI18nStrings {
     /** Error when the search failed. */
     failed: string
   }
+  addressField: {
+    /** Label of the island level. */
+    island: string
+    /** Label of the municipality (concelho) level. */
+    municipality: string
+    /** Label of the parish (freguesia) level. */
+    parish: string
+    /** First, empty option of each level. */
+    choose: string
+    /** Why the municipality is disabled. */
+    needIsland: string
+    /** Why the parish is disabled. */
+    needMunicipality: string
+    /** Says the municipality was chosen on its own. `{island}` is the island. */
+    onlyMunicipality: string
+    /** Says the parish was chosen on its own. `{municipality}` is the municipality. */
+    onlyParish: string
+    /** Checkbox that switches to an address outside Cabo Verde. */
+    abroad: string
+    /** Label of the country of an address abroad. */
+    country: string
+    /** Label of the city of an address abroad. */
+    city: string
+    /** Label of the free address of an address abroad. */
+    address: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -843,6 +869,20 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     unverifiedHint: "O registo não respondeu. Preencha os dados à mão.",
     notFound: "Não existe nenhum documento com este número. Confirme o número.",
     failed: "Não foi possível pesquisar. Tente novamente.",
+  },
+  addressField: {
+    island: "Ilha",
+    municipality: "Concelho",
+    parish: "Freguesia",
+    choose: "Escolha…",
+    needIsland: "Escolha primeiro a ilha.",
+    needMunicipality: "Escolha primeiro o concelho.",
+    onlyMunicipality: "É o único concelho de {island}, já escolhido.",
+    onlyParish: "É a única freguesia de {municipality}, já escolhida.",
+    abroad: "A morada é fora de Cabo Verde",
+    country: "País",
+    city: "Cidade",
+    address: "Morada",
   },
   formList: {
     addItem: "Adicionar",

@@ -398,6 +398,30 @@ export interface IGRPI18nStrings {
     /** Accessible name of the resume button. `{name}` is the file name. */
     resumeFile: string
   }
+  identifierField: {
+    /** Button that looks the number up in the registry. */
+    search: string
+    /** Status while the registry is being searched. */
+    searching: string
+    /** Help while the number is short of its minimum. `{n}` is how many digits are missing. */
+    missingDigits: string
+    /** Help when one digit is missing. */
+    missingDigit: string
+    /** Help while a document number with letters is short of its minimum. `{n}` is how many characters are missing. */
+    missingChars: string
+    /** Help when one character is missing. */
+    missingChar: string
+    /** Title of the data the registry confirmed. */
+    found: string
+    /** Status when the registry did not answer. */
+    unverified: string
+    /** What to do when the registry did not answer. */
+    unverifiedHint: string
+    /** Error when the registry has no document with this number. */
+    notFound: string
+    /** Error when the search failed. */
+    failed: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -806,6 +830,19 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     retryFile: "Tentar novamente {name}",
     resume: "Retomar",
     resumeFile: "Retomar {name}",
+  },
+  identifierField: {
+    search: "Pesquisar",
+    searching: "A pesquisar…",
+    missingDigits: "Faltam {n} algarismos.",
+    missingDigit: "Falta 1 algarismo.",
+    missingChars: "Faltam {n} caracteres.",
+    missingChar: "Falta 1 carácter.",
+    found: "Dados confirmados no registo",
+    unverified: "Por verificar",
+    unverifiedHint: "O registo não respondeu. Preencha os dados à mão.",
+    notFound: "Não existe nenhum documento com este número. Confirme o número.",
+    failed: "Não foi possível pesquisar. Tente novamente.",
   },
   formList: {
     addItem: "Adicionar",

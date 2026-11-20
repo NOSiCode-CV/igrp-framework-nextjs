@@ -4,15 +4,15 @@
 
 **Blocked by:** 07 (Campo v3)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] A arrastar: borda contínua, tint de seleção e «Largue para enviar»
-- [ ] Miniatura (imagem ou primeira página do PDF), tipo e tamanho
-- [ ] Progresso «64 % · faltam 12 s», também no `aria-valuetext`
-- [ ] «Tentar novamente» por ficheiro; uma falha não trava os outros; «Retomar» só com envios por partes
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] A arrastar: borda contínua, tint de seleção e «Largue para enviar»
+- [x] Miniatura (imagem ou primeira página do PDF), tipo e tamanho — a imagem tem miniatura; o PDF mostra um ícone, por decisão da pessoa (ver `KNOWN-ISSUES.md`)
+- [x] Progresso «64 % · faltam 12 s», também no `aria-valuetext`
+- [x] «Tentar novamente» por ficheiro; uma falha não trava os outros; «Retomar» só com envios por partes
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

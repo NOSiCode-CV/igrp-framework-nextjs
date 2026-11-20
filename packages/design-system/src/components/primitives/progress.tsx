@@ -9,6 +9,8 @@ function Progress({ className, value, ...props }: React.ComponentProps<typeof Pr
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
+      // IGRP CUSTOM (DS v3): forward `value`, so the bar has aria-valuenow and aria-valuetext instead of reading as indeterminate.
+      value={value}
       className={cn("relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted", className)}
       {...props}
     >

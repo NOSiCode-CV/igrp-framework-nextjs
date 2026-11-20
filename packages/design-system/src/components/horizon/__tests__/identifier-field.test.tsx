@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from "vitest"
+import { createRef } from "react"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { z } from "zod"
+
+import { IGRPForm, type IGRPFormHandle } from "../form/index.js"
+
+import { IGRPIdentifierField, type IGRPIdentifierLookup } from "../input/identifier-field.js"
+
+const field = (name = "NIF") => screen.getByRole("textbox", { name })
+const search = () => screen.getByRole("button", { name: "Pesquisar" })
+
+const found: IGRPIdentifierLookup = async () => ({
+  status: "found",
+  fields: [
+    { label: "Nome", value: "Ana Lopes" },
+    { label: "Concelho", value: "Praia" },
+  ],
+})
+
+describe("IGRPIdentifierField", () => {
+  it("o botão «Pesquisar» só fica ativo no mínimo de algarismos, e a ajuda diz quantos faltam", async () => {
+    render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={found} />)
+    expect(field()).toHaveAttribute("inputmode", "numeric")
+    await userEvent.type(field(), "12345")
+    expect(search()).toHaveAttribute("aria-disabled", "true")
+    expect(field()).toHaveAccessibleDescription("Faltam 4 algarismos.")
+
+    await userEvent.type(field(), "6789")
+    expect(search()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it.each([
+    ["cni", 13],
+    ["passport", 9],
+    ["residence", 9],
+  ] as const)("o mínimo de %s é %i", async (documentType, min) => {
+    render(<IGRPIdentifierField name="doc" label="Documento" documentType={documentType} lookup={found} />)
+    await userEvent.type(field("Documento"), "1".repeat(min - 1))
+    expect(search()).toHaveAttribute("aria-disabled", "true")
+    await userEvent.type(field("Documento"), "1")
+    expect(search()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("o NIF só aceita algarismos; o passaporte aceita letras", async () => {
+    const { unmount } = render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" />)
+    await userEvent.type(field(), "12a3")
+    expect(field()).toHaveValue("123")
+    unmount()
+
+    render(<IGRPIdentifierField name="pp" label="Passaporte" documentType="passport" />)
+    await userEvent.type(field("Passaporte"), "pa12")
+    expect(field("Passaporte")).toHaveValue("PA12")
+  })
+
+  it("a pesquisar diz «A pesquisar…» e depois mostra os dados confirmados", async () => {
+    let resolve: () => void = () => {}
+    const lookup = vi.fn<IGRPIdentifierLookup>(
+      () => new Promise((done) => (resolve = () => done({ status: "found", fields: [{ label: "Nome", value: "Ana Lopes" }] })))
+    )
+    render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={lookup} />)
+    await userEvent.type(field(), "123456789")
+    await userEvent.click(search())
+
+    expect(lookup).toHaveBeenCalledWith("123456789")
+    expect(screen.getByRole("status")).toHaveTextContent("A pesquisar…")
+    resolve()
+    expect(await screen.findByText("Ana Lopes")).toBeInTheDocument()
+  })
+
+  it("a pesquisa corre com Enter, nunca sozinha", async () => {
+    const lookup = vi.fn(found)
+    render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={lookup} />)
+    await userEvent.type(field(), "123456789")
+    expect(lookup).not.toHaveBeenCalled()
+    await userEvent.keyboard("{Enter}")
+    expect(lookup).toHaveBeenCalledTimes(1)
+  })
+
+  it("registo indisponível dá «Por verificar»", async () => {
+    render(
+      <IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={async () => ({ status: "unverified" })} />
+    )
+    await userEvent.type(field(), "123456789")
+    await userEvent.click(search())
+    expect(await screen.findByText("Por verificar")).toBeInTheDocument()
+  })
+
+  it("uma pesquisa que falha mostra o erro, sem a mensagem do serviço", async () => {
+    render(
+      <IGRPIdentifierField
+        name="nif"
+        label="NIF"
+        documentType="nif"
+        lookup={() => Promise.reject(new Error("HTTP 503"))}
+      />
+    )
+    await userEvent.type(field(), "123456789")
+    await userEvent.click(search())
+    expect(await screen.findByText("Não foi possível pesquisar. Tente novamente.")).toBeInTheDocument()
+    expect(screen.queryByText(/503/)).toBeNull()
+  })
+
+  it("mudar o número limpa o resultado", async () => {
+    render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={found} />)
+    await userEvent.type(field(), "123456789")
+    await userEvent.click(search())
+    await screen.findByText("Ana Lopes")
+    await userEvent.type(field(), "{Backspace}")
+    expect(screen.queryByText("Ana Lopes")).toBeNull()
+  })
+
+  it("dentro do IGRPForm, o rótulo nomeia o campo e o número vai no envio; Enter pesquisa e não submete", async () => {
+    const schema = z.object({ nif: z.string() })
+    const onSubmit = vi.fn()
+    const lookup = vi.fn(found)
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ nif: "" }}
+      >
+        <IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={lookup} />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.type(field(), "123456789{Enter}")
+    expect(lookup).toHaveBeenCalledTimes(1)
+    expect(onSubmit).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ nif: "123456789" }))
+  })
+
+  it("sem permissão (sem lookup) não há botão", () => {
+    render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" />)
+    expect(screen.queryByRole("button", { name: "Pesquisar" })).toBeNull()
+  })
+})

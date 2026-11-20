@@ -218,6 +218,10 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     min: "Enter a date from {date}.",
     max: "Enter a date up to {date}.",
   },
+  phoneField: {
+    invalidCv: "Enter the 7 digits of the number.",
+    invalid: "Enter a valid phone number for the chosen country.",
+  },
   formList: {
     addItem: "Add",
     removeItem: "Remove item {index}",

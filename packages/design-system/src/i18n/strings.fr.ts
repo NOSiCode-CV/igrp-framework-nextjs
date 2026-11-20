@@ -18,6 +18,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     selectRow: "Sélectionner la ligne",
     toggleRow: "Basculer la ligne",
     openActions: "Ouvrir les actions",
+    actionsFor: "Actions pour {name}",
+    actionsColumn: "Actions",
     toggleColumns: "Afficher ou masquer les colonnes",
     view: "Affichage",
     firstPage: "Aller à la première page",

@@ -106,7 +106,7 @@ function IGRPDataTableButtonAlert({
           <IGRPButton
             variant={variant}
             size="icon-sm"
-            className={cn("size-7", classNameTrigger)}
+            className={cn("size-7 pointer-coarse:size-11", classNameTrigger)}
             iconName={icon}
             iconClassName={iconClassName}
             aria-label={labelTrigger}
@@ -162,7 +162,7 @@ function IGRPDataTableButtonLink({
 
   return href && !disabled ? (
     <IGRPDataTableActionTooltip {...tooltipProps}>
-      <Button variant={variant} size="icon-sm" className={cn("size-8", className)} asChild>
+      <Button variant={variant} size="icon-sm" className={cn("size-8 pointer-coarse:size-11", className)} asChild>
         <Link href={href} className={cn("flex items-center")} aria-label={labelTrigger}>
           <IGRPIcon iconName={icon} />
           <span className={cn("sr-only")}>{labelTrigger}</span>
@@ -174,7 +174,7 @@ function IGRPDataTableButtonLink({
       <IGRPButton
         variant={variant}
         size="icon-sm"
-        className={className}
+        className={cn("pointer-coarse:size-11", className)}
         onClick={action}
         iconName={icon}
         iconClassName="size-4"
@@ -232,7 +232,7 @@ function IGRPDataTableButtonModal({
           <IGRPButton
             variant={variant}
             size="icon-sm"
-            className={cn("size-7", classNameTrigger)}
+            className={cn("size-7 pointer-coarse:size-11", classNameTrigger)}
             iconName={icon}
             aria-label={labelTrigger}
             disabled={disabled}

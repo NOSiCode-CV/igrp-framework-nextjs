@@ -13,6 +13,7 @@ import {
   IGRPDataTableHeaderRowsSelect,
   IGRPDataTableHeaderSortToggle,
   type ColumnDef,
+  type IGRPDataTableAction,
   type IGRPDataTableProps,
 } from '@igrp/igrp-framework-react-design-system';
 import { useReducer, useState } from 'react';
@@ -397,5 +398,90 @@ export const Virtualized: Story = {
     expect(canvas.getAllByRole('row').length).toBeLessThan(100);
     await userEvent.click(canvas.getByRole('checkbox', { name: /^(Selecionar tudo|Select all)$/ }));
     await waitFor(() => expect(canvas.getByText('2000 / 2000')).toBeInTheDocument());
+  },
+};
+
+const rowActions: IGRPDataTableAction<UserRow>[] = [
+  { type: 'link', label: 'Ver', href: (row) => `/users/${row.original.id}`, icon: 'Eye' },
+  { type: 'modal', label: 'Editar', icon: 'Pencil', render: (row, close) => (
+    <div className="flex flex-col gap-3 p-6">
+      <p>{row.original.name}</p>
+      <button type="button" className="self-start underline" onClick={close}>Fechar</button>
+    </div>
+  ) },
+  { type: 'alert', label: 'Eliminar', icon: 'Trash2', title: 'Eliminar utilizador?', description: 'O utilizador perde o acesso.', onConfirm: () => {} },
+];
+
+const rowActionsArgs = {
+  data: rows.slice(0, 4),
+  columns: columns.slice(1, 4),
+  actions: rowActions,
+  getRowLabel: (row: UserRow) => row.name,
+};
+
+/** DS v3: with a mouse, the ⋯ menu is a dropdown named «Ações para {nome}». */
+export const RowActionsWithMouse: Story = {
+  args: rowActionsArgs,
+  // These two stories gate on axe, unlike the rest of the file.
+  parameters: { a11y: { test: 'error' } },
+  render: (args) => (
+    <div className="mx-auto w-full max-w-7xl p-4">
+      <IGRPDataTable {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(document.body);
+    await userEvent.click(await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }));
+    const menu = await page.findByRole('menu');
+    const items = within(menu).getAllByRole('menuitem').map((item) => item.textContent);
+    expect(items).toEqual(['Ver', 'Editar', 'Eliminar']);
+    // Close it: an open Radix menu aria-hides the rest of the page, which axe flags on the root.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: /^(Ações para|Actions for) User 1$/ })).toHaveFocus()
+    );
+  },
+};
+
+/** DS v3: on a touch screen (`pointer: coarse`), the same menu opens as a bottom sheet. */
+export const RowActionsOnTouch: Story = {
+  args: rowActionsArgs,
+  parameters: { a11y: { test: 'error' } },
+  // Storybook runs on a mouse: answer `(pointer: coarse)` as a touch screen would.
+  beforeEach: () => {
+    const original = window.matchMedia;
+    window.matchMedia = (query: string) => {
+      const real = original.call(window, query);
+      if (!query.includes('pointer: coarse')) return real;
+      // MediaQueryList keeps its methods on the prototype: delegate them, override only `matches`.
+      return {
+        matches: true,
+        media: query,
+        onchange: null,
+        addEventListener: real.addEventListener.bind(real),
+        removeEventListener: real.removeEventListener.bind(real),
+        addListener: real.addListener.bind(real),
+        removeListener: real.removeListener.bind(real),
+        dispatchEvent: real.dispatchEvent.bind(real),
+      } as MediaQueryList;
+    };
+    return () => {
+      window.matchMedia = original;
+    };
+  },
+  render: (args) => (
+    <div className="mx-auto w-full max-w-7xl p-4">
+      <IGRPDataTable {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(document.body);
+    await userEvent.click(await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }));
+    const sheet = await page.findByRole('dialog', { name: /^(Ações para|Actions for) User 1$/ });
+    expect(page.queryByRole('menu')).toBeNull();
+    const items = [...sheet.querySelectorAll('a, button')].map((item) => item.textContent);
+    expect(items).toEqual(['Ver', 'Editar', 'Eliminar']);
   },
 };

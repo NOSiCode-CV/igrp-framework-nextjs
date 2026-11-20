@@ -308,13 +308,18 @@ type IGRPDataTableActionDropdown =
 type IGRPDataTableDropdownMenuProps = {
   items: IGRPDataTableActionDropdown[]
   iconName?: IGRPIconName | string
+  /** Name of the ⋯ trigger. Default: the i18n `dataTable.openActions`. */
+  label?: string
 }
 
-function IGRPDataTableDropdownMenu({ items, iconName = "Ellipsis" }: IGRPDataTableDropdownMenuProps) {
+function IGRPDataTableDropdownMenu({ items, iconName = "Ellipsis", label }: IGRPDataTableDropdownMenuProps) {
   const i18n = useIGRPi18n()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn("flex items-center justify-center")} aria-label={i18n.dataTable.openActions}>
+      <DropdownMenuTrigger
+        className={cn("flex items-center justify-center")}
+        aria-label={label ?? i18n.dataTable.openActions}
+      >
         <IGRPIcon iconName={iconName} className={cn("shadow-none")} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

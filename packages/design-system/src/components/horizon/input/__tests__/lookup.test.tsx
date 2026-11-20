@@ -110,6 +110,10 @@ describe("IGRPLookupField", () => {
 })
 
 describe("value pairing", () => {
+  // The error also shows as a link in the form's error summary; these look at the one under the field.
+  const outsideSummary = (elements: HTMLElement[]) => elements.filter((el) => !el.closest("[role='region']"))
+  const summaryLink = (name: string) => screen.findByRole("link", { name })
+
   const pairedSchema = z.object({
     licencaId: z.string({ error: "Escolha uma licença" }).min(1, "Escolha uma licença"),
     licencaNumero: z.string().nullable(),
@@ -135,17 +139,17 @@ describe("value pairing", () => {
     const { container } = render(<Paired defaults={{ licencaId: "", licencaNumero: "" }} />)
     expect(container.querySelector('input[type="hidden"][name="licencaId"]')).not.toBeNull()
     await pairedRef.current!.submit()
-    const error = await screen.findByText("Escolha uma licença")
+    const [error] = outsideSummary(await screen.findAllByText("Escolha uma licença"))
     const input = screen.getByRole("textbox", { name: "Nº licença" })
     expect(input).toHaveAttribute("aria-invalid", "true")
-    expect(input.getAttribute("aria-describedby")).toContain(error.id)
+    expect(input.getAttribute("aria-describedby")).toContain(error!.id)
   })
 
   it("errorText overrides the valueName error", async () => {
     render(<Paired defaults={{ licencaId: "", licencaNumero: "" }} errorText="Manual" />)
     await pairedRef.current!.submit()
     expect(await screen.findByText("Manual")).toBeInTheDocument()
-    expect(screen.queryByText("Escolha uma licença")).toBeNull()
+    expect(outsideSummary(screen.queryAllByText("Escolha uma licença"))).toHaveLength(0)
   })
 
   it("clear writes null to both fields and the button stays gone", async () => {
@@ -167,20 +171,20 @@ describe("value pairing", () => {
     render(<Paired defaults={{ licencaId: "u-1", licencaNumero: "1" }} onClear={vi.fn()} />)
     await pairedRef.current!.submit()
     await userEvent.click(screen.getByRole("button", { name: "Limpar" }))
-    expect(await screen.findByText("Escolha uma licença")).toBeInTheDocument()
+    expect(outsideSummary(await screen.findAllByText("Escolha uma licença"))).toHaveLength(1)
   })
 
-  it("focuses the lookup button when the input is read-only and only the valueName field fails", async () => {
+  it("the summary link leads to the lookup button when the input is read-only and only the valueName field fails", async () => {
     render(<Paired defaults={{ licencaId: "", licencaNumero: "x" }} />)
     await pairedRef.current!.submit()
-    await screen.findByText("Escolha uma licença")
+    await userEvent.click(await summaryLink("Escolha uma licença"))
     expect(screen.getByRole("button", { name: "Pesquisar licença" })).toHaveFocus()
   })
 
-  it("focuses the visible input when only the valueName field fails on submit", async () => {
+  it("the summary link leads to the visible input when only the valueName field fails on submit", async () => {
     render(<Paired defaults={{ licencaId: "", licencaNumero: "x" }} inputDisabled={false} />)
     await pairedRef.current!.submit()
-    await screen.findByText("Escolha uma licença")
+    await userEvent.click(await summaryLink("Escolha uma licença"))
     expect(screen.getByRole("textbox", { name: "Nº licença" })).toHaveFocus()
   })
 
@@ -193,7 +197,7 @@ describe("value pairing", () => {
       </IGRPForm>
     )
     await nestedRef.current!.submit()
-    expect(await screen.findByText("Obrigatório")).toBeInTheDocument()
+    expect(outsideSummary(await screen.findAllByText("Obrigatório"))).toHaveLength(1)
   })
 
   it("outside a form, clear only calls onClear", async () => {

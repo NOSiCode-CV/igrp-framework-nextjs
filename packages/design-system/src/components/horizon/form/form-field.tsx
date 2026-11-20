@@ -5,6 +5,7 @@ import type { Control, ControllerFieldState, ControllerRenderProps } from "react
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
 import { cn } from "../cn.js"
 import { IGRPRequiredMark } from "../label.js"
+import { IGRPFieldMessageSlot } from "../field-description.js"
 import { type IGRPPlacementProps } from "../../../types.js"
 
 /**
@@ -80,10 +81,13 @@ function IGRPFormField({
               </FormControl>
             </div>
 
-            {helperText && !fieldState.error && !errorText && <FormDescription>{helperText}</FormDescription>}
+            {/* The line is reserved, so nothing below moves when the error appears. */}
+            <IGRPFieldMessageSlot reserve={!!label}>
+              {helperText && !fieldState.error && !errorText && <FormDescription>{helperText}</FormDescription>}
 
-            {/* errorText replaces the form's message; FormControl then marks the control invalid and describes it. */}
-            <FormMessage className={cn("text-xs")} message={errorText} />
+              {/* errorText replaces the form's message; FormControl then marks the control invalid and describes it. */}
+              <FormMessage className={cn("text-xs")} message={errorText} />
+            </IGRPFieldMessageSlot>
           </FormItem>
         </div>
       )}

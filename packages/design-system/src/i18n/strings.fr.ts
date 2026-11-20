@@ -192,6 +192,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     submissionErrorTitle: "Erreur lors de l'envoi du formulaire",
     submissionErrorFallback: "Une erreur inattendue s'est produite",
     required: "obligatoire",
+    errorSummaryOne: "Corrigez 1 champ pour continuer",
+    errorSummaryOther: "Corrigez {count} champs pour continuer",
   },
   multiStepForm: {
     previous: "Précédent",

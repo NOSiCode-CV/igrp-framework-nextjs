@@ -4,15 +4,15 @@
 
 **Blocked by:** 07 (Campo v3)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Validação no modo «tocado»: nada a vermelho enquanto se escreve pela primeira vez; o erro sai assim que o valor fica certo
-- [ ] Resumo de erros com contagem, foco ao submeter e uma ligação por campo que foca o campo e o traz acima das barras fixas
-- [ ] O resumo desaparece quando todos os campos ficam certos
-- [ ] Barra fixa com `env(safe-area-inset-bottom)` e altura reservada no fim do conteúdo
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Validação no modo «tocado»: nada a vermelho enquanto se escreve pela primeira vez; o erro sai assim que o valor fica certo
+- [x] Resumo de erros com contagem, foco ao submeter e uma ligação por campo que foca o campo e o traz acima das barras fixas
+- [x] O resumo desaparece quando todos os campos ficam certos
+- [x] Barra fixa com `env(safe-area-inset-bottom)` e altura reservada no fim do conteúdo
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

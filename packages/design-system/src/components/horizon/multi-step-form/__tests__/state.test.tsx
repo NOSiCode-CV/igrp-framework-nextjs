@@ -23,13 +23,13 @@ function Probe({ replacement }: { replacement?: IGRPWizardStep[] }) {
       <span data-testid="index">{w.currentStepIndex}</span>
       <span data-testid="key">{w.currentStepData?.key ?? "none"}</span>
       <output data-testid="out">{out}</output>
-      <button onClick={() => report(w.goToNext())}>next</button>
-      <button onClick={() => w.goToPrevious()}>prev</button>
-      <button onClick={() => report(w.goToStep(3))}>to3</button>
-      <button onClick={() => report(w.goToStep(1))}>to1</button>
-      <button onClick={() => report(w.goToStep(3, { force: true }))}>force3</button>
-      <button onClick={() => report(w.goToStep(9))}>to9</button>
-      <button onClick={() => w.setSteps(replacement ?? [])}>set</button>
+      <button type="button" onClick={() => report(w.goToNext())}>next</button>
+      <button type="button" onClick={() => w.goToPrevious()}>prev</button>
+      <button type="button" onClick={() => report(w.goToStep(3))}>to3</button>
+      <button type="button" onClick={() => report(w.goToStep(1))}>to1</button>
+      <button type="button" onClick={() => report(w.goToStep(3, { force: true }))}>force3</button>
+      <button type="button" onClick={() => report(w.goToStep(9))}>to9</button>
+      <button type="button" onClick={() => w.setSteps(replacement ?? [])}>set</button>
     </div>
   )
 }

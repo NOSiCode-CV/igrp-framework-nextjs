@@ -448,6 +448,44 @@ export interface IGRPI18nStrings {
     /** Label of the free address of an address abroad. */
     address: string
   }
+  assignmentList: {
+    /** Accessible name of the search box. `{label}` is the list's label. */
+    searchLabel: string
+    /** How many are on. `{count}` and `{total}` are numbers. */
+    count: string
+    /** Status while the list loads. */
+    loading: string
+    /** The list has nothing to assign yet. */
+    noItems: string
+    /** The search found nothing. `{query}` is what was typed. */
+    noResults: string
+    /** One change waiting for Save. */
+    pendingOne: string
+    /** Changes waiting for Save. `{n}` is how many. */
+    pendingOther: string
+    /** Label of the optional reason that goes into the audit log. */
+    reason: string
+    /** Help under the reason. */
+    reasonHint: string
+    /** Save button of the batch mode. */
+    save: string
+    /** Status while the changes are saved. */
+    saving: string
+    /** Why Save does nothing: there are no changes. */
+    nothingToSave: string
+    /** Title of the toast after saving. */
+    saved: string
+    /** Toast summary: one turned on. */
+    activatedOne: string
+    /** Toast summary: several turned on. `{n}` is how many. */
+    activatedOther: string
+    /** Toast summary: one turned off. */
+    deactivatedOne: string
+    /** Toast summary: several turned off. `{n}` is how many. */
+    deactivatedOther: string
+    /** Error when saving failed. */
+    saveFailed: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -883,6 +921,26 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     country: "País",
     city: "Cidade",
     address: "Morada",
+  },
+  assignmentList: {
+    searchLabel: "Pesquisar em {label}",
+    count: "{count} de {total} ativas",
+    loading: "A carregar…",
+    noItems: "Ainda não há nada para atribuir.",
+    noResults: "Sem resultados para «{query}».",
+    pendingOne: "1 alteração por guardar",
+    pendingOther: "{n} alterações por guardar",
+    reason: "Motivo (opcional)",
+    reasonHint: "Fica no registo de auditoria.",
+    save: "Guardar",
+    saving: "A guardar…",
+    nothingToSave: "Não há alterações para guardar.",
+    saved: "Alterações guardadas",
+    activatedOne: "1 ativada",
+    activatedOther: "{n} ativadas",
+    deactivatedOne: "1 desativada",
+    deactivatedOther: "{n} desativadas",
+    saveFailed: "Não foi possível guardar. Tente novamente.",
   },
   formList: {
     addItem: "Adicionar",

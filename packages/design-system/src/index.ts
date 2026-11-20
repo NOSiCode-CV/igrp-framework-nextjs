@@ -421,6 +421,12 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./comp
 // horizon components
 
 export { IGRPAlert, type IGRPAlertProps } from "./components/horizon/alert.js"
+export {
+  IGRPAssignmentList,
+  type IGRPAssignmentListProps,
+  type IGRPAssignmentItem,
+  type IGRPAssignmentChange,
+} from "./components/horizon/assignment-list.js"
 
 export { IGRPAccordion, type IGRPAccordionProps, type IGRPAccordionItem } from "./components/horizon/accordion.js"
 

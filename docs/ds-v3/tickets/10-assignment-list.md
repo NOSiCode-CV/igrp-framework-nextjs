@@ -4,16 +4,16 @@
 
 **Blocked by:** 05 (Checkbox com estado parcial), 06 (Switch que grava ao mudar)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] `batch`: checkboxes, «n alterações por guardar», motivo opcional, Guardar que diz porquê quando não há alterações
-- [ ] `batch`: toast final com o resumo («1 ativada, 1 desativada»), nunca «não pode ser desfeita»
-- [ ] `immediate`: switches com gravação por linha, `aria-busy` e reversão com erro na linha
-- [ ] Pesquisa e contagem; a contagem não aparece a carregar; estado sem resultados
-- [ ] A 375 px o nome parte em várias linhas e o controlo mantém a área de toque de 44 px
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] `batch`: checkboxes, «n alterações por guardar», motivo opcional, Guardar que diz porquê quando não há alterações
+- [x] `batch`: toast final com o resumo («1 ativada, 1 desativada»), nunca «não pode ser desfeita»
+- [x] `immediate`: switches com gravação por linha, `aria-busy` e reversão com erro na linha
+- [x] Pesquisa e contagem; a contagem não aparece a carregar; estado sem resultados
+- [x] A 375 px o nome parte em várias linhas e o controlo mantém a área de toque de 44 px
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

@@ -374,6 +374,30 @@ export interface IGRPI18nStrings {
     /** Error when a phone number is not valid for its country. */
     invalid: string
   }
+  fileUpload: {
+    /** A file's type and size under its name. `{type}` is the extension (PDF) and `{size}` the formatted size. */
+    meta: string
+    /** Upload progress, shown and in `aria-valuetext`. `{percent}` is the percentage and `{time}` the time left. */
+    progress: string
+    /** Upload progress before the time left is known. `{percent}` is the percentage. */
+    progressNoTime: string
+    /** Time left, in seconds. `{n}` is the number. */
+    seconds: string
+    /** Time left, in minutes. `{n}` is the number. */
+    minutes: string
+    /** Status of a file once it is sent. */
+    uploaded: string
+    /** Error of a file whose upload failed. */
+    failed: string
+    /** Button that sends a failed file again. */
+    retry: string
+    /** Accessible name of the retry button. `{name}` is the file name. */
+    retryFile: string
+    /** Button that continues a chunked upload where it stopped. */
+    resume: string
+    /** Accessible name of the resume button. `{name}` is the file name. */
+    resumeFile: string
+  }
   formList: {
     /** Add-item button label. */
     addItem: string
@@ -770,6 +794,19 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     invalidCv: "Indique os 7 algarismos do número.",
     invalid: "Indique um número de telefone válido para o país escolhido.",
   },
+  fileUpload: {
+    meta: "{type} · {size}",
+    progress: "{percent} % · faltam {time}",
+    progressNoTime: "{percent} %",
+    seconds: "{n} s",
+    minutes: "{n} min",
+    uploaded: "Enviado",
+    failed: "O envio falhou. Tente novamente.",
+    retry: "Tentar novamente",
+    retryFile: "Tentar novamente {name}",
+    resume: "Retomar",
+    resumeFile: "Retomar {name}",
+  },
   formList: {
     addItem: "Adicionar",
     removeItem: "Remover item {index}",
@@ -779,7 +816,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     dropzoneHint: "Tipos aceites",
     removeFile: "Remover {name}",
     removeAllFiles: "Remover todos",
-    dragActive: "Solte os ficheiros aqui",
+    dragActive: "Largue para enviar",
     dragReject: "Alguns ficheiros serão rejeitados",
     maxSize: "Tamanho máx:",
     maxFiles: "Máx de ficheiros:",

@@ -18,3 +18,10 @@ Since ticket 04, a selected table row is painted with `--accent` (Névoa #E8EDF7
 - The Storybook axe reports it on `Components/DataTable › With Selected Rows` in dark: the soft «Inactive» badge (`#FF9585` on `#284285`) is at 4.47:1. The story's a11y level only warns, so the run still passes.
 - Not fixed in ticket 04 because the fix changes status-colour or tint values that DESIGN.md fixes, which is a design decision.
 - To close it: pick new values (or a lower soft-tint alpha) that reach 4.5:1 over `--accent` too, then add `"accent"` to `SURFACES` in the contrast test.
+
+## `IGRPInputFile` shows an icon, not the first page, for a PDF
+
+The DS v3 spec asks the upload list for a thumbnail of each file, "the image or the first page of the PDF". Images get one; a PDF gets a document icon with its type and size.
+
+- Left out of ticket 20 by decision of the person (19/11/2026): drawing the first page needs `pdfjs-dist` (about 1 MB), and the package has no PDF library today (`IGRPPdfViewer` uses the browser's viewer).
+- When it is built: load `pdfjs-dist` with a dynamic `import()` only when a PDF is in the list, draw page 1 into a canvas at 40 px, and keep the icon as the fallback while it loads or when it fails.

@@ -1,9 +1,9 @@
 "use client"
 
-import { useCallback, useId, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 import { useDropzone, type FileRejection } from "react-dropzone"
-import { AlertCircle, UploadCloud, X } from "lucide-react"
+import { AlertCircle, FileText, UploadCloud, X } from "lucide-react"
 
 import { cn } from "../cn.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
@@ -29,7 +29,22 @@ export type FileWithProgress = {
   progress: number
   uploaded: boolean
   error?: string
+  /** Bytes sent so far, where a resumed upload continues from. */
+  loaded?: number
+  /** Seconds left, estimated from the rate so far. */
+  remaining?: number
+  /** Object URL of an image's thumbnail. */
+  preview?: string
 }
+
+/**
+ * Sends one file. Call `onProgress` as bytes go out; reject when it fails. `offset` is 0, or with `resumable`,
+ * the bytes already sent when the person resumes. Stop when `signal` aborts: the file was removed.
+ */
+export type IGRPFileUpload = (
+  file: File,
+  options: { onProgress: (loaded: number, total: number) => void; signal: AbortSignal; offset: number }
+) => Promise<void>
 
 /**
  * Props for the IGRPInputFile component.
@@ -75,6 +90,14 @@ interface IGRPInputFileProps extends IGRPInputProps {
   /** Title of the rejected-files alert. Default: "Erro no upload". */
   rejectedAlertTitle?: string
   /**
+   * Sends each file as soon as it is picked (dropzone only). Each file then shows its progress with the time
+   * left, and a failed one can be sent again from its row without picking it again; one failure never stops
+   * the others.
+   */
+  upload?: IGRPFileUpload
+  /** The service takes chunked uploads: a failed file offers "Retomar" from where it stopped (dropzone only). */
+  resumable?: boolean
+  /**
    * Called whenever the file list changes in `variant="dropzone"`.
    * Use this instead of `onChange` when in dropzone mode.
    */
@@ -111,6 +134,8 @@ interface IGRPDropzoneInternalProps {
   onFieldChange?: (value: File | FileList | File[] | null) => void
   /** react-hook-form field value (when inside a form), so `reset()` can clear the list. */
   fieldValue?: unknown
+  upload?: IGRPFileUpload
+  resumable?: boolean
 }
 
 /**
@@ -119,6 +144,12 @@ interface IGRPDropzoneInternalProps {
  */
 function fileKey(file: File): string {
   return `${file.name}:${file.size}:${file.lastModified}`
+}
+
+/** The type shown under a file's name: its extension, else the subtype of its MIME type ("PDF", "PNG"). */
+function fileType(file: File): string {
+  const extension = file.name.includes(".") ? file.name.split(".").pop() : file.type.split("/").pop()
+  return (extension ?? "").toUpperCase()
 }
 
 function IGRPDropzoneInternal({
@@ -145,8 +176,63 @@ function IGRPDropzoneInternal({
   onFilesChange,
   onFieldChange,
   fieldValue,
+  upload,
+  resumable = false,
 }: IGRPDropzoneInternalProps) {
+  const i18n = useIGRPi18n()
   const [files, setFiles] = useState<FileWithProgress[]>([])
+  const uploads = useRef(new Map<File, AbortController>())
+  const previews = useRef(new Set<string>())
+
+  // Unmounting stops every upload and frees the thumbnails.
+  useEffect(() => {
+    const running = uploads.current
+    const urls = previews.current
+    return () => {
+      running.forEach((controller) => controller.abort())
+      urls.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [])
+
+  const patch = useCallback((file: File, changes: Partial<FileWithProgress>) => {
+    setFiles((prev) => prev.map((item) => (item.file === file ? { ...item, ...changes } : item)))
+  }, [])
+
+  const startUpload = useCallback(
+    (file: File, offset: number) => {
+      if (!upload) return
+      uploads.current.get(file)?.abort()
+      const controller = new AbortController()
+      uploads.current.set(file, controller)
+      const startedAt = Date.now()
+      // A retry from the start shows 0 %, not where the failed attempt stopped.
+      patch(file, { error: undefined, uploaded: false, remaining: undefined, ...(offset === 0 && { progress: 0 }) })
+
+      upload(file, {
+        signal: controller.signal,
+        offset,
+        onProgress: (loaded, total) => {
+          if (controller.signal.aborted) return
+          const seconds = (Date.now() - startedAt) / 1000
+          const rate = seconds > 0 ? (loaded - offset) / seconds : 0
+          patch(file, {
+            loaded,
+            progress: total > 0 ? Math.round((loaded / total) * 100) : 0,
+            remaining: rate > 0 ? Math.round((total - loaded) / rate) : undefined,
+          })
+        },
+      }).then(
+        () => {
+          if (!controller.signal.aborted) patch(file, { uploaded: true, progress: 100, remaining: undefined })
+        },
+        () => {
+          // R15: the person reads what to do next, never the service's own message.
+          if (!controller.signal.aborted) patch(file, { error: i18n.fileUpload.failed, remaining: undefined })
+        }
+      )
+    },
+    [upload, patch, i18n]
+  )
   const [rejectedFiles, setRejectedFiles] = useState<FileRejection[]>([])
 
   // The picked files live in local state (they carry upload progress, which the
@@ -162,6 +248,15 @@ function IGRPDropzoneInternal({
       setRejectedFiles([])
     }
   }
+
+  // The cleared files stop uploading and free their thumbnails too (side effects, so not during render).
+  useEffect(() => {
+    if (!fieldIsEmpty) return
+    uploads.current.forEach((controller) => controller.abort())
+    uploads.current.clear()
+    previews.current.forEach((url) => URL.revokeObjectURL(url))
+    previews.current.clear()
+  }, [fieldIsEmpty])
 
   const updateFiles = useCallback(
     (next: FileWithProgress[]) => {
@@ -179,13 +274,23 @@ function IGRPDropzoneInternal({
     [multiple, onFilesChange, onFieldChange]
   )
 
+  // A file that leaves the list stops uploading and frees its thumbnail.
+  const forget = useCallback((item: FileWithProgress) => {
+    uploads.current.get(item.file)?.abort()
+    uploads.current.delete(item.file)
+    if (item.preview) {
+      URL.revokeObjectURL(item.preview)
+      previews.current.delete(item.preview)
+    }
+  }, [])
+
   const onDrop = useCallback(
     (accepted: File[], rejected: FileRejection[]) => {
-      const newItems: FileWithProgress[] = accepted.map((file) => ({
-        file,
-        progress: 0,
-        uploaded: false,
-      }))
+      const newItems: FileWithProgress[] = accepted.map((file) => {
+        const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined
+        if (preview) previews.current.add(preview)
+        return { file, progress: 0, uploaded: false, preview }
+      })
 
       if (multiple) {
         // react-dropzone checks `maxFiles` per drop only; files already kept count too.
@@ -196,13 +301,17 @@ function IGRPDropzoneInternal({
           errors: [{ code: "too-many-files", message: `${maxFilesLabel} ${maxFiles}` }],
         }))
         setRejectedFiles([...rejected, ...overflow])
-        updateFiles([...files, ...newItems.slice(0, room)])
+        const kept = newItems.slice(0, room)
+        updateFiles([...files, ...kept])
+        kept.forEach(({ file }) => startUpload(file, 0))
       } else {
         setRejectedFiles(rejected)
+        files.forEach(forget)
         updateFiles(newItems)
+        newItems.forEach(({ file }) => startUpload(file, 0))
       }
     },
-    [multiple, maxFiles, maxFilesLabel, files, updateFiles]
+    [multiple, maxFiles, maxFilesLabel, files, updateFiles, startUpload, forget]
   )
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({
@@ -216,14 +325,16 @@ function IGRPDropzoneInternal({
 
   const removeFile = useCallback(
     (fileToRemove: File) => {
+      files.filter((item) => item.file === fileToRemove).forEach(forget)
       updateFiles(files.filter((item) => item.file !== fileToRemove))
     },
-    [files, updateFiles]
+    [files, updateFiles, forget]
   )
 
   const removeAllFiles = useCallback(() => {
+    files.forEach(forget)
     updateFiles([])
-  }, [updateFiles])
+  }, [files, updateFiles, forget])
 
   const removeRejectedFile = useCallback((index: number) => {
     setRejectedFiles((prev) => prev.filter((_, i) => i !== index))
@@ -240,6 +351,16 @@ function IGRPDropzoneInternal({
     return igrpNumberFormat(locale, { style: "unit", unit, maximumFractionDigits: 1 }).format(value)
   }
 
+  /** "64 % · faltam 12 s", or the percentage alone until the rate is known. */
+  const progressText = ({ progress, remaining }: FileWithProgress) => {
+    if (remaining === undefined) return igrpFormatMessage(i18n.fileUpload.progressNoTime, { percent: progress })
+    const time =
+      remaining < 60
+        ? igrpFormatMessage(i18n.fileUpload.seconds, { n: remaining })
+        : igrpFormatMessage(i18n.fileUpload.minutes, { n: Math.ceil(remaining / 60) })
+    return igrpFormatMessage(i18n.fileUpload.progress, { percent: progress, time })
+  }
+
   const formatAcceptedTypes = () => {
     if (!acceptTypes) return null
     return Object.entries(acceptTypes)
@@ -252,11 +373,18 @@ function IGRPDropzoneInternal({
       {/* No `for`: the zone is named via aria-labelledby, and `for` on the hidden input would open the dialog on label click. */}
       {label && <IGRPLabel label={label} required={required} labelId={`${name}-label`} htmlFor={undefined} />}
 
+      {/* The zone is the control; react-dropzone's input (English "file upload" label) stays out of the a11y tree,
+          and outside the zone, so no control is nested in it (axe nested-interactive). Clicking the zone still opens it. */}
+      <input
+        {...getInputProps({ "aria-hidden": true, "aria-label": undefined, style: { display: "none" } })}
+        name={name}
+      />
       <Card
         {...getRootProps({
           // react-dropzone makes the root focusable and keyboard-operable; expose it as the button it acts as.
           role: "button",
-          "aria-labelledby": label ? `${name}-label ${name}-prompt` : `${name}-prompt`,
+          // The visible hint (types, size) is part of the name, so the name holds all the text the zone shows.
+          "aria-labelledby": label ? `${name}-label ${name}-prompt ${name}-hint` : `${name}-prompt ${name}-hint`,
           "aria-describedby": error ? `${name}-error` : helperText ? `${name}-helper` : undefined,
           "aria-invalid": error ? true : undefined,
           "aria-disabled": disabled || undefined,
@@ -265,13 +393,12 @@ function IGRPDropzoneInternal({
           "cursor-pointer border-dashed transition-[color,background-color,border-color,box-shadow] duration-200",
           "hover:border-primary hover:shadow-md",
           "flex flex-col items-center gap-2 p-6 text-center",
-          isDragActive && !isDragReject && "border-primary bg-primary/5",
+          // Three signals while a file is over the zone: a continuous border, the selection tint and the prompt.
+          isDragActive && !isDragReject && "border-solid border-primary bg-accent",
           isDragReject && "border-destructive bg-destructive/10",
           disabled && "pointer-events-none opacity-50"
         )}
       >
-        {/* The zone is the control; react-dropzone's input (English "file upload" label) stays out of the a11y tree. */}
-        <input {...getInputProps({ "aria-hidden": true, "aria-label": undefined })} name={name} />
         <UploadCloud
           className={cn(
             "size-10",
@@ -283,7 +410,9 @@ function IGRPDropzoneInternal({
           <p id={`${name}-prompt`} className="text-sm font-medium">
             {isDragActive ? (isDragReject ? dragRejectLabel : dragActiveLabel) : dropzoneLabel}
           </p>
-          <p className="text-xs text-muted-foreground">
+          {/* Text-only space: axe reads the zone's text with no break between paragraphs, so name and text would differ. */}
+          {" "}
+          <p id={`${name}-hint`} className="text-xs text-muted-foreground">
             {acceptTypes && (
               <span>
                 {dropzoneHint}: {formatAcceptedTypes()}
@@ -334,26 +463,72 @@ function IGRPDropzoneInternal({
 
       {files.length > 0 && (
         <div className="flex flex-col gap-2">
-          {files.map((item) => (
-            <div
-              key={fileKey(item.file)}
-              className="flex items-center justify-between gap-2 rounded-md border border-input p-2"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{item.file.name}</p>
-                <Progress value={item.progress} className="mt-1 h-1" />
-              </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                type="button"
-                onClick={() => removeFile(item.file)}
-                aria-label={igrpFormatMessage(removeLabel, { name: item.file.name })}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-          ))}
+          <ul className="flex flex-col gap-2">
+            {files.map((item) => {
+              const status = progressText(item)
+              return (
+                <li
+                  key={fileKey(item.file)}
+                  className="flex items-start justify-between gap-3 rounded-md border border-input p-2"
+                >
+                  {item.preview ? (
+                    <img src={item.preview} alt="" className="size-10 shrink-0 rounded-sm object-cover" />
+                  ) : (
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-muted">
+                      <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{item.file.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {igrpFormatMessage(i18n.fileUpload.meta, {
+                        type: fileType(item.file),
+                        size: formatFileSize(item.file.size),
+                      })}
+                    </p>
+                    {upload && item.error && (
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <p className="text-xs text-destructive">{item.error}</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          type="button"
+                          onClick={() => startUpload(item.file, resumable ? (item.loaded ?? 0) : 0)}
+                          aria-label={igrpFormatMessage(
+                            resumable ? i18n.fileUpload.resumeFile : i18n.fileUpload.retryFile,
+                            { name: item.file.name }
+                          )}
+                        >
+                          {resumable ? i18n.fileUpload.resume : i18n.fileUpload.retry}
+                        </Button>
+                      </div>
+                    )}
+                    {upload && item.uploaded && <p className="mt-1 text-xs text-success">{i18n.fileUpload.uploaded}</p>}
+                    {upload && !item.uploaded && !item.error && (
+                      <div className="mt-1 flex items-center gap-2">
+                        <Progress
+                          value={item.progress}
+                          getValueLabel={() => status}
+                          aria-label={item.file.name}
+                          className="h-1 flex-1"
+                        />
+                        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">{status}</span>
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    type="button"
+                    onClick={() => removeFile(item.file)}
+                    aria-label={igrpFormatMessage(removeLabel, { name: item.file.name })}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
           <Button variant="outline" size="sm" type="button" onClick={removeAllFiles} className="w-full">
             {removeAllLabel}
           </Button>
@@ -401,6 +576,8 @@ function IGRPInputFile({
   maxFilesLabel,
   rejectedAlertTitle,
   onFilesChange,
+  upload,
+  resumable,
   placeholder,
   onChange,
   error,
@@ -454,6 +631,8 @@ function IGRPInputFile({
           maxFilesLabel={labels.maxFilesLabel}
           rejectedAlertTitle={labels.rejectedAlertTitle}
           onFilesChange={onFilesChange}
+          upload={upload}
+          resumable={resumable}
         />
       )
     }
@@ -489,6 +668,8 @@ function IGRPInputFile({
             maxFilesLabel={labels.maxFilesLabel}
             rejectedAlertTitle={labels.rejectedAlertTitle}
             onFilesChange={onFilesChange}
+            upload={upload}
+            resumable={resumable}
             onFieldChange={field.onChange}
           />
         )}

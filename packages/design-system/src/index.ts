@@ -727,7 +727,7 @@ export { IGRPDatePickerSingle, type IGRPDatePickerSingleProps } from "./componen
 export { IGRPDateField, type IGRPDateFieldProps } from "./components/horizon/input/date-field.js"
 
 export { IGRPDateTimeInput, type IGRPDateTimeInputProps } from "./components/horizon/input/date-time.js"
-export { IGRPInputFile, type IGRPInputFileProps } from "./components/horizon/input/file.js"
+export { IGRPInputFile, type IGRPInputFileProps, type IGRPFileUpload } from "./components/horizon/input/file.js"
 export { IGRPInputHidden } from "./components/horizon/input/hidden.js"
 export { IGRPLookupField, type IGRPLookupFieldProps } from "./components/horizon/input/lookup.js"
 export { IGRPInputNumber, type IGRPInputNumberProps } from "./components/horizon/input/number.js"

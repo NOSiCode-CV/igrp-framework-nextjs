@@ -4,15 +4,15 @@
 
 **Blocked by:** 02 (Foco único em todos os primitivos)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** ../spec.md
 
-- [ ] Fuso `Atlantic/Cape_Verde` explícito: servidor e cliente mostram a mesma hora
-- [ ] Relativa até 24 h; depois, data e hora
-- [ ] Tooltip com a data completa ao focar; a data completa no nome acessível
-- [ ] Aviso de licença MIT nos ficheiros que aproveitam lógica do Astryx
-- [ ] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
-- [ ] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
-- [ ] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
-- [ ] Changeset `patch` no pacote do design system
+- [x] Fuso `Atlantic/Cape_Verde` explícito: servidor e cliente mostram a mesma hora
+- [x] Relativa até 24 h; depois, data e hora
+- [x] Tooltip com a data completa ao focar; a data completa no nome acessível
+- [x] Aviso de licença MIT nos ficheiros que aproveitam lógica do Astryx
+- [x] Testes Vitest com Testing Library da API pública (papel e estado ARIA, foco, texto anunciado), sem testar classes
+- [x] Stories com os estados das pranchetas, nos dois temas e a 375 px, sem violações do axe do Storybook
+- [x] Textos de interface vindos das traduções do framework (passa `lint:i18n:framework`)
+- [x] Changeset `patch` no pacote do design system

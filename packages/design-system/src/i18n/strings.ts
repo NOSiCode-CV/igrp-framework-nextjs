@@ -365,6 +365,8 @@ export interface IGRPI18nStrings {
     format: string
     /** Error when the typed month does not exist. */
     month: string
+    /** Error when the typed year has fewer than 4 significant digits (before 1000). */
+    year: string
     /** Error when the typed day does not exist in its month. `{month}` is the month name and `{days}` its number of days. */
     daysInMonth: string
     /** Error when the date is before the first allowed one. `{date}` is that date (dd/mm/aaaa). */
@@ -884,6 +886,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     pickEmpty: "Escolher data",
     format: "Escreva a data como dd/mm/aaaa.",
     month: "O mês vai de 1 a 12.",
+    year: "Indique o ano com 4 algarismos, p. ex. 2026.",
     daysInMonth: "{month} tem {days} dias.",
     min: "Indique uma data a partir de {date}.",
     max: "Indique uma data até {date}.",

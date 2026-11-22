@@ -48,6 +48,8 @@ const noopSubscribe = () => () => {}
  */
 function pasteInto(change: (value: string | undefined) => void) {
   return (event: React.ClipboardEvent<HTMLInputElement>) => {
+    // Disabled with a reason, the input is read-only: the paste must not reach the value either.
+    if (event.currentTarget.readOnly) return
     const text = event.clipboardData.getData("text").trim().replace(/^00/, "+")
     if (!text.startsWith("+")) return
     const parsed = RPNInput.parsePhoneNumber(text)

@@ -65,7 +65,7 @@ export function SectionGroup({ section, activeHref, labels }: SectionGroupProps)
           <CollapsibleTrigger
             className={cn(
               'group/section-trigger flex h-8 w-full cursor-pointer items-center rounded-md px-2',
-              'text-xs font-medium text-sidebar-foreground/70',
+              'text-xs font-medium text-sidebar-foreground',
               'transition-colors hover:text-sidebar-foreground',
               'group-data-[collapsible=icon]:hidden',
             )}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { createRef } from "react"
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { z } from "zod"
 
@@ -136,5 +136,21 @@ describe("IGRPIdentifierField", () => {
   it("sem permissão (sem lookup) não há botão", () => {
     render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" />)
     expect(screen.queryByRole("button", { name: "Pesquisar" })).toBeNull()
+  })
+})
+
+describe("IGRPIdentifierField, defeitos da revisão final", () => {
+  it("reset() do formulário apaga o resultado do número anterior", async () => {
+    const schema = z.object({ nif: z.string() })
+    const formRef = createRef<IGRPFormHandle<typeof schema>>()
+    render(
+      <IGRPForm schema={schema} formRef={formRef} onSubmit={vi.fn()} defaultValues={{ nif: "" }}>
+        <IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={found} />
+      </IGRPForm>
+    )
+    await userEvent.type(field(), "123456789{Enter}")
+    expect(await screen.findByText("Ana Lopes")).toBeInTheDocument()
+    act(() => formRef.current?.reset())
+    await waitFor(() => expect(screen.queryByText("Ana Lopes")).toBeNull())
   })
 })

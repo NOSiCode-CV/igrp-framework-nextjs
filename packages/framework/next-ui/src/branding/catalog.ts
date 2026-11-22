@@ -48,7 +48,7 @@ const GROUPS: Record<IGRPBrandingTokenGroup, string[]> = {
     '--sidebar-active',
     '--sidebar-active-foreground',
     '--sidebar-border',
-    '--sidebar-ring',
+    '--active-bar',
   ],
   chart: [
     '--chart-1',

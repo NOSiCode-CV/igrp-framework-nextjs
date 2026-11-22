@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { createRef } from "react"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { z } from "zod"
 
@@ -69,5 +69,34 @@ describe("IGRPPhoneField", () => {
     await userEvent.type(number(), "9912345")
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ telemovel: "+2389912345" }))
+  })
+})
+
+describe("IGRPPhoneField, defeitos da revisão final", () => {
+  it("reset() do formulário limpa o erro do campo", async () => {
+    const schema = z.object({ telemovel: z.string() })
+    const formRef = createRef<IGRPFormHandle<typeof schema>>()
+    render(
+      <IGRPForm schema={schema} formRef={formRef} onSubmit={vi.fn()} defaultValues={{ telemovel: "" }}>
+        <IGRPPhoneField name="telemovel" label="Telemóvel" />
+      </IGRPForm>
+    )
+    await userEvent.type(number(), "991")
+    await userEvent.tab()
+    expect(await screen.findByText("Indique os 7 algarismos do número.")).toBeInTheDocument()
+    act(() => formRef.current?.reset())
+    await waitFor(() => expect(screen.queryByText("Indique os 7 algarismos do número.")).toBeNull())
+    await userEvent.click(number())
+    await userEvent.tab()
+    expect(screen.queryByText("Indique os 7 algarismos do número.")).toBeNull()
+  })
+
+  it("colar num campo desativado com motivo não muda o valor", async () => {
+    const onChange = vi.fn()
+    render(<IGRPPhoneField name="telemovel" label="Telemóvel" disabled disabledReason="Bloqueado." onChange={onChange} />)
+    await userEvent.click(number())
+    await userEvent.paste("+351 912 345 678")
+    expect(onChange).not.toHaveBeenCalled()
+    expect(country()).toHaveValue("CV")
   })
 })

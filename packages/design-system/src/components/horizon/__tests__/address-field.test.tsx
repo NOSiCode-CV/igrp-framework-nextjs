@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { createRef } from "react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+import { z } from "zod"
+
 import { IGRPAddressField, type IGRPTerritoryIsland } from "../input/address-field.js"
+import { IGRPForm, type IGRPFormHandle } from "../form/index.js"
 
 const territory: IGRPTerritoryIsland[] = [
   {
@@ -119,5 +123,27 @@ describe("IGRPAddressField", () => {
     )
     expect(screen.getByText("Nossa Senhora da Graça, Praia, Santiago")).toBeInTheDocument()
     expect(screen.queryByRole("combobox")).toBeNull()
+  })
+})
+
+describe("IGRPAddressField, defeitos da revisão final", () => {
+  it("dentro do IGRPForm, o erro descreve a ilha e a ligação do resumo leva o foco a ela", async () => {
+    const schema = z.object({
+      morada: z
+        .object({ abroad: z.boolean(), island: z.string().optional() })
+        .refine((value) => value.abroad || !!value.island, "Escolha a ilha."),
+    })
+    render(
+      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={vi.fn()} defaultValues={{ morada: { abroad: false } }}>
+        <IGRPAddressField name="morada" label="Morada" territory={territory} />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    const island = screen.getByRole("combobox", { name: "Ilha" })
+    await waitFor(() => expect(island).toHaveAccessibleDescription("Escolha a ilha."))
+    expect(island).toHaveAttribute("aria-invalid", "true")
+    await userEvent.click(screen.getByRole("link", { name: "Escolha a ilha." }))
+    expect(island).toHaveFocus()
   })
 })

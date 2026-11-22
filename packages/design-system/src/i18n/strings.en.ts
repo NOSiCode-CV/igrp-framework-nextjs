@@ -216,6 +216,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     pickEmpty: "Choose date",
     format: "Write the date as dd/mm/yyyy.",
     month: "The month goes from 1 to 12.",
+    year: "Write the year with 4 digits, e.g. 2026.",
     daysInMonth: "{month} has {days} days.",
     min: "Enter a date from {date}.",
     max: "Enter a date up to {date}.",

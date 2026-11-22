@@ -33,4 +33,4 @@ These names still work and will be removed in a later version, once the apps hav
 - `--ring` → `--focus-ring` (and the `ring-ring` utility → `focus-visible:focus-ring`).
 - `--sidebar-ring` → `--focus-ring`.
 
-A brand that sets `--ring` keeps the value, but it no longer changes the focus ring: the ring does not follow the brand accent. The branding editor no longer offers `--ring`; it still offers `--sidebar-ring`, which has no effect either.
+A brand that sets `--ring` keeps the value, but it no longer changes the focus ring: the ring does not follow the brand accent. The branding editor no longer offers `--ring` or `--sidebar-ring`. Template migration `100-outline-focus-ring` moves the template's `globals.css` off `outline-ring/50`; check your own styles for `ring-ring`, `outline-ring` and `var(--ring)`.

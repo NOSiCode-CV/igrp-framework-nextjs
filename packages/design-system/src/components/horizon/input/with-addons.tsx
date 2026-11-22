@@ -93,7 +93,7 @@ function IGRPInputAddOn({
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {optionLabel && <SelectLabel className={cn("text-sm font-light")}>{optionLabel}</SelectLabel>}
+              {optionLabel && <SelectLabel className={cn("text-sm")}>{optionLabel}</SelectLabel>}
               {options?.map((option) => (
                 <SelectItem
                   key={option.value}

@@ -73,7 +73,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 10. Como utilizador do tema escuro, quero as ligações em Névoa sublinhada, para as distinguir do texto.
 11. Como utilizador, quero sombras discretas só em camadas sobrepostas (diálogo, popover, toast), para perceber o que está por cima.
 12. Como utilizador do tema escuro, quero um anel de 1 px no lugar das sombras, porque no escuro as sombras não se veem.
-13. Como utilizador, quero o texto em Atkinson Hyperlegible, com quatro pesos apenas, para ler com baixa visão.
+13. Como utilizador, quero o texto em Atkinson Hyperlegible, com pesos de 400 a 800 apenas, para ler com baixa visão.
 14. Como programador de uma app, quero tokens com nomes canónicos (`--focus-ring`, `--active-bar`, `--control-checked`, `--control-checked-border`, `--destructive-solid`, `--link`, `--shadow-raised`, `--shadow-overlay`), para não inventar valores.
 15. Como programador, quero que os nomes antigos (`--ring` e outros) continuem a funcionar durante a transição, para a atualização não partir a minha app.
 16. Como programador, quero que o build falhe se um par de tokens descer abaixo de 4,5:1 (texto) ou 3:1 (bordas e foco), para não regredir sem querer.
@@ -147,16 +147,17 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 - Tokens novos:
   - `--focus-ring`: Atlântico no claro, Névoa no escuro.
   - `--active-bar`: igual ao `--primary` no claro, Névoa no escuro.
-  - `--control-checked`: Atlântico no claro, Névoa no escuro.
+  - `--control-checked`: Atlântico no claro, Névoa no escuro. Pinta a checkbox marcada ou parcial, o rádio escolhido e o switch ligado (decisão de 22/11/2026).
+  - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco no claro, #040F20 no escuro.
   - `--control-checked-border`: #5F86C6 na checkbox marcada do escuro.
   - `--destructive-solid`: #B42318 com texto branco nos dois temas.
-  - `--link`: Atlântico no claro, Névoa sublinhada no escuro.
+  - `--link`: Atlântico no claro, Névoa sublinhada no escuro. O sublinhado vem do token `--link-underline` e do utilitário `link-underline`: sempre no escuro, ao passar o rato no claro.
   - `--shadow-raised` e `--shadow-overlay`.
 - No escuro, `--destructive` passa a #FF9585 e serve só para texto, ícones e bordas.
 - Os valores escrevem-se no formato que o teste de contraste já lê (OKLCH), equivalentes aos hex do DESIGN.md. O hex documentado é a referência.
 - O `--ring` antigo passa a ser alias de `--focus-ring` (expand). O utilitário de foco dos primitivos passa a usar `--focus-ring`, sempre com o contorno transparente que garante o foco em cores forçadas.
 - Raios: controlo 6 px, superfície 12 px, interior 10 px, checkbox 4 px fixos.
-- Tipografia: Atkinson Hyperlegible Next e Mono, pesos 400, 500, 600 e 700 (o 700 só no Display).
+- Tipografia: Atkinson Hyperlegible Next e Mono, pesos de 400 a 800: 400 no texto, 500 nos rótulos e botões, 600 nos títulos e legendas, 700 nos títulos de página e no Display, 800 só no título principal (h1). Nenhum abaixo de 400 (decisão de 22/11/2026, que substitui os quatro pesos de 19/11/2026).
 - Tints: estado 10 %, alerta 8 %, realce 8 %.
 
 ### Primitivos e wrappers
@@ -275,5 +276,5 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
   4. componentes novos;
   5. componentes do ADR 0002;
   6. a nota de migração.
-- **Decisões que este spec não reabre:** o anel de foco nunca usa o acento da entidade; as sombras nunca são tingidas; o design system tem só quatro pesos de letra.
+- **Decisões que este spec não reabre:** o anel de foco nunca usa o acento da entidade; as sombras nunca são tingidas; o design system só usa pesos de letra de 400 a 800.
 - **Ambiguidade:** quando o canvas e este spec divergirem, pergunta-se antes de decidir.

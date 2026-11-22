@@ -647,6 +647,10 @@ export interface IGRPI18nStrings {
     /** aria-label of the label's info tooltip trigger. */
     moreInfo: string
   }
+  infoTip: {
+    /** Name of the «i» button (`{label}`: the label it explains). */
+    moreInfoAbout: string
+  }
   textarea: {
     /** Screen-reader-only prefix of the textarea counter. */
     counterUsed: string
@@ -1056,6 +1060,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   lookupField: {
     clear: "Limpar",
     moreInfo: "Mais informação",
+  },
+  infoTip: {
+    moreInfoAbout: "Mais informação sobre {label}",
   },
   textarea: {
     counterUsed: "Caracteres utilizados:",

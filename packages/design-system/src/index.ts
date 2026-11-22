@@ -429,6 +429,7 @@ export {
 } from "./components/horizon/assignment-list.js"
 export { IGRPTreeView, type IGRPTreeViewProps, type IGRPTreeViewItem } from "./components/horizon/tree-view.js"
 export { IGRPTimestamp, type IGRPTimestampProps } from "./components/horizon/timestamp.js"
+export { IGRPInfoTip, type IGRPInfoTipProps } from "./components/horizon/info-tip.js"
 
 export { IGRPAccordion, type IGRPAccordionProps, type IGRPAccordionItem } from "./components/horizon/accordion.js"
 

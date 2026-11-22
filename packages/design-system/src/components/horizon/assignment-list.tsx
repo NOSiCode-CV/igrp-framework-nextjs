@@ -114,7 +114,12 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
       ]
       // igrp-i18n-ignore -- a list separator, not text
       toast.success(t.saved, { description: parts.filter(Boolean).join(", ") })
-      setChanges(new Map())
+      // Only what was saved: a box changed while the request ran stays waiting.
+      setChanges((prev) => {
+        const next = new Map(prev)
+        for (const change of list) if (next.get(change.id) === change.assigned) next.delete(change.id)
+        return next
+      })
       setReason("")
     } catch {
       setFailed(true)
@@ -184,7 +189,7 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
                     className={cn("min-w-0 flex-1")}
                     label={item.name}
                     helperText={item.description}
-                    defaultChecked={item.assigned}
+                    checked={isOn(item)}
                     onSave={(on) => props.onToggle(item.id, on)}
                     onCheckedChange={(on) => set(item, on)}
                   />

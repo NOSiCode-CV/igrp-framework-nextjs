@@ -87,4 +87,44 @@ describe("IGRPCurrencyField", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ valor: 125000000 }))
     expect(screen.getByRole("textbox", { name: "Valor em escudos" })).toHaveValue("1.250.000$00")
   })
+  it("dentro do IGRPForm, Enter no campo submete o montante escrito", async () => {
+    const schema = z.object({ valor: z.number().nullable() })
+    const onSubmit = vi.fn()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ valor: 1250000 }}
+      >
+        <IGRPCurrencyField name="valor" label="Valor" />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    const input = screen.getByRole("textbox", { name: "Valor em escudos" })
+    await userEvent.clear(input)
+    await userEvent.type(input, "9000{Enter}")
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ valor: 900000 }))
+  })
+
+  it("dentro do IGRPForm, Enter com um texto que não é montante não submete e diz porquê", async () => {
+    const schema = z.object({ valor: z.number().nullable() })
+    const onSubmit = vi.fn()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ valor: 1250000 }}
+      >
+        <IGRPCurrencyField name="valor" label="Valor" />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    const input = screen.getByRole("textbox", { name: "Valor em escudos" })
+    await userEvent.clear(input)
+    await userEvent.type(input, "doze{Enter}")
+    expect(await screen.findByText("Indique um montante, p. ex. 12.500$50.")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
 })

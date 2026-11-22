@@ -138,7 +138,7 @@ export function SearchResults({ results, query, labels }: SearchResultsProps) {
   return (
     <SidebarGroup>
       <SidebarGroupContent>
-        <p className={cn('px-2 pb-1 text-xs font-medium text-sidebar-foreground/70')}>
+        <p className={cn('px-2 pb-1 text-xs font-medium text-sidebar-foreground')}>
           {searchResultsSummary(results, query, labels)}
         </p>
         <SidebarMenu>

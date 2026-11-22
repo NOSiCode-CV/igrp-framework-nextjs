@@ -124,7 +124,7 @@ function IGRPTemplateCommandSearch({
         variant="outline"
         size="lg"
         // Icon-only below `sm` (the label stays as its sr-only name), so the header fits at 320px.
-        className="size-10 justify-center px-0 focus-visible:outline-none focus-visible:ring-1 border-input shadow-none sm:h-10 sm:w-40 sm:justify-between sm:px-3 md:flex-none lg:w-52"
+        className="size-10 justify-center px-0 border-input shadow-none sm:h-10 sm:w-40 sm:justify-between sm:px-3 md:flex-none lg:w-52"
       >
         <span className="flex items-center">
           <SearchIcon size={16} className="size-4 sm:mr-1 sm:size-3" aria-hidden="true" />

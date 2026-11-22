@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { createRef } from "react"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { z } from "zod"
 
@@ -128,5 +128,56 @@ describe("IGRPDateField", () => {
     await userEvent.type(field(), "05072026")
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ nascimento: "2026-07-05" }))
+  })
+})
+
+describe("IGRPDateField, defeitos da revisão final", () => {
+  const schema = z.object({ nascimento: z.string().nullable() })
+
+  it("Enter depois de uma edição por acabar não submete a data antiga e diz porquê", async () => {
+    const onSubmit = vi.fn()
+    render(
+      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={onSubmit} defaultValues={{ nascimento: "2026-11-10" }}>
+        <IGRPDateField name="nascimento" label="Data de nascimento" />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.type(field(), "{Backspace}{Enter}")
+    expect(await screen.findByText("Escreva a data como dd/mm/aaaa.")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("um ano antes de 1000 não é aceite", async () => {
+    const onValueChange = vi.fn()
+    render(<IGRPDateField name="nascimento" label="Data de nascimento" onValueChange={onValueChange} />)
+    await userEvent.type(field(), "01010026")
+    await userEvent.tab()
+    expect(field()).toHaveAttribute("aria-invalid", "true")
+    expect(field()).toHaveAccessibleDescription("Indique o ano com 4 algarismos, p. ex. 2026.")
+    expect(onValueChange).not.toHaveBeenCalledWith("0026-01-01")
+  })
+
+  it("reset() do formulário limpa o texto e o erro, mesmo quando o valor não muda", async () => {
+    const formRef = createRef<IGRPFormHandle<typeof schema>>()
+    render(
+      <IGRPForm schema={schema} formRef={formRef} onSubmit={vi.fn()} defaultValues={{ nascimento: null }}>
+        <IGRPDateField name="nascimento" label="Data de nascimento" />
+      </IGRPForm>
+    )
+    await userEvent.type(field(), "31022026")
+    await userEvent.tab()
+    expect(field()).toHaveAttribute("aria-invalid", "true")
+    act(() => formRef.current?.reset())
+    await waitFor(() => expect(field()).toHaveValue(""))
+    expect(field()).not.toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("um value novo vindo de fora substitui o texto e limpa o erro", async () => {
+    const { rerender } = render(<IGRPDateField name="nascimento" label="Data de nascimento" value={null} />)
+    await userEvent.type(field(), "31022026")
+    await userEvent.tab()
+    rerender(<IGRPDateField name="nascimento" label="Data de nascimento" value="2026-11-10" />)
+    expect(field()).toHaveValue("10/11/2026")
+    expect(field()).not.toHaveAttribute("aria-invalid", "true")
   })
 })

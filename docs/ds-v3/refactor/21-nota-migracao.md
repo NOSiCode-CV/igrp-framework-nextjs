@@ -78,6 +78,9 @@ O job `storybook` passa, mas o axe deixa avisos (não erros) em algumas stories,
 
 ## O que fica para depois
 
+Resolvido depois em [22-correcoes-revisao.md](22-correcoes-revisao.md): os defeitos 4 a 8, os consumidores dos aliases, os avisos do axe e o `COMPONENTS.md`. Fica a decisão sobre as diferenças face ao spec.
+
+
 - Ver os avisos do axe no Storybook (`FieldDescription` com erro, `Sidebar`).
 - Decidir os defeitos 4 a 8 (o 5, Enter na data, tem a mesma causa que o 1).
 - Mudar os consumidores dos aliases e alargar o `focus-ring.test.ts` ao CSS e ao next-ui; só depois retirar `--ring` e `--sidebar-ring`.

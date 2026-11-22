@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useFormContext } from "react-hook-form"
 import { CalendarIcon } from "lucide-react"
 
@@ -10,6 +10,7 @@ import type { IGRPI18nStrings } from "../../../i18n/strings.js"
 import { maskDateInput } from "../../../lib/date-input-format.js"
 import { igrpMergeRefs } from "../../../lib/form-binding.js"
 import { igrpDateTimeFormat } from "../../../lib/intl.js"
+import { useIGRPExternalFieldChange } from "../../../lib/use-external-field-change.js"
 import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
 import { Calendar } from "../../primitives/calendar.js"
@@ -78,6 +79,8 @@ function checkDate(text: string, strings: IGRPI18nStrings["dateField"], locale: 
   if (!match) return { error: strings.format }
   const [d, m, y] = [Number(match[1]), Number(match[2]), Number(match[3])]
   if (m < 1 || m > 12) return { error: strings.month }
+  // Date.UTC reads 0 to 99 as 1900 to 1999, and no date this field takes is that old.
+  if (y < 1000) return { error: strings.year }
   const days = daysIn(y, m)
   if (d < 1 || d > days) {
     const month = igrpDateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, 1))
@@ -150,6 +153,24 @@ function DateInput({
   const picked = useRef(false)
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  // The value this input last wrote: any other value came from outside (a new `value`, `reset()`, `setValue()`).
+  const written = useRef(iso)
+  const write = (next: string | null) => {
+    written.current = next
+    onCommit(next)
+  }
+  const drop = () => {
+    setDraft(null)
+    onError(undefined)
+  }
+  useEffect(() => {
+    if (iso === written.current) return
+    written.current = iso
+    setDraft(null)
+    onError(undefined)
+  }, [iso, onError])
+  // A reset to the value the field already had changes nothing above, so the form says so itself.
+  useIGRPExternalFieldChange(name, drop)
   const locked = disabled || undefined
   const readOnly = !!(disabled && disabledReason)
 
@@ -180,7 +201,7 @@ function DateInput({
           const result = check(masked)
           if (result.error === undefined) {
             onError(undefined)
-            onCommit(result.iso)
+            write(result.iso)
           } else if (hasError) {
             // After the first error the field re-checks on every change, so the error goes as soon as it is right.
             onError(result.error)
@@ -191,8 +212,16 @@ function DateInput({
           onError(result.error)
           if (result.error === undefined) setDraft(null)
           // Only what was typed is dropped: passing through a stored date out of range keeps it and shows why.
-          else if (draft !== null) onCommit(null)
+          else if (draft !== null) write(null)
           onBlur?.()
+        }}
+        onKeyDown={(event) => {
+          // Enter submits the form without a blur: hold it while the text is not a date, and say why.
+          if (event.key !== "Enter" || draft === null) return
+          const result = check(draft)
+          if (result.error === undefined) return
+          event.preventDefault()
+          onError(result.error)
         }}
         {...igrpDisabledProps(disabled, disabledReason)}
       />
@@ -238,7 +267,7 @@ function DateInput({
               picked.current = true
               setDraft(null)
               onError(undefined)
-              onCommit(toIso({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() }))
+              write(toIso({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() }))
               setOpen(false)
             }}
           />

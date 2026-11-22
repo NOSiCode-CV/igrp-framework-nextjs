@@ -196,7 +196,7 @@ function IGRPTemplateBreadcrumbs({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   className={cn(
-                    'flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                    'flex items-center gap-1 rounded-sm outline-none focus-visible:focus-ring',
                   )}
                 >
                   <BreadcrumbEllipsis />

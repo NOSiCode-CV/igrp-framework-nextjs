@@ -64,7 +64,10 @@ interface IGRPIdentifierFieldProps extends IGRPDisabledReasonProps {
   className?: string
 }
 
-type Search = { state: "idle" } | { state: "searching" } | { state: "done"; result: IGRPIdentifierResult } | { state: "failed" }
+/** A search and the number it ran for: shown only while the field still holds that number. */
+type Search =
+  | { state: "idle" }
+  | ({ number: string } & ({ state: "searching" } | { state: "done"; result: IGRPIdentifierResult } | { state: "failed" }))
 
 /**
  * A field for a NIF, CNI, passport or residence permit number, typed by hand in a monospaced font, with a
@@ -126,15 +129,15 @@ function IGRPIdentifierField({
   const run = (number: string) => {
     if (!lookup || number.length < min || search.state === "searching") return
     const ticket = ++latest.current
-    setSearch({ state: "searching" })
+    setSearch({ state: "searching", number })
     lookup(number).then(
       (result) => {
         if (ticket !== latest.current) return
-        setSearch({ state: "done", result })
+        setSearch({ state: "done", number, result })
         onResult?.(result)
       },
       () => {
-        if (ticket === latest.current) setSearch({ state: "failed" })
+        if (ticket === latest.current) setSearch({ state: "failed", number })
       }
     )
   }
@@ -178,34 +181,38 @@ function IGRPIdentifierField({
     )
   }
 
-  const outcome = (
-    <div role="status" className={cn("text-sm empty:hidden")}>
-      {search.state === "searching" && <p className="text-muted-foreground">{i18n.identifierField.searching}</p>}
-      {search.state === "failed" && <p className="text-destructive">{i18n.identifierField.failed}</p>}
-      {search.state === "done" && search.result.status === "notFound" && (
-        <p className="text-destructive">{i18n.identifierField.notFound}</p>
-      )}
-      {search.state === "done" && search.result.status === "unverified" && (
-        <p>
-          <span className="font-medium text-warning">{i18n.identifierField.unverified}</span>{" "}
-          <span className="text-muted-foreground">{i18n.identifierField.unverifiedHint}</span>
-        </p>
-      )}
-      {search.state === "done" && search.result.status === "found" && (
-        <div className="rounded-md border border-border bg-card p-3">
-          <p className="font-medium">{i18n.identifierField.found}</p>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            {search.result.fields.map((item) => (
-              <div key={item.label} className="contents">
-                <dt className="text-muted-foreground">{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-    </div>
-  )
+  // A number set from outside (`reset()`, `setValue()`, a new `value`) no longer matches its search: hide it.
+  const outcome = (number: string) => {
+    const shown = search.state === "idle" || search.number === number ? search : { state: "idle" as const }
+    return (
+      <div role="status" className={cn("text-sm empty:hidden")}>
+        {shown.state === "searching" && <p className="text-muted-foreground">{i18n.identifierField.searching}</p>}
+        {shown.state === "failed" && <p className="text-destructive">{i18n.identifierField.failed}</p>}
+        {shown.state === "done" && shown.result.status === "notFound" && (
+          <p className="text-destructive">{i18n.identifierField.notFound}</p>
+        )}
+        {shown.state === "done" && shown.result.status === "unverified" && (
+          <p>
+            <span className="font-medium text-warning">{i18n.identifierField.unverified}</span>{" "}
+            <span className="text-muted-foreground">{i18n.identifierField.unverifiedHint}</span>
+          </p>
+        )}
+        {shown.state === "done" && shown.result.status === "found" && (
+          <div className="rounded-md border border-border bg-card p-3">
+            <p className="font-medium">{i18n.identifierField.found}</p>
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              {shown.result.fields.map((item) => (
+                <div key={item.label} className="contents">
+                  <dt className="text-muted-foreground">{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   if (formContext) {
     return (
@@ -230,7 +237,7 @@ function IGRPIdentifierField({
                 {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
                 <FormMessage className={cn("text-xs")} message={error} />
               </IGRPFieldMessageSlot>
-              {outcome}
+              {outcome(number)}
             </FormItem>
           )
         }}
@@ -252,7 +259,7 @@ function IGRPIdentifierField({
         "aria-describedby": igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText: hint }),
       })}
       <IGRPFieldDescription reserve={!!label} id={fieldName} error={error} disabledReason={reason} helperText={hint} />
-      {outcome}
+      {outcome(number)}
     </Field>
   )
 }

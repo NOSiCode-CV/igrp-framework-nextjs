@@ -112,6 +112,7 @@ function IGRPAddressField({
             className={className}
             error={error || fieldState.error?.message}
             address={(field.value as IGRPAddress | undefined) ?? EMPTY}
+            focusRef={field.ref}
             onChange={(next) => {
               field.onChange(next)
               onValueChange?.(next)
@@ -144,9 +145,11 @@ type AddressGroupProps = Pick<IGRPAddressFieldProps, "territory" | "label" | "re
   name: string
   address: IGRPAddress
   onChange: (address: IGRPAddress) => void
+  /** The form's ref, on the first control, so the error summary can move focus there. */
+  focusRef?: React.RefCallback<HTMLElement>
 }
 
-function AddressGroup({ territory, name, label, required, readOnly, className, error, address, onChange }: AddressGroupProps) {
+function AddressGroup({ territory, name, label, required, readOnly, className, error, address, onChange, focusRef }: AddressGroupProps) {
   const i18n = useIGRPi18n()
   const t = i18n.addressField
 
@@ -166,6 +169,10 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
     )
   }
 
+  // The group's error describes every control, so each one announces it.
+  const describedBy = (id: string, helperText?: string) =>
+    [igrpFieldDescribedBy(id, { helperText }), error && igrpFieldDescribedBy(name, { error })].filter(Boolean).join(" ") || undefined
+
   const level = (
     key: "island" | "municipality" | "parish",
     options: IGRPTerritoryOption[],
@@ -180,13 +187,15 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
       <Field>
         <Label htmlFor={levelId}>{t[key]}</Label>
         <NativeSelect
+          ref={key === "island" ? focusRef : undefined}
           id={levelId}
           name={levelId}
           className={cn("w-full")}
           value={selected ?? ""}
           // Locked, but focusable, so the reason under it is reached and read.
           aria-disabled={lockedReason ? true : undefined}
-          aria-describedby={igrpFieldDescribedBy(levelId, { helperText: hint })}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(levelId, hint)}
           onChange={(event) => {
             if (!lockedReason) choose(event.target.value)
           }}
@@ -211,8 +220,11 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
       <Field>
         <Label htmlFor={freeId}>{t[key]}</Label>
         <Input
+          ref={key === "country" ? focusRef : undefined}
           id={freeId}
           name={freeId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(freeId)}
           autoComplete={key === "country" ? "country-name" : key === "city" ? "address-level2" : "street-address"}
           value={(address.abroad && address[key]) || ""}
           onChange={(event) => address.abroad && onChange({ ...address, [key]: event.target.value })}

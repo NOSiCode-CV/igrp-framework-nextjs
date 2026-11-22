@@ -4,6 +4,7 @@ import { useState } from "react"
 import { isValidPhoneNumber, parsePhoneNumber } from "react-phone-number-input"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
+import { useIGRPExternalFieldChange } from "../../../lib/use-external-field-change.js"
 import { IGRPInputPhone, type IGRPInputPhoneProps } from "./phone.js"
 
 /**
@@ -23,6 +24,19 @@ function IGRPPhoneField({ defaultCountry = "CV", error, onChange, onBlur, ...pro
   const i18n = useIGRPi18n()
   const [current, setCurrent] = useState(props.value ?? props.defaultValue ?? "")
   const [ownError, setOwnError] = useState<string | undefined>()
+
+  // A value set from outside (a new `value`, `reset()`, `setValue()`) replaces the one checked and its error.
+  const adopt = (value: unknown) => {
+    setCurrent(typeof value === "string" ? value : "")
+    setOwnError(undefined)
+  }
+  useIGRPExternalFieldChange(props.name ?? props.id ?? "", adopt)
+  // A new `value` from the caller; one that only echoes the typing is already `current`.
+  const [seenValue, setSeenValue] = useState(props.value)
+  if (props.value !== seenValue) {
+    setSeenValue(props.value)
+    if (props.value !== undefined && props.value !== current) adopt(props.value)
+  }
 
   const check = (value: string) => {
     if (!value || isValidPhoneNumber(value)) return undefined

@@ -10,9 +10,19 @@ import { describe, expect, it } from "vitest"
  */
 describe("focus indicator", () => {
   const src = join(import.meta.dirname, "..")
-  const sources = (readdirSync(src, { recursive: true }) as string[])
-    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|__tests__/.test(f))
-    .map((f) => [f, readFileSync(join(src, f), "utf8")] as const)
+  const repo = join(src, "..", "..", "..")
+  const read = (dir: string, files: RegExp) =>
+    (readdirSync(dir, { recursive: true }) as string[])
+      .filter((f) => files.test(f) && !/\.test\.tsx?$|__tests__|node_modules/.test(f))
+      .map((f) => [join(dir, f), readFileSync(join(dir, f), "utf8")] as const)
+  // The framework chrome, the Storybook and the template read these tokens too: `--ring` and `--sidebar-ring`
+  // are aliases kept for the apps, and can only go once no source in the repository uses them.
+  const sources = [
+    ...read(src, /\.(tsx?|css)$/),
+    ...read(join(repo, "packages", "framework", "next-ui", "src"), /\.(tsx?|css)$/),
+    ...read(join(repo, "packages", "design-system-storybook", "src"), /\.css$/),
+    ...read(join(repo, "templates", "demo-v1", "src"), /\.(tsx?|css)$/),
+  ]
 
   const offenders = (pattern: RegExp) => sources.filter(([, code]) => pattern.test(code)).map(([f]) => f)
 

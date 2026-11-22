@@ -701,6 +701,13 @@
       "cliVersion": "0.2.0-beta.27",
       "manifestHash": "e4ddd6b17dfb1436",
       "payloadHash": "3bf21e339f6bd3e8"
+    },
+    {
+      "id": "100-outline-focus-ring",
+      "appliedAt": "2026-11-22T00:00:00.000Z",
+      "cliVersion": "0.2.0-beta.27",
+      "manifestHash": "13e97e18137af643",
+      "payloadHash": "90ad67041b89599d"
     }
   ]
 }

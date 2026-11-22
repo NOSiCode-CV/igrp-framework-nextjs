@@ -381,6 +381,32 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       })
     }
   })
+
+  // Decision of 22/11/2026: checkbox, radio and switch are selected in --control-checked (Névoa in dark),
+  // so the mark, the dot and the thumb on it need their own colour.
+  describe("checked controls (--control-checked)", () => {
+    it("--control-checked-foreground on --control-checked (4.5:1)", () => {
+      expectRatio(tok("control-checked-foreground").rgb, tok("control-checked").rgb, AA_TEXT, "check mark on --control-checked")
+    })
+
+    it("--control-checked against --input, the unchecked edge (3:1 is not needed; they must differ)", () => {
+      expect(toHexChannels(tok("control-checked").rgb)).not.toEqual(toHexChannels(tok("input").rgb))
+    })
+  })
+
+  // Spec: links are Névoa and underlined in dark, so they never rely on colour alone there.
+  describe("link underline", () => {
+    it("--link-underline is none in light and underline in dark", () => {
+      expect(rawValue(mode === "light" ? ":root {" : ".dark {", "link-underline")).toBe(mode === "light" ? "none" : "underline")
+    })
+  })
+})
+
+describe("link-underline utility", () => {
+  it("sets the decoration line from --link-underline", () => {
+    const body = /@utility link-underline\s*\{([^}]*)\}/.exec(css)?.[1]
+    expect(body).toMatch(/text-decoration-line:\s*var\(--link-underline\);/)
+  })
 })
 
 describe("focus ring (R02)", () => {

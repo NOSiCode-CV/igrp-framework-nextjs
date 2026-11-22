@@ -3,11 +3,11 @@ import {
   Atkinson_Hyperlegible_Next,
 } from "next/font/google";
 
-// The design system's four weights (700 only in Display). next/font only takes
-// literals in its options, so the array is written out in each call.
+// The design system's weights, 400 to 800 (800 only in the main heading). next/font
+// only takes literals in its options, so the array is written out in each call.
 const fontSans = Atkinson_Hyperlegible_Next({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
 });
 
@@ -15,7 +15,7 @@ const fontSans = Atkinson_Hyperlegible_Next({
 // so a preload would put it on the critical path of every page for nothing.
 const fontMono = Atkinson_Hyperlegible_Mono({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-mono",
   preload: false,
 });

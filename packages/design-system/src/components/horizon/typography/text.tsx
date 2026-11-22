@@ -49,7 +49,8 @@ const igrpTextVariants = cva("transition-[font-size,line-height] duration-300 ea
       xl: "text-xl leading-8",
     },
     weight: {
-      light: "font-light",
+      /** @deprecated The design system has no weight under 400 (DS v3); renders as `normal`. */
+      light: "font-normal",
       normal: "font-normal",
       medium: "font-medium",
       semibold: "font-semibold",

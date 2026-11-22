@@ -63,10 +63,17 @@ type CurrencyInputProps = Omit<React.ComponentProps<typeof Input>, "value" | "de
 }
 
 /** Typed as a number while focused, shown as 12.500$50 once left. */
-function CurrencyInput({ cents, onCommit, onBlur, onFocus, className, ...props }: CurrencyInputProps) {
+function CurrencyInput({ cents, onCommit, onBlur, onFocus, onKeyDown, className, ...props }: CurrencyInputProps) {
   const locale = useIGRPLocale()
   // The raw text while editing; `null` once the field is left and shows the formatted amount.
   const [draft, setDraft] = useState<string | null>(null)
+
+  /** Hands the draft to the caller: the amount, `null` when empty, `undefined` when not an amount. */
+  const commitDraft = () => {
+    const parsed = draft === null ? cents : igrpParseEscudos(draft)
+    if (draft !== null) onCommit(parsed)
+    return parsed
+  }
 
   return (
     <Input
@@ -81,13 +88,14 @@ function CurrencyInput({ cents, onCommit, onBlur, onFocus, className, ...props }
         onFocus?.(event)
       }}
       onChange={(event) => setDraft(event.target.value)}
+      onKeyDown={(event) => {
+        // Enter submits the form without a blur: commit first, and hold the submit while the text is not an amount.
+        if (event.key === "Enter" && commitDraft() === undefined) event.preventDefault()
+        onKeyDown?.(event)
+      }}
       onBlur={() => {
-        if (draft !== null) {
-          const parsed = igrpParseEscudos(draft)
-          onCommit(parsed)
-          // An invalid text stays, so it can be corrected.
-          if (parsed !== undefined) setDraft(null)
-        }
+        // An invalid text stays, so it can be corrected.
+        if (commitDraft() !== undefined) setDraft(null)
         onBlur?.()
       }}
     />

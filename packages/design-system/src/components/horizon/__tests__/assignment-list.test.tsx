@@ -112,3 +112,30 @@ describe("IGRPAssignmentList, pesquisa e contagem", () => {
     expect(statusWith("A carregar…")).toBeDefined()
   })
 })
+
+describe("IGRPAssignmentList, estado entre gravações e pesquisas", () => {
+  it("em batch, uma alteração feita enquanto se guarda fica por guardar", async () => {
+    let finish!: () => void
+    const onSave = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    render(<IGRPAssignmentList mode="batch" label="Perfis" items={items} onSave={onSave} />)
+    await userEvent.click(screen.getByRole("checkbox", { name: /Gestor de processos/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: /Administrador/ }))
+    finish()
+
+    await waitFor(() => expect(statusWith("1 alteração por guardar")).toBeDefined())
+    expect(screen.getByRole("checkbox", { name: /Administrador/ })).not.toBeChecked()
+  })
+
+  it("em immediate, um switch gravado continua ligado depois de a pesquisa o esconder", async () => {
+    const onToggle = vi.fn().mockResolvedValue(undefined)
+    render(<IGRPAssignmentList mode="immediate" label="Notificações" items={items} onToggle={onToggle} />)
+    await userEvent.click(screen.getByRole("switch", { name: /Gestor de processos/ }))
+    await waitFor(() => expect(screen.getByText("3 de 3 ativas")).toBeInTheDocument())
+    const search = screen.getByRole("searchbox", { name: "Pesquisar em Notificações" })
+    await userEvent.type(search, "admin")
+    await userEvent.clear(search)
+
+    expect(screen.getByRole("switch", { name: /Gestor de processos/ })).toBeChecked()
+  })
+})

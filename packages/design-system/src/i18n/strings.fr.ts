@@ -393,6 +393,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     clear: "Effacer",
     moreInfo: "Plus d'informations",
   },
+  infoTip: {
+    moreInfoAbout: "Plus d'informations sur {label}",
+  },
   textarea: {
     counterUsed: "Caractères utilisés :",
     counterOf: "sur",

@@ -393,6 +393,9 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     clear: "Clear",
     moreInfo: "More information",
   },
+  infoTip: {
+    moreInfoAbout: "More information about {label}",
+  },
   textarea: {
     counterUsed: "Characters used:",
     counterOf: "of",

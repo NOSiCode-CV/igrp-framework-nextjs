@@ -139,6 +139,14 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 - Wrap the nav and the sections in `IGRPMenuNavigationProvider`, and register each section with `ref={getSectionRef(id)}` from `useIGRPMenuNavigation()`. Outside the provider scrolling silently does nothing.
 - The provider owns the active section: `activeSection` / `defaultSection` / `onSectionChange` on the provider, and the nav reads it unless you pass `activeSection` to the nav. `useIGRPMenuNavigation()` also returns `activeSection` and `setActive(id)`. There is no scroll-spy: set the section yourself (e.g. from an `IntersectionObserver`).
 
+**`IGRPTreeView`**: a navigable tree (departments, folders, hierarchies), with the ARIA tree pattern ported from Astryx's TreeList.
+- `items: IGRPTreeViewItem[]`, where `IGRPTreeViewItem = { id; label: ReactNode; icon?; endContent?; children?; disabled? }`. `id` must be unique across the whole tree.
+- Name it with `aria-label` or `aria-labelledby`.
+- Open items: `expandedIds` + `onExpandedChange(ids)` (controlled) or `defaultExpandedIds`. Selection: `selectedId` + `onSelect(item)` (controlled) or `defaultSelectedId`.
+- Keyboard: one Tab stop (the last item reached, else the selected one, else the first); Up/Down move over visible, enabled items; Right opens an item or enters it; Left closes it or goes to its parent; Home/End; Enter or Space selects (and opens or closes an item with children). A click does the same as Enter. There is no type-to-search.
+- Each item announces `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (with children) and `aria-selected`. A disabled item stays visible, is skipped by the arrows and cannot be selected.
+- An item's accessible name is its row's text: the label plus any text in `endContent` («Recursos Humanos 12»). Keep `endContent` to counts and badges; a control there is out of reach of the arrows. A selected item inside a closed branch stays hidden until its ancestors are open (`defaultExpandedIds` / `expandedIds`).
+
 **`IGRPStepperProcess`**: a wizard/timeline.
 - `steps: { step; stepKey; title; description?; status?: "pending" | "completed"; disabled? }[]`, `currentStep` (required). `aria-current` follows `currentStep`.
 - Deprecated per-step `isCompleted` (use `status`) and `isActive` (it meant "selectable": `isActive: false` is `disabled: true`).

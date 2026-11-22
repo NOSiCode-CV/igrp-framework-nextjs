@@ -427,6 +427,7 @@ export {
   type IGRPAssignmentItem,
   type IGRPAssignmentChange,
 } from "./components/horizon/assignment-list.js"
+export { IGRPTreeView, type IGRPTreeViewProps, type IGRPTreeViewItem } from "./components/horizon/tree-view.js"
 
 export { IGRPAccordion, type IGRPAccordionProps, type IGRPAccordionItem } from "./components/horizon/accordion.js"
 

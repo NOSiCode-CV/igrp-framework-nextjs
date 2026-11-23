@@ -112,9 +112,12 @@
     box-shadow, transform, translate, scale, rotate, filter, backdrop-filter;
 }
 
-/* Links: always underlined in dark, on hover in light. Pair it with `hover:underline`. */
+/* Links, as in the canvas «Identidades v3»: underlined in both themes, 1px, 3px away, at 45% of the link colour. */
 @utility link-underline {
-  text-decoration-line: var(--link-underline);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
 }
 
 /* DS v4, identidade Atlântico. Each OKLCH value equals the hex in DESIGN.md (workspace root),
@@ -168,7 +171,6 @@
   --control-checked: oklch(0.3803 0.1386 258.028);
   --control-checked-border: oklch(0.3803 0.1386 258.028);
   --control-checked-foreground: oklch(1 0 0); /* the mark, dot and thumb on --control-checked */
-  --link-underline: none; /* links underline on hover only */
   --link: var(--primary);
   /* Shadows only on layers above the content; never tinted. */
   /* Behind dialogs, sheets and drawers (canvas «Identidades v3» · Superfícies elevadas). */
@@ -250,7 +252,6 @@
   --control-checked: oklch(0.3803 0.1386 258.028);
   --control-checked-border: oklch(0.6189 0.1069 259.944); /* #5F86C6 */
   --control-checked-foreground: oklch(1 0 0);
-  --link-underline: underline; /* Névoa links are always underlined, so they never rely on colour alone */
   --link: oklch(0.9452 0.0145 264.498); /* always underlined in dark */
   /* Shadows are invisible on dark surfaces: a 1px ring instead. */
   --scrim: rgb(0 0 0 / 60%);

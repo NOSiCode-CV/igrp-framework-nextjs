@@ -151,7 +151,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
   - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco no claro, #040F20 no escuro.
   - `--control-checked-border`: #5F86C6 na checkbox marcada do escuro.
   - `--destructive-solid`: #B42318 com texto branco nos dois temas.
-  - `--link`: Atlântico no claro, Névoa sublinhada no escuro. O sublinhado vem do token `--link-underline` e do utilitário `link-underline`: sempre no escuro, ao passar o rato no claro.
+  - `--link`: Atlântico no claro, Névoa sublinhada no escuro. O sublinhado vem do utilitário `link-underline`, como no canvas «Identidades v3»: sempre, nos dois temas, com 1 px, afastado 3 px, a 45% da cor da ligação, e peso normal.
   - `--shadow-raised` e `--shadow-overlay`.
 - No escuro, `--destructive` passa a #FF9585 e serve só para texto, ícones e bordas.
 - Os valores escrevem-se no formato que o teste de contraste já lê (OKLCH), equivalentes aos hex do DESIGN.md. O hex documentado é a referência.

@@ -24,8 +24,8 @@ const IGRPLinkVariants = cva(
       },
       underline: {
         none: "no-underline",
-        // Underlined on hover in light and always in dark (--link-underline).
-        hover: "link-underline underline-offset-3 hover:underline",
+        // Always underlined, as in the canvas; the line takes the full link colour on hover.
+        hover: "link-underline hover:decoration-current",
         always: "underline underline-offset-3 hover:no-underline",
       },
     },

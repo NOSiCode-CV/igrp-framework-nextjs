@@ -53,7 +53,21 @@
 | `biome check` do `fonts.ts` | sem problemas |
 | `build:framework` e `ci:local` completo | os seis jobs passam numa só execução (`drift`, `skills`, `i18n`, `verify`, `e2e`, `storybook`) |
 
+## Verificação no browser (22/11/2026)
+
+No Storybook estático (`ds-storybook-static-base`), com o tema escolhido pelo `globals=backgrounds.value`, medindo as cores calculadas:
+
+| Controlo | Claro | Escuro |
+|---|---|---|
+| Checkbox marcada | fundo e borda Atlântico, visto branco | fundo Névoa, borda #5F86C6, visto #040F20 |
+| Checkbox parcial | fundo e borda Atlântico | **defeito**, depois corrigido: fundo Névoa, borda #5F86C6, traço #040F20 |
+| Rádio escolhido | — | fundo Névoa, borda #5F86C6, ponto #040F20 |
+| Switch ligado | — | calha Névoa, polegar #040F20 |
+| `IGRPLink` (`underline="hover"`) | sem sublinhado | sublinhado |
+| `Button` `variant="link"` | Atlântico, sem sublinhado | Névoa, sublinhado |
+
+**Defeito encontrado:** no escuro, a checkbox parcial ficava com o fundo do `dark:bg-input/30` e o traço escuro quase não se via. Ao tirar o `dark:data-[state=indeterminate]:bg-primary` do shadcn, saiu a regra que vencia o `dark:bg-input/30`; a variante arbitrária `data-[state=indeterminate]` perde para o `dark:`. A regra voltou como `dark:data-[state=indeterminate]:bg-control-checked` (branch `refactor/ds-v3-24-checkbox-parcial-escuro`), registada nos deltas do `COMPONENTS.md`. Depois disso: lint sem erros, testes de `src/lib` e o job `storybook` do `ci:local` passam.
+
 ## O que fica para depois
 
-- Ver no browser, nos dois temas, a checkbox, o rádio e o switch ligados e as ligações sublinhadas.
 - O tint do cartão de escolha e o marco atual do stepper: o `DESIGN.md` diz que também usam `--control-checked`, mas continuam no `--primary`.

@@ -96,7 +96,7 @@ function IGRPInputText({
                   required={required}
                   aria-required={required}
                   className={cn(
-                    "peer bg-background py-3 text-sm outline-hidden",
+                    "peer py-3 text-sm outline-hidden",
                     showIcon && positionParentIcon,
                     (fieldState.error || error) && "border-destructive",
                     inputClassName
@@ -110,7 +110,7 @@ function IGRPInputText({
                 />
               </FormControl>
               {showIcon && (
-                <div className={cn("pointer-events-none absolute inset-y-0 flex items-center", positionIcon)}>
+                <div className={cn("pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground", positionIcon)}>
                   <IGRPIcon iconName={iconName} size={iconSize} className={iconClassName} />
                 </div>
               )}
@@ -141,7 +141,7 @@ function IGRPInputText({
           aria-invalid={!!error || !!props["aria-invalid"]}
           aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
           className={cn(
-            "peer bg-background py-3 text-sm outline-hidden",
+            "peer py-3 text-sm outline-hidden",
             showIcon && positionParentIcon,
             error && "border-destructive",
             inputClassName
@@ -150,7 +150,7 @@ function IGRPInputText({
           {...igrpDisabledProps(disabled, reason)}
         />
         {showIcon && (
-          <div className={cn("pointer-events-none absolute inset-y-0 flex items-center", positionIcon)}>
+          <div className={cn("pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground", positionIcon)}>
             <IGRPIcon iconName={iconName} size={iconSize} className={iconClassName} />
           </div>
         )}

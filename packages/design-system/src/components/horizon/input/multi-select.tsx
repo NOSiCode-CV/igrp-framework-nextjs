@@ -8,7 +8,6 @@ import { cn } from "../cn.js"
 import type { IGRPOptionsProps } from "../../../types.js"
 import { Badge } from "../../primitives/badge.js"
 import { Button } from "../../primitives/button.js"
-import { Checkbox } from "../../primitives/checkbox.js"
 import {
   Command,
   CommandEmpty,
@@ -273,14 +272,15 @@ function MultiSelectControl({
                           value={`${option.label} ${option.value}`}
                           disabled={itemDisabled}
                           onSelect={() => toggle(option.value)}
+                          // cmdk's aria-selected marks the active option and can't be overridden (it is set after our props
+                          // and cmdk finds the active option by it), so the list isn't multiselectable: aria-checked is the choice.
+                          aria-checked={isSelected}
                           className={cn("flex items-start gap-3")}
                         >
-                          <Checkbox
-                            checked={isSelected}
-                            disabled={itemDisabled}
-                            tabIndex={-1}
+                          <IGRPIcon
+                            iconName="Check"
                             aria-hidden
-                            className={cn("pointer-events-none mt-0.5")}
+                            className={cn("mt-0.5 size-4 shrink-0", !isSelected && "invisible")}
                           />
                           <span className={cn("flex min-w-0 flex-1 flex-col gap-0.5")}>
                             <span className={cn("flex items-center gap-2 text-sm leading-snug", option.color)}>
@@ -348,7 +348,7 @@ function MultiSelectControl({
                       size="icon-xs"
                       onClick={() => remove(code)}
                       aria-label={fill(removeChipLabel ?? i18n.removeChip, { label })}
-                      className={cn("size-5 text-muted-foreground hover:text-foreground")}
+                      className={cn("text-muted-foreground hover:text-foreground")}
                     >
                       <IGRPIcon iconName="X" className={cn("size-3")} />
                     </Button>
@@ -365,8 +365,8 @@ function MultiSelectControl({
 
 /**
  * Multi-value choice field: picks a selection (`string[]`, in option order) from a
- * closed list of options. Selection happens in a non-modal popover with a checkbox
- * per option; picks are echoed below the trigger as removable chips.
+ * closed list of options. Selection happens in a non-modal popover where each
+ * picked option shows a check; picks are echoed below the trigger as removable chips.
  *
  * Form-bound inside `IGRPForm` (by `name`), or controlled via `value` / `onChange`.
  * Replaces `IGRPCombobox variant="multiple"` — see `docs/adr/0001-multi-select-separate-from-combobox.md`.

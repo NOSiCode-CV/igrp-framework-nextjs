@@ -61,6 +61,7 @@ function IGRPInputText({
   const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
 
@@ -128,17 +129,17 @@ function IGRPInputText({
 
   return (
     <Field className={className} data-invalid={error ? true : undefined}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <div className={cn("relative")}>
         <Input
-          id={fieldName}
+          id={fieldId}
           name={fieldName}
           type={type}
           required={required}
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
-          aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
           className={cn(
             "peer bg-background py-3 text-sm outline-hidden",
             showIcon && positionParentIcon,
@@ -157,7 +158,7 @@ function IGRPInputText({
 
       <IGRPFieldDescription
         reserve={!!label}
-        id={fieldName}
+        id={fieldId}
         error={error}
         disabledReason={reason}
         helperText={helperText}

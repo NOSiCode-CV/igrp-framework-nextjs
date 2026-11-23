@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 
 import { cn } from "../cn.js"
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
@@ -70,6 +70,8 @@ function TextareaCounter({
   const { textarea: t } = useIGRPi18n()
   if (!(maxLength > 0 && (showCounter || showProgress))) return null
   const level = textareaCounterLevel(length, maxLength, warnAt)
+  // Announced only when crossing 80% and the limit: the text changes twice, not on every keystroke.
+  const announcement = length >= maxLength ? t.counterLimit : length >= 0.8 * maxLength ? t.counterNear : ""
 
   return (
     <div className="flex flex-col gap-1">
@@ -85,8 +87,6 @@ function TextareaCounter({
       {showCounter && (
         <p
           id={id}
-          role="status"
-          aria-live="polite"
           data-level={level}
           className={cn(
             "text-right text-xs tracking-tight tabular-nums",
@@ -99,6 +99,11 @@ function TextareaCounter({
           <span className="sr-only"> {t.counterOf} </span>
           {maxLength}
         </p>
+      )}
+      {showCounter && (
+        <span role="status" className="sr-only">
+          {announcement && igrpFormatMessage(announcement, { max: maxLength })}
+        </span>
       )}
     </div>
   )
@@ -146,10 +151,11 @@ function IGRPTextarea({
   const domProps = igrpOmitNonDomProps(props)
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
   const [stateLength, setStateLength] = useState(() => textareaValueLength(props.defaultValue))
-  const counterId = `${fieldName}-counter`
+  const counterId = `${fieldId}-counter`
   const max = maxLength ?? 0
   const describedBy = (baseId: string | undefined) =>
     [callerDescribedBy, baseId, showCounter && max > 0 && counterId].filter(Boolean).join(" ") || undefined
@@ -157,21 +163,19 @@ function IGRPTextarea({
   if (!formContext) {
     return (
       <Field>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <div className={cn("relative")}>
           <Textarea
-            id={fieldName}
+            id={fieldId}
             name={fieldName}
             required={required}
             aria-required={required}
             aria-invalid={!!error}
-            aria-describedby={describedBy(
-              igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })
-            )}
+            aria-describedby={describedBy(igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText }))}
             maxLength={maxLength}
             className={cn(
-              "peer bg-background py-3 text-sm outline-hidden",
+              "peer bg-background py-3 outline-hidden",
               error && "border-destructive",
               className,
               inputClassName
@@ -197,7 +201,7 @@ function IGRPTextarea({
 
         <IGRPFieldDescription
           reserve={!!label}
-          id={fieldName}
+          id={fieldId}
           error={error}
           disabledReason={reason}
           helperText={helperText}
@@ -221,17 +225,17 @@ function IGRPTextarea({
       control={formContext.control}
       render={({ field, fieldState }) => (
         <Field>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <div className={cn("relative")}>
             <Textarea
-              id={fieldName}
+              id={fieldId}
               name={fieldName}
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error}
               aria-describedby={describedBy(
-                igrpFieldDescribedBy(fieldName, {
+                igrpFieldDescribedBy(fieldId, {
                   error: errorMessage || fieldState.error?.message,
                   disabledReason: reason,
                   helperText,
@@ -239,7 +243,7 @@ function IGRPTextarea({
               )}
               maxLength={maxLength}
               className={cn(
-                "peer bg-background py-3 text-sm outline-hidden",
+                "peer bg-background py-3 outline-hidden",
                 (fieldState.error || error) && "border-destructive",
                 className,
                 inputClassName
@@ -268,7 +272,7 @@ function IGRPTextarea({
 
           <IGRPFieldDescription
             reserve={!!label}
-            id={fieldName}
+            id={fieldId}
             error={errorMessage || fieldState.error?.message}
             disabledReason={reason}
             helperText={helperText}

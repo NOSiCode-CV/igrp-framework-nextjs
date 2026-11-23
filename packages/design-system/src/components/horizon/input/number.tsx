@@ -146,6 +146,7 @@ type NumberInputFieldProps = {
   fieldError?: boolean
   label?: string
   fieldName: string
+  fieldId: string
   labelClassName?: string
   isFocused: boolean
   /** Raw text being typed; `null` when the field is not being edited. */
@@ -179,6 +180,7 @@ function NumberInputField({
   fieldError,
   label,
   fieldName,
+  fieldId,
   labelClassName,
   isFocused,
   draft,
@@ -216,17 +218,18 @@ function NumberInputField({
 
   return (
     <Field>
-      {label ? <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} /> : null}
+      {label ? <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} /> : null}
       <div
         className={cn(
           "relative inline-flex h-10 w-full items-center overflow-hidden rounded-md border border-input text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none",
           isFocused && "focus-ring",
-          (error || validationError || fieldError) && "border-destructive ring-ring-invalid",
-          disabled && "opacity-50"
+          // After focus-ring in the CSS, so an invalid field's ring is the error colour.
+          (error || validationError || fieldError) && "border-destructive outline-destructive",
+          disabled && "bg-muted text-muted-foreground"
         )}
       >
         <Input
-          id={fieldName}
+          id={fieldId}
           // With a reason the field is read-only, not disabled: keep it out of the form data like a disabled one.
           name={inputProps["aria-disabled"] ? undefined : fieldName}
           type="text"
@@ -272,10 +275,12 @@ function NumberInputField({
           <div className={cn("flex h-full flex-col border-l")}>
             <Button
               type="button"
+              // Out of the Tab order: ArrowUp/ArrowDown in the input do the same.
+              tabIndex={-1}
               onClick={() => onIncrement(value, onValueChange)}
               disabled={disabled || (max !== undefined && typeof value === "number" && value >= max)}
               className={cn(
-                "flex h-1/2 w-8 items-center justify-center rounded-none border-b bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                "flex h-1/2 w-8 items-center justify-center rounded-none border-b bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               )}
               aria-label={i18n.inputNumber.incrementLabel}
               size="icon-xs"
@@ -284,10 +289,11 @@ function NumberInputField({
             </Button>
             <Button
               type="button"
+              tabIndex={-1}
               onClick={() => onDecrement(value, onValueChange)}
               disabled={disabled || (min !== undefined && typeof value === "number" && value <= min)}
               className={cn(
-                "flex h-1/2 w-8 items-center justify-center rounded-none bg-background text-xs text-muted-foreground/80 transition-colors hover:bg-accent hover:text-foreground"
+                "flex h-1/2 w-8 items-center justify-center rounded-none bg-background text-xs text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
               )}
               aria-label={i18n.inputNumber.decrementLabel}
               size="icon-xs"
@@ -366,7 +372,7 @@ function FormNumberInput({
     onValueChange?.(newValue)
   }
 
-  const { fieldName } = numberInputFieldProps
+  const { fieldId } = numberInputFieldProps
   const errorText =
     error || fieldState.error?.message || (fieldState.error || validationError ? errorMessage : undefined)
 
@@ -379,7 +385,7 @@ function FormNumberInput({
         fieldError={!!fieldState.error}
         fieldRef={field.ref}
         onFieldTouched={field.onBlur}
-        ariaDescribedBy={igrpFieldDescribedBy(fieldName, {
+        ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: errorText,
           disabledReason,
           helperText: helperOrDescription,
@@ -387,7 +393,7 @@ function FormNumberInput({
       />
       <IGRPFieldDescription
         reserve={!!numberInputFieldProps.label}
-        id={fieldName}
+        id={fieldId}
         error={errorText}
         disabledReason={disabledReason}
         helperText={helperOrDescription}
@@ -430,6 +436,7 @@ function IGRPInputNumber({
   const inputProps = props
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const [localValue, setLocalValue] = useState<NumberValue>(controlledValue ?? defaultValue ?? "")
   const [isFocused, setIsFocused] = useState(false)
@@ -564,6 +571,7 @@ function IGRPInputNumber({
   const numberInputFieldProps: Omit<NumberInputFieldProps, "value" | "onValueChange" | "fieldError"> = {
     label,
     fieldName,
+    fieldId,
     labelClassName,
     isFocused,
     draft,
@@ -594,7 +602,7 @@ function IGRPInputNumber({
         <NumberInputField
           {...numberInputFieldProps}
           value={displayValue}
-          ariaDescribedBy={igrpFieldDescribedBy(fieldName, {
+          ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
             error: errorText,
             disabledReason: reason,
             helperText: helperOrDescription,
@@ -603,7 +611,7 @@ function IGRPInputNumber({
 
         <IGRPFieldDescription
           reserve={!!label}
-          id={fieldName}
+          id={fieldId}
           error={errorText}
           disabledReason={reason}
           helperText={helperOrDescription}

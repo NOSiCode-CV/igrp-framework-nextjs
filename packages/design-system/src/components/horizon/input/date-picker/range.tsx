@@ -19,12 +19,13 @@ import { DD_MM_YYYY } from "../../../../lib/utilities.js"
 import { Field, FieldError } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
+import { useIGRPDatePickerDisabled, type IGRPDatePickerDisabledProps } from "./disabled.js"
 
 /** @internal Popover + calendar + clear button for date range. */
 function DatePickerRangeField({
   value,
   onChange,
-  fieldName,
+  fieldId,
   calendarProps,
   placeholder,
   dateFormat,
@@ -39,7 +40,7 @@ function DatePickerRangeField({
 }: {
   value: DateRange | undefined
   onChange: (date: DateRange | undefined) => void
-  fieldName: string
+  fieldId: string
   calendarProps: React.ComponentProps<typeof Calendar>
   placeholder: string
   dateFormat: string
@@ -62,7 +63,7 @@ function DatePickerRangeField({
       ? `${format(value.from, dateFormat, { locale })} - ${format(value.to, dateFormat, { locale })}`
       : format(value.from, dateFormat, { locale })
     : placeholder
-  const triggerId = id ?? fieldName
+  const triggerId = id ?? fieldId
 
   return (
     <Popover
@@ -111,7 +112,9 @@ function DatePickerRangeField({
  * Props for the IGRPDatePickerRange component.
  * @see IGRPDatePickerRange
  */
-type IGRPDatePickerRangeProps = IGRPCalendarRangeProps & IGRPDatePickerBaseProps
+type IGRPDatePickerRangeProps = Omit<IGRPCalendarRangeProps, "disabled"> &
+  Omit<IGRPDatePickerBaseProps, "disabledPicker"> &
+  IGRPDatePickerDisabledProps
 
 /**
  * Date range picker with popover calendar. Integrates with react-hook-form.
@@ -131,8 +134,9 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
     error,
     className,
     required = false,
-    disabledPicker = false,
+    disabledPicker,
     disabled,
+    disabledDays,
     dateFormat = DD_MM_YYYY,
     placeholder: placeholderProp,
     ...props
@@ -142,6 +146,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
   const placeholder = placeholderProp ?? i18n.datePicker.placeholder
   const _id = React.useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const [localDate, setLocalDate] = React.useState<DateRange | undefined>(undefined)
   const displayDate = isControlled ? date : localDate
@@ -153,14 +158,21 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
     }
   }, [formContext, onDateChange])
 
+  const { fieldDisabled, days } = useIGRPDatePickerDisabled(
+    "IGRPDatePickerRange",
+    disabled,
+    disabledDays,
+    disabledPicker
+  )
+
   const fieldProps = {
-    fieldName,
+    fieldId,
     calendarProps: props,
     placeholder,
     dateFormat,
-    disabled,
-    disabledPicker,
-    labelId: label ? `${fieldName}-label` : undefined,
+    disabled: days,
+    disabledPicker: fieldDisabled,
+    labelId: label ? `${fieldId}-label` : undefined,
   }
 
   if (formContext) {
@@ -171,7 +183,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
         render={({ field, fieldState }) => (
           <FormItem className={className}>
             {label && (
-              <FormLabel id={`${fieldName}-label`} className={cn(labelClassName)}>
+              <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                 {label}
                 {required && <IGRPRequiredMark />}
               </FormLabel>
@@ -204,15 +216,15 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
         <IGRPLabel
           label={label}
           required={required}
-          id={fieldName}
-          labelId={`${fieldName}-label`}
+          id={fieldId}
+          labelId={`${fieldId}-label`}
           className={labelClassName}
         />
       )}
 
       <DatePickerRangeField
         {...fieldProps}
-        aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -221,11 +233,11 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
       />
 
       {helperText && !error && (
-        <p id={`${fieldName}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
+        <p id={`${fieldId}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
           {helperText}
         </p>
       )}
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )
 }

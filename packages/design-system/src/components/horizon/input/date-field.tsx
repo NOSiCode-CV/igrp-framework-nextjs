@@ -301,6 +301,7 @@ function IGRPDateField({
   const locale = useIGRPLocale()
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const reason = disabled ? disabledReason : undefined
   const formContext = useFormContext()
 
@@ -363,14 +364,14 @@ function IGRPDateField({
   const iso = value !== undefined ? value : local
   return (
     <Field className={className} data-invalid={shownError ? true : undefined}>
-      {label && <IGRPLabel label={label} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       <DateInput
         {...inputProps}
-        id={fieldName}
+        id={fieldId}
         name={fieldName}
         iso={iso}
         ariaInvalid={!!shownError}
-        ariaDescribedBy={igrpFieldDescribedBy(fieldName, {
+        ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: shownError,
           disabledReason: reason,
           helperText: hint(iso),
@@ -379,7 +380,7 @@ function IGRPDateField({
       />
       <IGRPFieldDescription
         reserve={!!label}
-        id={fieldName}
+        id={fieldId}
         error={shownError}
         disabledReason={reason}
         helperText={hint(iso)}

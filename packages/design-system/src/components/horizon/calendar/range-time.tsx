@@ -37,7 +37,7 @@ function IGRPCalendarRangeTime({
   const startTimeLabel = startTimeLabelProp ?? i18n.datePicker.startDate
   const endTimeLabel = endTimeLabelProp ?? i18n.datePicker.endDate
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const [startTime, setStartTime] = useState<string>("")
   const [endTime, setEndTime] = useState<string>("")

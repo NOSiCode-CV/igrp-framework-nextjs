@@ -103,7 +103,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
   return (
     <div
       className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
+        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-muted hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
       )}
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
@@ -201,6 +201,7 @@ function IGRPInputPhone({
   const hint = description || helperText
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
   // otherwise be rendered as invalid DOM attributes.
   const domProps = igrpOmitNonDomProps(props)
@@ -225,7 +226,7 @@ function IGRPInputPhone({
   if (!formContext) {
     return (
       <Field className={className} dir={dir}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <RPNInput.default
           className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
@@ -237,7 +238,7 @@ function IGRPInputPhone({
           limitMaxLength
           inputComponent={PhoneInput}
           numberInputProps={{ className: inputClassName, onPaste: pasteInto(handleStandaloneChange) }}
-          id={fieldName}
+          id={fieldId}
           placeholder={resolvedPlaceholder}
           value={value !== undefined ? value : localValue}
           onChange={handleStandaloneChange}
@@ -245,14 +246,14 @@ function IGRPInputPhone({
           countries={countries}
           aria-invalid={!!error || undefined}
           aria-required={required || undefined}
-          aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText: hint })}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint })}
           {...domProps}
           {...igrpDisabledProps(disabled, reason)}
         />
 
         <IGRPFieldDescription
           reserve={!!label}
-          id={fieldName}
+          id={fieldId}
           error={error}
           disabledReason={reason}
           helperText={hint}
@@ -272,7 +273,7 @@ function IGRPInputPhone({
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
         <Field className={className} dir={dir}>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <RPNInput.default
             className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
@@ -290,7 +291,7 @@ function IGRPInputPhone({
                 onChange?.(newValue)
               }),
             }}
-            id={fieldName}
+            id={fieldId}
             placeholder={resolvedPlaceholder}
             ref={field.ref}
             value={field.value || undefined}
@@ -305,7 +306,7 @@ function IGRPInputPhone({
             countries={countries}
             aria-invalid={!!fieldState.error || !!error || undefined}
             aria-required={required || undefined}
-            aria-describedby={igrpFieldDescribedBy(fieldName, {
+            aria-describedby={igrpFieldDescribedBy(fieldId, {
               error: error || fieldState.error?.message,
               disabledReason: reason,
               helperText: hint,
@@ -316,7 +317,7 @@ function IGRPInputPhone({
 
           <IGRPFieldDescription
             reserve={!!label}
-            id={fieldName}
+            id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
             helperText={hint}

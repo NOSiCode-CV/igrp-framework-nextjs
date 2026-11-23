@@ -96,13 +96,13 @@ function IGRPBanner({
       <button
         type="button"
         aria-label={i18n.banner.dismiss}
-        className="shrink-0 rounded-sm opacity-70 hover:opacity-100 focus-visible:focus-ring"
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm pointer-coarse:size-11 focus-visible:focus-ring"
         onClick={() => {
           setVisible(false)
           onDismiss?.()
         }}
       >
-        <X className="size-4" />
+        <X className="size-4" aria-hidden="true" />
       </button>
     </div>
   )

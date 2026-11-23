@@ -19,7 +19,7 @@ interface IGRPSeparatorProps extends React.ComponentProps<typeof Separator> {
  */
 function IGRPSeparator({ name, id, ...props }: IGRPSeparatorProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   return <Separator id={ref} {...props} />
 }

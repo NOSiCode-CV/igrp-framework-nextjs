@@ -34,7 +34,7 @@ interface IGRPUserAvatarProps {
 function IGRPUserAvatar({ image, alt, fallbackContent, className, fallbackClass, name, id }: IGRPUserAvatarProps) {
   const i18n = useIGRPi18n()
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   return (
     <Avatar className={cn(className)} id={ref}>

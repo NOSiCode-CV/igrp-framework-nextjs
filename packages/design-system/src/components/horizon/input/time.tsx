@@ -48,6 +48,7 @@ function IGRPInputTime({
   const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
   // otherwise be rendered as invalid DOM attributes.
   const domProps = igrpOmitNonDomProps(props)
@@ -62,17 +63,17 @@ function IGRPInputTime({
   if (!formContext) {
     return (
       <Field>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <div className={cn("relative")}>
           <Input
-            id={fieldName}
+            id={fieldId}
             name={fieldName}
             type="time"
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
             className={cn(
               "peer bg-background py-3 text-sm outline-hidden",
               error && "border-destructive",
@@ -89,7 +90,7 @@ function IGRPInputTime({
 
         <IGRPFieldDescription
           reserve={!!label}
-          id={fieldName}
+          id={fieldId}
           error={error}
           disabledReason={reason}
           helperText={helperText}
@@ -109,17 +110,17 @@ function IGRPInputTime({
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
         <Field>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <div className={cn("relative")}>
             <Input
-              id={fieldName}
+              id={fieldId}
               name={fieldName}
               type="time"
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-              aria-describedby={igrpFieldDescribedBy(fieldName, {
+              aria-describedby={igrpFieldDescribedBy(fieldId, {
                 error: error || fieldState.error?.message,
                 disabledReason: reason,
                 helperText,
@@ -144,7 +145,7 @@ function IGRPInputTime({
 
           <IGRPFieldDescription
             reserve={!!label}
-            id={fieldName}
+            id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
             helperText={helperText}

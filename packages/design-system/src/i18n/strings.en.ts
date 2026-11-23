@@ -79,6 +79,9 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     searchLabel: "Search options",
     clearSearch: "Clear search",
   },
+  inputSearch: {
+    submit: "Search",
+  },
   inputUrl: {
     protocolLabel: "Protocol",
   },
@@ -112,8 +115,9 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     saveFailed: "Could not save. Please try again.",
   },
   alertDialog: {
-    action: "Continue",
+    action: "Confirm",
     cancel: "Cancel",
+    error: "Couldn't finish. Try again.",
   },
   banner: {
     dismiss: "Dismiss",
@@ -181,8 +185,12 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   toast: {
     title: "Notification",
     loading: "Processing…",
-    success: "Operation successful!",
-    error: "Something went wrong!",
+    success: "Done.",
+    error: "Couldn't finish. Try again.",
+    warning: "Check before you continue.",
+    info: "You have new information.",
+    close: "Close notification",
+    region: "Notifications",
   },
   videoEmbed: {
     invalidUrl: "Invalid video URL",
@@ -192,7 +200,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   },
   form: {
     submissionErrorTitle: "Error submitting the form",
-    submissionErrorFallback: "An unexpected error occurred",
+    submissionErrorFallback: "Couldn't send the form. Try again.",
     required: "required",
     errorSummaryOne: "Fix 1 field to continue",
     errorSummaryOther: "Fix {count} fields to continue",
@@ -209,6 +217,9 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   currencyField: {
     unit: "in escudos",
     invalid: "Enter an amount, e.g. 12.500$50.",
+  },
+  dateTime: {
+    placeholder: "dd/mm/yyyy, hh:mm",
   },
   dateField: {
     placeholder: "dd/mm/yyyy",
@@ -288,6 +299,10 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   formList: {
     addItem: "Add",
     removeItem: "Remove item {index}",
+    item: "Item {index}",
+    removed: "Removed: {label}.",
+    removeDialogTitle: "Remove this item?",
+    removeDialogConfirm: "Remove",
   },
   inputFile: {
     dropzoneLabel: "Drag files here or click to select",
@@ -400,6 +415,8 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   textarea: {
     counterUsed: "Characters used:",
     counterOf: "of",
+    counterNear: "Nearing the limit of {max} characters.",
+    counterLimit: "Reached the limit of {max} characters.",
   },
   charts: {
     itemFallback: "Item {index}",

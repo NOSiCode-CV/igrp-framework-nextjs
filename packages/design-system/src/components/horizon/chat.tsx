@@ -135,7 +135,7 @@ function IGRPChat({
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   useEffect(() => {
     const prefersReducedMotion =

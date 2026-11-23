@@ -122,7 +122,7 @@ function IGRPText({
 }: IGRPTextProps) {
   void _deprecatedVariant // deprecated and unused; destructured only to keep it off the DOM
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const truncateStyles = truncate
     ? maxLines

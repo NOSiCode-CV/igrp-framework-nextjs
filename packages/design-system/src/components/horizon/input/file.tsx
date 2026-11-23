@@ -109,6 +109,9 @@ interface IGRPInputFileProps extends IGRPInputProps {
 // ---------------------------------------------------------------------------
 
 interface IGRPDropzoneInternalProps {
+  /** Base of the element ids. */
+  id: string
+  /** The file input's `name`, for the form. */
   name: string
   label?: string
   required?: boolean
@@ -153,6 +156,7 @@ function fileType(file: File): string {
 }
 
 function IGRPDropzoneInternal({
+  id,
   name,
   label,
   required = false,
@@ -371,7 +375,7 @@ function IGRPDropzoneInternal({
   return (
     <Field className={cn("gap-4", className)}>
       {/* No `for`: the zone is named via aria-labelledby, and `for` on the hidden input would open the dialog on label click. */}
-      {label && <IGRPLabel label={label} required={required} labelId={`${name}-label`} htmlFor={undefined} />}
+      {label && <IGRPLabel label={label} required={required} labelId={`${id}-label`} htmlFor={undefined} />}
 
       {/* The zone is the control; react-dropzone's input (English "file upload" label) stays out of the a11y tree,
           and outside the zone, so no control is nested in it (axe nested-interactive). Clicking the zone still opens it. */}
@@ -384,8 +388,8 @@ function IGRPDropzoneInternal({
           // react-dropzone makes the root focusable and keyboard-operable; expose it as the button it acts as.
           role: "button",
           // The visible hint (types, size) is part of the name, so the name holds all the text the zone shows.
-          "aria-labelledby": label ? `${name}-label ${name}-prompt ${name}-hint` : `${name}-prompt ${name}-hint`,
-          "aria-describedby": error ? `${name}-error` : helperText ? `${name}-helper` : undefined,
+          "aria-labelledby": label ? `${id}-label ${id}-prompt ${id}-hint` : `${id}-prompt ${id}-hint`,
+          "aria-describedby": error ? `${id}-error` : helperText ? `${id}-helper` : undefined,
           "aria-invalid": error ? true : undefined,
           "aria-disabled": disabled || undefined,
         })}
@@ -407,12 +411,12 @@ function IGRPDropzoneInternal({
           )}
         />
         <div className="flex flex-col gap-1">
-          <p id={`${name}-prompt`} className="text-sm font-medium">
+          <p id={`${id}-prompt`} className="text-sm font-medium">
             {isDragActive ? (isDragReject ? dragRejectLabel : dragActiveLabel) : dropzoneLabel}
           </p>
           {/* Text-only space: axe reads the zone's text with no break between paragraphs, so name and text would differ. */}
           {" "}
-          <p id={`${name}-hint`} className="text-xs text-muted-foreground">
+          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
             {acceptTypes && (
               <span>
                 {dropzoneHint}: {formatAcceptedTypes()}
@@ -535,9 +539,9 @@ function IGRPDropzoneInternal({
         </div>
       )}
 
-      {helperText && !error && <FieldDescription id={`${name}-helper`}>{helperText}</FieldDescription>}
+      {helperText && !error && <FieldDescription id={`${id}-helper`}>{helperText}</FieldDescription>}
 
-      {error && <FieldError id={`${name}-error`}>{error}</FieldError>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )
 }
@@ -586,6 +590,7 @@ function IGRPInputFile({
 }: IGRPInputFileProps) {
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const i18n = useIGRPi18n()
 
   // Props still win; the catalog only supplies what the caller left out, so a
@@ -610,6 +615,7 @@ function IGRPInputFile({
     if (!formContext) {
       return (
         <IGRPDropzoneInternal
+          id={fieldId}
           name={fieldName}
           label={label}
           required={required}
@@ -647,6 +653,7 @@ function IGRPInputFile({
         render={({ field, fieldState }) => (
           <IGRPDropzoneInternal
             fieldValue={field.value}
+            id={fieldId}
             name={fieldName}
             label={label}
             required={required}
@@ -681,10 +688,10 @@ function IGRPInputFile({
   if (!formContext) {
     return (
       <Field>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
         <Input
           ref={inputRef}
-          id={fieldName}
+          id={fieldId}
           name={fieldName}
           className={cn(
             "cursor-pointer p-0 pe-3 file:me-3 file:border-0 file:border-e file:border-input file:px-4 file:py-2 file:transition-colors",
@@ -698,13 +705,13 @@ function IGRPInputFile({
           placeholder={placeholder}
           onChange={onChange}
           aria-invalid={!!error}
-          aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
           {...igrpOmitNonDomProps(props)}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
 
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>
     )
   }
@@ -722,10 +729,10 @@ function IGRPInputFile({
       render={({ field, fieldState }) => {
         return (
           <Field>
-            {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+            {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
             <Input
               ref={igrpMergeRefs(inputRef, field.ref, ref)}
-              id={fieldName}
+              id={fieldId}
               className={cn(
                 "cursor-pointer p-0 pe-3 file:me-3 file:border-0 file:border-e file:border-input file:px-4 file:py-2 file:transition-colors",
                 (fieldState.error || error) && "border-destructive",
@@ -748,7 +755,7 @@ function IGRPInputFile({
               }}
               aria-invalid={!!fieldState.error || !!error}
               aria-describedby={
-                errorMessage || fieldState.error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined
+                errorMessage || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined
               }
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
@@ -756,11 +763,11 @@ function IGRPInputFile({
             />
 
             {helperText && !errorMessage && !fieldState.error && (
-              <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>
+              <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>
             )}
 
             {(errorMessage || fieldState.error) && (
-              <FieldError id={`${fieldName}-error`}>{errorMessage || fieldState.error?.message}</FieldError>
+              <FieldError id={`${fieldId}-error`}>{errorMessage || fieldState.error?.message}</FieldError>
             )}
           </Field>
         )

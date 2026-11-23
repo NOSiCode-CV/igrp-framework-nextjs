@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useReducer, useMemo, useCallback, memo, Fragment, type SetStateAction, type Dispatch } from "react"
+import { useEffect, useId, useReducer, useMemo, useCallback, memo, Fragment, type SetStateAction, type Dispatch } from "react"
 import Image from "next/image"
 import { useFormContext } from "react-hook-form"
 import { Circle } from "lucide-react"
@@ -110,6 +110,7 @@ function IGRPSelectField({
   showGroup,
   className,
   triggerId,
+  triggerAriaLabel,
   triggerAriaLabelledby,
   triggerAriaInvalid,
   triggerAriaDescribedBy,
@@ -134,6 +135,7 @@ function IGRPSelectField({
   showGroup: boolean
   className?: string
   triggerId?: string
+  triggerAriaLabel?: string
   triggerAriaLabelledby?: string
   triggerAriaInvalid?: boolean
   triggerAriaDescribedBy?: string
@@ -151,6 +153,7 @@ function IGRPSelectField({
         isOpen={isOpen}
         label={label}
         triggerId={triggerId}
+        triggerAriaLabel={triggerAriaLabel}
         triggerAriaLabelledby={triggerAriaLabelledby}
         triggerAriaInvalid={triggerAriaInvalid}
         triggerAriaDescribedBy={triggerAriaDescribedBy}
@@ -212,6 +215,7 @@ function IGRPSelect({
   const placeholder = placeholderProp ?? i18nDefaults.inputSelect.placeholder
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
 
@@ -261,7 +265,18 @@ function IGRPSelect({
   )
 
   // A caller `onOpenChange` runs after the open-state dispatch, never instead of it.
-  const { onOpenChange: callerOnOpenChange, ...selectRootProps } = props
+  // The Root renders no element, so the accessible name goes to the trigger.
+  const {
+    onOpenChange: callerOnOpenChange,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    ...selectRootProps
+  } = props
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || label || ariaLabel || ariaLabelledby) return
+    console.warn("IGRPSelect: no label, aria-label or aria-labelledby; the trigger has no accessible name.")
+  }, [label, ariaLabel, ariaLabelledby])
   const handleOpenChange = (open: boolean) => {
     dispatch({ type: "SET_OPEN", payload: open })
     callerOnOpenChange?.(open)
@@ -287,29 +302,31 @@ function IGRPSelect({
     showGroup,
     className,
     triggerAriaRequired: required,
+    triggerAriaLabel: ariaLabel,
+    triggerAriaLabelledby: ariaLabelledby,
     ...selectRootProps,
   }
 
   if (!formContext) {
     return (
       <Field className={className} data-invalid={error ? true : undefined}>
-        <IGRPLabel id={fieldName} className={labelClassName} required={required} label={label} />
+        <IGRPLabel id={fieldId} className={labelClassName} required={required} label={label} />
 
         <div className={cn("relative")}>
           <IGRPSelectField
             {...selectFieldProps}
             value={selectedValue}
             onChange={handleChange}
-            triggerId={fieldName}
+            triggerId={fieldId}
             triggerAriaInvalid={!!error}
-            triggerAriaDescribedBy={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            triggerAriaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
           />
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
 
         {error && (
-          <p id={`${fieldName}-error`} className={cn("mt-1 text-xs text-destructive")} role="alert">
+          <p id={`${fieldId}-error`} className={cn("mt-1 text-xs text-destructive")} role="alert">
             {error}
           </p>
         )}
@@ -324,7 +341,7 @@ function IGRPSelect({
       render={({ field, fieldState }) => (
         <FormItem className={cn(className)}>
           {label && (
-            <FormLabel id={`${fieldName}-label`} className={cn(labelClassName)}>
+            <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
               {label}
               {required && <IGRPRequiredMark />}
             </FormLabel>
@@ -345,7 +362,7 @@ function IGRPSelect({
                 if (!open) field.onBlur()
               }}
               triggerRef={field.ref}
-              triggerAriaLabelledby={label ? `${fieldName}-label` : undefined}
+              triggerAriaLabelledby={ariaLabelledby ?? (label ? `${fieldId}-label` : undefined)}
             />
           </FormControl>
 
@@ -497,6 +514,7 @@ const IGRPSelectTrigger = ({
   label,
   className,
   triggerId,
+  triggerAriaLabel,
   triggerAriaLabelledby,
   triggerAriaInvalid,
   triggerAriaDescribedBy,
@@ -511,6 +529,7 @@ const IGRPSelectTrigger = ({
   isOpen: boolean
   className?: string
   triggerId?: string
+  triggerAriaLabel?: string
   triggerAriaLabelledby?: string
   triggerAriaInvalid?: boolean
   triggerAriaDescribedBy?: string
@@ -520,6 +539,7 @@ const IGRPSelectTrigger = ({
   <SelectTrigger
     ref={triggerRef}
     id={triggerId}
+    aria-label={triggerAriaLabel}
     aria-labelledby={triggerAriaLabelledby}
     aria-invalid={triggerAriaInvalid || undefined}
     aria-describedby={triggerAriaDescribedBy}

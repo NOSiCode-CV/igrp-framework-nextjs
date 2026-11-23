@@ -67,7 +67,7 @@ describe("chart colour variables", () => {
       { day: "b", "Receita Total": 2 },
     ]
     const { container } = render(<IGRPAreaChart data={data} categoryKey="day" areas={[{ dataKey: "Receita Total" }]} />)
-    expect(container.querySelector("style")?.textContent).toContain("--color-Receita_Total: var(--chart-1);")
+    expect(container.querySelector("style")?.textContent).toContain("--color-Receita_Total: var(--chart-single);")
     expect(container.querySelector(".recharts-area-area")?.getAttribute("fill")).toBe("var(--color-Receita_Total)")
   })
 
@@ -93,3 +93,4 @@ describe("chart colour variables", () => {
     expect(container.innerHTML.match(/<\/style>/g)).toHaveLength(1)
   })
 })
+

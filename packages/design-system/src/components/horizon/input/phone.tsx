@@ -103,7 +103,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
   return (
     <div
       className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-accent hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
+        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-muted hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
       )}
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">

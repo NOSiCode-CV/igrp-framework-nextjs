@@ -408,18 +408,24 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
     })
   })
 
-  // Spec: links are Névoa and underlined in dark, so they never rely on colour alone there.
-  describe("link underline", () => {
-    it("--link-underline is none in light and underline in dark", () => {
-      expect(rawValue(mode === "light" ? ":root {" : ".dark {", "link-underline")).toBe(mode === "light" ? "none" : "underline")
-    })
-  })
 })
 
+// Canvas «Identidades v3»: links are underlined in both themes, 1px, 3px away, at 45% of the link colour.
 describe("link-underline utility", () => {
-  it("sets the decoration line from --link-underline", () => {
-    const body = /@utility link-underline\s*\{([^}]*)\}/.exec(css)?.[1]
-    expect(body).toMatch(/text-decoration-line:\s*var\(--link-underline\);/)
+  const body = /@utility link-underline\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""
+
+  it("underlines always, 1px thick and 3px away", () => {
+    expect(body).toMatch(/text-decoration-line:\s*underline;/)
+    expect(body).toMatch(/text-decoration-thickness:\s*1px;/)
+    expect(body).toMatch(/text-underline-offset:\s*3px;/)
+  })
+
+  it("draws the line at 45% of the link colour", () => {
+    expect(body).toMatch(/text-decoration-color:\s*color-mix\(in oklch, currentColor 45%, transparent\);/)
+  })
+
+  it("has no per-theme --link-underline token any more", () => {
+    expect(css).not.toMatch(/--link-underline:/)
   })
 })
 

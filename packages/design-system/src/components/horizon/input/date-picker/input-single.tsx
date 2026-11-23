@@ -241,6 +241,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
 
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
   const locale = igrpDateFnsLocale(useIGRPLocale())
@@ -300,7 +301,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
   )
 
   const sharedProps = {
-    calendarId: `${fieldName}-calendar`,
+    calendarId: `${fieldId}-calendar`,
     placeholder,
     disabledPicker,
     disabledDays,
@@ -358,22 +359,22 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
 
   return (
     <Field className={className}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <DatePickerInputSingleField
         {...sharedProps}
-        inputId={fieldName}
+        inputId={fieldId}
         value={selected}
         displayValue={draft ?? formatDateToString(selected, dateFormat, locale)}
-        ariaDescribedBy={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+        ariaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         {...buildHandlers((next) => {
           setLocalDate(next ?? undefined)
           onDateChange?.(next ?? undefined)
         })}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )
 }

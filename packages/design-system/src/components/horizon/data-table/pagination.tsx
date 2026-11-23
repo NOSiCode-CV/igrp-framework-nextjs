@@ -246,7 +246,7 @@ function IGRPDataTablePaginationNumeric<TData>({
         >
           {/* Select's root renders no element, so the name belongs on the trigger. */}
           <SelectTrigger
-            id="results-per-page"
+            id={`${id}-page-size`}
             aria-label={i18n.dataTable.resultsPerPage}
             className={cn("w-fit whitespace-nowrap")}
           >

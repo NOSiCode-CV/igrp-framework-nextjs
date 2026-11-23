@@ -95,7 +95,12 @@ function IGRPIdentifierField({
   const i18n = useIGRPi18n()
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const reason = disabled ? disabledReason : undefined
+  // The outcome (found, unverified, error) describes the input, next to the help and the error.
+  const resultId = `${fieldId}-result`
+  const withResult = (describedBy: string | undefined, number: string) =>
+    [describedBy, search.state !== "idle" && search.number === number && resultId].filter(Boolean).join(" ") || undefined
   const formContext = useFormContext()
   const [local, setLocal] = useState(defaultValue)
   const [search, setSearch] = useState<Search>({ state: "idle" })
@@ -185,7 +190,7 @@ function IGRPIdentifierField({
   const outcome = (number: string) => {
     const shown = search.state === "idle" || search.number === number ? search : { state: "idle" as const }
     return (
-      <div role="status" className={cn("text-sm empty:hidden")}>
+      <div id={resultId} role="status" className={cn("text-sm empty:hidden")}>
         {shown.state === "searching" && <p className="text-muted-foreground">{i18n.identifierField.searching}</p>}
         {shown.state === "failed" && <p className="text-destructive">{i18n.identifierField.failed}</p>}
         {shown.state === "done" && shown.result.status === "notFound" && (
@@ -231,7 +236,7 @@ function IGRPIdentifierField({
                 </FormLabel>
               )}
               <FormBound>
-                {(wiring) => control(number, field.onChange, { ...wiring, name: fieldName, ref: field.ref, onBlur: field.onBlur })}
+                {(wiring) => control(number, field.onChange, { ...wiring, "aria-describedby": withResult(wiring["aria-describedby"], number), name: fieldName, ref: field.ref, onBlur: field.onBlur })}
               </FormBound>
               <IGRPFieldMessageSlot reserve={!!label}>
                 {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
@@ -249,16 +254,16 @@ function IGRPIdentifierField({
   const hint = missingText(number) || helperText
   return (
     <Field className={className} data-invalid={error ? true : undefined}>
-      {label && <IGRPLabel label={label} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       {control(number, setLocal, {
-        id: fieldName,
+        id: fieldId,
         name: fieldName,
         required,
         "aria-required": required,
         "aria-invalid": !!error || undefined,
-        "aria-describedby": igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText: hint }),
+        "aria-describedby": withResult(igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint }), number),
       })}
-      <IGRPFieldDescription reserve={!!label} id={fieldName} error={error} disabledReason={reason} helperText={hint} />
+      <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
       {outcome(number)}
     </Field>
   )

@@ -74,7 +74,7 @@ function ComboboxOptionsList({
 
 /** @internal Combobox trigger + popover field. */
 function ComboboxField({
-  fieldName,
+  fieldId,
   listId,
   open,
   setOpen,
@@ -102,7 +102,7 @@ function ComboboxField({
   "aria-describedby": ariaDescribedBy,
   "aria-required": ariaRequired,
 }: {
-  fieldName: string
+  fieldId: string
   listId: string
   open: boolean
   setOpen: (open: boolean) => void
@@ -150,7 +150,7 @@ function ComboboxField({
         <PopoverTrigger asChild>
           <IGRPButton
             ref={triggerRef}
-            id={slotId ?? fieldName}
+            id={slotId ?? fieldId}
             variant="outline"
             role="combobox"
             aria-expanded={open}
@@ -162,7 +162,7 @@ function ComboboxField({
             className={cn(
               "w-full max-w-full justify-between overflow-hidden border-input text-left",
               className,
-              disabled && "pointer-events-none cursor-not-allowed opacity-50"
+              "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             )}
             iconName="ChevronsUpDown"
             iconPlacement="end"
@@ -287,6 +287,7 @@ function IGRPCombobox({
   const placeholder = placeholderProp ?? i18n.combobox.placeholder
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const listId = useId()
 
   const formContext = useFormContext()
@@ -378,7 +379,7 @@ function IGRPCombobox({
               <span className={selected.color}>{selected.label}</span>
 
               <IGRPButton
-                className={cn("ml-1 size-5 rounded-full text-muted-foreground hover:text-destructive")}
+                className={cn("ml-1 rounded-full text-muted-foreground hover:text-destructive")}
                 onClick={(e) => {
                   moveFocusFrom(e.currentTarget)
                   removeValue(val)
@@ -386,7 +387,7 @@ function IGRPCombobox({
                 disabled={disabled}
                 aria-label={i18n.multiSelect.removeChip.replace("{label}", selected.label)}
                 iconName="X"
-                size="icon"
+                size="icon-xs"
                 showIcon
                 variant="outline"
               />
@@ -447,7 +448,7 @@ function IGRPCombobox({
       >
         {(field) => (
           <ComboboxField
-            fieldName={fieldName}
+            fieldId={fieldId}
             listId={listId}
             open={open}
             setOpen={setOpen}
@@ -481,10 +482,10 @@ function IGRPCombobox({
 
   return (
     <Field className={cn("w-full max-w-full min-w-0")}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <ComboboxField
-        fieldName={fieldName}
+        fieldId={fieldId}
         listId={listId}
         open={open}
         setOpen={setOpen}
@@ -509,11 +510,11 @@ function IGRPCombobox({
         iconName={iconName}
         renderChips={renderChips}
         aria-invalid={!!errorText}
-        aria-describedby={errorText ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+        aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         aria-required={required}
       />
 
-      <IGRPFieldDescription reserve={!!label} id={fieldName} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription reserve={!!label} id={fieldId} error={errorText} helperText={helperText} />
     </Field>
   )
 }

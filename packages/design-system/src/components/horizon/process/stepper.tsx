@@ -269,7 +269,7 @@ function IGRPStepperProcess({
                           variant="ghost"
                           className={cn(
                             "flex items-center justify-center bg-transparent text-center hover:bg-transparent",
-                            "w-34 text-[10px] shadow-none",
+                            "w-34 text-xs shadow-none",
                             (!isDisabled || isCompleted) && "text-background hover:text-background"
                           )}
                           size="xs"
@@ -280,7 +280,7 @@ function IGRPStepperProcess({
                                 <CheckIcon
                                   className={cn(
                                     "hidden",
-                                    isCompleted && "block shrink-0 stroke-[2.5] opacity-70 group-hover/step:hidden"
+                                    isCompleted && "block shrink-0 stroke-[2.5] group-focus-within/step:hidden group-hover/step:hidden"
                                   )}
                                   aria-hidden="true"
                                 />
@@ -288,7 +288,7 @@ function IGRPStepperProcess({
                                   className={cn(
                                     isCompleted
                                       ? // sr-only, not hidden: the title is the step button's accessible name.
-                                        "sr-only min-w-0 truncate group-hover/step:not-sr-only"
+                                        "sr-only min-w-0 truncate group-focus-within/step:not-sr-only group-hover/step:not-sr-only"
                                       : "w-full min-w-0 truncate"
                                   )}
                                 >

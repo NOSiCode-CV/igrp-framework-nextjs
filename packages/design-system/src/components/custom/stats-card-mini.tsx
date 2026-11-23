@@ -57,7 +57,7 @@ function IGRPStatsCardMini({
   ...props
 }: IGRPStatsCardMiniProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const color = IGRPColors.outline[variant]
 

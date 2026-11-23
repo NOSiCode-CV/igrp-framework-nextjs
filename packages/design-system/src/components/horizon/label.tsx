@@ -44,7 +44,7 @@ function IGRPRequiredMark() {
  */
 function IGRPLabel({ label, className, required = false, name, id, labelId, ...props }: IGRPLabelProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   if (!label) return null
 

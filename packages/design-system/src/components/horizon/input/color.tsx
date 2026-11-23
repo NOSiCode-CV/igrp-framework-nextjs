@@ -313,7 +313,8 @@ function IGRPInputColor({
 }: IGRPInputColorProps) {
   const _id = useId()
   const fieldName = name ?? id ?? _id
-  const controlId = `${fieldName}-color`
+  const fieldId = id ?? name ?? _id
+  const controlId = `${fieldId}-color`
   const formContext = useFormContext()
   const showFormatValue = showFormatValueProp ?? showHexValue ?? true
 
@@ -370,19 +371,19 @@ function IGRPInputColor({
         hasError={!!error}
         aria-required={required}
         aria-describedby={
-          [helperText && !error ? `${fieldName}-helper` : null, error ? `${fieldName}-error` : null]
+          [helperText && !error ? `${fieldId}-helper` : null, error ? `${fieldId}-error` : null]
             .filter(Boolean)
             .join(" ") || undefined
         }
       />
 
       {helperText && !error && (
-        <p id={`${fieldName}-helper`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+        <p id={`${fieldId}-helper`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
           {helperText}
         </p>
       )}
 
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )
 }

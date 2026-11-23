@@ -175,7 +175,7 @@ function IGRPAvatar({
 }: IGRPAvatarProps) {
   const i18n = useIGRPi18n()
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
   const scale = scaleProp ?? (size === "default" ? "md" : size) ?? "md"
 
   const colorClasses = IGRPColors["solid"][status]

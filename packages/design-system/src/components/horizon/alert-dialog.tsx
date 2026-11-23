@@ -54,14 +54,15 @@ interface IGRPAlertDialogProps extends Omit<IGRPBaseAttributes, "ref" | "iconPla
   children?: React.ReactNode
   /** CSS classes for the footer. */
   footerClassName?: string
-  /** Label for the confirm/action button. */
+  /** Label for the confirm/action button. Defaults to the catalog's `alertDialog.action` («Confirmar»). */
   actionLabel?: string
   /** Label for the cancel button. */
   cancelLabel?: string
   /**
    * Called when the action button is clicked. Return a Promise to keep the dialog
    * open with the action button loading until it settles: it closes on resolve and
-   * stays open on reject (report the error from `onAction`).
+   * stays open on reject, with the catalog's error message in an alert inside the dialog.
+   * The rejection goes to `reportError`, so global error handlers still see it.
    */
   onAction?: () => void | Promise<unknown>
   /** Called when the cancel button is clicked. */
@@ -110,7 +111,7 @@ function IGRPAlertDialog({
 }: IGRPAlertDialogProps) {
   const i18n = useIGRPi18n()
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const iconDefault = igrpAlertIconMappings[variant]
   const softColors = IGRPColors.soft[variant]
@@ -120,9 +121,13 @@ function IGRPAlertDialog({
   const iconPlacement = iconPlacementProp === "center" ? "center" : "start"
   const [internalOpen, setInternalOpen] = useState(false)
   const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
   const isOpen = open ?? internalOpen
+  // A controlled parent can close it with `open={false}` without going through onOpenChange.
+  if (!isOpen && failed) setFailed(false)
 
   const commitOpen = (next: boolean) => {
+    setFailed(false)
     if (open === undefined) setInternalOpen(next)
     onOpenChange?.(next)
   }
@@ -142,6 +147,7 @@ function IGRPAlertDialog({
     if (!result || typeof (result as Promise<unknown>).then !== "function") return
     // AlertDialogAction closes on click unless the default is prevented.
     event.preventDefault()
+    setFailed(false)
     setPending(true)
     ;(result as Promise<unknown>).then(
       () => {
@@ -150,8 +156,11 @@ function IGRPAlertDialog({
       },
       (error: unknown) => {
         setPending(false)
-        // Rethrow so the rejection still reaches global error reporting.
-        throw error
+        // Shown inside the dialog with the catalog message, never `error.message`. reportError reaches the
+        // same global handlers (Sentry, OTel) a rethrow did, without an unhandled rejection.
+        setFailed(true)
+        if (typeof globalThis.reportError === "function") globalThis.reportError(error)
+        else console.error("IGRPAlertDialog onAction failed:", error)
       }
     )
   }
@@ -201,6 +210,16 @@ function IGRPAlertDialog({
                 )}
               </AlertDialogHeader>
               {children && <div className={cn("my-4", iconPlacement === "center" && "text-center")}>{children}</div>}
+              {failed && (
+                <div
+                  role="alert"
+                  className={cn(
+                    "mt-3 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive"
+                  )}
+                >
+                  {i18n.alertDialog.error}
+                </div>
+              )}
 
               <AlertDialogFooter
                 className={cn("mt-3", iconPlacement === "center" && "flex-col sm:flex-row", footerClassName)}

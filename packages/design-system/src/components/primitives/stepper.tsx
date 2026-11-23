@@ -159,7 +159,7 @@ function StepperTrigger({ asChild = false, className, children, ...props }: Step
       type="button"
       data-slot="stepper-trigger"
       className={cn(
-        "inline-flex items-center gap-3 rounded-full outline-none focus-visible:z-10 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center gap-3 rounded-full outline-none focus-visible:z-10 focus-visible:focus-ring disabled:pointer-events-none disabled:text-muted-foreground",
         className
       )}
       onClick={handleClick}

@@ -70,7 +70,7 @@ function IGRPAlert({
   alignment = "start",
 }: IGRPAlertProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const iconDefault = igrpAlertIconMappings[color]
   const colors = IGRPColors[variant][color]

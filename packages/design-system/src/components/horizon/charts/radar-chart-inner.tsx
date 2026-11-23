@@ -123,6 +123,7 @@ function IGRPRadarChartInner({
         <div style={{ height: chartHeight, width: chartWidth }} className={cn("w-full overflow-hidden")}>
           <ChartContainer className={cn("h-full w-full")} config={chartConfig}>
             <RadarChart
+              accessibilityLayer
               data={data}
               margin={{
                 top: 20,

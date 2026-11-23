@@ -64,7 +64,7 @@ function IGRPBadge({
   ...props
 }: IGRPBadgeProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const colorClasses = IGRPColors[variant][color]
   const isIconOnly = (!children || children === "") && (showIcon || iconName)

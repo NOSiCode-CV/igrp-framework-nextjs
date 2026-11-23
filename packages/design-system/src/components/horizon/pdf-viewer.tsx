@@ -155,7 +155,7 @@ function IGRPPdfViewer({
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const handleDocumentClick = useCallback(
     (doc: IGRPDocumentItem) => {

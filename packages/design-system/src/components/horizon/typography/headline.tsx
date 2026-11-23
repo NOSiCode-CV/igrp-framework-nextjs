@@ -47,6 +47,8 @@ interface IGRPHeadlineProps
   /** HTML id attribute. */
   id?: string
   headlineContentClassName?: string
+  /** Heading level (the tag). Defaults to `variant`, which only sets the size. */
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 }
 
 /**
@@ -54,6 +56,7 @@ interface IGRPHeadlineProps
  */
 function IGRPHeadline({
   variant = "h3",
+  as,
   title,
   description,
   className,
@@ -73,9 +76,9 @@ function IGRPHeadline({
   void _deprecatedRoleColor
   void _deprecatedColor
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
-  const Tag = variant as keyof React.JSX.IntrinsicElements
+  const Tag = as ?? variant ?? "h3"
 
   return (
     <div

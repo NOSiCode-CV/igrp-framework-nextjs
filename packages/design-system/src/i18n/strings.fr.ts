@@ -79,6 +79,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     searchLabel: "Rechercher des options",
     clearSearch: "Effacer la recherche",
   },
+  inputSearch: {
+    submit: "Rechercher",
+  },
   inputUrl: {
     protocolLabel: "Protocole",
   },
@@ -112,8 +115,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     saveFailed: "Impossible d’enregistrer. Veuillez réessayer.",
   },
   alertDialog: {
-    action: "Continuer",
+    action: "Confirmer",
     cancel: "Annuler",
+    error: "Impossible de terminer. Réessayez.",
   },
   banner: {
     dismiss: "Ignorer",
@@ -181,8 +185,12 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   toast: {
     title: "Notification",
     loading: "Traitement…",
-    success: "Opération réussie !",
-    error: "Une erreur s'est produite.",
+    success: "Terminé.",
+    error: "Impossible de terminer. Réessayez.",
+    warning: "Vérifiez avant de continuer.",
+    info: "Vous avez une nouvelle information.",
+    close: "Fermer la notification",
+    region: "Notifications",
   },
   videoEmbed: {
     invalidUrl: "URL de vidéo invalide",
@@ -192,7 +200,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   },
   form: {
     submissionErrorTitle: "Erreur lors de l'envoi du formulaire",
-    submissionErrorFallback: "Une erreur inattendue s'est produite",
+    submissionErrorFallback: "Impossible d'envoyer le formulaire. Réessayez.",
     required: "obligatoire",
     errorSummaryOne: "Corrigez 1 champ pour continuer",
     errorSummaryOther: "Corrigez {count} champs pour continuer",
@@ -209,6 +217,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   currencyField: {
     unit: "en escudos",
     invalid: "Indiquez un montant, p. ex. 12.500$50.",
+  },
+  dateTime: {
+    placeholder: "jj/mm/aaaa, hh:mm",
   },
   dateField: {
     placeholder: "jj/mm/aaaa",
@@ -288,6 +299,10 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   formList: {
     addItem: "Ajouter",
     removeItem: "Retirer l'élément {index}",
+    item: "Élément {index}",
+    removed: "Retiré : {label}.",
+    removeDialogTitle: "Retirer cet élément ?",
+    removeDialogConfirm: "Retirer",
   },
   inputFile: {
     dropzoneLabel: "Glissez des fichiers ici ou cliquez pour sélectionner",
@@ -400,6 +415,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   textarea: {
     counterUsed: "Caractères utilisés :",
     counterOf: "sur",
+    counterNear: "Vous approchez de la limite de {max} caractères.",
+    counterLimit: "Vous avez atteint la limite de {max} caractères.",
   },
   charts: {
     itemFallback: "Élément {index}",

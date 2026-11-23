@@ -6,10 +6,12 @@ import { Toaster } from "../primitives/sonner.js"
 import { useIGRPi18n } from "../../i18n/index.js"
 import type { IGRPI18nStrings } from "../../i18n/strings.js"
 
-/** Default duration (ms) for success toasts. */
-const DEFAULT_SUCCESS_DURATION = 4000
-/** Default duration (ms) for error toasts (longer so user can read). */
-const DEFAULT_ERROR_DURATION = 6000
+/** Errors and toasts with an action stay until the user closes them. */
+const STICKY = Number.POSITIVE_INFINITY
+
+/** `Infinity` for an error or a toast with an action, unless the app gives its own duration. */
+const durationFor = (type: IGRPToastKind, opts?: ExternalToast) =>
+  opts?.duration ?? (type === "error" || opts?.action ? STICKY : undefined)
 
 /** Toast type variants. */
 type IGRPToastKind = "default" | "success" | "error" | "info" | "warning" | "loading"
@@ -25,10 +27,40 @@ const TOAST_TYPE_MAP = {
 } as const
 
 /**
- * Toast container. Place once in the app layout.
+ * Toast container. Place once in the app layout. Defaults: bottom right, 5 s, close button, rich colours,
+ * and the next-themes theme. An explicit `undefined` prop keeps the default.
  */
-function IGRPToaster(props: React.ComponentProps<typeof Toaster>) {
-  return <Toaster {...props} />
+function IGRPToaster({
+  position = "bottom-right",
+  duration = 5000,
+  closeButton = true,
+  richColors = true,
+  expand = false,
+  theme,
+  toastOptions,
+  ...props
+}: React.ComponentProps<typeof Toaster>) {
+  const strings = useIGRPi18n().toast
+  return (
+    <Toaster
+      position={position}
+      duration={duration}
+      closeButton={closeButton}
+      richColors={richColors}
+      expand={expand}
+      // Without a theme, the primitive follows next-themes; an explicit `undefined` would switch that off.
+      {...(theme && { theme })}
+      // sonner's own names are English («Close toast», «Notifications»).
+      containerAriaLabel={strings.region}
+      // Replaces the primitive's toastOptions whole, so its upstream `cn-toast` hook is carried over.
+      toastOptions={{
+        closeButtonAriaLabel: strings.close,
+        ...toastOptions,
+        classNames: { toast: "cn-toast", ...toastOptions?.classNames },
+      }}
+      {...props}
+    />
+  )
 }
 
 /**
@@ -76,6 +108,9 @@ type ToastProps<T> = IGRPPromiseToastProps<T> | PlainToastProps
 
 type ToastStrings = IGRPI18nStrings["toast"]
 
+const emptyText = (type: IGRPToastKind, strings: ToastStrings) =>
+  type === "success" || type === "error" || type === "warning" || type === "loading" ? strings[type] : strings.info
+
 function createToast<T>(props: IGRPPromiseToastProps<T>, strings: ToastStrings): string | number
 function createToast(props: PlainToastProps, strings: ToastStrings): string | number
 function createToast<T>(props: ToastProps<T>, strings: ToastStrings): string | number {
@@ -84,8 +119,11 @@ function createToast<T>(props: ToastProps<T>, strings: ToastStrings): string | n
     const id = toast.promise(promise, {
       loading: loading ?? strings.loading,
       success: success ?? ((data: T) => (typeof data === "string" ? data : strings.success)),
-      error: error ?? ((err: unknown) => (err instanceof Error ? err.message : strings.error)),
-      duration: rest.duration ?? DEFAULT_SUCCESS_DURATION,
+      // Never the rejection's message: it can be technical. Stays open, like every error, the app's own too.
+      error: (err: unknown) => ({
+        message: (typeof error === "function" ? error(err) : error) ?? strings.error,
+        duration: durationFor("error", rest),
+      }),
       ...rest,
     })
     return id as string | number
@@ -95,12 +133,10 @@ function createToast<T>(props: ToastProps<T>, strings: ToastStrings): string | n
 
   if (content) return toast(content, rest)
 
-  const duration =
-    rest.duration ??
-    (type === "error" ? DEFAULT_ERROR_DURATION : type === "success" ? DEFAULT_SUCCESS_DURATION : undefined)
-
   const fn = TOAST_TYPE_MAP[type] ?? toast
-  return fn(title ?? strings.title, { description, duration, ...rest })
+  // No generic title: without one, the description is the message; without either, the type's catalog text.
+  const opts = { ...rest, description: title ? description : undefined, duration: durationFor(type, rest) }
+  return fn(title || description || emptyText(type, strings), opts)
 }
 
 function useIGRPToast<T = unknown>() {
@@ -116,11 +152,13 @@ function useIGRPToast<T = unknown>() {
   const helpers = useMemo(
     () => ({
       success: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.success(msg, { duration: DEFAULT_SUCCESS_DURATION, ...opts }),
+        toast.success(msg, { ...opts, duration: durationFor("success", opts) }),
       error: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.error(msg, { duration: DEFAULT_ERROR_DURATION, ...opts }),
-      info: (msg: React.ReactNode, opts?: ExternalToast) => toast.info(msg, opts),
-      warning: (msg: React.ReactNode, opts?: ExternalToast) => toast.warning(msg, opts),
+        toast.error(msg, { ...opts, duration: durationFor("error", opts) }),
+      info: (msg: React.ReactNode, opts?: ExternalToast) =>
+        toast.info(msg, { ...opts, duration: durationFor("info", opts) }),
+      warning: (msg: React.ReactNode, opts?: ExternalToast) =>
+        toast.warning(msg, { ...opts, duration: durationFor("warning", opts) }),
       loading: (msg: React.ReactNode, opts?: ExternalToast) => toast.loading(msg, opts),
       dismiss: toast.dismiss,
     }),
@@ -130,4 +168,4 @@ function useIGRPToast<T = unknown>() {
   return useMemo(() => ({ igrpToast, ...helpers }), [igrpToast, helpers])
 }
 
-export { type IGRPPromiseToastProps, type PlainToastProps, useIGRPToast, IGRPToaster }
+export { type IGRPPromiseToastProps, type PlainToastProps, useIGRPToast, IGRPToaster, durationFor }

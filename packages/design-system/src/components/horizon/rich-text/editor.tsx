@@ -67,7 +67,7 @@ type IGRPRichTextEditorProps = IGRPRichTextEditorBaseProps &
   ({ preset?: IGRPRichTextPreset; controls?: never } | { controls: readonly IGRPRichTextControl[]; preset?: never })
 
 interface SurfaceProps {
-  fieldName: string
+  fieldId: string
   label?: string
   labelClassName?: string
   helperText?: string
@@ -91,7 +91,7 @@ interface SurfaceProps {
 }
 
 function RichTextField({
-  fieldName,
+  fieldId,
   label,
   labelClassName,
   helperText,
@@ -114,8 +114,8 @@ function RichTextField({
 }: SurfaceProps) {
   const t = useIGRPi18n().richText
   const editable = !readOnly && !disabled
-  const helperId = `${fieldName}-helper`
-  const errorId = `${fieldName}-error`
+  const helperId = `${fieldId}-helper`
+  const errorId = `${fieldId}-error`
 
   // Placeholder is read once, at schema build time — the caller remounts this
   // component (via `key`) when it changes.
@@ -139,7 +139,7 @@ function RichTextField({
    */
   const attributes = useMemo(
     () => ({
-      id: fieldName,
+      id: fieldId,
       role: "textbox",
       "aria-multiline": "true",
       ...(label ? { "aria-label": label } : {}),
@@ -149,7 +149,7 @@ function RichTextField({
       ...(disabled ? { "aria-disabled": "true" } : {}),
       class: cn(RICH_TEXT_PROSE_CLASS, RICH_TEXT_TABLE_CLASS, RICH_TEXT_PLACEHOLDER_CLASS, "min-h-50 p-4"),
     }),
-    [fieldName, label, error, errorId, helperText, helperId, required, disabled]
+    [fieldId, label, error, errorId, helperText, helperId, required, disabled]
   )
 
   const editor = useEditor({
@@ -189,7 +189,7 @@ function RichTextField({
           label={label}
           className={labelClassName}
           required={required}
-          id={fieldName}
+          id={fieldId}
           onClick={() => editor?.commands.focus()}
         />
       ) : null}
@@ -263,13 +263,14 @@ function IGRPRichTextEditor({
   const t = useIGRPi18n().richText
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const formContext = useFormContext()
   // IGRPForm disables its controls through a <fieldset>, which a contenteditable ignores.
   const formDisabled = !!use(IGRPFormContext)?.disabled
 
   const shared = {
     ...rest,
-    fieldName,
+    fieldId,
     placeholder: placeholder ?? t.placeholder,
     readOnly,
     disabled,

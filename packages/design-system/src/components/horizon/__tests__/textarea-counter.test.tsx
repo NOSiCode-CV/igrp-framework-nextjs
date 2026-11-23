@@ -29,7 +29,8 @@ function Harness({
   )
 }
 
-const status = () => screen.getByRole("status")
+// The visible count; the live region is separate (see A9 below).
+const status = () => document.getElementById("f-counter")!
 
 describe("IGRPTextarea counter", () => {
   it("maxLength without showCounter renders exactly what it did before", () => {
@@ -76,10 +77,9 @@ describe("IGRPTextarea counter", () => {
     expect(status()).toHaveTextContent(/^\D*0\D*10$/)
   })
 
-  it("is a polite live region referenced by the textarea, alongside the helper", () => {
+  it("is referenced by the textarea, alongside the helper", () => {
     render(<IGRPTextarea name="f" label="F" helperText="Ajuda" maxLength={10} showCounter />)
-    expect(status()).toHaveAttribute("aria-live", "polite")
-    expect(status()).toHaveAttribute("id", "f-counter")
+    expect(status()).toBeInTheDocument()
     expect(screen.getByRole("textbox").getAttribute("aria-describedby")?.split(" ")).toEqual(["f-helper", "f-counter"])
   })
 
@@ -206,5 +206,36 @@ describe("IGRPTextarea counter", () => {
       await act(async () => {})
       expect(form.getValues("f")).toHaveLength(60)
     })
+  })
+})
+
+describe("IGRPTextarea counter announcements (A9)", () => {
+  const counter = () => document.getElementById("f-counter")!
+  const live = () => screen.queryByRole("status")
+
+  it("the visible count is not a live region, and nothing is announced below 80%", async () => {
+    render(<IGRPTextarea name="f" label="F" maxLength={10} showCounter />)
+    expect(counter()).not.toHaveAttribute("role")
+    expect(counter()).not.toHaveAttribute("aria-live")
+    await userEvent.type(screen.getByRole("textbox"), "abcdefg")
+    expect(counter()).toHaveTextContent(/7\s*\/\s*de\s*10/)
+    expect(live()).toHaveTextContent("")
+  })
+
+  it("announces once at 80% and once at the limit, not on every keystroke", async () => {
+    render(<IGRPTextarea name="f" label="F" maxLength={10} showCounter />)
+    await userEvent.type(screen.getByRole("textbox"), "abcdefgh")
+    expect(live()).toHaveTextContent("Está perto do limite de 10 caracteres.")
+    await userEvent.type(screen.getByRole("textbox"), "i")
+    expect(live()).toHaveTextContent("Está perto do limite de 10 caracteres.")
+    await userEvent.type(screen.getByRole("textbox"), "j")
+    expect(live()).toHaveTextContent("Chegou ao limite de 10 caracteres.")
+    expect(counter()).toHaveTextContent(/10\s*\/\s*de\s*10/)
+  })
+
+  it("keeps the primitive's 16px below md (no text-sm override)", () => {
+    render(<IGRPTextarea name="f" label="F" />)
+    expect(screen.getByRole("textbox")).not.toHaveClass("text-sm")
+    expect(screen.getByRole("textbox")).toHaveClass("text-base", "md:text-sm")
   })
 })

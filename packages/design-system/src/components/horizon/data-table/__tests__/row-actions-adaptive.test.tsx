@@ -107,7 +107,7 @@ describe("IGRPDataTable adaptive row actions", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ações para Alice" }))
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Eliminar" }))
     const alert = await screen.findByRole("alertdialog", { name: "Eliminar Alice?" })
-    await userEvent.click(within(alert).getByRole("button", { name: "Continuar" }))
+    await userEvent.click(within(alert).getByRole("button", { name: "Confirmar" }))
     expect(onConfirm).toHaveBeenCalledOnce()
   })
 

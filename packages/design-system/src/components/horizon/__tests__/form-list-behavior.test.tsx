@@ -137,7 +137,7 @@ describe("IGRPFormList standalone without defaultItem", () => {
       const [items, setItems] = useState<Item[]>([{ label: "um" }])
       return (
         <>
-          <output>{items[0]?.label}</output>
+          <output aria-label="valor">{items[0]?.label}</output>
           <IGRPFormList<Item>
             id="things"
             label="Things"
@@ -155,7 +155,7 @@ describe("IGRPFormList standalone without defaultItem", () => {
     await settle()
 
     await user.type(screen.getByLabelText("field"), "x")
-    expect(screen.getByRole("status")).toHaveTextContent("umx")
+    expect(screen.getByRole("status", { name: "valor" })).toHaveTextContent("umx")
   })
 })
 
@@ -243,5 +243,100 @@ describe("IGRPFormList padded keys after a remove", () => {
     } finally {
       errors.mockRestore()
     }
+  })
+})
+
+describe('IGRPFormList removeBehavior="confirm"', () => {
+  function Confirming({
+    initial,
+    onItemRemove,
+    allowEmpty,
+  }: {
+    initial: Item[]
+    onItemRemove?: (item: Item, index: number) => void
+    allowEmpty?: boolean
+  }) {
+    const [items, setItems] = useState<Item[]>(initial)
+    return (
+      <IGRPFormList<Item>
+        id="uris"
+        label="URIs"
+        value={items}
+        onChange={setItems}
+        defaultItem={{ label: "novo" }}
+        allowEmpty={allowEmpty}
+        computeLabel={(item) => item.label}
+        renderItem={(item) => <span>{item.label}</span>}
+        onItemRemove={onItemRemove}
+        removeBehavior="confirm"
+        removeDialogTitle="Remover a URI?"
+        removeDialogDescription="A URI deixa de ser aceite."
+        removeDialogCancelLabel="Manter"
+        removeDialogConfirmLabel="Remover URI"
+      />
+    )
+  }
+
+  it("asks first, then removes, announces the row and moves focus to the next row", async () => {
+    const user = userEvent.setup()
+    const onItemRemove = vi.fn()
+    render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} onItemRemove={onItemRemove} />)
+    await settle()
+
+    await user.click(screen.getByRole("button", { name: "Remover item 1" }))
+    const dialog = screen.getByRole("alertdialog", { name: "Remover a URI?" })
+    expect(dialog).toHaveAccessibleDescription("A URI deixa de ser aceite.")
+    expect(onItemRemove).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole("button", { name: "Remover URI" }))
+    expect(onItemRemove).toHaveBeenCalledWith({ label: "um" }, 0)
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    expect(screen.queryByRole("button", { name: "um" })).toBeNull()
+    expect(screen.getByRole("status")).toHaveTextContent("um")
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "dois" })).toHaveFocus())
+  })
+
+  it("keeps the row when the user cancels", async () => {
+    const user = userEvent.setup()
+    const onItemRemove = vi.fn()
+    render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} onItemRemove={onItemRemove} />)
+    await settle()
+
+    await user.click(screen.getByRole("button", { name: "Remover item 2" }))
+    await user.click(screen.getByRole("button", { name: "Manter" }))
+    expect(onItemRemove).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "dois" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent("")
+  })
+
+  it("returns focus to the remove button when the user cancels, by button or Escape", async () => {
+    const user = userEvent.setup()
+    render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} />)
+    await settle()
+
+    const remove = screen.getByRole("button", { name: "Remover item 2" })
+    await user.click(remove)
+    await user.click(screen.getByRole("button", { name: "Manter" }))
+    await vi.waitFor(() => expect(remove).toHaveFocus())
+
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    await vi.waitFor(() => expect(remove).toHaveFocus())
+  })
+
+  it("moves focus to the previous row after removing the last one, and to the add button when none is left", async () => {
+    const user = userEvent.setup()
+    render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} allowEmpty />)
+    await settle()
+
+    await user.click(screen.getByRole("button", { name: "Remover item 2" }))
+    await user.click(screen.getByRole("button", { name: "Remover URI" }))
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "um" })).toHaveFocus())
+
+    await user.click(screen.getByRole("button", { name: "Remover item 1" }))
+    await user.click(screen.getByRole("button", { name: "Remover URI" }))
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Adicionar" })).toHaveFocus())
   })
 })

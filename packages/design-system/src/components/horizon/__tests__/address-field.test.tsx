@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { createRef } from "react"
+import { createRef, useState } from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
@@ -145,5 +145,104 @@ describe("IGRPAddressField, defeitos da revisão final", () => {
     expect(island).toHaveAttribute("aria-invalid", "true")
     await userEvent.click(screen.getByRole("link", { name: "Escolha a ilha." }))
     expect(island).toHaveFocus()
+  })
+})
+
+describe("IGRPAddressField: alternar mantém os dados (B6)", () => {
+  const abroad = () => screen.getByRole("checkbox", { name: "A morada é fora de Cabo Verde" })
+
+  it("ir para «fora de Cabo Verde» e voltar mantém ilha, concelho e freguesia, e os dados de fora", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <IGRPAddressField
+        name="morada"
+        territory={territory}
+        defaultValue={{ abroad: false, island: "ST", municipality: "SC", parish: "SSA" }}
+        onValueChange={onValueChange}
+      />
+    )
+    await userEvent.click(abroad())
+    expect(onValueChange).toHaveBeenLastCalledWith({ abroad: true })
+    await userEvent.type(screen.getByRole("textbox", { name: "País" }), "Portugal")
+
+    await userEvent.click(abroad())
+    expect(onValueChange).toHaveBeenLastCalledWith({ abroad: false, island: "ST", municipality: "SC", parish: "SSA" })
+    expect(select("Freguesia")).toHaveValue("SSA")
+
+    await userEvent.click(abroad())
+    expect(onValueChange).toHaveBeenLastCalledWith({ abroad: true, country: "Portugal" })
+    expect(screen.getByRole("textbox", { name: "País" })).toHaveValue("Portugal")
+  })
+
+  it("dentro do IGRPForm, o valor é só o do modo ativo", async () => {
+    const schema = z.object({ morada: z.any() })
+    const onSubmit = vi.fn()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ morada: { abroad: false, island: "ST", municipality: "PR", parish: "NSG" } }}
+      >
+        <IGRPAddressField name="morada" territory={territory} />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.click(abroad())
+    await userEvent.click(abroad())
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ morada: { abroad: false, island: "ST", municipality: "PR", parish: "NSG" } })
+    )
+  })
+})
+
+describe("IGRPAddressField: defeitos da revisão de código", () => {
+  const abroad = () => screen.getByRole("checkbox", { name: "A morada é fora de Cabo Verde" })
+
+  it("um valor que chega de fora não traz, ao alternar, os dados do registo anterior", async () => {
+    const recordB = { abroad: false, island: "BV", municipality: "BVM", parish: "SJ" }
+    const onValueChange = vi.fn()
+    function Harness() {
+      const [value, setValue] = useState<React.ComponentProps<typeof IGRPAddressField>["value"]>({
+        abroad: false,
+        island: "ST",
+        municipality: "SC",
+        parish: "SSA",
+      })
+      return (
+        <>
+          <IGRPAddressField
+            name="morada"
+            territory={territory}
+            value={value}
+            onValueChange={(next) => {
+              setValue(next)
+              onValueChange(next)
+            }}
+          />
+          <button type="button" onClick={() => setValue(recordB)}>
+            Carregar outro
+          </button>
+        </>
+      )
+    }
+    render(<Harness />)
+    await userEvent.click(abroad())
+    await userEvent.type(screen.getByRole("textbox", { name: "País" }), "Portugal")
+    await userEvent.click(abroad())
+
+    await userEvent.click(screen.getByRole("button", { name: "Carregar outro" }))
+    await userEvent.click(abroad())
+    expect(onValueChange).toHaveBeenLastCalledWith({ abroad: true })
+    await userEvent.click(abroad())
+    expect(onValueChange).toHaveBeenLastCalledWith(recordB)
+  })
+
+  it("com id e name diferentes, os ids vêm do id (A1)", () => {
+    render(<IGRPAddressField id="addr" name="morada" label="Morada" territory={territory} error="Escolha a ilha." />)
+    expect(select("Ilha")).toHaveAttribute("id", "addr-island")
+    expect(select("Ilha")).toHaveAccessibleDescription("Escolha a ilha.")
+    expect(screen.getByRole("checkbox", { name: "A morada é fora de Cabo Verde" })).toHaveAttribute("id", "addr-abroad")
   })
 })

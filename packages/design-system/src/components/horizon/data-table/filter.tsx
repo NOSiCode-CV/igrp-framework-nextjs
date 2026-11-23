@@ -7,7 +7,6 @@ import { type Column, type Table } from "@tanstack/react-table"
 import { cn } from "../cn.js"
 import type { IGRPOptionsProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
-import { Checkbox } from "../../primitives/checkbox.js"
 import {
   Command,
   CommandEmpty,
@@ -262,23 +261,22 @@ function IGRPDataTableFilterFaceted<TData>({
             <CommandList>
               <CommandEmpty>{resolvedLabelSearchField}</CommandEmpty>
               <CommandGroup>
-                {options?.map((option, i) => (
+                {options?.map((option) => (
                   <CommandItem
                     key={String(option.value)}
                     value={String(option.value)}
                     onSelect={() => handleSelect(option.value)}
+                    // cmdk's aria-selected marks the active option and can't be overridden (it is set after our props
+                    // and cmdk finds the active option by it), so the list isn't multiselectable: aria-checked is the choice.
+                    aria-checked={selectedValues.has(option.value)}
                     className={cn("gap-2", className)}
                   >
-                    <Checkbox
-                      id={`${id}-${i}`}
-                      checked={selectedValues.has(option.value)}
-                      onCheckedChange={() => handleSelect(option.value)}
-                      aria-label={option.label}
-                      className={cn("border-foreground data-[state=checked]:**:[svg]:!text-primary-foreground")}
+                    <IGRPIcon
+                      iconName="Check"
+                      aria-hidden
+                      className={cn("size-4", !selectedValues.has(option.value) && "invisible")}
                     />
-                    <label htmlFor={`${id}-${i}`} className="flex-1 cursor-pointer">
-                      {option.label}
-                    </label>
+                    <span className="flex-1">{option.label}</span>
                     <span className="ml-auto font-mono text-xs">{facets?.get(option.value) ?? 0}</span>
                   </CommandItem>
                 ))}

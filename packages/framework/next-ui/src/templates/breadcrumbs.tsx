@@ -77,7 +77,12 @@ interface IGRPTemplateBreadcrumbsProps {
 /** Stable reference so the default does not bust the useMemo dependency every render. */
 const EMPTY_ROUTE_LABELS: Record<string, string> = {};
 
+/** A segment that reads as a code (`DEPT_FINANCAS`, `ABC123`, a UUID) is shown as it is. */
+const UPPER_CODE = /^[A-Z0-9_]+$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 function formatSegmentLabel(segment: string): string {
+  if (UPPER_CODE.test(segment) || UUID.test(segment)) return segment;
   return segment
     .split(/[-_]/)
     .flatMap((part) => part.split(/(?=[A-Z])/))

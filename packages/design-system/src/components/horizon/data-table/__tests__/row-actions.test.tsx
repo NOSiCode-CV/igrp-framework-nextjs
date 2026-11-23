@@ -25,7 +25,7 @@ describe("IGRPDataTable row actions", () => {
     await userEvent.click(screen.getByRole("button", { name: "Eliminar" }))
 
     expect(await screen.findByRole("button", { name: "Cancelar" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Confirmar" })).toBeInTheDocument()
   })
 
   it("opens a modal action from the dropdown and gives render a working close", async () => {
@@ -122,7 +122,7 @@ describe("IGRPDataTableButtonAlert / IGRPDataTableDropdownMenuAlert", () => {
     const onConfirm = vi.fn()
     render(<IGRPDataTableButtonAlert labelTrigger="Eliminar" modalTitle="Eliminar?" onClickConfirm={onConfirm} />)
     await userEvent.click(screen.getByRole("button", { name: "Eliminar" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Continuar" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Confirmar" }))
     expect(onConfirm).toHaveBeenCalledOnce()
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
@@ -133,7 +133,7 @@ describe("IGRPDataTableButtonAlert / IGRPDataTableDropdownMenuAlert", () => {
     )
     await userEvent.click(screen.getByRole("button", { name: "Eliminar" }))
     expect(await screen.findByRole("button", { name: "Cancelar" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Confirmar" })).not.toBeInTheDocument()
   })
 
   it("hides only the confirm button when showConfirm is false", async () => {
@@ -150,7 +150,7 @@ describe("IGRPDataTableButtonAlert / IGRPDataTableDropdownMenuAlert", () => {
     await userEvent.click(screen.getByRole("button", { name: "Abrir ações" }))
     await userEvent.click(await screen.findByRole("menuitem", { name: "Eliminar" }))
     expect(await screen.findByRole("button", { name: "Cancelar" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Confirmar" })).not.toBeInTheDocument()
   })
 })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { IGRPAlertDialog } from "../alert-dialog.js"
@@ -23,7 +23,7 @@ describe("IGRPAlertDialog", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull()
     await open()
     expect(screen.getByRole("alertdialog")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
     expect(onAction).toHaveBeenCalledOnce()
     expect(screen.queryByRole("alertdialog")).toBeNull()
   })
@@ -32,7 +32,7 @@ describe("IGRPAlertDialog", () => {
     const d = deferred()
     render(<IGRPAlertDialog title="Confirmar" trigger={<button>Apagar</button>} onAction={() => d.promise} />)
     await open()
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
     expect(screen.getByRole("alertdialog")).toBeInTheDocument()
     // aria-disabled, not native disabled: the button keeps keyboard focus while pending.
     const action = screen.getByRole("button", { name: /A carregar/ })
@@ -54,7 +54,7 @@ describe("IGRPAlertDialog", () => {
       <IGRPAlertDialog title="Confirmar" trigger={<button>Apagar</button>} onAction={onAction} onCancel={onCancel} />
     )
     await open()
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
     await userEvent.click(screen.getByRole("button", { name: /A carregar/ }))
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
     await userEvent.keyboard("{Escape}")
@@ -64,26 +64,48 @@ describe("IGRPAlertDialog", () => {
     await act(async () => d.resolve())
   })
 
-  it("stays open when the async action rejects, and rethrows the rejection", async () => {
-    // Swap Vitest's own handler out so the expected unhandled rejection is observed, not reported.
-    const saved = process.listeners("unhandledRejection")
-    process.removeAllListeners("unhandledRejection")
-    const seen: unknown[] = []
-    process.on("unhandledRejection", (reason) => seen.push(reason))
-    try {
-      const d = deferred()
-      const error = new Error("x")
-      render(<IGRPAlertDialog title="Confirmar" trigger={<button>Apagar</button>} onAction={() => d.promise} />)
-      await open()
-      await userEvent.click(screen.getByRole("button", { name: "Continuar" }))
-      await act(async () => d.reject(error))
-      expect(screen.getByRole("alertdialog")).toBeInTheDocument()
-      expect(screen.getByRole("button", { name: "Continuar" })).not.toHaveAttribute("aria-disabled")
-      await vi.waitFor(() => expect(seen).toEqual([error]))
-    } finally {
-      process.removeAllListeners("unhandledRejection")
-      for (const l of saved) process.on("unhandledRejection", l)
-    }
+  it("stays open when the async action rejects and shows the catalog error inside, not err.message", async () => {
+    const d = deferred()
+    render(<IGRPAlertDialog title="Apagar o cliente?" trigger={<button>Apagar</button>} onAction={() => d.promise} />)
+    await open()
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+    await act(async () => d.reject(new Error("FK_CLIENT_ORDERS violated")))
+    const dialog = screen.getByRole("alertdialog")
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("Não foi possível concluir. Tente novamente.")
+    expect(screen.queryByText(/FK_CLIENT_ORDERS/)).toBeNull()
+    expect(screen.getByRole("button", { name: "Confirmar" })).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("hands the rejection to the global error reporting without an unhandled rejection", async () => {
+    const reportError = vi.fn()
+    vi.stubGlobal("reportError", reportError)
+    const d = deferred()
+    const error = new Error("boom")
+    render(<IGRPAlertDialog open title="Apagar o cliente?" onAction={() => d.promise} />)
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+    await act(async () => d.reject(error))
+    expect(reportError).toHaveBeenCalledWith(error)
+    vi.unstubAllGlobals()
+  })
+
+  it("clears the error when a controlled parent closes it without onOpenChange", async () => {
+    const d = deferred()
+    const { rerender } = render(<IGRPAlertDialog open title="Apagar o cliente?" onAction={() => d.promise} />)
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+    await act(async () => d.reject(new Error("boom")))
+    expect(within(screen.getByRole("alertdialog")).getByRole("alert")).toBeInTheDocument()
+
+    rerender(<IGRPAlertDialog open={false} title="Apagar o cliente?" onAction={() => d.promise} />)
+    rerender(<IGRPAlertDialog open title="Apagar o cliente?" onAction={() => d.promise} />)
+    expect(within(screen.getByRole("alertdialog")).queryByRole("alert")).toBeNull()
+  })
+
+  it("labels the action «Confirmar» by default, or with the app's label", () => {
+    const { rerender } = render(<IGRPAlertDialog open title="Apagar o cliente?" />)
+    expect(screen.getByRole("button", { name: "Confirmar" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull()
+    rerender(<IGRPAlertDialog open title="Apagar o cliente?" actionLabel="Apagar cliente" />)
+    expect(screen.getByRole("button", { name: "Apagar cliente" })).toBeInTheDocument()
   })
 
   it('renders the deprecated iconPlacement="end" as "start" (icon still shown)', () => {

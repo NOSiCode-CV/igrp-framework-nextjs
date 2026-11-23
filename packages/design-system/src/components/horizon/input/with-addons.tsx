@@ -56,7 +56,7 @@ function IGRPInputAddOn({
 }: IGRPInputAddOnProps) {
   const i18n = useIGRPi18n()
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const defaultValue = useMemo(() => options?.[0]?.value, [options])
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { createRef, useState } from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { toast } from "sonner"
 import { z } from "zod"
 
 import { IGRPForm, type IGRPFormHandle } from "../form/index.js"
@@ -112,9 +113,54 @@ describe("IGRPForm", () => {
 
     await formRef.current!.submit()
 
-    await waitFor(() => {
-      expect(screen.getByText("Server down")).toBeInTheDocument()
-    })
+    // The catalog message, never the thrown one; an alert that takes focus.
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("Não foi possível enviar o formulário. Tente novamente.")
+    expect(screen.queryByText("Server down")).toBeNull()
+    expect(alert).toHaveAttribute("tabindex", "-1")
+    await waitFor(() => expect(alert).toHaveFocus())
+  })
+
+  it("shows the app's own message only when it sets it explicitly in onError", async () => {
+    const formRef = createRef<IGRPFormHandle<Schema>>()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={formRef}
+        onSubmit={vi.fn().mockRejectedValue(new Error("Server down"))}
+        onError={() => formRef.current!.setGlobalError("O NIF já existe.")}
+        defaultValues={{ name: "Bob" }}
+      >
+        <IGRPInputText name="name" label="Name" />
+      </IGRPForm>
+    )
+
+    await formRef.current!.submit()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("O NIF já existe.")
+  })
+
+  it("ignores a second submit while the first one runs", async () => {
+    const formRef = createRef<IGRPFormHandle<Schema>>()
+    let finish!: () => void
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    render(
+      <IGRPForm schema={schema} formRef={formRef} onSubmit={onSubmit} defaultValues={{ name: "Bob" }}>
+        <IGRPInputText name="name" label="Name" />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+
+    const save = screen.getByRole("button", { name: "Guardar" })
+    await userEvent.click(save)
+    await userEvent.click(save)
+    await formRef.current!.submit()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+
+    finish()
+    await waitFor(() => expect(formRef.current!.isSubmitting).toBe(false))
+    await userEvent.click(save)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
   })
 
   it("does not clobber user input when defaultValues identity changes but the user has typed (isDirty guard)", async () => {
@@ -309,5 +355,77 @@ describe("IGRPForm consumer options", () => {
     )
 
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Ana")
+  })
+})
+
+describe("IGRPForm submission failures (code review of ticket 01)", () => {
+  it("submits again after onError throws", async () => {
+    const formRef = createRef<IGRPFormHandle<Schema>>()
+    const onSubmit = vi.fn().mockRejectedValue(new Error("Server down"))
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={formRef}
+        onSubmit={onSubmit}
+        onError={() => {
+          throw new Error("onError broke")
+        }}
+        defaultValues={{ name: "Bob" }}
+      >
+        <IGRPInputText name="name" label="Name" />
+      </IGRPForm>
+    )
+
+    await expect(formRef.current!.submit()).rejects.toThrow("onError broke")
+    await waitFor(() => expect(formRef.current!.isSubmitting).toBe(false))
+    await formRef.current!.submit().catch(() => {})
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
+  it("focuses the global error again on a second failure with the same message", async () => {
+    const formRef = createRef<IGRPFormHandle<Schema>>()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={formRef}
+        onSubmit={vi.fn().mockRejectedValue(new Error("Server down"))}
+        defaultValues={{ name: "Bob" }}
+      >
+        <IGRPInputText name="name" label="Name" />
+      </IGRPForm>
+    )
+
+    await formRef.current!.submit()
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus())
+    const first = screen.getByRole("alert")
+
+    screen.getByRole("textbox", { name: "Name" }).focus()
+    await formRef.current!.submit()
+    // A new alert node, so screen readers announce it again, and it takes focus again.
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus())
+    expect(screen.getByRole("alert")).not.toBe(first)
+  })
+
+  it("keeps the showToastOnError toast open, like every error toast", async () => {
+    const error = vi.spyOn(toast, "error")
+    const formRef = createRef<IGRPFormHandle<Schema>>()
+    render(
+      <IGRPForm
+        schema={schema}
+        formRef={formRef}
+        onSubmit={vi.fn().mockRejectedValue(new Error("Server down"))}
+        showToastOnError
+        defaultValues={{ name: "Bob" }}
+      >
+        <IGRPInputText name="name" label="Name" />
+      </IGRPForm>
+    )
+
+    await formRef.current!.submit()
+    expect(error).toHaveBeenCalledWith(
+      "Erro ao submeter formulário",
+      expect.objectContaining({ duration: Number.POSITIVE_INFINITY })
+    )
+    error.mockRestore()
   })
 })

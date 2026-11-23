@@ -16,11 +16,12 @@ import { DD_MM_YYYY } from "../../../../lib/utilities.js"
 import { Field, FieldError } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
+import { useIGRPDatePickerDisabled, type IGRPDatePickerDisabledProps } from "./disabled.js"
 
 /** @internal Trigger button showing the selected date(s). */
 function DatePickerMultipleTrigger({
   value,
-  fieldName,
+  fieldId,
   placeholder,
   dateFormat,
   disabledPicker,
@@ -30,7 +31,7 @@ function DatePickerMultipleTrigger({
   ...triggerProps
 }: {
   value: Date[] | undefined
-  fieldName: string
+  fieldId: string
   placeholder: string
   dateFormat: string
   disabledPicker?: boolean
@@ -55,7 +56,7 @@ function DatePickerMultipleTrigger({
     >
       <IGRPButton
         {...triggerProps}
-        id={fieldName}
+        id={fieldId}
         variant="link"
         className={cn("underline-offset-0 hover:no-underline")}
         disabled={disabledPicker}
@@ -64,7 +65,7 @@ function DatePickerMultipleTrigger({
         showIcon={!value?.length}
         iconPlacement="end"
       >
-        <span id={`${fieldName}-value`} className={cn("truncate", !value?.length && "text-muted-foreground")}>
+        <span id={`${fieldId}-value`} className={cn("truncate", !value?.length && "text-muted-foreground")}>
           {displayText}
         </span>
       </IGRPButton>
@@ -76,7 +77,7 @@ function DatePickerMultipleTrigger({
 function DatePickerMultipleField({
   value,
   onChange,
-  fieldName,
+  fieldId,
   calendarProps,
   placeholder,
   dateFormat,
@@ -91,7 +92,7 @@ function DatePickerMultipleField({
 }: {
   value: Date[] | undefined
   onChange: (date: Date[] | undefined) => void
-  fieldName: string
+  fieldId: string
   calendarProps: Omit<IGRPCalendarMultipleProps, "date" | "onDateChange" | "id">
   placeholder: string
   dateFormat: string
@@ -109,7 +110,7 @@ function DatePickerMultipleField({
   onClose?: () => void
 }) {
   const i18n = useIGRPi18n()
-  const triggerId = id ?? fieldName
+  const triggerId = id ?? fieldId
   return (
     <div className={cn("relative")}>
       <Popover
@@ -121,7 +122,7 @@ function DatePickerMultipleField({
           <DatePickerMultipleTrigger
             ref={triggerRef}
             value={value}
-            fieldName={triggerId}
+            fieldId={triggerId}
             placeholder={placeholder}
             dateFormat={dateFormat}
             disabledPicker={disabledPicker}
@@ -161,7 +162,9 @@ function DatePickerMultipleField({
  * Props for the IGRPDatePickerMultiple component.
  * @see IGRPDatePickerMultiple
  */
-type IGRPDatePickerMultipleProps = IGRPCalendarMultipleProps & IGRPDatePickerBaseProps
+type IGRPDatePickerMultipleProps = Omit<IGRPCalendarMultipleProps, "disabled"> &
+  Omit<IGRPDatePickerBaseProps, "disabledPicker"> &
+  IGRPDatePickerDisabledProps
 
 /**
  * Multi-date picker with popover calendar. Integrates with react-hook-form.
@@ -181,8 +184,9 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
     error,
     className,
     required = false,
-    disabledPicker = false,
+    disabledPicker,
     disabled,
+    disabledDays,
     dateFormat = DD_MM_YYYY,
     placeholder: placeholderProp,
     ...props
@@ -192,6 +196,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
   const placeholder = placeholderProp ?? i18n.datePicker.placeholder
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const [localDate, setLocalDate] = useState<Date[] | undefined>(undefined)
   const displayDate = isControlled ? date : localDate
@@ -203,14 +208,21 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
     }
   }, [formContext, onDateChange])
 
+  const { fieldDisabled, days } = useIGRPDatePickerDisabled(
+    "IGRPDatePickerMultiple",
+    disabled,
+    disabledDays,
+    disabledPicker
+  )
+
   const fieldProps = {
-    fieldName,
+    fieldId,
     calendarProps: props,
     placeholder,
     dateFormat,
-    disabled,
-    disabledPicker,
-    labelId: label ? `${fieldName}-label` : undefined,
+    disabled: days,
+    disabledPicker: fieldDisabled,
+    labelId: label ? `${fieldId}-label` : undefined,
   }
 
   if (formContext) {
@@ -221,7 +233,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
         render={({ field, fieldState }) => (
           <FormItem className={className}>
             {label && (
-              <FormLabel id={`${fieldName}-label`} className={cn(labelClassName)}>
+              <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                 {label}
                 {required && <IGRPRequiredMark />}
               </FormLabel>
@@ -256,15 +268,15 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
         <IGRPLabel
           label={label}
           required={required}
-          id={fieldName}
-          labelId={`${fieldName}-label`}
+          id={fieldId}
+          labelId={`${fieldId}-label`}
           className={labelClassName}
         />
       )}
 
       <DatePickerMultipleField
         {...fieldProps}
-        aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -273,11 +285,11 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
       />
 
       {helperText && !error && (
-        <p id={`${fieldName}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
+        <p id={`${fieldId}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
           {helperText}
         </p>
       )}
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )
 }

@@ -20,6 +20,7 @@ import {
 import { IGRPIcon, type IGRPIconName } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
 import { Field } from "../../primitives/field.js"
+import { useIGRPi18n } from "../../../i18n/index.js"
 
 /**
  * Props for the IGRPInputSearch component.
@@ -144,6 +145,8 @@ function SearchInputDecoration({
   showIcon?: boolean
   disabled?: boolean
 }) {
+  const i18n = useIGRPi18n()
+  const submitName = submitButtonLabel ?? i18n.inputSearch.submit
   return (
     <InputGroup>
       {startAdornment !== undefined
@@ -162,7 +165,7 @@ function SearchInputDecoration({
             <InputGroupAddon align="inline-end">
               <IGRPButton
                 className={cn(submitButtonClassName)}
-                aria-label={submitButtonLabel}
+                aria-label={submitName}
                 type="button"
                 onClick={() => onSearch?.(value)}
                 disabled={disabled}
@@ -255,6 +258,7 @@ function IGRPInputSearch({
   const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
   const [localValue, setLocalValue] = useState(controlledValue ?? defaultValue)
@@ -361,20 +365,20 @@ function IGRPInputSearch({
 
   return (
     <Field className={className}>
-      {label && <IGRPLabel label={label} required={required} id={fieldName} />}
+      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
 
       <SearchInputDecoration
         {...decorationProps}
         value={displayValue}
         inputNode={
           <InputGroupInput
-            id={fieldName}
+            id={fieldId}
             name={fieldName}
             type="search"
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
             className={inputClassName}
             value={displayValue}
             onChange={(e) => handleInputChange(e.target.value)}
@@ -392,7 +396,7 @@ function IGRPInputSearch({
 
       <IGRPFieldDescription
         reserve={!!label}
-        id={fieldName}
+        id={fieldId}
         error={error}
         disabledReason={reason}
         helperText={helperText}

@@ -43,7 +43,7 @@ function IGRPCalendarSingle(allProps: IGRPCalendarSingleProps) {
   } = allProps
 
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const [ownDate, setOwnDate] = useState<Date | undefined>(undefined)
   const [{ startMonth: defaultStartMonth, endMonth: defaultEndMonth }] = useState(getDefaultCalendarMonthBounds)

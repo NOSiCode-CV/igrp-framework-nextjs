@@ -94,7 +94,7 @@ function IGRPAccordion(props: IGRPAccordionProps) {
   } = props
   const i18n = useIGRPi18n()
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const children = items?.map((item) => {
     const soft = IGRPColors.soft[item.badgeColor ?? "primary"]

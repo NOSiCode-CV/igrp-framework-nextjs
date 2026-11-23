@@ -96,6 +96,7 @@ function IGRPAddressField({
   const [local, setLocal] = useState<IGRPAddress>(defaultValue)
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   if (formContext) {
     return (
@@ -105,6 +106,7 @@ function IGRPAddressField({
         render={({ field, fieldState }) => (
           <AddressGroup
             territory={territory}
+            id={fieldId}
             name={fieldName}
             label={label}
             required={required}
@@ -126,6 +128,7 @@ function IGRPAddressField({
   return (
     <AddressGroup
       territory={territory}
+      id={fieldId}
       name={fieldName}
       label={label}
       required={required}
@@ -142,6 +145,9 @@ function IGRPAddressField({
 }
 
 type AddressGroupProps = Pick<IGRPAddressFieldProps, "territory" | "label" | "required" | "readOnly" | "className" | "error"> & {
+  /** Base of the element ids. */
+  id: string
+  /** Base of the controls' `name` attributes. */
   name: string
   address: IGRPAddress
   onChange: (address: IGRPAddress) => void
@@ -149,9 +155,18 @@ type AddressGroupProps = Pick<IGRPAddressFieldProps, "territory" | "label" | "re
   focusRef?: React.RefCallback<HTMLElement>
 }
 
-function AddressGroup({ territory, name, label, required, readOnly, className, error, address, onChange, focusRef }: AddressGroupProps) {
+function AddressGroup({ territory, id: groupId, name, label, required, readOnly, className, error, address, onChange: emitChange, focusRef }: AddressGroupProps) {
   const i18n = useIGRPi18n()
   const t = i18n.addressField
+  // What each mode held when the person left it, so switching back restores it; only the active mode is emitted.
+  // `emitted` is the last value this field sent: any other value came from outside (reset, resetKey, another
+  // record), and what the other mode held belonged to the old one, so it is dropped.
+  const [kept, setKept] = useState<{ emitted?: IGRPAddress; home?: IGRPAddress; abroad?: IGRPAddress }>({})
+  const current = sameAddress(address, kept.emitted) ? kept : {}
+  const onChange = (next: IGRPAddress) => {
+    setKept({ ...current, emitted: next })
+    emitChange(next)
+  }
 
   const isle = address.abroad ? undefined : territory.find((item) => item.value === address.island)
   const town = address.abroad ? undefined : isle?.municipalities.find((item) => item.value === address.municipality)
@@ -171,7 +186,7 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
 
   // The group's error describes every control, so each one announces it.
   const describedBy = (id: string, helperText?: string) =>
-    [igrpFieldDescribedBy(id, { helperText }), error && igrpFieldDescribedBy(name, { error })].filter(Boolean).join(" ") || undefined
+    [igrpFieldDescribedBy(id, { helperText }), error && igrpFieldDescribedBy(groupId, { error })].filter(Boolean).join(" ") || undefined
 
   const level = (
     key: "island" | "municipality" | "parish",
@@ -181,7 +196,7 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
     autoChosen: string | undefined,
     choose: (code: string) => void
   ) => {
-    const levelId = `${name}-${key}`
+    const levelId = `${groupId}-${key}`
     const hint = lockedReason ?? autoChosen
     return (
       <Field>
@@ -189,7 +204,7 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
         <NativeSelect
           ref={key === "island" ? focusRef : undefined}
           id={levelId}
-          name={levelId}
+          name={`${name}-${key}`}
           className={cn("w-full")}
           value={selected ?? ""}
           // Locked, but focusable, so the reason under it is reached and read.
@@ -213,16 +228,16 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
     )
   }
 
-  const abroadId = `${name}-abroad`
+  const abroadId = `${groupId}-abroad`
   const free = (key: "country" | "city" | "address") => {
-    const freeId = `${name}-${key}`
+    const freeId = `${groupId}-${key}`
     return (
       <Field>
         <Label htmlFor={freeId}>{t[key]}</Label>
         <Input
           ref={key === "country" ? focusRef : undefined}
           id={freeId}
-          name={freeId}
+          name={`${name}-${key}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(freeId)}
           autoComplete={key === "country" ? "country-name" : key === "city" ? "address-level2" : "street-address"}
@@ -274,14 +289,26 @@ function AddressGroup({ territory, name, label, required, readOnly, className, e
         <Checkbox
           id={abroadId}
           checked={address.abroad}
-          onCheckedChange={(checked) => onChange(checked === true ? { abroad: true } : EMPTY)}
+          onCheckedChange={(checked) => {
+            const held = { ...current, [address.abroad ? "abroad" : "home"]: address }
+            const next = checked === true ? (held.abroad ?? { abroad: true }) : (held.home ?? EMPTY)
+            setKept({ ...held, emitted: next })
+            emitChange(next)
+          }}
         />
         <Label htmlFor={abroadId}>{t.abroad}</Label>
       </div>
 
-      {error && <IGRPFieldDescription id={name} error={error} reserve={false} />}
+      {error && <IGRPFieldDescription id={groupId} error={error} reserve={false} />}
     </FieldSet>
   )
+}
+
+/** Same fields and values: a value is flat, and a form may hand back a copy of what was emitted. */
+function sameAddress(a: IGRPAddress, b: IGRPAddress | undefined) {
+  if (!b) return false
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+  return [...keys].every((key) => a[key as keyof IGRPAddress] === b[key as keyof IGRPAddress])
 }
 
 export {

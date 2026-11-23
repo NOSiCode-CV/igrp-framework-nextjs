@@ -41,6 +41,7 @@ function IGRPCheckbox({
 }: IGRPCheckboxProps) {
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const formContext = useFormContext()
 
@@ -49,12 +50,12 @@ function IGRPCheckbox({
       <Field>
         <div className={cn("flex items-center gap-2")}>
           <Checkbox
-            id={fieldName}
+            id={fieldId}
             name={fieldName}
             className={cn(className, error && "border-destructive")}
             onCheckedChange={onCheckedChange}
             aria-invalid={!!error}
-            aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+            aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
             aria-required={required || undefined}
             {...igrpOmitNonDomProps(props)}
           />
@@ -64,14 +65,14 @@ function IGRPCheckbox({
               label={label}
               className={cn(labelClassName, error && "text-destructive")}
               required={required}
-              id={fieldName}
+              id={fieldId}
             />
           )}
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
 
-        {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>
     )
   }

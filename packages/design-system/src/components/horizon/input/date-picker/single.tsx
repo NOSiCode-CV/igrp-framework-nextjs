@@ -24,7 +24,7 @@ function DatePickerSingleField({
   value,
   onChange,
   onClear,
-  fieldName,
+  fieldId,
   calendarProps,
   placeholder,
   dateFormat,
@@ -40,7 +40,7 @@ function DatePickerSingleField({
   value: Date | undefined
   onChange: (date: Date | undefined) => void
   onClear: () => void
-  fieldName: string
+  fieldId: string
   calendarProps: Omit<IGRPCalendarSingleProps, "date" | "onDateChange" | "id">
   placeholder: string
   dateFormat: string
@@ -62,7 +62,7 @@ function DatePickerSingleField({
   const [open, setOpen] = useState(false)
   const isDisabled = disabledPicker || disabled
   const displayText = value ? format(value, dateFormat, { locale }) : placeholder
-  const triggerId = id ?? fieldName
+  const triggerId = id ?? fieldId
 
   return (
     <div className={cn("relative")}>
@@ -163,6 +163,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
   const i18n = useIGRPi18n()
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   const [localDate, setLocalDate] = useState<Date | undefined>(undefined)
   const displayDate = isControlled ? date : localDate
@@ -175,13 +176,13 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
   }, [formContext, onDateChange])
 
   const fieldProps = {
-    fieldName,
+    fieldId,
     calendarProps,
     placeholder: placeholder ?? i18n.datePicker.placeholder,
     dateFormat,
     disabled: !!disabled,
     disabledPicker,
-    labelId: label ? `${fieldName}-label` : undefined,
+    labelId: label ? `${fieldId}-label` : undefined,
   }
 
   if (formContext) {
@@ -193,7 +194,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
           render={({ field, fieldState }) => (
             <FormItem>
               {label && (
-                <FormLabel id={`${fieldName}-label`} className={cn(labelClassName)}>
+                <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                   {label}
                   {required && <IGRPRequiredMark />}
                 </FormLabel>
@@ -234,13 +235,13 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
           label={label}
           className={labelClassName}
           required={required}
-          id={fieldName}
-          labelId={`${fieldName}-label`}
+          id={fieldId}
+          labelId={`${fieldId}-label`}
         />
       )}
       <DatePickerSingleField
         {...fieldProps}
-        aria-describedby={error ? `${fieldName}-error` : helperText ? `${fieldName}-helper` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -252,8 +253,8 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
         }}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldName}-helper`}>{helperText}</FieldDescription>}
-      {error && <FieldError id={`${fieldName}-error`}>{error}</FieldError>}
+      {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )
 }

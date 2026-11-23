@@ -31,7 +31,7 @@ interface IGRPCardProps extends React.ComponentProps<typeof Card>, CardProps {}
  */
 function IGRPCard({ className, id, name, ...props }: IGRPCardProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   return <Card className={cn(className)} id={ref} {...props} />
 }

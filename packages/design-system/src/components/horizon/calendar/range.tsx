@@ -35,11 +35,15 @@ function IGRPCalendarRange({
   ...props
 }: IGRPCalendarRangeProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const [range, setRange] = useState<DateRange | undefined>(undefined)
   const selected = date ?? range
-  const disabled = getDisabledDays({ disableBefore, disableAfter, disableDayOfWeek })
+  // The caller's `disabled` days join the computed ones instead of being dropped.
+  const disabled = [
+    ...getDisabledDays({ disableBefore, disableAfter, disableDayOfWeek }),
+    ...[props.disabled ?? []].flat(),
+  ]
 
   return (
     <Calendar

@@ -131,3 +131,13 @@ describe("IGRPInputFile v3: envio", () => {
     await waitFor(() => expect(signal?.aborted).toBe(true))
   })
 })
+
+describe("IGRPInputFile v3: o id explícito ganha ao name (A1)", () => {
+  it("na zona, os ids vêm do id e o name fica no input do formulário", () => {
+    const { input, zone } = renderZone({ id: "docs", name: "anexos", helperText: "Até 10 MB." })
+    expect(input).toHaveAttribute("name", "anexos")
+    expect(zone.getAttribute("aria-labelledby")).toBe("docs-label docs-prompt docs-hint")
+    expect(zone).toHaveAttribute("aria-describedby", "docs-helper")
+    expect(zone).toHaveAccessibleDescription("Até 10 MB.")
+  })
+})

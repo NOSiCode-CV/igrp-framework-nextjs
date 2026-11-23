@@ -12,6 +12,7 @@ import { Button } from "../../primitives/button.js"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../primitives/card.js"
 import { IGRPBadge, type IGRPBadgeProps } from "../badge.js"
 import { IGRPIcon, type IGRPIconName } from "../icon/index.js"
+import { IGRPAlertDialog } from "../alert-dialog.js"
 import { IGRPFormContext } from "./form-context.js"
 
 const ACCORDION_ITEM_PREFIX = "item-"
@@ -69,8 +70,18 @@ interface IGRPFormListProps<TItem>
     onRemove: () => void
     onTriggerClick: (e: React.MouseEvent<HTMLElement>) => void
   }) => React.ReactNode
-  /** Called when an item is removed. */
+  /** Called when an item is removed. With `removeBehavior="confirm"`, only after the user confirms. */
   onItemRemove?: (item: TItem, index: number) => void
+  /** `"confirm"` asks in an `IGRPAlertDialog` before removing a row. Default `"direct"`. */
+  removeBehavior?: RemoveBehavior
+  /** Title of the remove confirmation. Defaults to the catalog's `formList.removeDialogTitle`. */
+  removeDialogTitle?: string
+  /** Description of the remove confirmation. */
+  removeDialogDescription?: string
+  /** Cancel label of the remove confirmation. Defaults to the catalog's `alertDialog.cancel`. */
+  removeDialogCancelLabel?: string
+  /** Confirm label of the remove confirmation. Defaults to the catalog's `formList.removeDialogConfirm`. */
+  removeDialogConfirmLabel?: string
 
   /**
    * `"form"` binds to the enclosing `IGRPForm` by `name`; `"standalone"` keeps the
@@ -123,7 +134,8 @@ type FormListLayoutProps<TItem> = {
     onRemove: () => void
     onTriggerClick: (e: React.MouseEvent<HTMLElement>) => void
   }) => React.ReactNode
-  onRemove?: (index: number) => void
+  /** Returns `false` when the row was not removed. */
+  onRemove?: (index: number) => boolean | void
   openItem?: string
   openItems?: string[]
   /** `null` means the user collapsed everything; `string` is the newly opened item. */
@@ -224,7 +236,14 @@ function FormListAddButton({
 
   return (
     <div className="flex justify-center">
-      <Button type="button" variant="outline" onClick={onAdd} disabled={disabled} className={addButtonClassName}>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onAdd}
+        disabled={disabled}
+        className={addButtonClassName}
+        data-add-item
+      >
         <IGRPIcon iconName={addButtonIconName ?? "Plus"} className={cn("mr-1 size-4")} strokeWidth={2} />
         <span>{addButtonLabel ?? i18n.formList.addItem}</span>
       </Button>
@@ -255,6 +274,11 @@ function FormListLayout<TItem>({
   renderItem,
   allowEmpty,
   allowMultipleOpen = false,
+  removeBehavior = "direct",
+  removeDialogTitle,
+  removeDialogDescription,
+  removeDialogCancelLabel,
+  removeDialogConfirmLabel,
   renderRemoveAction,
   onRemove,
   openItem,
@@ -274,11 +298,52 @@ function FormListLayout<TItem>({
   const canRemove = (items.length > 1 || allowEmpty) && !!onRemove && !disabled
   const getItemKey = (index: number) => itemKeys?.[index] ?? `${ACCORDION_ITEM_PREFIX}${index}`
 
+  // Row waiting for the user to confirm its removal (`removeBehavior="confirm"`).
+  // `opener` is the remove button that asked: the dialog has no trigger, so Radix would drop focus to <body>
+  // when it closes. Kept after closing, and cleared when the row is removed.
+  const [confirm, setConfirm] = useState<{ index: number; opener: HTMLElement | null; open: boolean } | null>(null)
+  const [announcement, setAnnouncement] = useState("")
+  // Position of the removed row: focus goes to the row now there, else the one before, else the add button.
+  // A fresh object per removal, so removing at the same position twice still moves focus.
+  const [focusAfterRemove, setFocusAfterRemove] = useState<{ index: number } | null>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!focusAfterRemove) return
+    const { index } = focusAfterRemove
+    const triggers = contentRef.current?.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]') ?? []
+    const target =
+      triggers[index] ?? triggers[index - 1] ?? contentRef.current?.querySelector<HTMLElement>("[data-add-item]")
+    target?.focus()
+  }, [focusAfterRemove])
+
+  // Closed without removing (Cancel, Escape): focus goes back to the button that asked.
+  useEffect(() => {
+    if (confirm && !confirm.open) confirm.opener?.focus()
+  }, [confirm])
+
+  const removeAt = (index: number) => {
+    if (!onRemove) return
+    const label =
+      computeLabel?.(items[index] as TItem, index) || igrpFormatMessage(i18n.formList.item, { index: index + 1 })
+    if (onRemove(index) === false) return false
+    setAnnouncement(igrpFormatMessage(i18n.formList.removed, { label }))
+    setFocusAfterRemove({ index })
+    return true
+  }
+
   const accordionItems = items.map((item, index) => {
     const accordionValue = getAccordionValue(index)
     const itemKey = getItemKey(index)
     const labelValue = computeLabel?.(item, index) ?? ""
-    const onItemRemove = onRemove ? () => onRemove(index) : undefined
+    const onItemRemove = onRemove
+      ? (opener?: unknown) => {
+          if (removeBehavior !== "confirm") return void removeAt(index)
+          // A custom remove action may call it with nothing or an event: then the focused element is the one pressed.
+          const focused = opener instanceof HTMLElement ? opener : document.activeElement
+          setConfirm({ index, opener: focused instanceof HTMLElement ? focused : null, open: true })
+        }
+      : undefined
     const removeAriaLabel = igrpFormatMessage(i18n.formList.removeItem, { index: index + 1 })
     const onRemoveTriggerClick = (e: React.MouseEvent<HTMLElement>) => {
       e.stopPropagation()
@@ -315,7 +380,7 @@ function FormListLayout<TItem>({
                 size="icon-sm"
                 onClick={(e) => {
                   onRemoveTriggerClick(e)
-                  onItemRemove()
+                  onItemRemove(e.currentTarget)
                 }}
                 className="size-7 shrink-0 p-0 hover:text-destructive"
                 aria-label={removeAriaLabel}
@@ -355,7 +420,7 @@ function FormListLayout<TItem>({
         cardHeaderClassName={cardHeaderClassName}
       />
 
-      <CardContent className={cn("p-4", cardContentClassName)}>
+      <CardContent className={cn("p-4", cardContentClassName)} ref={contentRef}>
         {allowMultipleOpen ? (
           <Accordion
             type="multiple"
@@ -384,6 +449,23 @@ function FormListLayout<TItem>({
           addButtonLabel={addButtonLabel}
           addButtonClassName={addButtonClassName}
         />
+        <div role="status" className="sr-only">
+          {announcement}
+        </div>
+        {removeBehavior === "confirm" && (
+          <IGRPAlertDialog
+            open={!!confirm?.open}
+            onOpenChange={(open) => !open && setConfirm((c) => c && { ...c, open: false })}
+            variant="destructive"
+            title={removeDialogTitle ?? i18n.formList.removeDialogTitle}
+            description={removeDialogDescription}
+            cancelLabel={removeDialogCancelLabel}
+            actionLabel={removeDialogConfirmLabel ?? i18n.formList.removeDialogConfirm}
+            onAction={() => {
+              if (confirm?.open && removeAt(confirm.index)) setConfirm((c) => c && { ...c, opener: null })
+            }}
+          />
+        )}
       </CardContent>
     </Card>
   )
@@ -409,6 +491,7 @@ function IGRPFormList<TItem>({
 }: IGRPFormListProps<TItem> & { ref?: React.Ref<HTMLDivElement> }) {
   const _id = useId()
   const groupId = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
 
   // Detect the form the way every other field does: any FormProvider, not only IGRPForm.
   const formContext = useFormContext()
@@ -433,14 +516,23 @@ function IGRPFormList<TItem>({
 
   const shared = { ...rest, groupId, iconName, showIcon, dot }
 
-  if (isFormMode) return <FormListFormMode {...shared} />
+  if (isFormMode) return <FormListFormMode {...shared} fieldId={fieldId} />
 
-  return <FormListStandaloneMode {...shared} value={value} defaultValue={defaultValue} onChange={onChange} />
+  return (
+    <FormListStandaloneMode
+      {...shared}
+      groupId={fieldId}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={onChange}
+    />
+  )
 }
 
 /** @internal Form list when used inside IGRPForm (useFieldArray). */
 function FormListFormMode<TItem>({
   groupId,
+  fieldId,
   defaultItem,
   description,
   renderItem,
@@ -464,11 +556,17 @@ function FormListFormMode<TItem>({
   addButtonClassName,
   allowEmpty = false,
   allowMultipleOpen = false,
+  removeBehavior,
+  removeDialogTitle,
+  removeDialogDescription,
+  removeDialogCancelLabel,
+  removeDialogConfirmLabel,
   renderRemoveAction,
   onItemRemove,
   ref,
 }: Omit<IGRPFormListProps<TItem>, "value" | "defaultValue" | "onChange" | "id" | "name" | "mode"> & {
   groupId: string
+  fieldId: string
   ref?: React.Ref<HTMLDivElement>
 }) {
   const form = useFormContext()
@@ -530,7 +628,7 @@ function FormListFormMode<TItem>({
   const handleRemove = useCallback(
     (index: number) => {
       if (fields.length <= 1 && !allowEmpty) {
-        return
+        return false
       }
 
       const removedValue = getAccordionValue(index)
@@ -544,7 +642,7 @@ function FormListFormMode<TItem>({
           cb(removedItem, index)
         } catch (error) {
           console.error("IGRPFormList onItemRemove callback failed:", error)
-          return
+          return false
         }
       }
 
@@ -582,7 +680,7 @@ function FormListFormMode<TItem>({
 
   return (
     <FormListLayout
-      groupId={groupId}
+      groupId={fieldId}
       className={className}
       cardHeaderClassName={cardHeaderClassName}
       cardContentClassName={cardContentClassName}
@@ -604,6 +702,11 @@ function FormListFormMode<TItem>({
       renderItem={(item, index) => renderItem(item, index)}
       allowEmpty={allowEmpty}
       allowMultipleOpen={allowMultipleOpen}
+      removeBehavior={removeBehavior}
+      removeDialogTitle={removeDialogTitle}
+      removeDialogDescription={removeDialogDescription}
+      removeDialogCancelLabel={removeDialogCancelLabel}
+      removeDialogConfirmLabel={removeDialogConfirmLabel}
       renderRemoveAction={renderRemoveAction}
       onRemove={handleRemove}
       openItem={allowMultipleOpen ? undefined : openItem}
@@ -661,6 +764,11 @@ function FormListStandaloneMode<TItem>({
   addButtonClassName,
   allowEmpty = false,
   allowMultipleOpen = false,
+  removeBehavior,
+  removeDialogTitle,
+  removeDialogDescription,
+  removeDialogCancelLabel,
+  removeDialogConfirmLabel,
   renderRemoveAction,
   onItemRemove,
   value,
@@ -777,7 +885,7 @@ function FormListStandaloneMode<TItem>({
             cb(removedItem, index)
           } catch (error) {
             console.error("IGRPFormList onItemRemove callback failed:", error)
-            return
+            return false
           }
         }
 
@@ -803,7 +911,9 @@ function FormListStandaloneMode<TItem>({
             setUserOpenItem(getAccordionValue(currentIndex - 1))
           }
         }
+        return true
       }
+      return false
     },
     [
       items,
@@ -843,6 +953,11 @@ function FormListStandaloneMode<TItem>({
       renderItem={(item, index, onChange?: (value: TItem) => void) => renderItem(item, index, onChange)}
       allowEmpty={allowEmpty}
       allowMultipleOpen={allowMultipleOpen}
+      removeBehavior={removeBehavior}
+      removeDialogTitle={removeDialogTitle}
+      removeDialogDescription={removeDialogDescription}
+      removeDialogCancelLabel={removeDialogCancelLabel}
+      removeDialogConfirmLabel={removeDialogConfirmLabel}
       renderRemoveAction={renderRemoveAction}
       onRemove={handleRemove}
       openItem={allowMultipleOpen ? undefined : openItem}

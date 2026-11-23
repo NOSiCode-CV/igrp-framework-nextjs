@@ -3,7 +3,15 @@
 "use no memo"
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
-import { type FieldErrors, type Mode, useForm, useFormContext, useFormState, type UseFormReturn, type Resolver } from "react-hook-form"
+import {
+  type FieldErrors,
+  type Mode,
+  useForm,
+  useFormContext,
+  useFormState,
+  type UseFormReturn,
+  type Resolver,
+} from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -13,6 +21,7 @@ import { FieldSet } from "../../primitives/field.js"
 import { cn } from "../cn.js"
 import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { IGRPFormContext } from "./form-context.js"
+import { durationFor } from "../toaster.js"
 
 // `useForm`'s `TFieldValues` generic is constrained to react-hook-form's
 // `FieldValues`, which is `Record<string, any>`. To satisfy that constraint
@@ -71,7 +80,10 @@ export interface IGRPFormProps<TSchema extends AnyZod> {
    * render — use the render-prop `children` or `useWatch` in a child instead.
    */
   formRef: React.RefObject<IGRPFormHandle<TSchema> | null>
-  /** Called when submission throws. When set, the error is not also logged to the console. */
+  /**
+   * Called when submission throws. When set, the error is not also logged to the console. The form shows the
+   * catalog's message, never the thrown one; to show your own, call `formRef.current.setGlobalError(message)` here.
+   */
   onError?: (error: unknown) => void
   /** Show toast on submission error. */
   showToastOnError?: boolean
@@ -127,10 +139,15 @@ function IGRPForm<TSchema extends AnyZod>({
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | undefined>()
+  // Bumped on every global error, so the same message twice still takes focus and is announced again.
+  const [formErrorKey, setFormErrorKey] = useState(0)
   // Bumped on every submit that fails validation: opens the error summary and moves focus to it.
   const [invalidSubmits, setInvalidSubmits] = useState(0)
   const onInvalid = useCallback(() => setInvalidSubmits((n) => n + 1), [])
   const internalFormRef = useRef<IGRPFormHandle<TSchema> | null>(null)
+  // Set synchronously, so a second submit in the same tick is ignored too (state would still read false).
+  const submittingRef = useRef(false)
+  const globalErrorRef = useRef<HTMLDivElement>(null)
 
   const form = useForm<InputOf<TSchema>, unknown, OutputOf<TSchema>>({
     resolver: zodResolver(schema) as Resolver<InputOf<TSchema>, unknown, OutputOf<TSchema>>,
@@ -174,10 +191,15 @@ function IGRPForm<TSchema extends AnyZod>({
   }, [form, resetKey, defaultValues])
 
   const clearGlobalError = useCallback(() => setFormError(undefined), [])
-  const setGlobalError = useCallback((message: string) => setFormError(message), [])
+  const setGlobalError = useCallback((message: string) => {
+    setFormError(message)
+    setFormErrorKey((n) => n + 1)
+  }, [])
 
   const handleSubmit = useCallback(
     async (values: OutputOf<TSchema>) => {
+      if (submittingRef.current) return
+      submittingRef.current = true
       setIsSubmitting(true)
       clearGlobalError()
 
@@ -189,17 +211,21 @@ function IGRPForm<TSchema extends AnyZod>({
         }
       } catch (err) {
         if (!onError) console.error("Form submission failed:", err)
-        const errorMessage = err instanceof Error ? err.message : i18n.form.submissionErrorFallback
+        // Never `err.message`: it can be technical or in another language. The app sets its own in `onError`.
+        const errorMessage = i18n.form.submissionErrorFallback
 
         if (showInlineError) setGlobalError(errorMessage)
 
         if (showToastOnError) {
-          toast.error(i18n.form.submissionErrorTitle, { description: errorMessage })
+          toast.error(i18n.form.submissionErrorTitle, { description: errorMessage, duration: durationFor("error") })
         }
 
         onError?.(err)
+      } finally {
+        // Even when `onError` throws, or the form would stay locked.
+        submittingRef.current = false
+        setIsSubmitting(false)
       }
-      setIsSubmitting(false)
     },
     [
       clearGlobalError,
@@ -248,6 +274,10 @@ function IGRPForm<TSchema extends AnyZod>({
   )
 
   // The compiler is off in this file, so memoize by hand: a fresh object re-renders every consumer.
+  useEffect(() => {
+    if (formError) globalErrorRef.current?.focus()
+  }, [formError, formErrorKey])
+
   const contextValue = useMemo(
     () => ({ form, isSubmitting, formError, disabled }),
     [form, isSubmitting, formError, disabled]
@@ -260,7 +290,13 @@ function IGRPForm<TSchema extends AnyZod>({
           <IGRPFormErrorSummary focusKey={invalidSubmits} />
           {formError && (
             <div
-              className={cn("mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive")}
+              key={formErrorKey}
+              ref={globalErrorRef}
+              role="alert"
+              tabIndex={-1}
+              className={cn(
+                "mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive outline-none focus:focus-ring"
+              )}
             >
               {formError}
             </div>
@@ -340,7 +376,11 @@ function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
       <ul className={cn("mt-2 list-disc space-y-1 ps-5 text-destructive")}>
         {items.map((item) => (
           <li key={item.name}>
-            <a href={`#${item.name}`} className={cn("underline underline-offset-2")} onClick={(e) => goTo(e, item.name)}>
+            <a
+              href={`#${item.name}`}
+              className={cn("underline underline-offset-2")}
+              onClick={(e) => goTo(e, item.name)}
+            >
               {item.message}
             </a>
           </li>

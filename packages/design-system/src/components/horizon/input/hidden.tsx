@@ -35,6 +35,7 @@ function IGRPInputHidden({
 
   const _id = useId()
   const ref = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   // A hidden input renders nothing, so the label/icon/class props inherited from
   // IGRPInputProps have no meaning here. Drop them rather than let them through
   // to the DOM as attributes.
@@ -43,7 +44,7 @@ function IGRPInputHidden({
   const formContext = useFormContext()
 
   if (!formContext) {
-    return <input data-slot="input" id={ref} name={ref} type="hidden" {...domProps} />
+    return <input data-slot="input" id={fieldId} name={ref} type="hidden" {...domProps} />
   }
 
   return (
@@ -57,7 +58,7 @@ function IGRPInputHidden({
           <input
             {...rest}
             data-slot="input"
-            id={ref}
+            id={fieldId}
             name={ref}
             type="hidden"
             value={field.value ?? ""}

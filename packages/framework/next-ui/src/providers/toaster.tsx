@@ -31,20 +31,21 @@ export type _ToasterPositionContract = Assert<
 export type IGRPTemplateToasterProps = Partial<NonNullable<IGRPConfigArgs['toasterConfig']>>;
 
 /**
- * The layout's toaster with the framework defaults. Pass it (with your own
- * props) as `toaster` on `IGRPLayoutFull` / `IGRPLayoutBlank`.
+ * The layout's toaster. Pass it (with your own props) as `toaster` on
+ * `IGRPLayoutFull` / `IGRPLayoutBlank`. The defaults (bottom right, 5 s,
+ * close button, rich colours) live in `IGRPToaster`, so an app that mounts
+ * `IGRPToaster` itself gets the same ones.
  *
  * Every prop is destructured explicitly: a `{...props}` spread put
- * `showToaster` (a framework flag) onto sonner, and an explicit
- * `position: undefined` beat the default.
+ * `showToaster` (a framework flag) onto sonner.
  */
 export function IGRPTemplateToaster({
   showToaster = true,
-  position = 'bottom-right',
-  theme = 'system',
-  richColors = true,
-  expand = false,
-  duration = 5000,
+  position,
+  theme,
+  richColors,
+  expand,
+  duration,
   closeButton,
 }: IGRPTemplateToasterProps) {
   if (!showToaster) return null;

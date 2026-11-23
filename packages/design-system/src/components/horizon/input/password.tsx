@@ -56,6 +56,7 @@ function IGRPInputPassword({
   const reason = disabled ? disabledReason : undefined
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   // Whatever is left belongs to the native element; the IGRP-only keys would
   // otherwise be rendered as invalid DOM attributes.
   const domProps = igrpOmitNonDomProps(props)
@@ -79,12 +80,12 @@ function IGRPInputPassword({
   if (!formContext) {
     return (
       <Field className={className} data-invalid={error ? true : undefined}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <InputGroup>
           <InputGroupInput
             className={inputClassName}
-            id={fieldName}
+            id={fieldId}
             name={fieldName}
             type={showPassword ? "text" : "password"}
             spellCheck={false}
@@ -92,7 +93,7 @@ function IGRPInputPassword({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldName, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
             value={value !== undefined ? value : localValue}
             defaultValue={defaultValue}
             onChange={handleStandaloneChange}
@@ -116,7 +117,7 @@ function IGRPInputPassword({
 
         <IGRPFieldDescription
           reserve={!!label}
-          id={fieldName}
+          id={fieldId}
           error={error}
           disabledReason={reason}
           helperText={helperText}
@@ -136,19 +137,19 @@ function IGRPInputPassword({
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
         <Field className={className} data-invalid={fieldState.error || error ? true : undefined}>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldName} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <InputGroup>
             <InputGroupInput
               className={inputClassName}
-              id={fieldName}
+              id={fieldId}
               type={showPassword ? "text" : "password"}
               spellCheck={false}
               autoComplete="current-password"
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-              aria-describedby={igrpFieldDescribedBy(fieldName, {
+              aria-describedby={igrpFieldDescribedBy(fieldId, {
                 error: error || fieldState.error?.message,
                 disabledReason: reason,
                 helperText,
@@ -175,7 +176,7 @@ function IGRPInputPassword({
 
           <IGRPFieldDescription
             reserve={!!label}
-            id={fieldName}
+            id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
             helperText={helperText}

@@ -150,6 +150,10 @@ export interface IGRPI18nStrings {
     /** aria-label for the protocol selector. */
     protocolLabel: string
   }
+  inputSearch: {
+    /** Accessible name of the submit button when the app passes no `submitButtonLabel`. */
+    submit: string
+  }
   combobox: {
     /** Trigger text shown with no value and no `placeholder` prop. */
     placeholder: string
@@ -203,6 +207,8 @@ export interface IGRPI18nStrings {
     action: string
     /** Default cancel-button label. */
     cancel: string
+    /** Alert inside the dialog when the action's Promise rejects. */
+    error: string
   }
   banner: {
     /** aria-label for the dismiss button. */
@@ -305,14 +311,25 @@ export interface IGRPI18nStrings {
     title: string
   }
   toast: {
-    /** Title of a plain toast with no `title`. */
+    /**
+     * @deprecated No longer used: a toast without `title` shows its description, not a generic title.
+     * Kept so apps that override it still type-check.
+     */
     title: string
     /** Promise toast: pending message. */
     loading: string
     /** Promise toast: success message when the result isn't a string. */
     success: string
-    /** Promise toast: error message when the rejection isn't an Error. */
+    /** Promise toast: error message. The rejection's own message is never shown. Also an error toast with no text. */
     error: string
+    /** A warning toast with neither title nor description. */
+    warning: string
+    /** An info or default toast with neither title nor description. */
+    info: string
+    /** Accessible name of each toast's close button. */
+    close: string
+    /** Accessible name of the toast region (sonner appends the shortcut). */
+    region: string
   }
   videoEmbed: {
     /** Shown when `src` is not a valid URL. */
@@ -325,7 +342,7 @@ export interface IGRPI18nStrings {
   form: {
     /** Toast title shown when an onSubmit handler throws (when showToastOnError). */
     submissionErrorTitle: string
-    /** Fallback global error message when the thrown error isn't an Error instance. */
+    /** Global error when onSubmit throws. The thrown message is never shown; set your own with `setGlobalError` in `onError`. */
     submissionErrorFallback: string
     /** Visually hidden text after a required field's asterisk. */
     required: string
@@ -353,6 +370,10 @@ export interface IGRPI18nStrings {
     unit: string
     /** Error when the text in a field of escudos is not an amount. */
     invalid: string
+  }
+  dateTime: {
+    /** Placeholder of the date and time field; matches its mask (`dd/mm/aaaa, hh:mm`). */
+    placeholder: string
   }
   dateField: {
     /** Placeholder of a date field: the format to type. */
@@ -500,6 +521,14 @@ export interface IGRPI18nStrings {
      * item's 1-based position.
      */
     removeItem: string
+    /** Name of a row with no `computeLabel` text, in the removal announcement. `{index}` is its 1-based position. */
+    item: string
+    /** Announced after a row is removed. `{label}` is the row's `computeLabel` text. */
+    removed: string
+    /** Default title of the `removeBehavior="confirm"` dialog. */
+    removeDialogTitle: string
+    /** Default confirm label of the `removeBehavior="confirm"` dialog. */
+    removeDialogConfirm: string
   }
   inputFile: {
     /** Drop-zone prompt. */
@@ -658,6 +687,10 @@ export interface IGRPI18nStrings {
     counterUsed: string
     /** Screen-reader-only word between the count and the limit. */
     counterOf: string
+    /** Announced once when the text passes 80% of the limit. `{max}` is the limit. */
+    counterNear: string
+    /** Announced once when the text reaches the limit. `{max}` is the limit. */
+    counterLimit: string
   }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
@@ -752,6 +785,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   inputUrl: {
     protocolLabel: "Protocolo",
   },
+  inputSearch: {
+    submit: "Pesquisar",
+  },
   combobox: {
     placeholder: "Selecionar…",
     notFound: "Nenhum item encontrado.",
@@ -782,8 +818,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     saveFailed: "Não foi possível guardar. Tente novamente.",
   },
   alertDialog: {
-    action: "Continuar",
+    action: "Confirmar",
     cancel: "Cancelar",
+    error: "Não foi possível concluir. Tente novamente.",
   },
   banner: {
     dismiss: "Dispensar",
@@ -851,8 +888,12 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   toast: {
     title: "Notificação",
     loading: "A processar…",
-    success: "Operação concluída com sucesso!",
-    error: "Ocorreu um erro.",
+    success: "Concluído.",
+    error: "Não foi possível concluir. Tente novamente.",
+    warning: "Verifique antes de continuar.",
+    close: "Fechar notificação",
+    region: "Notificações",
+    info: "Tem uma nova informação.",
   },
   videoEmbed: {
     invalidUrl: "URL de vídeo inválido",
@@ -862,7 +903,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   },
   form: {
     submissionErrorTitle: "Erro ao submeter formulário",
-    submissionErrorFallback: "Ocorreu um erro inesperado",
+    submissionErrorFallback: "Não foi possível enviar o formulário. Tente novamente.",
     required: "obrigatório",
     errorSummaryOne: "Corrija 1 campo para continuar",
     errorSummaryOther: "Corrija {count} campos para continuar",
@@ -879,6 +920,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   currencyField: {
     unit: "em escudos",
     invalid: "Indique um montante, p. ex. 12.500$50.",
+  },
+  dateTime: {
+    placeholder: "dd/mm/aaaa, hh:mm",
   },
   dateField: {
     placeholder: "dd/mm/aaaa",
@@ -958,6 +1002,10 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   formList: {
     addItem: "Adicionar",
     removeItem: "Remover item {index}",
+    item: "Item {index}",
+    removed: "Removido: {label}.",
+    removeDialogTitle: "Remover este item?",
+    removeDialogConfirm: "Remover",
   },
   inputFile: {
     dropzoneLabel: "Arraste ficheiros aqui ou clique para selecionar",
@@ -1070,6 +1118,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   textarea: {
     counterUsed: "Caracteres utilizados:",
     counterOf: "de",
+    counterNear: "Está perto do limite de {max} caracteres.",
+    counterLimit: "Chegou ao limite de {max} caracteres.",
   },
   charts: {
     itemFallback: "Item {index}",

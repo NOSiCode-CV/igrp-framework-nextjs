@@ -58,6 +58,7 @@ function IGRPSwitch({
 }: IGRPSwitchProps) {
   const _id = useId()
   const fielName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const i18n = useIGRPi18n().switch
 
   const formContext = useFormContext()
@@ -89,7 +90,7 @@ function IGRPSwitch({
     // A failed save clears `pending`, which reverts the switch to `savedChecked`.
     const checkedProps = onSave ? { checked: status.pending ?? savedChecked } : { checked, defaultChecked }
     const describedBy =
-      [shownError && `${fielName}-error`, helperText && `${fielName}-helper`].filter(Boolean).join(" ") || undefined
+      [shownError && `${fieldId}-error`, helperText && `${fieldId}-helper`].filter(Boolean).join(" ") || undefined
 
     const handleCheckedChange = async (next: boolean) => {
       if (!onSave) return onCheckedChange?.(next)
@@ -114,7 +115,7 @@ function IGRPSwitch({
       <Field aria-busy={saving || undefined}>
         <div className={cn("flex items-center gap-2")}>
           <Switch
-            id={fielName}
+            id={fieldId}
             name={fielName}
             className={cn(className, shownError && "border-destructive")}
             {...checkedProps}
@@ -130,12 +131,12 @@ function IGRPSwitch({
               label={label}
               className={cn(labelClassName, shownError && "text-destructive")}
               required={required}
-              id={fielName}
+              id={fieldId}
             />
           )}
         </div>
 
-        {helperText && <FieldDescription id={`${fielName}-helper`}>{helperText}</FieldDescription>}
+        {helperText && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
 
         {onSave && (
           <p role="status" className="text-sm text-muted-foreground">
@@ -143,7 +144,7 @@ function IGRPSwitch({
           </p>
         )}
 
-        {shownError && <FieldError id={`${fielName}-error`}>{shownError}</FieldError>}
+        {shownError && <FieldError id={`${fieldId}-error`}>{shownError}</FieldError>}
       </Field>
     )
   }

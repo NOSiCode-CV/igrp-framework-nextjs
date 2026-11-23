@@ -29,7 +29,7 @@ interface IGRPImageProps extends ImageProps, VariantProps<typeof igrpRounded> {
  */
 function IGRPImage({ className, ratio = "16/9", rounded = "md", width, height, name, id, ...props }: IGRPImageProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   const ratioNumber = {
     "1/1": 1 / 1,

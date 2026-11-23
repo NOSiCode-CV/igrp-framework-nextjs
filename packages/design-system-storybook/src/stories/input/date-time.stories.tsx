@@ -39,13 +39,13 @@ const FormTemplate: StoryFn<IGRPDateTimeInputProps> = (args) => {
   }
 
   const dateTimePattern =
-    /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}, (0\d|1\d|2[0-3]):([0-5]\d)$/;
+    /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}, (0\d|1\d|2[0-3]):([0-5]\d)$/;
 
   const schema = z.object({
     [args.name]: z
       .string()
       .min(1, 'Este campo é obrigatório')
-      .regex(dateTimePattern, 'Formato inválido. Use: mm/dd/yyyy, HH:MM'),
+      .regex(dateTimePattern, 'Escreva a data e a hora como dd/mm/aaaa, hh:mm.'),
   });
 
   const form = useForm({
@@ -91,7 +91,6 @@ export const Default: StoryObj<IGRPDateTimeInputProps> = {
   args: {
     name: 'appointmentDateTime',
     label: 'Data e Hora da Consulta',
-    placeholder: 'mm/dd/yyyy, --:--',
   },
 };
 
@@ -100,7 +99,7 @@ export const WithDefaultValue: StoryObj<IGRPDateTimeInputProps> = {
   args: {
     name: 'meetingDateTime',
     label: 'Data e Hora da Reunião',
-    defaultValue: '03/15/2024, 10:30',
+    defaultValue: '15/03/2024, 10:30',
   },
 };
 
@@ -109,8 +108,7 @@ export const WithHelperText: StoryObj<IGRPDateTimeInputProps> = {
   args: {
     name: 'eventDateTime',
     label: 'Data e Hora do Evento',
-    helperText: 'Digite no formato: mm/dd/aaaa, hh:mm',
-    placeholder: 'mm/dd/yyyy, --:--',
+    helperText: 'Hora de Cabo Verde.',
   },
 };
 
@@ -120,7 +118,6 @@ export const Required: StoryObj<IGRPDateTimeInputProps> = {
     name: 'requiredDateTime',
     label: 'Data e Hora',
     required: true,
-    placeholder: 'mm/dd/yyyy, --:--',
   },
 };
 
@@ -129,7 +126,7 @@ export const WithCustomPlaceholder: StoryObj<IGRPDateTimeInputProps> = {
   args: {
     name: 'customDateTime',
     label: 'Data e Hora Personalizada',
-    placeholder: 'mês/dia/ano, hora:minuto',
+    placeholder: 'dia/mês/ano, hora:minuto',
   },
 };
 
@@ -149,7 +146,6 @@ export const WithError: StoryObj<IGRPDateTimeInputProps> = {
     name: 'errorDateTime',
     label: 'Data e Hora',
     error: 'Data e hora inválidas',
-    placeholder: 'mm/dd/yyyy, --:--',
   },
 };
 
@@ -159,7 +155,6 @@ export const WithValidation: StoryObj<IGRPDateTimeInputProps> = {
     name: 'validatedDateTime',
     label: 'Data e Hora da Entrevista',
     required: true,
-    helperText: 'Use o formato: mm/dd/aaaa, hh:mm',
-    placeholder: 'mm/dd/yyyy, --:--',
+    helperText: 'Hora de Cabo Verde.',
   },
 };

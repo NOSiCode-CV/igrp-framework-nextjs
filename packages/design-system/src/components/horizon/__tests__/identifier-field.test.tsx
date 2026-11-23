@@ -154,3 +154,40 @@ describe("IGRPIdentifierField, defeitos da revisão final", () => {
     await waitFor(() => expect(screen.queryByText("Ana Lopes")).toBeNull())
   })
 })
+
+describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
+  const describedBy = () => field().getAttribute("aria-describedby")?.split(" ") ?? []
+
+  it("o resultado tem id derivado do campo e entra no aria-describedby, com a ajuda", async () => {
+    render(<IGRPIdentifierField id="doc" name="nif" label="NIF" helperText="O NIF do requerente." documentType="nif" lookup={found} />)
+    await userEvent.type(field(), "123456789")
+    await userEvent.click(search())
+    await screen.findByText("Ana Lopes")
+    expect(describedBy()).toEqual(["doc-helper", "doc-result"])
+    expect(document.getElementById("doc-result")).toHaveTextContent("Ana Lopes")
+    expect(field()).toHaveAccessibleDescription(/O NIF do requerente\..*Ana Lopes/)
+  })
+
+  it("«Por verificar» e o erro também descrevem o campo, junto com o erro de validação", async () => {
+    render(
+      <IGRPIdentifierField name="nif" label="NIF" error="Obrigatório" documentType="nif" lookup={async () => ({ status: "unverified" })} />
+    )
+    await userEvent.type(field(), "123456789{Enter}")
+    expect(await screen.findByText("Por verificar")).toBeInTheDocument()
+    expect(describedBy()).toEqual(["nif-error", "nif-result"])
+    expect(field()).toHaveAccessibleDescription(/Por verificar/)
+  })
+
+  it("dentro do IGRPForm, o resultado também descreve o campo", async () => {
+    const schema = z.object({ nif: z.string() })
+    render(
+      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={vi.fn()} defaultValues={{ nif: "" }}>
+        <IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={() => Promise.reject(new Error("x"))} />
+      </IGRPForm>
+    )
+    await userEvent.type(field(), "123456789{Enter}")
+    await screen.findByText("Não foi possível pesquisar. Tente novamente.")
+    expect(describedBy()).toContain("nif-result")
+    expect(field()).toHaveAccessibleDescription(/Não foi possível pesquisar/)
+  })
+})

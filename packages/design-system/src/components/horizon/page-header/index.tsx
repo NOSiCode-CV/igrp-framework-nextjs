@@ -5,7 +5,7 @@ import { useId } from "react"
 
 import { IGRPPageHeaderBackButton } from "./back-button.js"
 import type { IGRPIconName } from "../icon/index.js"
-import { IGRPHeadline, igrpHeadlineVariants } from "../typography/headline.js"
+import { IGRPHeadline, igrpHeadlineVariants, type IGRPHeadlineProps } from "../typography/headline.js"
 import { cn } from "../cn.js"
 import { type IGRPBaseAttributes } from "../../../types.js"
 
@@ -18,8 +18,10 @@ interface IGRPPageHeaderProps extends Pick<IGRPBaseAttributes, "name"> {
   title: string
   /** Optional description. */
   description?: string
-  /** Headline variant. */
+  /** Headline size. Does not change the heading level; that is `level`. */
   variant?: VariantProps<typeof igrpHeadlineVariants>["variant"]
+  /** Heading level of the title. Defaults to `h1`; use another when the page already has its own `h1`. */
+  level?: IGRPHeadlineProps["as"]
   /** Additional CSS classes. */
   className?: string
   /** CSS classes for the headline. */
@@ -151,6 +153,7 @@ function IGRPPageHeader({
   title,
   description,
   variant,
+  level = "h1",
   className,
   headlineClassName,
   headlineContentClassName,
@@ -173,7 +176,7 @@ function IGRPPageHeader({
   pageHeaderContentClassName,
 }: IGRPPageHeaderProps) {
   const _id = useId()
-  const ref = name ?? id ?? _id
+  const ref = id ?? name ?? _id
 
   return (
     <div
@@ -206,6 +209,7 @@ function IGRPPageHeader({
           description={description}
           className={headlineClassName}
           variant={variant}
+          as={level}
           name={`h-${ref}`}
           headlineContentClassName={headlineContentClassName}
         />

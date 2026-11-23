@@ -126,6 +126,7 @@ function IGRPCurrencyField({
   const i18n = useIGRPi18n()
   const _id = useId()
   const fieldName = name ?? id ?? _id
+  const fieldId = id ?? name ?? _id
   const reason = disabled ? disabledReason : undefined
   const formContext = useFormContext()
 
@@ -185,18 +186,18 @@ function IGRPCurrencyField({
   return (
     <Field className={className} data-invalid={shownError ? true : undefined}>
       {labelContent && (
-        <Label htmlFor={fieldName} className="gap-0.5">
+        <Label htmlFor={fieldId} className="gap-0.5">
           {labelContent}
         </Label>
       )}
       <CurrencyInput
-        id={fieldName}
+        id={fieldId}
         name={fieldName}
         placeholder={placeholder}
         required={required}
         aria-required={required}
         aria-invalid={!!shownError}
-        aria-describedby={igrpFieldDescribedBy(fieldName, { error: shownError, disabledReason: reason, helperText })}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, disabledReason: reason, helperText })}
         className={inputClassName}
         cents={value !== undefined ? value : local}
         onCommit={(cents) => commit(cents, setLocal)}
@@ -204,7 +205,7 @@ function IGRPCurrencyField({
       />
       <IGRPFieldDescription
         reserve={!!label}
-        id={fieldName}
+        id={fieldId}
         error={shownError}
         disabledReason={reason}
         helperText={helperText}

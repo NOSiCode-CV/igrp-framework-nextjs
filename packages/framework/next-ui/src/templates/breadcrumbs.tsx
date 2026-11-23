@@ -20,7 +20,7 @@ import {
   useIsMobile,
   cn,
 } from '@igrp/igrp-framework-react-design-system';
-import { ChevronRightIcon, HouseIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 
 /**
  * A single breadcrumb segment. Exported so server layouts can type their
@@ -160,10 +160,10 @@ function IGRPTemplateBreadcrumbs({
       </BreadcrumbSeparator>
       <BreadcrumbListItem>
         {isLast ? (
-          <BreadcrumbPage className={cn('text-xs')}>{item.label}</BreadcrumbPage>
+          <BreadcrumbPage className={cn('text-sm font-medium')}>{item.label}</BreadcrumbPage>
         ) : (
           <BreadcrumbLink asChild>
-            <Link href={item.href} className={cn('text-xs')}>
+            <Link href={item.href} className={cn('text-sm')}>
               {item.label}
             </Link>
           </BreadcrumbLink>
@@ -173,10 +173,10 @@ function IGRPTemplateBreadcrumbs({
   );
 
   return (
-    <Breadcrumb className={cn('text-xs min-w-0', className)}>
+    <Breadcrumb className={cn('text-sm min-w-0', className)}>
       <BreadcrumbList
         ref={containerRef}
-        className={cn('gap-0.5 sm:gap-0.5 text-xs overflow-hidden')}
+        className={cn('gap-0.5 sm:gap-0.5 text-sm overflow-hidden')}
       >
         <BreadcrumbListItem>
           <BreadcrumbLink asChild>
@@ -186,8 +186,7 @@ function IGRPTemplateBreadcrumbs({
                 'text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
               )}
             >
-              <HouseIcon size={16} className={cn('h-3 w-3')} strokeWidth={2} />
-              <span className={cn('sr-only')}>{homeLabel ?? chrome.breadcrumbs.home}</span>
+              {homeLabel ?? chrome.breadcrumbs.home}
             </Link>
           </BreadcrumbLink>
         </BreadcrumbListItem>

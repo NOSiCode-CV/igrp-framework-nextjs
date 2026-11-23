@@ -45,6 +45,8 @@ Valores com Tailwind v4: `--radius` = 10 px, `rounded-md` = 8 px, `rounded-xl` =
 
 ### 2. Barra lateral, barra de topo e cabeçalho de página
 
+**Corrigida** em [32-estrutura-canvas.md](32-estrutura-canvas.md), exceto o contador nos menus do next-ui (peças em falta).
+
 | Ponto | Canvas | Código |
 |---|---|---|
 | Barra lateral: padding e espaço | 14 10, 12 | 8 (`p-2` no Header e no Group), 8 |

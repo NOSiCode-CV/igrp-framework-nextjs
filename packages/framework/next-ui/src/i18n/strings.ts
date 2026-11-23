@@ -187,7 +187,7 @@ export const IGRP_CHROME_STRINGS_PT: IGRPChromeStrings = {
     dialogTitle: 'Paleta de comandos',
     dialogDescription: 'Pesquise e execute um comando.',
   },
-  breadcrumbs: { home: 'Página inicial', ellipsis: 'Mostrar restantes níveis' },
+  breadcrumbs: { home: 'Início', ellipsis: 'Mostrar restantes níveis' },
   appSwitcher: { appCenter: 'Centro de Aplicações', unknown: 'N/D' },
   menus: {
     navAriaLabel: 'Menu principal',

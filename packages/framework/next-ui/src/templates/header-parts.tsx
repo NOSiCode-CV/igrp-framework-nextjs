@@ -155,7 +155,7 @@ export function IGRPHeaderRoot({ className, children }: DivProps) {
   return (
     <header
       className={cn(
-        'bg-background sticky top-0 inset-x-0 isolate z-40 border-b flex flex-wrap items-center justify-between gap-x-2 px-4 py-2 min-w-0',
+        'bg-card text-muted-foreground sticky top-0 inset-x-0 isolate z-40 border-b flex flex-wrap items-center justify-between gap-x-3 px-5 min-w-0',
         className,
       )}
     >
@@ -166,13 +166,13 @@ export function IGRPHeaderRoot({ className, children }: DivProps) {
 
 /** Left cluster. */
 export function IGRPHeaderStart({ className, children }: DivProps) {
-  return <div className={cn('flex items-center gap-2 h-12 min-w-0', className)}>{children}</div>;
+  return <div className={cn('flex items-center gap-3 h-13 min-w-0', className)}>{children}</div>;
 }
 
 /** Right cluster. */
 export function IGRPHeaderEnd({ className, children }: DivProps) {
   return (
-    <div className={cn('ml-auto flex items-center gap-2 shrink-0', className)}>{children}</div>
+    <div className={cn('ml-auto flex min-h-13 items-center gap-3 shrink-0', className)}>{children}</div>
   );
 }
 

@@ -21,7 +21,7 @@ export type IGRPRootProvidersFullProps = {
   /** The toaster element; `null` renders none. Defaults to `IGRPTemplateToaster` with `toasterConfig`. */
   toaster?: React.ReactNode | null;
   children: React.ReactNode;
-  /** Class of the `<main>` around `children` (merged over `p-4`). */
+  /** Class of the `<main>` around `children` (merged over the canvas padding `px-6 pt-5 pb-6` and `flex flex-col gap-4`). */
   className?: string;
   /** Text of the skip link. Defaults to the chrome catalog (`shell.skipToContent`). */
   skipToContentLabel?: string;
@@ -57,7 +57,7 @@ export function IGRPRootProvidersFull({
     <main
       id={IGRP_MAIN_CONTENT_ID}
       tabIndex={-1}
-      className={cn('p-4 outline-none scroll-mt-28 sm:scroll-mt-16', className)}
+      className={cn('flex flex-col gap-4 px-6 pt-5 pb-6 outline-none scroll-mt-28 sm:scroll-mt-16', className)}
     >
       {children}
     </main>

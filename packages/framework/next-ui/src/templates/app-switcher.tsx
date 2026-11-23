@@ -83,33 +83,27 @@ function IGRPTemplateAppSwitcher({
 
   const triggerContent = activeApp ? (
     <>
-      <div className={cn('flex aspect-square size-8 items-center justify-center rounded-lg')}>
+      <div className={cn('flex aspect-square size-5 items-center justify-center rounded-md')}>
         <IGRPTemplateImage
           src={activeApp.picture}
           // Decorative: the app name is the visible text beside it.
           alt=""
-          width={32}
-          height={32}
-          className={cn('h-full w-full rounded-lg object-cover')}
+          width={20}
+          height={20}
+          className={cn('h-full w-full rounded-md object-cover')}
           priority
           fallback={<GalleryVerticalEndIcon size={16} />}
         />
       </div>
-      <div className={cn('grid flex-1 text-left text-sm leading-tight')}>
-        <span className={cn('truncate font-medium')}>{activeApp.name}</span>
-        <span className={cn('truncate text-xs')}>{activeApp.description || ''}</span>
-      </div>
+      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>{activeApp.name}</span>
       <ChevronsUpDownIcon size={16} className={cn('ml-auto')} />
     </>
   ) : (
     <>
-      <div className={cn('flex aspect-square size-8 items-center justify-center rounded-lg')}>
+      <div className={cn('flex aspect-square size-5 items-center justify-center rounded-md')}>
         <CommandIcon size={16} />
       </div>
-      <div className={cn('grid flex-1 text-left text-sm leading-tight')}>
-        <span className={cn('truncate font-medium')}>{unknownText}</span>
-        <span className={cn('truncate text-xs')}>{unknownText}</span>
-      </div>
+      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>{unknownText}</span>
       <ChevronsUpDownIcon size={16} className={cn('ml-auto')} />
     </>
   );
@@ -122,9 +116,8 @@ function IGRPTemplateAppSwitcher({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
-                size="lg"
                 className={cn(
-                  'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground',
+                  'h-8 px-1.5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground',
                 )}
               >
                 {triggerContent}
@@ -186,10 +179,9 @@ function IGRPTemplateAppSwitcher({
           </DropdownMenu>
         ) : (
           <SidebarMenuButton
-            size="lg"
             disabled
             className={cn(
-              'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground',
+              'h-8 px-1.5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground',
             )}
           >
             {triggerContent}

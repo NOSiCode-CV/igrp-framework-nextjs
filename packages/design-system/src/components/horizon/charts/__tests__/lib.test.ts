@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { formatChartValue, getChartHeight, getChartWidth } from "../lib.js"
+import { chartPeakIndex, createChartConfig, formatChartValue, getChartHeight, getChartWidth } from "../lib.js"
 
 describe("formatChartValue", () => {
   it("abbreviates positive magnitudes", () => {
@@ -28,5 +28,33 @@ describe("getChartHeight / getChartWidth honor an explicit 0", () => {
   })
   it("passes through a non-zero height", () => {
     expect(getChartHeight("md", [], 300)).toBe(300)
+  })
+})
+
+describe("createChartConfig: uma série (canvas Identidades v3)", () => {
+  it("uma série sem cor usa --chart-single; várias seguem a escala categórica; a cor da app ganha", () => {
+    expect(createChartConfig([{ dataKey: "v" }]).v?.color).toBe("var(--chart-single)")
+    const two = createChartConfig([{ dataKey: "a" }, { dataKey: "b" }])
+    expect([two.a?.color, two.b?.color]).toEqual(["var(--chart-1)", "var(--chart-2)"])
+    expect(createChartConfig([{ dataKey: "v", color: "var(--chart-3)" }]).v?.color).toBe("var(--chart-3)")
+  })
+})
+
+describe("chartPeakIndex: pico de uma série (canvas Identidades v3)", () => {
+  const data = [
+    { d: "seg", v: 52 },
+    { d: "ter", v: 80 },
+    { d: "qua", v: 80 },
+    { d: "qui", v: 44 },
+  ]
+  it("é a barra mais alta, a primeira num empate", () => {
+    expect(chartPeakIndex(data, [{ dataKey: "v" }])).toBe(1)
+  })
+  it("nenhum com várias séries, cor ou render próprios, highlightPeak={false} ou sem dados", () => {
+    expect(chartPeakIndex(data, [{ dataKey: "v" }, { dataKey: "w" }])).toBe(-1)
+    expect(chartPeakIndex(data, [{ dataKey: "v", color: "var(--chart-2)" }])).toBe(-1)
+    expect(chartPeakIndex(data, [{ dataKey: "v", render: () => null }])).toBe(-1)
+    expect(chartPeakIndex(data, [{ dataKey: "v" }], false)).toBe(-1)
+    expect(chartPeakIndex([], [{ dataKey: "v" }])).toBe(-1)
   })
 })

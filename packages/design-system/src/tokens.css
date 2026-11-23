@@ -61,6 +61,7 @@
   --color-ring: var(--ring);
   --color-ring-invalid: var(--ring-invalid);
   --color-focus-ring: var(--focus-ring);
+  --color-scrim: var(--scrim);
   --color-active-bar: var(--active-bar);
   --color-control-checked: var(--control-checked);
   --color-control-checked-border: var(--control-checked-border);
@@ -170,6 +171,8 @@
   --link-underline: none; /* links underline on hover only */
   --link: var(--primary);
   /* Shadows only on layers above the content; never tinted. */
+  /* Behind dialogs, sheets and drawers (canvas «Identidades v3» · Superfícies elevadas). */
+  --scrim: rgb(15 34 54 / 45%);
   --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.05);
   --shadow-overlay: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 16px -4px rgb(0 0 0 / 0.12), 0 16px 32px -8px rgb(0 0 0 / 0.1);
   --chart-1: oklch(0.4986 0.1701 258.064); /* #145EC1 */
@@ -250,6 +253,7 @@
   --link-underline: underline; /* Névoa links are always underlined, so they never rely on colour alone */
   --link: oklch(0.9452 0.0145 264.498); /* always underlined in dark */
   /* Shadows are invisible on dark surfaces: a 1px ring instead. */
+  --scrim: rgb(0 0 0 / 60%);
   --shadow-raised: 0 0 0 1px rgb(255 255 255 / 8%);
   --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 12%);
   --chart-1: oklch(0.6393 0.1703 257.979); /* #438AF1 */

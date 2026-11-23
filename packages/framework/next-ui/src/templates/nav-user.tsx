@@ -136,8 +136,8 @@ function IGRPTemplateNavUser({
                 image={user.picture}
                 alt={user.name}
                 fallbackContent={igrpGetInitials(user.name)}
-                fallbackClass="text-xs"
-                className="shadow-md"
+                fallbackClass="text-xs font-semibold text-foreground"
+                className={isHeader ? 'size-[30px]' : undefined}
               />
               {!isHeader && (
                 <>

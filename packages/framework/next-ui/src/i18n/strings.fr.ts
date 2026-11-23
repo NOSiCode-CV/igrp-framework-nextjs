@@ -30,7 +30,7 @@ export const IGRP_CHROME_STRINGS_FR: IGRPChromeStrings = {
     dialogTitle: 'Palette de commandes',
     dialogDescription: 'Recherchez et exécutez une commande.',
   },
-  breadcrumbs: { home: "Page d'accueil", ellipsis: 'Afficher les niveaux restants' },
+  breadcrumbs: { home: 'Accueil', ellipsis: 'Afficher les niveaux restants' },
   appSwitcher: { appCenter: 'Centre des applications', unknown: 'N/D' },
   menus: {
     navAriaLabel: 'Menu principal',

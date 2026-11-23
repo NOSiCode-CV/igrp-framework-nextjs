@@ -128,7 +128,7 @@ export const ACTIVE_MENU_ITEM_CLASS = [
   'data-[active=true]:hover:text-sidebar-active-foreground',
   'data-[active=true]:data-[state=open]:hover:bg-sidebar-active',
   'data-[active=true]:data-[state=open]:hover:text-sidebar-active-foreground',
-  'data-[active=true]:font-medium',
+  'data-[active=true]:font-semibold',
 ].join(' ');
 
 /**
@@ -139,7 +139,7 @@ export const ACTIVE_MENU_ITEM_CLASS = [
 export const ACTIVE_MENU_BAR_CLASS = [
   'relative',
   'data-[active=true]:before:absolute',
-  'data-[active=true]:before:inset-y-1.5',
+  'data-[active=true]:before:inset-y-0',
   'data-[active=true]:before:left-0',
   'data-[active=true]:before:w-0.5',
   'data-[active=true]:before:bg-active-bar',

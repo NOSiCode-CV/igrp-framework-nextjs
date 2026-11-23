@@ -181,7 +181,7 @@ function IGRPPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center",
+        "flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end",
         isSticky && "sticky top-0 z-10 bg-background pt-6 pb-4",
         className
       )}
@@ -207,11 +207,15 @@ function IGRPPageHeader({
         <IGRPHeadline
           title={title}
           description={description}
-          className={headlineClassName}
+          // Canvas «Identidades v3»: the page title is fg at 22px, the description muted, 2px below.
+          className={cn(
+            "text-foreground [&_:is(h1,h2,h3,h4,h5,h6)]:text-[22px] [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em] [&_p]:text-muted-foreground",
+            headlineClassName
+          )}
           variant={variant}
           as={level}
           name={`h-${ref}`}
-          headlineContentClassName={headlineContentClassName}
+          headlineContentClassName={cn("gap-0.5", headlineContentClassName)}
         />
       </div>
 

@@ -97,7 +97,7 @@ const hexChannels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, 
 
 /**
  * DS v4 (Atlântico) values from DESIGN.md, the reference the OKLCH in tokens.css must equal.
- * Céu (#BCD3F5) is deliberately absent: it is only a chart-ramp step, never an interface token.
+ * Céu (#BCD3F5) appears only as --chart-peak in dark, a chart-ramp step, never an interface token.
  */
 const DESIGN_HEX = {
   light: {
@@ -121,6 +121,9 @@ const DESIGN_HEX = {
     "active-bar": "#023E8A",
     "control-checked": "#023E8A",
     "control-checked-border": "#023E8A",
+    "primary-hover": "#01306C",
+    "chart-single": "#5F86C6",
+    "chart-peak": "#023E8A",
     "destructive-solid": "#B42318",
     "destructive-solid-hover": "#961D14",
     link: "#023E8A",
@@ -150,8 +153,11 @@ const DESIGN_HEX = {
     info: "#7CC4F0",
     "focus-ring": "#E8EDF7",
     "active-bar": "#E8EDF7",
-    "control-checked": "#E8EDF7",
+    "control-checked": "#023E8A",
     "control-checked-border": "#5F86C6",
+    "primary-hover": "#0B4FB0",
+    "chart-single": "#5F86C6",
+    "chart-peak": "#BCD3F5",
     "destructive-solid": "#B42318",
     "destructive-solid-hover": "#961D14",
     link: "#E8EDF7",
@@ -267,8 +273,10 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       ["focus-ring", "background"],
       ["focus-ring", "card"],
       ["active-bar", "accent"],
-      ["control-checked", "card"],
+      // The checked control's edge is what sets it apart: in dark the Atlântico fill is 1.56:1 on the card.
       ["control-checked-border", "card"],
+      ["chart-single", "card"],
+      ["chart-peak", "card"],
     ])("--%s against --%s", (token, bg) => {
       const against = surface(bg)
       const resolved = tok(token).alpha === 1 ? tok(token).rgb : flatten(tok(token), against)
@@ -302,7 +310,7 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       const ceu = hexChannels("#BCD3F5")
       const matches = Object.entries(T).filter(
         ([name, t]) =>
-          !name.startsWith("seq-") && toHexChannels(t.rgb).every((v, i) => Math.abs(v - (ceu[i] ?? 0)) <= 1),
+          !name.startsWith("seq-") && name !== "chart-peak" && toHexChannels(t.rgb).every((v, i) => Math.abs(v - (ceu[i] ?? 0)) <= 1),
       )
       expect(matches.map(([name]) => name)).toEqual([])
     })
@@ -382,8 +390,14 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
     }
   })
 
-  // Decision of 22/11/2026: checkbox, radio and switch are selected in --control-checked (Névoa in dark),
-  // so the mark, the dot and the thumb on it need their own colour.
+  // Canvas «Identidades v3» (Atlântico): checkbox, radio and switch are selected in Atlântico in both themes,
+  // with a #5F86C6 edge in dark; the mark, the dot and the thumb on it need their own colour.
+  describe("primary hover (--primary-hover)", () => {
+    it("--primary-foreground on --primary-hover (4.5:1)", () => {
+      expectRatio(tok("primary-foreground").rgb, tok("primary-hover").rgb, AA_TEXT, "button text on hover")
+    })
+  })
+
   describe("checked controls (--control-checked)", () => {
     it("--control-checked-foreground on --control-checked (4.5:1)", () => {
       expectRatio(tok("control-checked-foreground").rgb, tok("control-checked").rgb, AA_TEXT, "check mark on --control-checked")

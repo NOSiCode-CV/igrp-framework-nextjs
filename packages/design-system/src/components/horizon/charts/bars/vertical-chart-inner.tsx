@@ -2,7 +2,7 @@
 
 import { useId } from "react"
 
-import { Bar, BarChart, CartesianGrid, Legend, XAxis, YAxis, ReferenceLine } from "recharts"
+import { Bar, BarChart, CartesianGrid, Cell, Legend, XAxis, YAxis, ReferenceLine } from "recharts"
 
 import { cn } from "../../cn.js"
 import {
@@ -23,6 +23,7 @@ import {
   hasNegativeValues,
   createChartConfig,
   chartFigureA11y,
+  chartPeakIndex,
 } from "../lib.js"
 import { useIGRPLocale } from "../../../../i18n/index.js"
 import type { IGRPBarConfig, IGRPChartProps } from "../types.js"
@@ -44,6 +45,11 @@ export interface IGRPVerticalBarChartProps extends IGRPChartProps {
   barGap?: number
   /** Gap between categories. */
   barCategoryGap?: string | number
+  /**
+   * With one series and no colour of its own, the highest bar is drawn in `--chart-peak`. Default `true`.
+   * The value is still in the tooltip; the colour only points it out.
+   */
+  highlightPeak?: boolean
 }
 
 /**
@@ -81,6 +87,7 @@ function IGRPVerticalBarChartInner({
   axisColor = "var(--muted-foreground)",
   tooltipIndicator = "line",
   footer,
+  highlightPeak = true,
 }: IGRPVerticalBarChartProps) {
   const chartHeight = getChartHeight(size, [], height)
   const chartWidth = getChartWidth(width)
@@ -91,6 +98,7 @@ function IGRPVerticalBarChartInner({
     bars.map((b) => b.dataKey)
   )
   const chartConfig = createChartConfig(bars)
+  const peakIndex = chartPeakIndex(data, bars, highlightPeak)
 
   const a11y = chartFigureA11y(useId(), title, description)
 
@@ -197,7 +205,15 @@ function IGRPVerticalBarChartInner({
                     stackId={stacked ? (bar.stackId ?? "stack1") : undefined}
                     fill={`var(${chartColorVar(bar.dataKey)})`}
                     radius={bar.radius ?? barRadius}
-                  />
+                  >
+                    {peakIndex >= 0 &&
+                      data.map((row, i) => (
+                        <Cell
+                          key={String(row[categoryKey] ?? i)}
+                          fill={i === peakIndex ? "var(--chart-peak)" : `var(${chartColorVar(bar.dataKey)})`}
+                        />
+                      ))}
+                  </Bar>
                 )
               )}
             </BarChart>

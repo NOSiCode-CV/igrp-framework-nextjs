@@ -280,7 +280,7 @@ function NumberInputField({
               onClick={() => onIncrement(value, onValueChange)}
               disabled={disabled || (max !== undefined && typeof value === "number" && value >= max)}
               className={cn(
-                "flex h-1/2 w-8 items-center justify-center rounded-none border-b bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                "flex h-1/2 w-8 items-center justify-center rounded-none border-b bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               )}
               aria-label={i18n.inputNumber.incrementLabel}
               size="icon-xs"
@@ -293,7 +293,7 @@ function NumberInputField({
               onClick={() => onDecrement(value, onValueChange)}
               disabled={disabled || (min !== undefined && typeof value === "number" && value <= min)}
               className={cn(
-                "flex h-1/2 w-8 items-center justify-center rounded-none bg-background text-xs text-muted-foreground/80 transition-colors hover:bg-accent hover:text-foreground"
+                "flex h-1/2 w-8 items-center justify-center rounded-none bg-background text-xs text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
               )}
               aria-label={i18n.inputNumber.decrementLabel}
               size="icon-xs"

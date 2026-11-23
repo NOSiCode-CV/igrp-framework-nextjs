@@ -59,7 +59,7 @@ const tabTriggerVariants = cva("px-4 py-1.5", {
       outline: "data-active:border-transparent! data-active:bg-muted! data-active:shadow-none!",
       pills:
         "rounded-full data-active:border-transparent! data-active:bg-primary! data-active:text-primary-foreground! data-active:shadow-none!",
-      underline: "hover:bg-accent hover:text-foreground data-active:after:bg-active-bar data-active:hover:bg-accent",
+      underline: "hover:bg-muted hover:text-foreground data-active:after:bg-active-bar data-active:hover:bg-muted",
       cards:
         "overflow-hidden rounded-b-none border-x border-t border-b-0 border-border bg-muted py-2 data-active:z-10 data-active:border-border! data-active:bg-background! data-active:shadow-none!",
     },

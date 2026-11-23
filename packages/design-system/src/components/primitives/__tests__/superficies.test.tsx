@@ -45,3 +45,31 @@ describe("superfícies elevadas", () => {
     expect(item.className).not.toMatch(/focus:bg-accent/)
   })
 })
+
+describe("superfícies elevadas · anel, borda e hovers", () => {
+  // Sources, not the DOM: the content of several overlays only mounts when open, and the rule is the class itself.
+  const src = (f: string) => readFileSync(path.join(here, "..", f), "utf8")
+
+  it.each(["popover.tsx", "dropdown-menu.tsx", "context-menu.tsx", "menubar.tsx", "select.tsx", "hover-card.tsx"])(
+    "%s: menus e popovers com a borda --border e a sombra --shadow-overlay (anel de 12 % no escuro)",
+    (f) => {
+      expect(src(f)).toContain("border border-border")
+      expect(src(f)).toContain("shadow-(--shadow-overlay)")
+      expect(src(f)).not.toMatch(/ring-foreground\/10/)
+    }
+  )
+
+  it.each(["dialog.tsx", "alert-dialog.tsx"])("%s: o diálogo usa --shadow-overlay", (f) => {
+    expect(src(f)).toContain("shadow-(--shadow-overlay)")
+    expect(src(f)).not.toMatch(/ring-foreground\/10/)
+  })
+
+  it.each([
+    ["../horizon/input/number.tsx"],
+    ["../horizon/input/phone.tsx"],
+    ["../horizon/tabs.tsx"],
+    ["badge.tsx"],
+  ])("%s: o hover é o muted, não a cor de seleção", (f) => {
+    expect(src(f)).not.toMatch(/hover:bg-accent/)
+  })
+})

@@ -98,7 +98,6 @@ function IGRPCheckbox({
         <Checkbox
           required={required}
           className={cn(
-            "bg-backsground",
             (fieldState.error || error) && "border-destructive",
             className
           )}

@@ -14,7 +14,7 @@ import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import type { IGRPBaseAttributes, IGRPPlacementProps } from "../../../types.js"
 
 const IGRPLinkVariants = cva(
-  "transition-colors focus-visible:focus-ring",
+  "rounded-[3px] transition-colors focus-visible:focus-ring",
   {
     variants: {
       size: {

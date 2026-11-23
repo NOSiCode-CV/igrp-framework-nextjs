@@ -10,7 +10,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-checkbox border border-input shadow-xs transition-shadow outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring disabled:cursor-not-allowed disabled:border-input! disabled:bg-muted! disabled:text-muted-foreground! in-[[data-slot=field-label]:has(>[data-slot=field])]:outline-none! aria-invalid:border-destructive aria-invalid:outline-destructive aria-invalid:aria-checked:border-control-checked-border data-[state=indeterminate]:border-control-checked-border data-[state=indeterminate]:bg-control-checked data-[state=indeterminate]:text-control-checked-foreground dark:bg-input/30 dark:data-[state=indeterminate]:bg-control-checked data-checked:border-control-checked-border data-checked:bg-control-checked data-checked:text-control-checked-foreground",
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-checkbox border border-input bg-card transition-shadow outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring disabled:cursor-not-allowed disabled:border-input! disabled:bg-muted! disabled:text-muted-foreground! in-[[data-slot=field-label]:has(>[data-slot=field])]:outline-none! aria-invalid:border-destructive aria-invalid:outline-destructive aria-invalid:aria-checked:border-control-checked-border data-[state=indeterminate]:border-control-checked-border data-[state=indeterminate]:bg-control-checked data-[state=indeterminate]:text-control-checked-foreground data-checked:border-control-checked-border data-checked:bg-control-checked data-checked:text-control-checked-foreground",
         className
       )}
       {...props}
@@ -19,8 +19,8 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
       >
-        <CheckIcon className="in-data-[state=indeterminate]:hidden" />
-        <MinusIcon className="hidden in-data-[state=indeterminate]:block" />
+        <CheckIcon strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
+        <MinusIcon strokeWidth={3} className="hidden in-data-[state=indeterminate]:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

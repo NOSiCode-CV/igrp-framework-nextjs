@@ -170,7 +170,7 @@ function IGRPSwitch({
         <Switch
           name={fielName}
           required={required}
-          className={cn("bg-backsground", (fieldState.error || error) && "border-destructive", className)}
+          className={cn((fieldState.error || error) && "border-destructive", className)}
           ref={igrpMergeRefs(field.ref, ref)}
           checked={field.value === true}
           onCheckedChange={(checked) => {

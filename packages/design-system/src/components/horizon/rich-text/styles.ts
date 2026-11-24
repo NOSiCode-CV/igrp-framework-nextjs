@@ -18,7 +18,7 @@ const RICH_TEXT_PROSE_CLASS = [
   "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-6",
   "[&_li]:marker:text-muted-foreground",
   "[&_blockquote]:my-2 [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-4 [&_blockquote]:italic",
-  "[&_a]:text-link [&_a]:underline [&_a]:underline-offset-4",
+  "[&_a]:text-link [&_a]:link-underline [&_a]:font-normal [&_a]:hover:decoration-current",
   "[&_hr]:my-4 [&_hr]:border-border",
   // The browser default is yellow under inherited text — white on yellow in dark mode.
   "[&_mark]:bg-highlight [&_mark]:text-highlight-foreground",

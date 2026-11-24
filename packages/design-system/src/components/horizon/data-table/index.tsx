@@ -152,6 +152,12 @@ interface IGRPDataTableProps<TData, TValue> {
    * `useMemo`): a new array rebuilds the column model on every parent render.
    */
   actions?: IGRPDataTableAction<TData>[]
+  /**
+   * Opens a row. Rows become focusable (canvas «Identidades v3»: focus ring on the row), and a
+   * click or Enter/Space on the row calls it; clicks on links, buttons and checkboxes inside stay
+   * theirs.
+   */
+  onRowClick?: (row: TData) => void
   /** Total row count for server-side pagination display (use with onQueryChange). */
   rowCount?: number
   /** Called whenever pagination, sorting, or filters change. Enables server-side mode. The latest callback is used, so an inline function does not refire it. */
@@ -241,6 +247,7 @@ function tableReducer(state: TableState, action: TableAction): TableState {
 function IGRPDataTable<TData, TValue>({
   columns,
   data,
+  onRowClick,
   showPagination = false,
   isNumericPagination = false,
   pageSizePagination = [50, 100, 150, 200],
@@ -566,6 +573,7 @@ function IGRPDataTable<TData, TValue>({
           emptyColSpan={allColumns.length}
           notFoundLabel={resolvedNotFoundLabel}
           renderSubComponent={renderSubComponent}
+          onRowClick={onRowClick}
           virtual={
             virtualConfig && {
               items: virtualizer.getVirtualItems(),

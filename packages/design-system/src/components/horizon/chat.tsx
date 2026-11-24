@@ -13,6 +13,7 @@ import { useIGRPi18n } from "../../i18n/index.js"
 /**
  * Chat message shape for IGRPChat.
  * @see IGRPChat
+ * @deprecated Goes with `IGRPChat`, which leaves the design system (DS v3).
  */
 interface IGRPChatMessage {
   /** Unique message id for React keys. */
@@ -35,6 +36,7 @@ interface IGRPChatMessage {
 /**
  * Props for the IGRPChat component.
  * @see IGRPChat
+ * @deprecated Goes with `IGRPChat`, which leaves the design system (DS v3).
  */
 interface IGRPChatProps {
   /**
@@ -116,6 +118,8 @@ async function requestChatReply(
 /**
  * Chat interface with message list, input, and API integration.
  * Sends user messages through `onSend` (or to `apiEndpoint`) and displays responses.
+ *
+ * @deprecated No longer part of the design system (DS v3). Build chat UIs in the app; this component will be removed in a later release.
  */
 function IGRPChat({
   apiEndpoint,

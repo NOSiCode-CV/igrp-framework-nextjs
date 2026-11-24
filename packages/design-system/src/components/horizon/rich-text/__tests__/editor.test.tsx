@@ -483,3 +483,14 @@ describe("IGRPRichTextEditor — colours and font sizes", () => {
     expect(editor.getHTML()).toContain("font-size: 20px")
   })
 })
+
+// Canvas «Identidades v3»: the editor is a field — radius 6, --input edge, card background, no shadow.
+describe("IGRPRichTextEditor surface (canvas)", () => {
+  it("looks like the other fields", async () => {
+    render(<IGRPRichTextEditor label="Corpo" value="<p>a</p>" onChange={() => {}} />)
+    const box = (await surface()).closest(".rounded-control")
+    expect(box).not.toBeNull()
+    expect(box).toHaveClass("border", "border-input", "bg-card")
+    expect(box!.className).not.toMatch(/shadow-xs|bg-background|rounded-lg/)
+  })
+})

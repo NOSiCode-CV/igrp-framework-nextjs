@@ -31,4 +31,10 @@ describe("rich-text styles", () => {
   it("render the editor placeholder from its data attribute", () => {
     expect(RICH_TEXT_PLACEHOLDER_CLASS).toContain("before:content-[attr(data-placeholder)]")
   })
+
+  // Canvas «Identidades v3»: links use the DS link look (1px underline, 3px away, 45%), weight 400.
+  it("style links with the DS link-underline utility", () => {
+    expect(all).toEqual(expect.arrayContaining(["[&_a]:text-link", "[&_a]:link-underline", "[&_a]:font-normal"]))
+    expect(all).not.toContain("[&_a]:underline-offset-4")
+  })
 })

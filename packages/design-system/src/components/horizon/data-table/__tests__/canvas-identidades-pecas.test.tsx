@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 
 import { IGRPDataTable } from "../index.js"
 import { createIGRPColumnHelper } from "../column-helper.js"
@@ -35,5 +36,39 @@ describe("canvas Identidades v3 · missing table pieces", () => {
     render(<IGRPDataTable columns={columns} data={data} />)
     expect(screen.getByRole("columnheader", { name: "Perfis" })).toHaveClass("text-right")
     expect(screen.getByText("2").closest("td")).toHaveClass("text-right", "tabular-nums")
+  })
+
+  it("onRowClick makes rows focusable: click and Enter open the row, controls inside do not", async () => {
+    const onRowClick = vi.fn()
+    const columns = [
+      col.accessor("name", {
+        header: "Nome",
+        cell: (info) => (
+          <IGRPDataTableCellLink href="/u" description={info.row.original.email}>
+            {info.getValue()}
+          </IGRPDataTableCellLink>
+        ),
+      }),
+    ]
+    render(<IGRPDataTable columns={columns} data={data} onRowClick={onRowClick} />)
+    const row = screen.getByText("ana.lopes@gov.cv").closest("tr")!
+    expect(row).toHaveAttribute("tabindex", "0")
+    expect(row).toHaveClass("cursor-pointer", "focus-visible:focus-ring")
+
+    await userEvent.click(screen.getByText("ana.lopes@gov.cv"))
+    expect(onRowClick).toHaveBeenCalledWith(data[0])
+
+    row.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(onRowClick).toHaveBeenCalledTimes(2)
+
+    await userEvent.click(screen.getByRole("link", { name: "Ana Lopes" }))
+    expect(onRowClick).toHaveBeenCalledTimes(2)
+  })
+
+  it("without onRowClick, rows are not focusable", () => {
+    const columns = [col.accessor("name", { header: "Nome" })]
+    render(<IGRPDataTable columns={columns} data={data} />)
+    expect(screen.getByText("Ana Lopes").closest("tr")).not.toHaveAttribute("tabindex")
   })
 })

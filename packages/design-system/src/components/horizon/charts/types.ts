@@ -37,7 +37,7 @@ export interface IGRPAreaConfig extends IGRPSeriesConfig {
 /** Bar chart series config. */
 export interface IGRPBarConfig extends IGRPSeriesConfig {
   /** Bar corner radius. */
-  radius?: number
+  radius?: number | [number, number, number, number]
 }
 
 /** Chart footer config. */

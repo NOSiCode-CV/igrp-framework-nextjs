@@ -40,7 +40,7 @@ export interface IGRPVerticalBarChartProps extends IGRPChartProps {
   /** Bar series configurations. */
   bars: IGRPBarConfig[]
   /** Bar corner radius. */
-  barRadius?: number
+  barRadius?: number | [number, number, number, number]
   /** Gap between bars in same category. */
   barGap?: number
   /** Gap between categories. */
@@ -78,9 +78,10 @@ function IGRPVerticalBarChartInner({
   className,
   valueFormatter,
   labelFormatter = defaultLabelFormatter,
-  barRadius = 5,
+  // Canvas «Identidades v3»: square at the baseline, 4px at the top, 14px between bars.
+  barRadius = [4, 4, 0, 0],
   barGap = 8,
-  barCategoryGap = "30%",
+  barCategoryGap = 14,
   gridColor = "var(--border)",
   backgroundColor,
   referenceLineColor = "var(--border)",
@@ -143,7 +144,7 @@ function IGRPVerticalBarChartInner({
                 type="category"
                 tickLine={false}
                 tickMargin={10}
-                axisLine={false}
+                axisLine={{ stroke: "var(--border)" }}
                 tickFormatter={labelFormatter}
                 interval={0}
                 hide={hideAxis || hideXAxis}

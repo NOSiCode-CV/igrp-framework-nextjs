@@ -27,14 +27,15 @@ const TOAST_TYPE_MAP = {
 } as const
 
 /**
- * Toast container. Place once in the app layout. Defaults: bottom right, 5 s, close button, rich colours,
+ * Toast container. Place once in the app layout. Defaults: bottom right, 5 s, close button, the canvas look
+ * (card surface, overlay shadow, status edge at 35%; no rich colours),
  * and the next-themes theme. An explicit `undefined` prop keeps the default.
  */
 function IGRPToaster({
   position = "bottom-right",
   duration = 5000,
   closeButton = true,
-  richColors = true,
+  richColors = false,
   expand = false,
   theme,
   toastOptions,
@@ -56,7 +57,17 @@ function IGRPToaster({
       toastOptions={{
         closeButtonAriaLabel: strings.close,
         ...toastOptions,
-        classNames: { toast: "cn-toast", ...toastOptions?.classNames },
+        // Canvas «Identidades v3»: sonner's own CSS outranks a utility, hence the `!`.
+        classNames: {
+          toast: "cn-toast gap-2.5! px-3.5! py-3! shadow-(--shadow-overlay)!",
+          title: "font-semibold!",
+          description: "text-[13px]! text-muted-foreground!",
+          success: "border-[color-mix(in_oklch,var(--success)_35%,transparent)]! [&_[data-icon]]:text-success",
+          error: "border-[color-mix(in_oklch,var(--destructive)_35%,transparent)]! [&_[data-icon]]:text-destructive",
+          warning: "border-[color-mix(in_oklch,var(--warning)_35%,transparent)]! [&_[data-icon]]:text-warning",
+          info: "border-[color-mix(in_oklch,var(--info)_35%,transparent)]! [&_[data-icon]]:text-info",
+          ...toastOptions?.classNames,
+        },
       }}
       {...props}
     />

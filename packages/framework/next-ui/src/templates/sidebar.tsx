@@ -91,6 +91,7 @@ export function IGRPSidebarMenus({ showSearch }: { showSearch?: boolean }) {
     <IGRPTemplateMenus
       menus={data?.menuItems ?? []}
       showSearch={showSearch ?? data?.showMenuSearch}
+      badges={data?.menuBadges}
     />
   );
 }

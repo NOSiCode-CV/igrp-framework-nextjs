@@ -12,7 +12,8 @@ export function igrpDataTableCellClassName(
 ): string {
   if (meta?.cellClassName) return meta.cellClassName
   if (meta?.isActionsColumn) return actionsClassName(layout)
-  return "truncate lg:overflow-visible lg:text-clip lg:whitespace-normal lg:wrap-anywhere"
+  const base = "truncate lg:overflow-visible lg:text-clip lg:whitespace-normal lg:wrap-anywhere"
+  return meta?.numeric ? `${base} text-right tabular-nums` : base
 }
 
 export function igrpDataTableHeadClassName(
@@ -20,7 +21,8 @@ export function igrpDataTableHeadClassName(
   layout: IGRPDataTableLayout
 ): string {
   if (meta?.isActionsColumn) return actionsClassName(layout)
-  return layout === "fixed" ? "" : "lg:whitespace-normal"
+  const base = layout === "fixed" ? "" : "lg:whitespace-normal"
+  return meta?.numeric ? `${base} text-right`.trim() : base
 }
 
 export function igrpDataTableHeadStyle(

@@ -73,8 +73,19 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPPageFooter`**: `children`, `isSticky`.
 
+**`IGRPListToolbar`**: the row above a list (search, filters, actions; 10px apart, wraps). Children:
+- **`IGRPListToolbarSearch`**: `value`, `onValueChange`, `placeholder` (also the accessible name; defaults to the catalog's «Pesquisar…»). Takes the free space.
+- **`IGRPListToolbarSelect`**: `label`, `value`, `onValueChange`, `options: { value; label }[]`. The trigger reads «Label: value».
+- For «Filtros», an `IGRPButton variant="outline"` with an icon.
+
+**Dashboard**
+- **`IGRPMetricGrid`**: the metric row; the first child takes 2fr, the next three 1fr (stacks below `lg`).
+- **`IGRPMetricCard`**: `label`, `href` (makes the label a link), `value` (a number is formatted in the provider locale), `caption`, `emphasis` (40px value, for the first metric), `trend: number[]` (sparkline).
+- **`IGRPAttentionCard`**: `title`, `items: { id; iconName?; text; action?: { label; href? | onClick? } }[]`. Renders nothing when `items` is empty.
+- **`IGRPShortcutsCard`**: `title`, `items: { id; label; iconName?; href? | onClick? }[]`, as full-width outline buttons.
+
 **Typography**
-- **`IGRPHeadline`**: `title` (required), `description`, `variant: h1 … h6` (the rendered tag, default `h3`), `showIcon` + `iconName`. It's always `text-primary`.
+- **`IGRPHeadline`**: `title` (required), `description`, `variant: h1 … h6` (the rendered tag, default `h3`), `showIcon` + `iconName`. It's always `text-link` (in `IGRPPageHeader` the title is in the foreground colour).
 - **`IGRPText`**: `as: p | span | div`, `size`, `weight`, `align`, `truncate`, `maxLines`, `highlight: string[]`. **`spacing` defaults to `"tight"` (`mb-2`)**, so pass `spacing="none"` inside flex layouts. `variant` is deprecated and ignored, so use `className`.
 - **`IGRPTextList`**: `type: unordered | ordered | checklist | steps | features | custom`, with items built via `igrpCreateListItem` / `igrpListItems`.
 

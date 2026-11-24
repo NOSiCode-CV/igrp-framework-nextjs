@@ -39,7 +39,7 @@ export interface IGRPHorizontalBarChartProps extends IGRPChartProps {
   /** Bar series configurations. */
   bars: IGRPBarConfig[]
   /** Bar corner radius. */
-  barRadius?: number
+  barRadius?: number | [number, number, number, number]
   /** Gap between bars in same category. */
   barGap?: number
   /** Gap between categories. */
@@ -75,7 +75,7 @@ function IGRPHorizontalBarChartInner({
   className,
   valueFormatter,
   labelFormatter = defaultLabelFormatter,
-  barRadius = 5,
+  barRadius = [0, 4, 4, 0],
   barGap = 8,
   barCategoryGap = "30%",
   gridColor = "var(--border)",

@@ -317,7 +317,7 @@ function IGRPDataTableDropdownMenu({ items, iconName = "Ellipsis", label }: IGRP
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn("flex items-center justify-center")}
+        className={cn("flex items-center justify-center text-muted-foreground")}
         aria-label={label ?? i18n.dataTable.openActions}
       >
         <IGRPIcon iconName={iconName} className={cn("shadow-none")} />

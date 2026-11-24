@@ -45,7 +45,7 @@ function IGRPDataTableHeaderRows<TData>({
                 key={header.id}
                 colSpan={header.colSpan}
                 style={igrpDataTableHeadStyle(header.column as Column<unknown, unknown>, layout)}
-                className={cn("px-3 font-semibold", igrpDataTableHeadClassName(header.column.columnDef.meta, layout))}
+                className={cn("h-[38px] px-3 text-[13px] font-semibold text-muted-foreground", igrpDataTableHeadClassName(header.column.columnDef.meta, layout))}
                 aria-sort={ariaSort}
               >
                 {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -149,7 +149,7 @@ function IGRPDataTableBodyRows<TData>({
                 <TableCell
                   key={cell.id}
                   className={cn(
-                    "h-[inherit] p-3 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
+                    "h-13 px-3 py-0 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
                     igrpDataTableCellClassName(cell.column.columnDef.meta, layout)
                   )}
                 >

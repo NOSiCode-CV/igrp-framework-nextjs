@@ -46,7 +46,7 @@ describe("IGRPServerDataTable", () => {
     )
     await userEvent.click(screen.getByRole("button", { name: "Ir para a página seguinte" }))
     expect(onPage).toHaveBeenCalledWith(1, 10)
-    expect(screen.getByText("1-10")).toBeInTheDocument()
+    expect(screen.getByText(/^1–10 de/)).toBeInTheDocument()
     rerender(
       <IGRPServerDataTable
         columns={columns}
@@ -55,7 +55,7 @@ describe("IGRPServerDataTable", () => {
         onPaginationChange={onPage}
       />
     )
-    expect(screen.getByText("11-20")).toBeInTheDocument()
+    expect(screen.getByText(/^11–20 de/)).toBeInTheDocument()
   })
 
   it("reports a page-size change with TanStack's derived page index", async () => {

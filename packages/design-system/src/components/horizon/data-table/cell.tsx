@@ -204,7 +204,7 @@ function IGRPDataTableCellLink({
   href,
   children,
   target,
-  showIcon,
+  showIcon = false,
   rel,
   className,
   iconName,
@@ -218,7 +218,8 @@ function IGRPDataTableCellLink({
       target={target}
       showIcon={showIcon}
       rel={rel}
-      className={className}
+      // Canvas «Identidades v3»: a row's name reads as text (fg, 500), underlined in --input.
+      className={cn("font-medium text-foreground decoration-input!", className)}
       iconName={iconName}
       iconClassName={iconClassName}
       iconPlacement={iconPlacement}

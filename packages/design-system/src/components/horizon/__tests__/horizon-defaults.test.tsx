@@ -73,7 +73,8 @@ describe("remaining literals come from the catalog", () => {
         <IGRPPdfViewer displayMode="inline" document={{ title: "Doc", fileUrl: "/a.pdf" } as never} />
       </IGRPI18nProvider>
     )
-    expect(screen.getByText("Page 1 of 2")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument()
     expect(screen.getByRole("status", { name: "Loading…" })).toBeInTheDocument()
     expect(screen.getByTitle("PDF viewer - Doc")).toHaveAttribute("aria-label", "PDF viewer for Doc")
   })

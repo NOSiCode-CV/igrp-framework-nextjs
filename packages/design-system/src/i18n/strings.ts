@@ -53,6 +53,9 @@ export interface IGRPI18nStrings {
     previousPage: string
     /** aria-label for the next-page button. */
     nextPage: string
+    /** Visible text of the numeric pagination's previous and next buttons. */
+    previous: string
+    next: string
     /** aria-label for the last-page button. */
     lastPage: string
     /** aria-label for the rows-per-page selector. */
@@ -728,6 +731,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     firstPage: "Ir para a primeira página",
     previousPage: "Ir para a página anterior",
     nextPage: "Ir para a página seguinte",
+    previous: "Anterior",
+    next: "Seguinte",
     lastPage: "Ir para a última página",
     resultsPerPage: "Resultados por página",
     resultsPerPagePlaceholder: "Selecionar número de resultados",

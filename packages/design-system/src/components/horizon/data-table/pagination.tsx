@@ -75,11 +75,8 @@ function IGRPDataTablePagination<TData>({
       </div>
 
       <div className={cn("text-sm whitespace-nowrap text-muted-foreground")}>
-        <p className={cn("text-sm whitespace-nowrap text-muted-foreground")} aria-live="polite">
-          <span className={cn("text-foreground")}>
-            {start}-{end}
-          </span>{" "}
-          {i18n.dataTable.rangeOf} <span className={cn("text-foreground")}>{table.getRowCount().toString()}</span>
+        <p className={cn("text-[13px] whitespace-nowrap text-muted-foreground")} aria-live="polite">
+          {start}–{end} {i18n.dataTable.rangeOf} {table.getRowCount()}
         </p>
       </div>
 
@@ -164,13 +161,17 @@ function IGRPDataTablePaginationNumeric<TData>({
     paginationItemsToDisplay: 5,
   })
 
+  const { pageIndex, pageSize: size } = table.getState().pagination
+  const start = pageIndex * size + 1
+  const end = Math.min((pageIndex + 1) * size, table.getRowCount())
+  // Canvas «Identidades v3»: the range on the left, text buttons for previous and next, 30px pages.
+  const pageButton = "size-[30px] rounded-control"
+  const stepButton = "h-[30px] gap-1 px-2 text-foreground disabled:pointer-events-none disabled:opacity-50"
+
   return (
     <div id={id} className={cn("flex items-center justify-between gap-3 max-sm:flex-col", className)}>
-      <p className={cn("flex-1 text-sm whitespace-nowrap text-muted-foreground")} aria-live="polite">
-        {igrpFormatMessage(i18n.dataTable.pageOf, {
-          page: table.getState().pagination.pageIndex + 1,
-          total: table.getPageCount(),
-        })}
+      <p className={cn("flex-1 text-[13px] whitespace-nowrap text-muted-foreground")} aria-live="polite">
+        {start}–{end} {i18n.dataTable.rangeOf} {table.getRowCount()}
       </p>
 
       <div className={cn("grow")}>
@@ -179,14 +180,13 @@ function IGRPDataTablePaginationNumeric<TData>({
             <PaginationItem>
               <Button
                 type="button"
-                size="icon"
-                variant="outline"
-                className={cn("disabled:pointer-events-none disabled:opacity-50")}
+                variant="ghost"
+                className={cn(stepButton)}
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
-                aria-label={i18n.dataTable.previousPage}
               >
                 <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
+                {i18n.dataTable.previous}
               </Button>
             </PaginationItem>
 
@@ -203,7 +203,8 @@ function IGRPDataTablePaginationNumeric<TData>({
                   <Button
                     type="button"
                     size="icon"
-                    variant={`${isActive ? "outline" : "ghost"}`}
+                    variant="ghost"
+                    className={cn(pageButton, isActive && "border-input bg-transparent font-bold")}
                     onClick={() => table.setPageIndex(page - 1)}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={igrpFormatMessage(i18n.dataTable.goToPage, { page })}
@@ -223,13 +224,12 @@ function IGRPDataTablePaginationNumeric<TData>({
             <PaginationItem>
               <Button
                 type="button"
-                size="icon"
-                variant="outline"
-                className={cn("disabled:pointer-events-none disabled:opacity-50")}
+                variant="ghost"
+                className={cn(stepButton)}
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
-                aria-label={i18n.dataTable.nextPage}
               >
+                {i18n.dataTable.next}
                 <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
               </Button>
             </PaginationItem>

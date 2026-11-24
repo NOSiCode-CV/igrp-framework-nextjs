@@ -25,6 +25,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     firstPage: "Aller à la première page",
     previousPage: "Aller à la page précédente",
     nextPage: "Aller à la page suivante",
+    previous: "Précédent",
+    next: "Suivant",
     lastPage: "Aller à la dernière page",
     resultsPerPage: "Résultats par page",
     resultsPerPagePlaceholder: "Sélectionner le nombre de résultats",

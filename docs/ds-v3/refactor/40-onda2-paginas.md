@@ -29,6 +29,8 @@ As peças foram feitas por 6 agentes em paralelo, cada um nos seus ficheiros; os
 
 ## O que ficou de fora
 
+Resolvido em [41-onda2-pendentes.md](41-onda2-pendentes.md), exceto o que ali se diz.
+
 - **Separadores:** «A carregar {secção}…» enquanto o painel novo carrega (falta um sinal de pendente) e `syncWithUrl`; o «Mais secções» usa um número fixo (`maxVisible`), não mede a largura.
 - **Cabeçalho de entidade:** sem folha inferior no telemóvel para o menu «Mais ações»; sem estado a carregar próprio.
 - **Diálogo de formulário:** o foco não vai para «o elemento lógico seguinte» quando o botão que abriu já não existe.

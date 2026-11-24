@@ -14,6 +14,50 @@ describe('AppError', () => {
       parsePublicDigest(new AppError({ publicMessage: 'Perfil indisponível.' }).digest).message,
     ).toBe('Perfil indisponível.');
   });
+
+  it('round-trips an HTTP status through the digest', () => {
+    const err = new AppError({ publicMessage: 'Em manutenção.', status: 503 });
+    expect(err.status).toBe(503);
+    expect(err.digest).toMatch(/^[^-|]+-[^-|]+-503\|Em manutenção\.$/);
+    expect(parsePublicDigest(err.digest)).toEqual({
+      errorId: err.publicErrorId,
+      message: 'Em manutenção.',
+      status: 503,
+    });
+  });
+
+  it('takes the status of the failed HTTP response it wraps', () => {
+    const cause = Object.assign(new Error('AM failed'), { status: 404 });
+    const err = new AppError({ error: cause });
+    expect(err.status).toBe(404);
+    expect(parsePublicDigest(err.digest).status).toBe(404);
+  });
+
+  it('carries no status when none is known', () => {
+    const err = new AppError({ error: Object.assign(new Error('x'), { status: 'nope' }) });
+    expect(err.status).toBeUndefined();
+    expect(err.digest).toMatch(/^[^-|]+-[^-|]+\|$/);
+    expect(parsePublicDigest(err.digest).status).toBeNull();
+  });
+
+  it('still reads a digest in the old <id>|<message> format', () => {
+    expect(parsePublicDigest('m1abc-x9z|Não foi possível.')).toEqual({
+      errorId: 'm1abc-x9z',
+      message: 'Não foi possível.',
+      status: null,
+    });
+    expect(parsePublicDigest('2649251245')).toEqual({
+      errorId: null,
+      message: null,
+      status: null,
+    });
+  });
+
+  it('keeps the old reader rule: the reference is everything before the first |', () => {
+    const err = new AppError({ publicMessage: 'a|b', status: 500 });
+    expect(err.digest.split('|', 1)[0]).toBe(err.publicErrorId);
+    expect(parsePublicDigest(err.digest).message).toBe('a|b');
+  });
 });
 
 describe('getDisplayableErrorMessage', () => {

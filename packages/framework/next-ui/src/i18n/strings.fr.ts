@@ -114,6 +114,7 @@ export const IGRP_CHROME_STRINGS_FR: IGRPChromeStrings = {
     continue: 'Continuer la session',
     end: 'Terminer la session',
     continueFailed: 'Impossible de prolonger la session. Réessayez.',
+    announce: 'La session se termine dans {time}.',
   },
   segmentError: {
     title: "Une erreur s'est produite dans cette section.",

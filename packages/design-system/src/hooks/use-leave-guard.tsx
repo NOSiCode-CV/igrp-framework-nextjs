@@ -48,13 +48,19 @@ function inAppLink(event: MouseEvent): HTMLAnchorElement | null {
  * them. «Sair sem guardar» clicks the same link again with the guard off, so the
  * navigation stays client-side. Tab close and reload get the browser's `beforeunload`.
  *
- * shortcut: browser Back/Forward is not guarded (popstate cannot be cancelled); add a history trap if a page needs it.
+ * Back: popstate cannot be cancelled, so while dirty the guard pushes a trap entry with the
+ * same URL. Back lands on the original entry and asks; «Continuar a editar» pushes the trap
+ * again, «Sair sem guardar» goes back once more. Saving removes the trap with a silent back.
+ * The trap copies `history.state`: App Router keeps its tree there and reloads without it.
+ *
+ * shortcut: Forward is not trapped, and a Back that skips several entries (long-press menu) leaves after the dialog; add per-entry traps if a page needs it.
  */
 function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}): IGRPLeaveGuard {
   const t = useIGRPi18n().formDialog
   const [open, setOpen] = React.useState(false)
   const resolveRef = React.useRef<((leave: boolean) => void) | null>(null)
   const bypassRef = React.useRef(false)
+  const ignorePopRef = React.useRef(false) // the popstate our own cleanup back() causes
 
   const settle = React.useCallback((leave: boolean) => {
     setOpen(false)
@@ -74,6 +80,7 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
   React.useEffect(() => {
     if (!dirty) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (bypassRef.current) return // «Sair sem guardar» on Back, to another site: already asked
       event.preventDefault()
       event.returnValue = "" // older browsers need it to show the prompt
     }
@@ -98,6 +105,44 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
     return () => {
       window.removeEventListener("beforeunload", onBeforeUnload)
       document.removeEventListener("click", onClick, true)
+    }
+  }, [dirty, confirmLeave])
+
+  React.useEffect(() => {
+    if (!dirty) return
+    const pushTrap = () =>
+      window.history.pushState({ ...window.history.state, __igrpLeaveGuard: true }, "", window.location.href)
+    const onTrap = () => window.history.state?.__igrpLeaveGuard === true
+    if (onTrap()) {
+      // A cleanup back() is still in flight (Strict Mode remount): re-push when it lands.
+    } else {
+      ignorePopRef.current = false
+      pushTrap()
+    }
+    const onPopState = () => {
+      if (ignorePopRef.current) {
+        ignorePopRef.current = false
+        if (!onTrap()) pushTrap()
+        return
+      }
+      if (bypassRef.current) {
+        bypassRef.current = false
+        return
+      }
+      void confirmLeave().then((leave) => {
+        if (!leave) return pushTrap()
+        bypassRef.current = true
+        window.history.back()
+      })
+    }
+    window.addEventListener("popstate", onPopState)
+    return () => {
+      window.removeEventListener("popstate", onPopState)
+      // Saved (or unmounted) on the trap: drop it. Same URL, so the App Router shows nothing.
+      if (onTrap()) {
+        ignorePopRef.current = true
+        window.history.back()
+      }
     }
   }, [dirty, confirmLeave])
 

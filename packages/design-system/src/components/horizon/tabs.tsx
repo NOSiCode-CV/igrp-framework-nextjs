@@ -5,7 +5,7 @@ import { cn } from "cn"
 import Link from "next/link"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 
-import { useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
 import { type IGRPColorRole, type IGRPColorVariants } from "../../lib/colors.js"
 
 import { Button } from "../primitives/button.js"
@@ -17,6 +17,7 @@ import {
 } from "../primitives/dropdown-menu.js"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../primitives/tabs.js"
 import { IGRPBadge } from "./badge.js"
+import { IGRPLoadingState } from "./feedback-states.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
 
 /** Sub-pixel slack when comparing scroll offsets. */
@@ -175,8 +176,34 @@ interface IGRPTabsProps extends Omit<React.ComponentProps<typeof Tabs>, "childre
 }
 
 // Selected indicator: 2px bar plus weight 600, so selection is not shown by colour alone.
+// `data-selected`, not aria-current: a clicked item looks selected while its route loads.
 const navLinkClassName =
-  "relative inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-active-bar"
+  "relative inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring data-selected:font-semibold data-selected:text-foreground data-selected:after:absolute data-selected:after:inset-x-0 data-selected:after:-bottom-px data-selected:after:h-0.5 data-selected:after:bg-active-bar"
+
+interface NavMeasure {
+  /** Width available in the bar. */
+  bar: number
+  /** Width of each item, in `items` order. */
+  items: number[]
+  /** Width of the «Mais secções» button. */
+  more: number
+  gap: number
+}
+
+/** Indexes of the items that fit in the bar, in order. `pinned` (when >= 0) always stays, in the last slot if needed. */
+function navVisibleIndexes(m: NavMeasure, pinned: number, max: number): number[] {
+  const all = m.items.map((_, i) => i)
+  if (max >= all.length && m.items.reduce((sum, w) => sum + w + m.gap, -m.gap) <= m.bar) return all
+  const shown = pinned >= 0 ? [pinned] : []
+  let used = pinned >= 0 ? m.items[pinned]! + m.gap : 0
+  for (const i of all) {
+    if (i === pinned) continue
+    if (shown.length >= max || used + m.items[i]! + m.gap + m.more > m.bar) break
+    shown.push(i)
+    used += m.items[i]! + m.gap
+  }
+  return shown.sort((a, b) => a - b)
+}
 
 interface ScrollState {
   /** Content is hidden past the start edge (left in LTR, right in RTL). */
@@ -257,6 +284,11 @@ function IGRPTabs({
   const [scrollState, setScrollState] = useState<ScrollState>(NO_SCROLL)
 
   const tabsListRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const measureRef = useRef<HTMLDivElement>(null)
+  const [navMeasure, setNavMeasure] = useState<NavMeasure | null>(null)
+  // The item clicked in `as="nav"`; stale once `value` moves away from `from` (the route arrived).
+  const [pending, setPending] = useState<{ value: string; from: string } | null>(null)
 
   // Radix always receives a controlled value, so a default that arrives late, or an active tab that
   // is removed from `items`, resolves to the first enabled tab instead of leaving none selected.
@@ -350,6 +382,33 @@ function IGRPTabs({
     scrollToActiveTab()
   }, [currentValue, scrollToActiveTab])
 
+  const measureNav = as === "nav" && overflow === "menu"
+  useEffect(() => {
+    const nav = navRef.current
+    const row = measureRef.current
+    // No ResizeObserver (old browsers): keep the `maxVisible` fallback.
+    if (!measureNav || !nav || !row || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      const items = Array.from(row.querySelectorAll<HTMLElement>("[data-measure-item]"), (el) => el.offsetWidth)
+      const more = row.querySelector<HTMLElement>("[data-measure-more]")?.offsetWidth ?? 0
+      const bar = nav.offsetWidth
+      const gap = parseFloat(getComputedStyle(nav).columnGap) || 0
+      // Zero widths mean no layout (jsdom, hidden parent): fall back to maxVisible.
+      const valid = bar > 0 && more > 0 && items.every((w) => w > 0)
+      setNavMeasure((prev) => {
+        if (!valid) return null
+        const same =
+          prev && prev.bar === bar && prev.more === more && prev.gap === gap && prev.items.join() === items.join()
+        return same ? prev : { bar, items, more, gap }
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [measureNav, tabItems.length])
+
   if (tabItems.length === 0) {
     return null
   }
@@ -380,15 +439,61 @@ function IGRPTabs({
   )
 
   if (as === "nav") {
-    const split = overflow === "menu" && maxVisible !== undefined && maxVisible < tabItems.length
-    const visible = split ? tabItems.slice(0, Math.max(0, maxVisible)) : tabItems
-    const hidden = split ? tabItems.slice(Math.max(0, maxVisible)) : []
+    const pendingValue =
+      pending && pending.from === currentValue && pending.value !== currentValue ? pending.value : undefined
+    const selectedValue = pendingValue ?? currentValue
+    const pendingItem = tabItems.find((item) => item.value === pendingValue)
     const currentItem = tabItems.find((item) => item.value === currentValue)
     const current = (item: IGRPTabItem) => (item.value === currentValue ? ("page" as const) : undefined)
+    const selected = (item: IGRPTabItem) => (item.value === selectedValue ? "" : undefined)
+
+    let visible = tabItems
+    let hidden: IGRPTabItem[] = []
+    if (measureNav && navMeasure && navMeasure.items.length === tabItems.length) {
+      const shown = navVisibleIndexes(
+        navMeasure,
+        tabItems.findIndex((item) => item.value === selectedValue),
+        Math.max(1, maxVisible ?? tabItems.length)
+      )
+      visible = shown.map((i) => tabItems[i]!)
+      hidden = tabItems.filter((_, i) => !shown.includes(i))
+    } else if (measureNav && maxVisible !== undefined && maxVisible < tabItems.length) {
+      visible = tabItems.slice(0, Math.max(0, maxVisible))
+      hidden = tabItems.slice(Math.max(0, maxVisible))
+    }
+
+    const onLinkClick = (item: IGRPTabItem) => (event: React.MouseEvent) => {
+      // Modifier and middle clicks open a new tab; this page does not navigate.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      setPending(item.value === currentValue ? null : { value: item.value, from: currentValue })
+    }
+    const sectionName = (item: IGRPTabItem) =>
+      typeof item.label === "string" && item.label !== "" ? item.label : (item.ariaLabel ?? item.value)
+    const linkClassName = (item: IGRPTabItem) =>
+      cn(navLinkClassName, iconPlacement === "top" && "flex-col", tabTriggerClassName, item.className)
 
     return (
-      <div id={rootId} className={cn("flex w-full flex-col gap-2", tabClassName)}>
+      <div id={rootId} className={cn("relative flex w-full flex-col gap-2", tabClassName)}>
+        {measureNav && (
+          <div
+            ref={measureRef}
+            data-measure=""
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-1"
+          >
+            {tabItems.map((item) => (
+              <span key={item.value} data-measure-item="" data-selected="" className={linkClassName(item)}>
+                {renderItemBody(item)}
+              </span>
+            ))}
+            <Button variant="ghost" size="sm" type="button" tabIndex={-1} data-measure-more="" className="shrink-0">
+              {i18n.tabsNav.more}
+              <IGRPIcon iconName="ChevronDown" size={12} />
+            </Button>
+          </div>
+        )}
         <nav
+          ref={navRef}
           aria-label={restProps["aria-label"]}
           aria-labelledby={restProps["aria-labelledby"]}
           className={cn(
@@ -403,13 +508,10 @@ function IGRPTabs({
               key={item.value}
               href={item.href ?? "#"}
               aria-current={current(item)}
+              data-selected={selected(item)}
               aria-label={item.ariaLabel}
-              className={cn(
-                navLinkClassName,
-                iconPlacement === "top" && "flex-col",
-                tabTriggerClassName,
-                item.className
-              )}
+              onClick={onLinkClick(item)}
+              className={linkClassName(item)}
             >
               {renderItemBody(item)}
             </Link>
@@ -421,7 +523,7 @@ function IGRPTabs({
                   variant="ghost"
                   size="sm"
                   type="button"
-                  className={cn("shrink-0", hidden.some((item) => current(item)) && "font-semibold text-foreground")}
+                  className={cn("shrink-0", hidden.some((item) => selected(item) !== undefined) && "font-semibold text-foreground")}
                 >
                   {i18n.tabsNav.more}
                   <IGRPIcon iconName="ChevronDown" size={12} />
@@ -429,8 +531,14 @@ function IGRPTabs({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-auto">
                 {hidden.map((item) => (
-                  <DropdownMenuItem key={item.value} asChild className="aria-[current=page]:font-semibold">
-                    <Link href={item.href ?? "#"} aria-current={current(item)} aria-label={item.ariaLabel}>
+                  <DropdownMenuItem key={item.value} asChild className="data-selected:font-semibold">
+                    <Link
+                      href={item.href ?? "#"}
+                      aria-current={current(item)}
+                      data-selected={selected(item)}
+                      aria-label={item.ariaLabel}
+                      onClick={onLinkClick(item)}
+                    >
                       {renderItemBody(item)}
                     </Link>
                   </DropdownMenuItem>
@@ -439,7 +547,7 @@ function IGRPTabs({
             </DropdownMenu>
           )}
         </nav>
-        {currentItem?.content !== undefined && currentItem.content !== null && (
+        {(pendingItem || (currentItem?.content !== undefined && currentItem.content !== null)) && (
           <div
             className={cn(
               "w-full rounded-md border border-transparent p-4",
@@ -447,7 +555,15 @@ function IGRPTabs({
               tabContentClassName
             )}
           >
-            {currentItem.content}
+            {pendingItem ? (
+              <IGRPLoadingState
+                variant="detail"
+                showLabel
+                label={igrpFormatMessage(i18n.tabsNav.loadingSection, { section: sectionName(pendingItem) })}
+              />
+            ) : (
+              currentItem?.content
+            )}
           </div>
         )}
       </div>

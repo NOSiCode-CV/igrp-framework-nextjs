@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useIGRPLeaveGuard } from "../use-leave-guard.js"
 
@@ -40,6 +40,20 @@ function fireBeforeUnload() {
   const event = new Event("beforeunload", { cancelable: true })
   window.dispatchEvent(event)
   return event
+}
+
+beforeEach(() => {
+  window.history.replaceState({ __NA: true }, "", "/form")
+  // jsdom traverses asynchronously; the tests fire popstate themselves.
+  vi.spyOn(window.history, "back").mockImplementation(() => {})
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+function pressBack() {
+  window.dispatchEvent(new PopStateEvent("popstate", { state: { __NA: true } }))
 }
 
 describe("useIGRPLeaveGuard", () => {
@@ -104,5 +118,54 @@ describe("useIGRPLeaveGuard", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Continuar a editar" }))
     await waitFor(() => expect(onAnswer).toHaveBeenLastCalledWith(false))
     expect(onAnswer).toHaveBeenCalledTimes(2)
+  })
+
+  describe("browser Back", () => {
+    it("pushes nothing while never dirty", () => {
+      const push = vi.spyOn(window.history, "pushState")
+      render(<Page dirty={false} />)
+      expect(push).not.toHaveBeenCalled()
+    })
+
+    it("pushes one trap entry with the current state when dirty", () => {
+      const push = vi.spyOn(window.history, "pushState")
+      const { rerender } = render(<Page dirty />)
+      rerender(<Page dirty />)
+      expect(push).toHaveBeenCalledTimes(1)
+      expect(push).toHaveBeenCalledWith({ __NA: true, __igrpLeaveGuard: true }, "", window.location.href)
+    })
+
+    it("Back opens the dialog; «Continuar a editar» pushes the trap again", async () => {
+      const push = vi.spyOn(window.history, "pushState")
+      render(<Page dirty />)
+      pressBack()
+      await userEvent.click(await screen.findByRole("button", { name: "Continuar a editar" }))
+      await waitFor(() => expect(push).toHaveBeenCalledTimes(2))
+      expect(push).toHaveBeenLastCalledWith({ __NA: true, __igrpLeaveGuard: true }, "", window.location.href)
+      expect(window.history.back).not.toHaveBeenCalled()
+    })
+
+    it("«Sair sem guardar» goes back once more and does not ask again", async () => {
+      render(<Page dirty />)
+      pressBack()
+      await userEvent.click(await screen.findByRole("button", { name: "Sair sem guardar" }))
+      await waitFor(() => expect(window.history.back).toHaveBeenCalledTimes(1))
+      expect(fireBeforeUnload().defaultPrevented).toBe(false) // previous entry may be another site
+      pressBack() // the browser leaving to the previous page
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+    })
+
+    it("removes the trap entry once when the form becomes clean", () => {
+      const { rerender } = render(<Page dirty />)
+      rerender(<Page dirty={false} />)
+      expect(window.history.back).toHaveBeenCalledTimes(1)
+    })
+
+    it("leaves history alone on unmount after a link navigation", () => {
+      const { unmount } = render(<Page dirty />)
+      window.history.pushState({ __NA: true }, "", "/departamentos") // next/link's push
+      unmount()
+      expect(window.history.back).not.toHaveBeenCalled()
+    })
   })
 })

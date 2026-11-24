@@ -66,6 +66,17 @@ describe("IGRPLoadingState", () => {
   })
 })
 
+describe("IGRPLoadingState · showLabel", () => {
+  it("shows the label as visible text, still in the status region", () => {
+    vi.useFakeTimers()
+    render(<IGRPLoadingState label="A carregar Perfis…" variant="detail" showLabel />)
+    act(() => vi.advanceTimersByTime(300))
+    const status = screen.getByRole("status")
+    expect(status).toHaveTextContent("A carregar Perfis…")
+    expect(status).not.toHaveClass("sr-only")
+  })
+})
+
 describe("IGRPInlineError", () => {
   it("is an alert with the message; retry shows «A tentar…» while it runs", async () => {
     let resolve!: () => void

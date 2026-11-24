@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useIGRPSession } from '@igrp/framework-next-auth/client';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -10,15 +12,27 @@ import {
   AlertDialogTitle,
   Button,
   igrpFormatMessage,
+  useIGRPLocale,
 } from '@igrp/igrp-framework-react-design-system';
 
 import { useIGRPChromeI18n } from '../i18n/context.js';
 
 /** localStorage key other tabs of the same origin watch for activity. */
 const ACTIVITY_KEY = 'igrp:session-activity'; // igrp-i18n-ignore
+const DRAFT_PREFIX = 'igrp:draft:'; // igrp-i18n-ignore
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
 /** At most one cross-tab broadcast per this window; pointermove fires constantly. */
 const BROADCAST_EVERY_MS = 5_000;
+/** Seconds left at which the polite live region speaks, largest first. */
+const MILESTONES = [120, 60, 30] as const;
+/** Auth pages handle the signed-out state themselves (same rule as `IGRPSessionWatcher`). */
+const AUTH_UI_PATH = /^\/(login|logout)(\/|$)/;
+
+/**
+ * Returns what the person typed that is safe to keep on this device: leave
+ * out passwords, secrets and files.
+ */
+export type IGRPGetDraft = () => unknown;
 
 export interface IGRPSessionTimeoutProps {
   /** Minutes without pointer or keyboard activity before the session ends. Defaults to 30. */
@@ -29,6 +43,14 @@ export interface IGRPSessionTimeoutProps {
   onContinue: () => void | Promise<void>;
   /** «Terminar sessão», or no answer before the countdown ends. Called once. */
   onExpire: () => void;
+  /**
+   * With `getDraft`: on expiry, before `onExpire`, `getDraft()` is stored as
+   * JSON in localStorage under `igrp:draft:<draftKey>`. Restore it after the
+   * new sign-in with `igrpReadDraft(draftKey)`, then `igrpClearDraft(draftKey)`.
+   */
+  draftKey?: string;
+  /** See {@link IGRPGetDraft}: no passwords, secrets or files. */
+  getDraft?: IGRPGetDraft;
 }
 
 function broadcast(at: number) {
@@ -39,22 +61,93 @@ function broadcast(at: number) {
   }
 }
 
+/** Forms mounted anywhere register here, so the framework-mounted timeout saves them too. */
+const registeredDrafts = new Map<string, IGRPGetDraft>();
+
+function saveDraft(key: string, getDraft: IGRPGetDraft) {
+  try {
+    localStorage.setItem(DRAFT_PREFIX + key, JSON.stringify(getDraft()));
+  } catch {
+    // A failing getDraft, an unserialisable value or blocked storage must not stop the sign-out.
+  }
+}
+
+/** The draft `IGRPSessionTimeout` saved under `key`, or `undefined`. */
+export function igrpReadDraft<T = unknown>(key: string): T | undefined {
+  try {
+    const raw = localStorage.getItem(DRAFT_PREFIX + key);
+    return raw === null ? undefined : (JSON.parse(raw) as T);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Removes a saved draft, once the form has restored it. */
+export function igrpClearDraft(key: string) {
+  try {
+    localStorage.removeItem(DRAFT_PREFIX + key);
+  } catch {
+    // Storage blocked: nothing was saved there either.
+  }
+}
+
+/**
+ * Saves this form's draft when the session times out, for the
+ * `IGRPSessionTimeout` the framework mounts (`config.sessionTimeout`).
+ * `getDraft` must leave out passwords, secrets and files.
+ */
+export function useIGRPSessionDraft(key: string, getDraft: IGRPGetDraft) {
+  const latest = useRef(getDraft);
+  useEffect(() => {
+    latest.current = getDraft;
+  });
+  useEffect(() => {
+    const read = () => latest.current();
+    registeredDrafts.set(key, read);
+    return () => {
+      if (registeredDrafts.get(key) === read) registeredDrafts.delete(key);
+    };
+  }, [key]);
+}
+
+type EndArgs = Pick<IGRPSessionTimeoutProps, 'onExpire' | 'draftKey' | 'getDraft'>;
+
+function endSession({ onExpire, draftKey, getDraft }: EndArgs) {
+  if (draftKey && getDraft) saveDraft(draftKey, getDraft);
+  for (const [key, read] of registeredDrafts) saveDraft(key, read);
+  onExpire();
+}
+
 const formatTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** «2 minutos», «1 minuto», «30 segundos» in the active locale. */
+const spokenTime = (seconds: number, locale: string) =>
+  seconds % 60 === 0
+    ? new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(
+        seconds / 60,
+      )
+    : new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'long' }).format(
+        seconds,
+      );
 
 /**
  * Warns before an idle session ends (WCAG 2.2.1). Idle means no pointer or
  * keyboard activity in any tab of this origin. The countdown is a
  * `role="timer"` inside the dialog description: read once when the dialog
- * opens, never every second.
+ * opens, never every second. A polite live region adds one announcement as
+ * the time left crosses 2 min, 1 min and 30 s.
  */
 export function IGRPSessionTimeout({
   idleMinutes = 30,
   warnSeconds = 120,
   onContinue,
   onExpire,
+  draftKey,
+  getDraft,
 }: IGRPSessionTimeoutProps) {
   const chrome = useIGRPChromeI18n().sessionTimeout;
+  const locale = useIGRPLocale();
   /** Seconds left while the warning is open; `null` when closed. */
   const [remaining, setRemaining] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,9 +156,9 @@ export function IGRPSessionTimeout({
   const expired = useRef(false);
   const continueRef = useRef<HTMLButtonElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
-  const onExpireRef = useRef(onExpire);
+  const endArgs = useRef<EndArgs>({ onExpire, draftKey, getDraft });
   useEffect(() => {
-    onExpireRef.current = onExpire;
+    endArgs.current = { onExpire, draftKey, getDraft };
   });
 
   const close = (activeAt: number) => {
@@ -80,7 +173,7 @@ export function IGRPSessionTimeout({
     expired.current = true;
     open.current = false;
     setRemaining(null);
-    onExpireRef.current();
+    endSession(endArgs.current);
   };
 
   useEffect(() => {
@@ -114,7 +207,7 @@ export function IGRPSessionTimeout({
         expired.current = true;
         open.current = false;
         setRemaining(null);
-        onExpireRef.current();
+        endSession(endArgs.current);
       } else if (left <= warnSeconds) {
         open.current = true;
         setRemaining(left);
@@ -146,6 +239,14 @@ export function IGRPSessionTimeout({
       );
   };
 
+  // The last milestone crossed. One at or above the opening value is left to
+  // the timer, read when the dialog opens. The value holds between
+  // milestones, so the live region does not speak again.
+  const milestone =
+    remaining === null
+      ? undefined
+      : MILESTONES.filter((m) => m < warnSeconds && remaining <= m).at(-1);
+
   return (
     <AlertDialog
       open={remaining !== null}
@@ -175,6 +276,12 @@ export function IGRPSessionTimeout({
             </span>
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {/* Inside the dialog: Radix hides everything outside it from assistive tech. */}
+        <div aria-live="polite" className="sr-only">
+          {milestone === undefined
+            ? ''
+            : igrpFormatMessage(chrome.announce, { time: spokenTime(milestone, locale) })}
+        </div>
         {failed && (
           <p role="alert" className="text-sm text-destructive">
             {chrome.continueFailed}
@@ -190,5 +297,46 @@ export function IGRPSessionTimeout({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+export type IGRPManagedSessionTimeoutProps = Pick<
+  IGRPSessionTimeoutProps,
+  'idleMinutes' | 'warnSeconds'
+> & {
+  /** Where expiry goes: a full logout. Default `/logout`. */
+  logoutUrl?: string;
+};
+
+/**
+ * `IGRPSessionTimeout` wired to the session, as `IGRPRootLayout` mounts it
+ * for `config.sessionTimeout`. Continue refreshes the session with the
+ * provider's `update()`; expiry is a full logout (`logoutUrl`, default `/logout`), which also ends
+ * the identity provider's session, so a live SSO session cannot sign the person straight back in
+ * (decided 24/11/2026). The return path is lost; a draft saved with `useIGRPSessionDraft` is not.
+ * Renders nothing without a session and on the auth pages.
+ */
+export function IGRPManagedSessionTimeout({ logoutUrl = '/logout', ...props }: IGRPManagedSessionTimeoutProps) {
+  const igrpSession = useIGRPSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  if (!igrpSession) return null;
+  const {
+    state: { status, data },
+    actions: { update },
+  } = igrpSession;
+  // `update()` flips status to `loading`; with data still there it is the same session.
+  const hasSession = status === 'authenticated' || (status === 'loading' && !!data);
+  if (!hasSession || AUTH_UI_PATH.test(pathname)) return null;
+
+  return (
+    <IGRPSessionTimeout
+      {...props}
+      onContinue={async () => {
+        const next = await update();
+        if (!next || next.error) throw new Error('session-not-renewed'); // igrp-i18n-ignore
+      }}
+      onExpire={() => router.replace(logoutUrl)}
+    />
   );
 }

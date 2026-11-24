@@ -104,6 +104,13 @@ describe('IGRPSegmentError by status', () => {
     expect(reset).toHaveBeenCalledOnce();
   });
 
+  it('renders the 503 page for an AppError digest carrying 503', () => {
+    const error = Object.assign(new Error('x'), { digest: 'abc-def-503|Em manutenção.' });
+    const el = mount(<IGRPSegmentError error={error} reset={() => {}} />);
+    expect(title(el)!.textContent).toBe('Serviço em manutenção');
+    expect(el.querySelector('code')!.textContent).toBe('abc-def-503');
+  });
+
   it('keeps the section card when no status is known', () => {
     const el = mount(<IGRPSegmentError error={new Error('x')} reset={() => {}} />);
     expect(el.querySelector('[role="alert"]')).not.toBeNull();

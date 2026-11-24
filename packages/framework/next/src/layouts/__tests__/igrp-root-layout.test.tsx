@@ -10,13 +10,18 @@ vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined })
 vi.mock('@igrp/framework-next-ui', () => ({
   IGRPNestedProviders: (p: unknown) => ({ __marker: 'providers', p }),
   IGRPBrandingStyle: (p: unknown) => ({ __marker: 'style', p }),
+  IGRPManagedSessionTimeout: (p: unknown) => ({ __marker: 'timeout', p }),
   // Read at import time by the i18n strings module the layout pulls in.
   IGRP_CHROME_STRINGS_PT: {},
   IGRP_CHROME_STRINGS_EN: {},
   IGRP_CHROME_STRINGS_FR: {},
 }));
 
-import { IGRPBrandingStyle, IGRPNestedProviders } from '@igrp/framework-next-ui';
+import {
+  IGRPBrandingStyle,
+  IGRPManagedSessionTimeout,
+  IGRPNestedProviders,
+} from '@igrp/framework-next-ui';
 
 const { IGRPRootLayout, IGRPRootLayoutProviders } = await import('../igrp-root-layout.js');
 
@@ -108,5 +113,29 @@ describe('IGRPRootLayout organization branding', () => {
     const tree: any = await IGRPRootLayoutProviders({ children: 'kid', config: config() });
     expect(tree.type).not.toBe('html');
     expect(find(tree, IGRPNestedProviders)?.props.children).toBe('kid');
+  });
+});
+
+describe('IGRPRootLayout session timeout', () => {
+  it('mounts nothing by default', async () => {
+    const tree = await IGRPRootLayout({ children: 'kid', config: config() });
+    expect(find(tree, IGRPManagedSessionTimeout)).toBeNull();
+  });
+
+  it('mounts the managed timeout inside the providers with config.sessionTimeout', async () => {
+    const sessionTimeout = { idleMinutes: 15, warnSeconds: 60 };
+    const tree = await IGRPRootLayout({ children: 'kid', config: config({ sessionTimeout }) });
+    const providers = find(tree, IGRPNestedProviders);
+    expect(find(providers.props.children, IGRPManagedSessionTimeout)?.props).toEqual(
+      sessionTimeout,
+    );
+  });
+
+  it('never mounts it in preview mode', async () => {
+    const tree = await IGRPRootLayout({
+      children: 'kid',
+      config: config({ previewMode: true, sessionTimeout: { idleMinutes: 15 } }),
+    });
+    expect(find(tree, IGRPManagedSessionTimeout)).toBeNull();
   });
 });

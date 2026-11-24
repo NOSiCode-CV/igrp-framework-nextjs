@@ -5,14 +5,15 @@ import { getMessages } from 'next-intl/server';
 import {
   IGRPBrandingStyle,
   IGRPChromeI18nProvider,
+  IGRPManagedSessionTimeout,
   IGRPNestedProviders,
   type IGRPNestedProvidersArgs,
 } from '@igrp/framework-next-ui';
-import type { IGRPConfigArgs } from '@igrp/framework-next-types';
 import { IGRPI18nProvider } from '@igrp/igrp-framework-react-design-system';
 
 import { igrpCheckAccessSession } from '../actions/index.js';
 import { igrpResolveRequestBranding } from '../branding/request.js';
+import type { IGRPFrameworkConfigArgs } from '../lib/build.js';
 import { IGRPIntlProvider } from '../i18n/client/provider.js';
 import {
   IGRP_DEFAULT_FORMAT_LOCALES,
@@ -46,7 +47,7 @@ function pickNamespaces(
 
 export type IGRPRootLayoutProvidersArgs = {
   readonly children: React.ReactNode;
-  readonly config: IGRPConfigArgs;
+  readonly config: IGRPFrameworkConfigArgs;
   /**
    * CSP nonce of this request, for the inline theme boot script. A prop, not a
    * `headers()` read here, so apps without a nonce-based CSP stay as they are.
@@ -87,6 +88,18 @@ async function buildRootProviders({
   } = config;
 
   const { session } = layout;
+  const { sessionTimeout } = config;
+  // Opt-in, and never under preview / auth bypass: there is no session to end.
+  // Inside the locale providers so the dialog speaks the chrome catalog's language.
+  const page =
+    sessionTimeout && !previewMode ? (
+      <>
+        {children}
+        <IGRPManagedSessionTimeout {...sessionTimeout} />
+      </>
+    ) : (
+      children
+    );
 
   // Validate Access Management config synchronously during render. Any
   // misconfiguration throws `IgrpConfigError('IGRP_ACCESS_MANAGEMENT_CONFIG_MISSING')`,
@@ -146,13 +159,13 @@ async function buildRootProviders({
   const defaultLang =
     intl?.formatLocale ?? (cookieLocale ? IGRP_DEFAULT_FORMAT_LOCALES[cookieLocale] : 'pt');
   const content = intl ? (
-    <IGRPIntlProvider {...intl}>{children}</IGRPIntlProvider>
+    <IGRPIntlProvider {...intl}>{page}</IGRPIntlProvider>
   ) : cookieLocale ? (
     <IGRPI18nProvider strings={DS[cookieLocale]} locale={IGRP_DEFAULT_FORMAT_LOCALES[cookieLocale]}>
-      <IGRPChromeI18nProvider strings={CHROME[cookieLocale]}>{children}</IGRPChromeI18nProvider>
+      <IGRPChromeI18nProvider strings={CHROME[cookieLocale]}>{page}</IGRPChromeI18nProvider>
     </IGRPI18nProvider>
   ) : (
-    children
+    page
   );
 
   return {

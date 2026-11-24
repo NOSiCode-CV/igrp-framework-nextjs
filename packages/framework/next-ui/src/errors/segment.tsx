@@ -60,7 +60,8 @@ export interface IGRPSegmentErrorProps {
   /**
    * Maps `error.digest` to an HTTP status. When it returns one, the boundary
    * renders `IGRPErrorPage` for that status instead of the section card.
-   * Defaults to `statusFromDigest`, which reads Next.js HTTP fallback digests.
+   * Defaults to `statusFromDigest`, which reads Next.js HTTP fallback digests and the
+   * status that `@igrp/framework-next`'s `AppError` puts in its digest (`<id>-<status>|…`).
    */
   statusFromDigest?: (digest: string | undefined) => number | undefined;
 }

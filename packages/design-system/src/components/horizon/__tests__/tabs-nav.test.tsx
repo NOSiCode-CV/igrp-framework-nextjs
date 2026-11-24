@@ -1,8 +1,23 @@
-import { describe, expect, it } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { IGRPTabs, type IGRPTabItem } from "../tabs.js"
+
+// A plain anchor that stops the jsdom navigation, as Next's client router would.
+vi.mock("next/link", async () => {
+  const { createElement } = await import("react")
+  return {
+    default: ({ onClick, ...props }: React.ComponentProps<"a">) =>
+      createElement("a", {
+        ...props,
+        onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+          onClick?.(e)
+          e.preventDefault()
+        },
+      }),
+  }
+})
 
 const items: IGRPTabItem[] = [
   { value: "dados", label: "Dados", href: "/u/1/dados", content: <p>dados panel</p> },
@@ -70,5 +85,109 @@ describe('IGRPTabs as="nav"', () => {
     render(<IGRPTabs overflow="menu" maxVisible={2} items={items} />)
     expect(screen.getAllByRole("tab")).toHaveLength(4)
     expect(screen.queryByRole("button", { name: "Mais secções" })).toBeNull()
+  })
+})
+
+describe('IGRPTabs as="nav" pending panel', () => {
+  it("selects the clicked item and shows a loading panel until the route arrives", async () => {
+    const { rerender } = render(<IGRPTabs as="nav" items={items} value="dados" />)
+    const perfis = screen.getByRole("link", { name: /Perfis/ })
+    const dados = screen.getByRole("link", { name: "Dados" })
+
+    fireEvent.click(perfis)
+    expect(perfis).toHaveAttribute("data-selected")
+    expect(dados).not.toHaveAttribute("data-selected")
+    // The real page keeps aria-current until the route changes.
+    expect(dados).toHaveAttribute("aria-current", "page")
+    expect(screen.queryByText("dados panel")).toBeNull()
+    expect(await screen.findByText("A carregar Perfis…")).toBeInTheDocument()
+
+    // A second click is never blocked: it replaces the pending one.
+    fireEvent.click(screen.getByRole("link", { name: "Sessões" }))
+    expect(screen.getByRole("link", { name: "Sessões" })).toHaveAttribute("data-selected")
+    expect(perfis).not.toHaveAttribute("data-selected")
+
+    rerender(<IGRPTabs as="nav" items={items} value="sessoes" />)
+    expect(screen.getByText("sessoes panel")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Sessões" })).toHaveAttribute("aria-current", "page")
+  })
+
+  it("ignores modifier clicks, which open a new tab", () => {
+    render(<IGRPTabs as="nav" items={items} value="dados" />)
+    fireEvent.click(screen.getByRole("link", { name: /Perfis/ }), { ctrlKey: true })
+    expect(screen.getByRole("link", { name: /Perfis/ })).not.toHaveAttribute("data-selected")
+    expect(screen.getByText("dados panel")).toBeInTheDocument()
+  })
+
+  it("names a non-text label by ariaLabel", async () => {
+    const iconItems: IGRPTabItem[] = [
+      items[0]!,
+      { value: "cfg", label: <b>x</b>, ariaLabel: "Configuração", href: "/cfg", content: null },
+    ]
+    render(<IGRPTabs as="nav" items={iconItems} value="dados" />)
+    fireEvent.click(screen.getByRole("link", { name: "Configuração" }))
+    expect(await screen.findByText("A carregar Configuração…")).toBeInTheDocument()
+  })
+})
+
+describe('IGRPTabs as="nav" measured overflow', () => {
+  const widths: Record<string, number> = { Dados: 100, Perfis: 100, "Sessões": 100, Auditoria: 100, "Mais secções": 80 }
+  let barWidth = 0
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
+
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.tagName === "NAV") return barWidth
+        return this.closest("[data-measure]") ? (widths[this.textContent?.replace(/\d+$/, "") ?? ""] ?? 0) : 0
+      },
+    })
+  })
+  afterEach(() => {
+    if (original) Object.defineProperty(HTMLElement.prototype, "offsetWidth", original)
+  })
+
+  const barLinks = () =>
+    within(screen.getByRole("navigation"))
+      .getAllByRole("link")
+      .map((l) => l.textContent?.replace(/\d+$/, ""))
+
+  it("shows as many items as fit, minus the menu button", () => {
+    barWidth = 300 // 2 × 100 + 80 fits; 3 × 100 + 80 does not
+    render(<IGRPTabs as="nav" overflow="menu" items={items} value="dados" />)
+    expect(barLinks()).toEqual(["Dados", "Perfis"])
+    expect(screen.getByRole("button", { name: "Mais secções" })).toBeInTheDocument()
+  })
+
+  it("shows every item without a menu when all fit", () => {
+    barWidth = 400
+    render(<IGRPTabs as="nav" overflow="menu" items={items} value="dados" />)
+    expect(barLinks()).toEqual(["Dados", "Perfis", "Sessões", "Auditoria"])
+    expect(screen.queryByRole("button", { name: "Mais secções" })).toBeNull()
+  })
+
+  it("keeps maxVisible as an upper bound", () => {
+    barWidth = 400
+    render(<IGRPTabs as="nav" overflow="menu" maxVisible={1} items={items} value="dados" />)
+    expect(barLinks()).toEqual(["Dados"])
+  })
+
+  it("swaps the current item into the last visible slot", async () => {
+    barWidth = 300
+    render(<IGRPTabs as="nav" overflow="menu" items={items} value="auditoria" />)
+    expect(barLinks()).toEqual(["Dados", "Auditoria"])
+    expect(screen.getByRole("link", { name: "Auditoria" })).toHaveAttribute("aria-current", "page")
+    await userEvent.click(screen.getByRole("button", { name: "Mais secções" }))
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent?.replace(/\d+$/, ""))).toEqual([
+      "Perfis",
+      "Sessões",
+    ])
+  })
+
+  it("falls back to maxVisible when widths are zero", () => {
+    barWidth = 0
+    render(<IGRPTabs as="nav" overflow="menu" maxVisible={3} items={items} value="dados" />)
+    expect(barLinks()).toEqual(["Dados", "Perfis", "Sessões"])
   })
 })

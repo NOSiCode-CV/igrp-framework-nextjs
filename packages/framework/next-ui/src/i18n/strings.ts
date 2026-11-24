@@ -174,6 +174,8 @@ export interface IGRPChromeStrings {
     continue: string;
     end: string;
     continueFailed: string;
+    /** Polite announcement at 2 min, 1 min and 30 s; `{time}` is spoken, e.g. «1 minuto». */
+    announce: string;
   };
   segmentError: {
     title: string;
@@ -300,6 +302,7 @@ export const IGRP_CHROME_STRINGS_PT: IGRPChromeStrings = {
     continue: 'Continuar sessão',
     end: 'Terminar sessão',
     continueFailed: 'Não foi possível continuar a sessão. Tente novamente.',
+    announce: 'A sessão termina dentro de {time}.',
   },
   segmentError: {
     title: 'Ocorreu um erro nesta secção.',

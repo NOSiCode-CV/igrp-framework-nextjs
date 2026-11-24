@@ -3,6 +3,24 @@ import { z } from 'zod';
 
 import { IgrpConfigError, type IgrpErrorCode } from '../errors.js';
 
+/**
+ * Opt-in idle session timeout (`IGRPSessionTimeout`, mounted by
+ * `IGRPRootLayout`). Off when absent; never mounted in preview mode.
+ */
+export type IGRPSessionTimeoutConfig = {
+  /** Minutes without activity before the session ends. Defaults to 30. */
+  idleMinutes?: number;
+  /** Seconds before the end at which the warning opens, at least 20. Defaults to 120. */
+  warnSeconds?: number;
+  /** Where expiry goes: a full logout (also at the identity provider). A path in the app. Defaults to `/logout`. */
+  logoutUrl?: string;
+};
+
+/** `IGRPConfigArgs` plus the options only this package reads. */
+export type IGRPFrameworkConfigArgs = IGRPConfigArgs & {
+  sessionTimeout?: IGRPSessionTimeoutConfig;
+};
+
 const isFunction = (v: unknown): boolean => typeof v === 'function';
 const isBlank = (v: unknown): boolean => typeof v !== 'string' || v.trim() === '';
 
@@ -66,6 +84,21 @@ const igrpConfigSchema = z
     layoutData: layoutDataSourceSchema('layoutData').optional(),
     toasterConfig: z.object({ showToaster: z.boolean() }).catchall(z.unknown()),
     branding: z.object({ enabled: z.boolean() }).optional(),
+    sessionTimeout: z
+      .object({
+        idleMinutes: z.number().positive().optional(),
+        // The canvas floor: the warning never opens with less than 20 s to answer.
+        warnSeconds: z.number().int().min(20).optional(),
+        // A path in this app, never another origin (no open redirect).
+        logoutUrl: z
+          .string()
+          .regex(/^\/(?!\/)/, 'sessionTimeout.logoutUrl tem de ser um caminho da app, por exemplo /logout.')
+          .optional(),
+      })
+      .refine((t) => (t.warnSeconds ?? 120) < (t.idleMinutes ?? 30) * 60, {
+        message: 'sessionTimeout.warnSeconds tem de ser menor do que idleMinutes em segundos.',
+      })
+      .optional(),
     apiManagementConfig: z
       .object({
         baseUrl: z.string().optional(),
@@ -154,8 +187,8 @@ function codeForIssuePath(path: ReadonlyArray<PropertyKey>): IgrpErrorCode {
  *   • `IGRP_APP_CODE_MISSING` — sync is on but `appCode` is blank.
  */
 function validateConfig(
-  config: IGRPConfigArgs | null | undefined,
-): asserts config is IGRPConfigArgs {
+  config: IGRPFrameworkConfigArgs | null | undefined,
+): asserts config is IGRPFrameworkConfigArgs {
   if (!config) {
     throw new IgrpConfigError(
       'IGRP_CONFIG_NOT_INITIALIZED',
@@ -175,7 +208,9 @@ function validateConfig(
   }
 }
 
-export async function igrpBuildConfig(config: IGRPConfigArgs): Promise<IGRPConfigArgs> {
+export async function igrpBuildConfig(
+  config: IGRPFrameworkConfigArgs,
+): Promise<IGRPFrameworkConfigArgs> {
   validateConfig(config);
 
   // Canonicalize the app code once, at the single point every consumer flows

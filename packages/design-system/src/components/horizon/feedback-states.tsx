@@ -71,6 +71,8 @@ type IGRPLoadingStateProps = {
   slowAfterMs?: number
   slowMessage?: string
   onCancel?: () => void
+  /** Also shows `label` as text under the shape (a panel that says «A carregar {secção}…»). */
+  showLabel?: boolean
   className?: string
 }
 
@@ -153,6 +155,7 @@ function IGRPLoadingState({
   slowAfterMs = 10_000,
   slowMessage,
   onCancel,
+  showLabel = false,
   className,
 }: IGRPLoadingStateProps) {
   const i18n = useIGRPi18n()
@@ -169,10 +172,10 @@ function IGRPLoadingState({
 
   return (
     <div className={cn("flex flex-col items-center gap-3", variant !== "spinner" && "items-stretch", className)}>
-      <span role="status" className="sr-only">
+      {shown && <LoadingShape variant={variant} rows={rows} columns={columns} size={size} />}
+      <span role="status" className={showLabel ? "text-sm text-muted-foreground" : "sr-only"}>
         {shown ? label : ""}
       </span>
-      {shown && <LoadingShape variant={variant} rows={rows} columns={columns} size={size} />}
       {slow && (
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
           {slowMessage ?? i18n.loadingState.slow}

@@ -146,6 +146,12 @@ export {
 
 export {
   IGRPSessionTimeout,
+  IGRPManagedSessionTimeout,
+  igrpReadDraft,
+  igrpClearDraft,
+  useIGRPSessionDraft,
+  type IGRPGetDraft,
+  type IGRPManagedSessionTimeoutProps,
   type IGRPSessionTimeoutProps,
 } from './templates/session-timeout.js';
 

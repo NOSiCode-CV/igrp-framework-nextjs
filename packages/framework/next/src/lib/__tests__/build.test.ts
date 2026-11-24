@@ -202,3 +202,36 @@ describe('layoutData is required', () => {
     await expect(igrpBuildConfig(cfg)).rejects.toThrowError(/layoutMockData` foi removido/);
   });
 });
+
+describe('sessionTimeout (opt-in idle timeout)', () => {
+  it('is optional and passes through when set', async () => {
+    await expect(igrpBuildConfig(baseConfig())).resolves.toBeDefined();
+    const result = await igrpBuildConfig(
+      baseConfig({ sessionTimeout: { idleMinutes: 15, warnSeconds: 60 } }),
+    );
+    expect(result.sessionTimeout).toEqual({ idleMinutes: 15, warnSeconds: 60 });
+  });
+
+  it('keeps a logoutUrl for the expiry (a full logout)', async () => {
+    const result = await igrpBuildConfig(baseConfig({ sessionTimeout: { logoutUrl: '/sair' } }));
+    expect(result.sessionTimeout).toEqual({ logoutUrl: '/sair' });
+  });
+
+  it.each([['https://evil.example/logout'], ['//evil.example'], ['logout']])(
+    'rejects a logoutUrl that is not a path in the app: %s',
+    async (logoutUrl) => {
+      await expect(igrpBuildConfig(baseConfig({ sessionTimeout: { logoutUrl } }))).rejects.toThrow();
+    },
+  );
+
+  it.each([
+    [{ idleMinutes: 0 }],
+    [{ idleMinutes: '30' }],
+    [{ warnSeconds: 10 }],
+    [{ idleMinutes: 1, warnSeconds: 60 }],
+  ])('rejects %j', async (sessionTimeout) => {
+    await expect(igrpBuildConfig(baseConfig({ sessionTimeout }))).rejects.toMatchObject({
+      code: 'IGRP_CONFIG_INVALID',
+    });
+  });
+});

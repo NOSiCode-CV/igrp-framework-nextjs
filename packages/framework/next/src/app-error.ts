@@ -43,29 +43,44 @@ export const PUBLIC_ERROR_DELIMITER = '|';
 export type PublicErrorId = `${string}-${string}`;
 export type PublicErrorMessage = `${PublicErrorId}${typeof PUBLIC_ERROR_DELIMITER}${string}`;
 
-function generateErrorId(): PublicErrorId {
+// The HTTP status rides in the id as a third segment (`<ts>-<rand>-<status>`):
+// readers that split on the first `|` keep working, and the reference shown to
+// users matches the logged `publicErrorId`. Neither base-36 part contains `-`.
+const STATUS_IN_ID = /^[^-|]+-[^-|]+-([1-5]\d{2})$/;
+
+function generateErrorId(status?: number): PublicErrorId {
   const timestamp = Date.now().toString(36);
   const random = Math.random().toString(36).slice(2, 8);
-  return `${timestamp}-${random}`;
+  return status === undefined ? `${timestamp}-${random}` : `${timestamp}-${random}-${status}`;
+}
+
+/** An integer HTTP error status (400–599), else `undefined`. */
+function httpErrorStatus(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 400 && value <= 599
+    ? value
+    : undefined;
 }
 
 /**
- * Parses `error.digest` to extract the correlation id and user message.
+ * Parses `error.digest` to extract the correlation id, user message and the
+ * HTTP status, when the `AppError` carried one.
  *
- * Returns `{ errorId: null, message: null }` for any digest that was NOT set
- * by `AppError` (i.e. does not contain `PUBLIC_ERROR_DELIMITER`).
+ * Returns `{ errorId: null, message: null, status: null }` for any digest that
+ * was NOT set by `AppError` (i.e. does not contain `PUBLIC_ERROR_DELIMITER`).
  */
 export function parsePublicDigest(digest: string | undefined): {
   errorId: string | null;
   message: string | null;
+  status: number | null;
 } {
   if (!digest?.includes(PUBLIC_ERROR_DELIMITER)) {
-    return { errorId: null, message: null };
+    return { errorId: null, message: null, status: null };
   }
   const idx = digest.indexOf(PUBLIC_ERROR_DELIMITER);
   const errorId = digest.slice(0, idx).trim() || null;
   const message = digest.slice(idx + 1).trim() || null;
-  return { errorId, message };
+  const match = errorId ? STATUS_IN_ID.exec(errorId) : null;
+  return { errorId, message, status: match ? Number(match[1]) : null };
 }
 
 /**
@@ -112,21 +127,37 @@ export function getDisplayableErrorMessage(
 export class AppError extends Error {
   public readonly publicErrorId: PublicErrorId;
   public readonly publicMessage: string;
+  /** HTTP status of the failure, when known; encoded into `digest`. */
+  public readonly status: number | undefined;
   public digest: string;
 
   constructor({
     error,
     internalMessage,
     publicMessage,
+    status,
   }: {
-    /** Original cause — logged server-side, never sent to the client. */
+    /**
+     * Original cause — logged server-side, never sent to the client. When it
+     * carries an HTTP error `status` (e.g. the Access Management client's
+     * `ApiClientError`), that status is used unless `status` is given.
+     */
     error?: unknown;
+    /** HTTP status (400–599) of the failure, e.g. 404 or 503. Others are ignored. */
+    status?: number;
     /** Developer-facing message — logged server-side only. */
     internalMessage?: string;
     /** User-facing message — encoded into `digest` and recovered client-side. */
     publicMessage?: string;
   }) {
-    const publicErrorId = generateErrorId();
+    const httpStatus =
+      httpErrorStatus(status) ??
+      httpErrorStatus(
+        typeof error === 'object' && error !== null
+          ? (error as { status?: unknown }).status
+          : undefined,
+      );
+    const publicErrorId = generateErrorId(httpStatus);
     // No message travels without one: the boundary then shows its own translated generic copy.
     const publicMessageOrDefault = publicMessage ?? '';
 
@@ -137,11 +168,13 @@ export class AppError extends Error {
     this.digest = digestValue;
     this.publicErrorId = publicErrorId;
     this.publicMessage = publicMessageOrDefault;
+    this.status = httpStatus;
 
     if (internalMessage || error) {
       logger.error(internalMessage ?? 'AppError', error, {
         publicErrorId,
         publicMessage: publicMessageOrDefault,
+        status: httpStatus,
       });
     }
     Object.setPrototypeOf(this, AppError.prototype);

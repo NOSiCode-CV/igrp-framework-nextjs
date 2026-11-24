@@ -24,7 +24,11 @@ export {
   type IGRPRootLayoutProvidersArgs,
 } from './layouts/igrp-root-layout.js';
 
-export { igrpBuildConfig } from './lib/build.js';
+export {
+  igrpBuildConfig,
+  type IGRPFrameworkConfigArgs,
+  type IGRPSessionTimeoutConfig,
+} from './lib/build.js';
 
 // Resolves `layoutData` (with a framework error when missing) for consumers that
 // read the layout data source themselves (e.g. a template's header search).

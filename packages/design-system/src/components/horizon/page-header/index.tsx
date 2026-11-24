@@ -26,6 +26,8 @@ interface IGRPPageHeaderProps extends Pick<IGRPBaseAttributes, "name"> {
   className?: string
   /** CSS classes for the headline. */
   headlineClassName?: string
+  /** Under the title and description: status badge, dates. */
+  meta?: React.ReactNode
   /** Right-side content (e.g. actions). */
   children?: React.ReactNode
   /** Stick to top when scrolling. */
@@ -158,6 +160,7 @@ function IGRPPageHeader({
   headlineClassName,
   headlineContentClassName,
   children,
+  meta,
   name,
   id,
   isSticky,
@@ -177,6 +180,21 @@ function IGRPPageHeader({
 }: IGRPPageHeaderProps) {
   const _id = useId()
   const ref = id ?? name ?? _id
+  const headline = (
+    <IGRPHeadline
+      title={title}
+      description={description}
+      // Canvas «Identidades v3»: the page title is fg at 22px, the description muted, 2px below.
+      className={cn(
+        "text-foreground [&_:is(h1,h2,h3,h4,h5,h6)]:text-[22px] [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em] [&_p]:text-muted-foreground",
+        headlineClassName
+      )}
+      variant={variant}
+      as={level}
+      name={`h-${ref}`}
+      headlineContentClassName={cn("gap-0.5", headlineContentClassName)}
+    />
+  )
 
   return (
     <div
@@ -204,19 +222,14 @@ function IGRPPageHeader({
               backButtonOnClick,
             })}
 
-        <IGRPHeadline
-          title={title}
-          description={description}
-          // Canvas «Identidades v3»: the page title is fg at 22px, the description muted, 2px below.
-          className={cn(
-            "text-foreground [&_:is(h1,h2,h3,h4,h5,h6)]:text-[22px] [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em] [&_p]:text-muted-foreground",
-            headlineClassName
-          )}
-          variant={variant}
-          as={level}
-          name={`h-${ref}`}
-          headlineContentClassName={cn("gap-0.5", headlineContentClassName)}
-        />
+        {meta == null ? (
+          headline
+        ) : (
+          <div className="flex min-w-0 flex-col gap-2">
+            {headline}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{meta}</div>
+          </div>
+        )}
       </div>
 
       {children}

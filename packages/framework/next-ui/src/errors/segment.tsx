@@ -8,6 +8,8 @@ import { HomeIcon } from 'lucide-react';
 
 import { useIGRPChromeI18n } from '../i18n/context.js';
 import { igrpResolveErrorCopy, type IGRPErrorCopyResolver } from '../i18n/error-copy.js';
+import { IGRPErrorPage } from './error-page.js';
+import { statusFromDigest as defaultStatusFromDigest } from './status-from-digest.js';
 
 const RESET_DELAY_MS = 400;
 
@@ -54,6 +56,13 @@ export interface IGRPSegmentErrorProps {
 
   /** Label prefix for the error reference ID. Defaults to the chrome catalog. */
   errorRefLabel?: string;
+
+  /**
+   * Maps `error.digest` to an HTTP status. When it returns one, the boundary
+   * renders `IGRPErrorPage` for that status instead of the section card.
+   * Defaults to `statusFromDigest`, which reads Next.js HTTP fallback digests.
+   */
+  statusFromDigest?: (digest: string | undefined) => number | undefined;
 }
 
 function IGRPSegmentError({
@@ -66,6 +75,7 @@ function IGRPSegmentError({
   resetLabel,
   retryingLabel,
   errorRefLabel,
+  statusFromDigest = defaultStatusFromDigest,
 }: IGRPSegmentErrorProps) {
   const chrome = useIGRPChromeI18n();
   const labels = {
@@ -99,6 +109,18 @@ function IGRPSegmentError({
   }, [error, children]);
 
   if (children) return <>{children}</>;
+
+  const status = statusFromDigest(error.digest);
+  if (status !== undefined) {
+    return (
+      <IGRPErrorPage
+        status={status}
+        onRetry={reset}
+        homeHref={homeHref}
+        reference={error.digest?.split('|', 1)[0]}
+      />
+    );
+  }
 
   const { title, description } = igrpResolveErrorCopy(
     error,

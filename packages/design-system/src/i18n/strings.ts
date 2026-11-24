@@ -750,6 +750,52 @@ export interface IGRPI18nStrings {
     /** Drawer footer: «Mostrar {count} {noun}». */
     show: string
   }
+  /** Canvas DS v3 (wave 2): pages and panels. */
+  entityHeader: {
+    copy: string
+    copied: string
+    moreActions: string
+  }
+  inlineEdit: {
+    /** Pencil button: «Editar {label}». */
+    edit: string
+    save: string
+    cancel: string
+  }
+  tabsNav: {
+    /** Overflow menu of `as="nav"`. */
+    more: string
+    /** «A carregar {section}…». */
+    loadingSection: string
+  }
+  formDialog: {
+    leaveTitle: string
+    leaveDescription: string
+    leaveConfirm: string
+    keepEditing: string
+    unsaved: string
+    cancel: string
+    createAnother: string
+  }
+  formSection: {
+    errorsOne: string
+    /** «{count} erros». */
+    errorsOther: string
+    optional: string
+  }
+  settings: {
+    /** «Guardado {time}». */
+    savedAt: string
+    noChanges: string
+    back: string
+  }
+  responsivePanel: {
+    close: string
+  }
+  activityFeed: {
+    seeAll: string
+    empty: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1225,6 +1271,22 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     resultOf: "{count} de {total} {noun}",
     show: "Mostrar {count} {noun}",
   },
+  entityHeader: { copy: "Copiar", copied: "Copiado", moreActions: "Mais ações" },
+  inlineEdit: { edit: "Editar {label}", save: "Guardar", cancel: "Cancelar" },
+  tabsNav: { more: "Mais secções", loadingSection: "A carregar {section}…" },
+  formDialog: {
+    leaveTitle: "Sair sem guardar?",
+    leaveDescription: "As alterações perdem-se.",
+    leaveConfirm: "Sair sem guardar",
+    keepEditing: "Continuar a editar",
+    unsaved: "Alterações por guardar",
+    cancel: "Cancelar",
+    createAnother: "Criar e adicionar outro",
+  },
+  formSection: { errorsOne: "1 erro", errorsOther: "{count} erros", optional: "(opcional)" },
+  settings: { savedAt: "Guardado {time}", noChanges: "Sem alterações", back: "Voltar" },
+  responsivePanel: { close: "Fechar" },
+  activityFeed: { seeAll: "Ver auditoria completa", empty: "Sem atividade recente." },
   charts: {
     itemFallback: "Item {index}",
   },

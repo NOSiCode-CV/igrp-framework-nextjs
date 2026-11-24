@@ -146,6 +146,35 @@ export interface IGRPChromeStrings {
     retrying: string;
     errorRef: string;
   };
+  /** `IGRPErrorPage`: copy per HTTP status, and its actions. */
+  errorPage: {
+    unauthorizedTitle: string;
+    unauthorizedDescription: string;
+    forbiddenTitle: string;
+    forbiddenDescription: string;
+    notFoundTitle: string;
+    notFoundDescription: string;
+    serverErrorTitle: string;
+    serverErrorDescription: string;
+    unavailableTitle: string;
+    unavailableDescription: string;
+    unknownTitle: string;
+    unknownDescription: string;
+    signIn: string;
+    home: string;
+    back: string;
+    retry: string;
+    reference: string;
+  };
+  /** `IGRPSessionTimeout`. `{minutes}` is the idle limit, `{time}` the countdown (m:ss). */
+  sessionTimeout: {
+    title: string;
+    description: string;
+    remaining: string;
+    continue: string;
+    end: string;
+    continueFailed: string;
+  };
   segmentError: {
     title: string;
     description: string;
@@ -238,6 +267,39 @@ export const IGRP_CHROME_STRINGS_PT: IGRPChromeStrings = {
     reset: 'Tentar novamente',
     retrying: 'A tentar...',
     errorRef: 'ID de referência:',
+  },
+  errorPage: {
+    unauthorizedTitle: 'A sua sessão terminou',
+    unauthorizedDescription:
+      'Por segurança, a sessão termina depois de um período sem atividade. Inicie sessão para continuar onde estava.',
+    forbiddenTitle: 'Sem acesso a esta área',
+    forbiddenDescription:
+      'O seu perfil não dá acesso a esta página. Peça acesso ao administrador da sua entidade.',
+    notFoundTitle: 'Esta página não existe',
+    notFoundDescription: 'A ligação pode estar incompleta ou a página ter mudado de sítio.',
+    serverErrorTitle: 'Não foi possível carregar esta página',
+    serverErrorDescription:
+      'Tente novamente. Se o problema continuar, contacte o suporte e indique a referência.',
+    unavailableTitle: 'Serviço em manutenção',
+    unavailableDescription:
+      'O serviço está temporariamente indisponível. O trabalho guardado não se perde.',
+    unknownTitle: 'Algo correu mal',
+    unknownDescription:
+      'Tente novamente daqui a pouco. Se o problema continuar, contacte o suporte e indique a referência.',
+    signIn: 'Iniciar sessão',
+    home: 'Ir para o início',
+    back: 'Voltar à página anterior',
+    retry: 'Tentar novamente',
+    reference: 'ref.',
+  },
+  sessionTimeout: {
+    title: 'Sessão a terminar',
+    description:
+      'Por segurança, a sessão termina após {minutes} minutos sem atividade. Continue para manter o que está a fazer.',
+    remaining: 'Tempo restante: {time}',
+    continue: 'Continuar sessão',
+    end: 'Terminar sessão',
+    continueFailed: 'Não foi possível continuar a sessão. Tente novamente.',
   },
   segmentError: {
     title: 'Ocorreu um erro nesta secção.',

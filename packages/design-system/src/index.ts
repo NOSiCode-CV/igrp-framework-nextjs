@@ -848,6 +848,44 @@ export {
 
 export { IGRPRowActions, type IGRPRowActionsProps, type IGRPRowAction } from "./components/horizon/row-actions-menu.js"
 
+export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
+export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"
+export {
+  IGRPFormDialog,
+  type IGRPFormDialogProps,
+  IGRPDialogFormFooter,
+  type IGRPDialogFormFooterProps,
+  igrpFormDialogVariants,
+} from "./components/horizon/form-dialog.js"
+export { IGRPUnsavedChangesBar, type IGRPUnsavedChangesBarProps } from "./components/horizon/unsaved-changes-bar.js"
+export { IGRPFormSection, type IGRPFormSectionProps } from "./components/horizon/form-section.js"
+export {
+  IGRPSettingsCard,
+  type IGRPSettingsCardProps,
+  IGRPSettingsNav,
+  type IGRPSettingsNavProps,
+  type IGRPSettingsNavSection,
+} from "./components/horizon/settings.js"
+export { IGRPResponsivePanel, type IGRPResponsivePanelProps } from "./components/horizon/responsive-panel.js"
+export {
+  IGRPActivityFeed,
+  type IGRPActivityFeedProps,
+  type IGRPActivityFeedItem,
+} from "./components/horizon/activity-feed.js"
+export {
+  IGRPListPage,
+  type IGRPListPageProps,
+  IGRPDetailPage,
+  type IGRPDetailPageProps,
+  type IGRPDetailPageTab,
+  IGRPFormPage,
+  type IGRPFormPageProps,
+  IGRPSettingsPage,
+  type IGRPSettingsPageProps,
+  IGRPDashboardPage,
+  type IGRPDashboardPageProps,
+} from "./components/horizon/page-templates.js"
+
 export {
   IGRPListToolbar,
   type IGRPListToolbarProps,
@@ -996,6 +1034,7 @@ export type {
 export { useIGRPMetaColor } from "./hooks/use-meta-color.js"
 export { IGRP_META_THEME_COLORS } from "./lib/meta-theme-colors.js"
 export { useIsMobile } from "./hooks/use-mobile.js"
+export { useIGRPLeaveGuard, type IGRPLeaveGuard, type IGRPLeaveGuardOptions } from "./hooks/use-leave-guard.js"
 
 // libs
 

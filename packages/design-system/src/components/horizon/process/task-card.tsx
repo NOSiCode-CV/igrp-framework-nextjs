@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 
 import { cn } from "../cn.js"
 import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
-import { Avatar, AvatarFallback } from "../../primitives/avatar.js"
+import { IGRPAvatar } from "../avatar.js"
 import { IGRPButton } from "../button.js"
 import { IGRPButtonLink } from "../button-link.js"
 import { IGRPCard } from "../card.js"
@@ -50,13 +50,6 @@ type IGRPTaskCardProps = {
   now?: Date
   className?: string
 }
-const initialsOf = (name: string) => {
-  const words = name.trim().split(/\s+/)
-  const first = words[0] ?? ""
-  const last = words.length > 1 ? (words[words.length - 1] ?? "") : ""
-  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
-}
-
 /**
  * One process task in a work list: its state and deadline, its name and process, who has it and the one action
  * that fits — «Atribuir a mim», «Abrir tarefa», «Ver tarefa» or «Ver processo».
@@ -104,11 +97,15 @@ function IGRPTaskCard({ task, onClaim, onOpen, href, now, className }: IGRPTaskC
     )
 
   const avatar = task.assignee && (
-    <Avatar className={cn("size-7 shrink-0")} aria-hidden="true">
-      <AvatarFallback className={cn("text-xs font-medium")}>
-        {task.assignee.initials ?? initialsOf(task.assignee.name)}
-      </AvatarFallback>
-    </Avatar>
+    // Decoration: the name is in the text beside it.
+    <span aria-hidden="true" className={cn("shrink-0")}>
+      <IGRPAvatar
+        scale="sm"
+        className={cn("size-7")}
+        fallback={task.assignee.initials ?? task.assignee.name}
+        fallbackClassName={cn("text-xs")}
+      />
+    </span>
   )
 
   let who: React.ReactNode

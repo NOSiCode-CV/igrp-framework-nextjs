@@ -61,7 +61,7 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - `showLink` + `lableLink` (the misspelling is the real prop name) + `actionLink`, `customActions`.
 - `showClose` adds a button that hides the notice and calls `onClose`. The dismissal isn't persisted.
 
-**`IGRPAvatar`**. Props: `src`, `alt`, `fallback` (gives 2-letter initials), `scale: sm | md | lg | xl` (`size` is deprecated), `rounded`, `hasStatus` + `status`, `showBadge` + `badgeNumber`, `hasFallbackIcon`. The type marks `status`, `badgeColor` and `iconColor` as required, so pass them even when unused.
+**`IGRPAvatar`**. Props: `src`, `alt`, `fallback` (first and last name → «AL»; a 1–2 letter word is kept as given), `scale: sm | md | lg | xl` (`size` is deprecated), `rounded`, `hasStatus` + `status`, `showBadge` + `badgeNumber`, `hasFallbackIcon`.
 
 **`IGRPSeparator`**, **`IGRPLoadingSpinner`** (`label` defaults to "A carregar…", `className`), **`IGRPContainer`** (just a `<div className="p-3">`, not a max-width container).
 
@@ -210,6 +210,8 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 - Deprecated per-step `isCompleted` (use `status`) and `isActive` (it meant "selectable": `isActive: false` is `disabled: true`).
 - `children`: a node, or `(step) => ReactNode` (a render prop, so the file must be a client file).
 - `onStepChange(step, data)`, `isLoading`.
+
+**`IGRPWizard`**: the controlled wizard shell of the canvas, without a form: `steps: { id, title, description?, optional? }[]`, `current` (step id), `onStepChange(id)` (completed steps only), `orientation: "auto" | "vertical" | "horizontal"` (auto: vertical list from `lg`, horizontal from `md`, «Etapa n de m» below `md`), `stepErrors: Record<id, number>`, `footer: { back?: { label?, onClick }, cancel?: { label?, onClick }, next: { label, onClick, pending?, pendingLabel? } }` (a Promise from `next.onClick` shows `pendingLabel`), `title` (h1), `children` (the step content). Focus moves to the step's h2 when `current` changes. The app validates in `next.onClick`. For a wizard bound to `IGRPForm`, use `IGRPMultiStepForm`.
 
 **`IGRPMultiStepForm`**: a form-aware wizard. Use it for a multi-step form; use `IGRPStepperProcess` for a process viewer the caller drives.
 - Compound shape, all named exports (no `IGRPMultiStepForm.Header`, which fails in a server component): `IGRPMultiStepForm` > `IGRPMultiStepFormHeader`, `IGRPMultiStepFormSteps`, `IGRPMultiStepFormFooter` > `IGRPMultiStepFormPrevious` / `IGRPMultiStepFormNext` / `IGRPMultiStepFormSubmit`. Wrap it in `IGRPForm`.

@@ -901,6 +901,7 @@ export {
   type IGRPMilestoneStepperProps,
   type IGRPMilestonePhase,
 } from "./components/horizon/process/milestone-stepper.js"
+export { IGRPWizard, type IGRPWizardProps, type IGRPWizardStepDef } from "./components/horizon/wizard.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

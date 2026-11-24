@@ -9,18 +9,13 @@ import { cn } from "cn"
 import { igrpOmitNonDomProps } from "../../lib/dom-props.js"
 import type { IGRPBaseAttributes } from "../../types.js"
 import { Avatar, AvatarImage, AvatarFallback } from "../primitives/avatar.js"
+import { igrpGetInitials } from "../../lib/utilities.js"
 import { IGRPBadge } from "./badge.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
 
+// First and last name, as everywhere else in the design system; given initials («AL») stay whole.
 function convertFallback(fallback?: string) {
-  return fallback
-    ? fallback
-        .split(" ")
-        .slice(0, 2)
-        .map((word) => word.charAt(0))
-        .join("")
-        .toUpperCase()
-    : "?"
+  return fallback?.trim() ? igrpGetInitials(fallback) : "?"
 }
 
 const avatarVariants = cva("", {
@@ -120,7 +115,7 @@ interface IGRPAvatarProps
   /** Show status indicator dot. */
   hasStatus?: boolean
   /** Color of the status indicator. */
-  status: IGRPColorVariants
+  status?: IGRPColorVariants
   /** Show icon overlay (e.g. checkmark). */
   showIcon?: boolean
   /** Icon name for the overlay. */
@@ -134,9 +129,9 @@ interface IGRPAvatarProps
   /** Badge content (icon label). */
   iconNumber?: string
   /** Badge color theme. */
-  badgeColor: IGRPColorVariants
+  badgeColor?: IGRPColorVariants
   /** Icon color (hex). */
-  iconColor: string
+  iconColor?: string
   /** Show icon inside the badge. */
   badgeShowIcon?: boolean
   /** Icon name for the badge. */

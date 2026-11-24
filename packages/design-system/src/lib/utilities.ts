@@ -83,7 +83,7 @@ export function igrpToPascalCase(input: string): string {
 
 /**
  * Extracts initials from a name (e.g. "John Doe" → "JD").
- * Single word returns first letter. Empty returns "N/A".
+ * Single word returns its first letter, or the word itself when it has 1–2 letters («AL»). Empty returns "N/A".
  */
 export function igrpGetInitials(value: string): string {
   if (!value) return "N/A"
@@ -91,7 +91,8 @@ export function igrpGetInitials(value: string): string {
   if (parts.length === 0) return "N/A"
 
   const firstPart = parts[0]!
-  if (parts.length === 1) return firstPart.charAt(0).toUpperCase()
+  // One word of 1–2 letters is already initials («AL»): keep it whole.
+  if (parts.length === 1) return (firstPart.length <= 2 ? firstPart : firstPart.charAt(0)).toUpperCase()
 
   const lastPart = parts[parts.length - 1]!
   const first = firstPart.charAt(0)

@@ -124,7 +124,7 @@ describe("step errors", () => {
       </IGRPForm>
     )
     await userEvent.click(screen.getByRole("button", { name: "Próximo" }))
-    const item = list(container).querySelector('[data-slot="stepper-item"]')!
+    const item = list(container).querySelector<HTMLElement>('[data-slot="stepper-item"]')!
     expect(await within(item).findByText("1 campo por corrigir")).toHaveClass("text-destructive")
     expect(item.querySelector('[data-slot="stepper-indicator"]')).toHaveTextContent("!")
     expect(screen.getByRole("textbox", { name: /Nome/ })).toHaveFocus()

@@ -5,7 +5,9 @@ import {
   IGRPProcessTimeline,
   IGRPTaskCard,
   IGRPTaskDecision,
+  IGRPWizard,
 } from '@igrp/igrp-framework-react-design-system';
+import { useState } from 'react';
 
 // Wave 5 of the canvas survey (docs/ds-v3/refactor/44-onda5-processos.md): processes.
 
@@ -98,6 +100,39 @@ export const MilestoneStepper: Story = {
 export const MilestoneStepperLate: Story = {
   render: () => <IGRPMilestoneStepper label="Integração de Ana Lopes" phases={phases} today="2026-11-11" />,
 };
+
+const wizardSteps = [
+  { id: 'conta', title: 'Dados da conta', description: 'Nome e descrição' },
+  { id: 'cliente', title: 'Cliente OAuth', description: 'Cliente do tipo «Máquina»' },
+  { id: 'ambitos', title: 'Âmbitos (scopes)', description: 'Permissões da conta', optional: true },
+];
+
+function WizardDemo({ orientation }: { orientation: 'auto' | 'vertical' | 'horizontal' }) {
+  const [current, setCurrent] = useState('cliente');
+  const index = wizardSteps.findIndex((s) => s.id === current);
+  const last = index === wizardSteps.length - 1;
+  return (
+    <IGRPWizard
+      steps={wizardSteps}
+      current={current}
+      onStepChange={setCurrent}
+      orientation={orientation}
+      stepErrors={current === 'cliente' ? { cliente: 1 } : undefined}
+      footer={{
+        back: index > 0 ? { onClick: () => setCurrent(wizardSteps[index - 1]!.id) } : undefined,
+        cancel: { onClick: () => {} },
+        next: last
+          ? { label: 'Criar conta', pendingLabel: 'A criar a conta…', onClick: () => new Promise((r) => setTimeout(r, 1500)) }
+          : { label: 'Continuar', onClick: () => setCurrent(wizardSteps[index + 1]!.id) },
+      }}
+    >
+      <p>Conteúdo do passo «{wizardSteps[index]!.title}».</p>
+    </IGRPWizard>
+  );
+}
+
+export const Wizard: Story = { render: () => <WizardDemo orientation="auto" /> };
+export const WizardHorizontal: Story = { render: () => <WizardDemo orientation="horizontal" /> };
 
 export const TaskDecision: Story = {
   render: () => (

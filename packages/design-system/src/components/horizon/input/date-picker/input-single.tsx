@@ -6,7 +6,7 @@ import { CalendarIcon, XIcon } from "lucide-react"
 
 import { formatDateToString, getDisabledDays, toLocalDate } from "../../../../lib/calendar-utils.js"
 import { getDateFormatMaxLength, maskDateInput, parseDateInput } from "../../../../lib/date-input-format.js"
-import { DD_MM_YYYY } from "../../../../lib/utilities.js"
+import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
 import { cn } from "../../cn.js"
 import { type IGRPDatePickerBaseProps } from "../../../../types.js"
 import { Button } from "../../../primitives/button.js"
@@ -230,7 +230,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
     className,
     required = false,
     disabledPicker = false,
-    dateFormat = DD_MM_YYYY,
+    dateFormat = IGRP_DEFAULT_DATE_FORMAT,
     placeholder: placeholderProp,
     disableBefore,
     disableAfter,
@@ -257,7 +257,10 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
   const [draft, setDraft] = useState<string | null>(null)
   const [localDate, setLocalDate] = useState<Date | undefined>(undefined)
 
-  const placeholder = placeholderProp ?? dateFormat
+  const i18n = useIGRPi18n()
+  // The default format reads «dd/mm/aaaa» in the catalog; a custom one shows its own pattern.
+  const placeholder =
+    placeholderProp ?? (dateFormat === IGRP_DEFAULT_DATE_FORMAT ? i18n.dateField.placeholder : dateFormat)
   const disabledDays = getDisabledDays({ disableBefore, disableAfter, disableDayOfWeek })
   const maxLength = getDateFormatMaxLength(dateFormat)
 

@@ -439,7 +439,7 @@ export { IGRPAvatar, type IGRPAvatarProps } from "./components/horizon/avatar.js
 
 export { IGRPBadge, type IGRPBadgeProps, igrpBadgeVariants } from "./components/horizon/badge.js"
 
-export { IGRPBanner, type IGRPBannerProps } from "./components/horizon/banner.js"
+export { IGRPBanner, type IGRPBannerProps, type IGRPBannerEnvironment } from "./components/horizon/banner.js"
 
 export { IGRPButton, type IGRPButtonProps } from "./components/horizon/button.js"
 export {
@@ -713,9 +713,19 @@ export {
 export { IGRPCheckbox, type IGRPCheckboxProps } from "./components/horizon/input/checkbox.js"
 export { igrpCheckboxParentState } from "./lib/checkbox-group.js"
 
-export { IGRPInputColor, type IGRPInputColorProps } from "./components/horizon/input/color.js"
+export {
+  IGRPInputColor,
+  igrpContrastRatio,
+  igrpContrastLevel,
+  type IGRPInputColorProps,
+  type IGRPContrastLevel,
+} from "./components/horizon/input/color.js"
 
-export { IGRPCombobox, type IGRPComboboxProps } from "./components/horizon/input/combobox.js"
+export {
+  IGRPCombobox,
+  type IGRPComboboxProps,
+  type IGRPComboboxLoadError,
+} from "./components/horizon/input/combobox.js"
 export { IGRPMultiSelect, type IGRPMultiSelectProps } from "./components/horizon/input/multi-select.js"
 
 // export {
@@ -733,7 +743,12 @@ export {
   type IGRPDatePickerMultipleProps,
 } from "./components/horizon/input/date-picker/multiple.js"
 
-export { IGRPDatePickerRange, type IGRPDatePickerRangeProps } from "./components/horizon/input/date-picker/range.js"
+export {
+  IGRPDatePickerRange,
+  type IGRPDatePickerRangeProps,
+  type IGRPDateRangePreset,
+  type IGRPDateHoliday,
+} from "./components/horizon/input/date-picker/range.js"
 
 export { IGRPDatePicker, type IGRPDatePickerProps } from "./components/horizon/input/date-picker/date-picker.js"
 
@@ -856,6 +871,18 @@ export {
   type IGRPFacetFilterProps,
   type IGRPFacetFilterOption,
 } from "./components/horizon/facet-filter.js"
+// Wave 4 of the canvas survey: fields and controls.
+export { IGRPSecretField, type IGRPSecretFieldProps } from "./components/horizon/input/secret-field.js"
+export { IGRPCodeField, type IGRPCodeFieldProps } from "./components/horizon/input/code-field.js"
+export { IGRPIconPicker, type IGRPIconPickerProps } from "./components/horizon/input/icon-picker.js"
+export {
+  IGRPSegmentedControl,
+  type IGRPSegmentedControlProps,
+  type IGRPSegmentedControlOption,
+} from "./components/horizon/segmented-control.js"
+export { IGRPTag, type IGRPTagProps, IGRPCount, type IGRPCountProps } from "./components/horizon/tag.js"
+export { IGRPTagInput, type IGRPTagInputProps } from "./components/horizon/input/tag-input.js"
+export { IGRPBreadcrumb, type IGRPBreadcrumbProps, type IGRPBreadcrumbItem } from "./components/horizon/breadcrumb.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

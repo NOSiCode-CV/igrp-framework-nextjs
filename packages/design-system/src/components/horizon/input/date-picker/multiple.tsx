@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/pop
 import { IGRPButton } from "../../button.js"
 import { IGRPLabel, IGRPRequiredMark } from "../../label.js"
 import { IGRPCalendarMultiple, type IGRPCalendarMultipleProps } from "../../calendar/multiple.js"
-import { DD_MM_YYYY } from "../../../../lib/utilities.js"
+import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
 import { Field, FieldError } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
@@ -187,7 +187,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
     disabledPicker,
     disabled,
     disabledDays,
-    dateFormat = DD_MM_YYYY,
+    dateFormat = IGRP_DEFAULT_DATE_FORMAT,
     placeholder: placeholderProp,
     ...props
   } = allProps

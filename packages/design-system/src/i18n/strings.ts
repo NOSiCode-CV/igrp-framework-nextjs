@@ -122,10 +122,29 @@ export interface IGRPI18nStrings {
     formatSelectorLabel: string
     /** Message shown when the typed colour string can't be parsed. */
     invalidValueMessage: string
+    /** «Contraste {ratio}:1. Legível.» */
+    contrastPass: string
+    contrastWarn: string
+    contrastFail: string
+    /** Text of the sample button. */
+    contrastSample: string
   }
   button: {
     /** Text shown in place of the label while a button is loading. */
     loadingText: string
+  }
+  calendar: {
+    /** Day button of today: «Hoje, {date}». */
+    dayToday: string
+    /** Day button that is selected: «{date}, selecionado». */
+    daySelected: string
+    nextMonth: string
+    previousMonth: string
+    monthDropdown: string
+    yearDropdown: string
+    /** «Semana {week}». */
+    weekNumber: string
+    weekNumberHeader: string
   }
   datePicker: {
     /** aria-label for the button that clears the selected date. */
@@ -138,6 +157,21 @@ export interface IGRPI18nStrings {
     startDate: string
     /** Default label of the end time field. */
     endDate: string
+    /** Range footer: confirms the period. */
+    apply: string
+    cancel: string
+    /** Name of the preset list. */
+    presets: string
+    presetToday: string
+    presetLast7: string
+    presetLast30: string
+    presetThisMonth: string
+    presetLastMonth: string
+    /** Accessible text of a holiday. */
+    holiday: string
+    /** «{count} dias úteis». */
+    businessDays: string
+    businessDaysOne: string
   }
   inputSelect: {
     /** Trigger text shown with no value and no `placeholder` prop. */
@@ -166,6 +200,11 @@ export interface IGRPI18nStrings {
     searchPlaceholder: string
     /** Group heading for options without a `group`, when `showGroup` is on. */
     otherGroup: string
+    loading: string
+    loadError: string
+    retry: string
+    /** No option matches the search. */
+    noResultsFor: string
   }
   commandDialog: {
     /** Screen-reader title of `CommandDialog` without a `title` prop. */
@@ -222,6 +261,15 @@ export interface IGRPI18nStrings {
     accept: string
     /** Default decline-button label. */
     decline: string
+    /** Environment badge. */
+    environmentTest: string
+    environmentTestText: string
+    environmentStaging: string
+    environmentStagingText: string
+    environmentTraining: string
+    environmentTrainingText: string
+    /** Accessible name of the environment banner. */
+    environmentRegion: string
   }
   notification: {
     /** aria-label for the close button. */
@@ -333,6 +381,8 @@ export interface IGRPI18nStrings {
     close: string
     /** Accessible name of the toast region (sonner appends the shortcut). */
     region: string
+    /** Repeat counter: «{count}×». */
+    repeated: string
   }
   videoEmbed: {
     /** Shown when `src` is not a valid URL. */
@@ -831,6 +881,48 @@ export interface IGRPI18nStrings {
     /** The search matches no option. */
     noResults: string
   }
+  secretField: {
+    show: string
+    hide: string
+    copy: string
+    copied: string
+    /** Accessible text of the masked value. */
+    hidden: string
+    /** Why the value is masked. */
+    help: string
+  }
+  codeField: {
+    label: string
+    help: string
+    /** «Pode pedir outro código daqui a {seconds} segundos.» */
+    resendIn: string
+    resendReady: string
+    resend: string
+    /** «Escreva os {length} algarismos do código.» */
+    incomplete: string
+  }
+  tag: {
+    /** «Remover {value}». */
+    remove: string
+  }
+  tagInput: {
+    placeholder: string
+    /** Announced after adding. */
+    added: string
+    /** Announced after removing. */
+    removed: string
+    /** At `maxTags`: «Pode adicionar até {max}.» */
+    max: string
+    duplicate: string
+  }
+  iconPicker: {
+    label: string
+    placeholder: string
+    searchPlaceholder: string
+    /** No icon matches the search. */
+    noResults: string
+    none: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -906,9 +998,24 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     valueLabel: "Valor da cor",
     formatSelectorLabel: "Formato da cor",
     invalidValueMessage: "Introduza uma cor válida",
+    contrastPass: "Contraste {ratio}:1. Legível.",
+    contrastWarn:
+      "Contraste {ratio}:1. Serve para texto grande e ícones, mas o texto normal fica difícil de ler (mínimo 4,5:1).",
+    contrastFail: "Contraste {ratio}:1. Abaixo de 3:1 não é possível guardar: escureça a cor ou use texto escuro.",
+    contrastSample: "Botão de exemplo",
   },
   button: {
     loadingText: "A carregar…",
+  },
+  calendar: {
+    dayToday: "Hoje, {date}",
+    daySelected: "{date}, selecionado",
+    nextMonth: "Mês seguinte",
+    previousMonth: "Mês anterior",
+    monthDropdown: "Escolher o mês",
+    yearDropdown: "Escolher o ano",
+    weekNumber: "Semana {week}",
+    weekNumberHeader: "Número da semana",
   },
   datePicker: {
     clear: "Limpar data",
@@ -916,6 +1023,17 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     placeholder: "Selecionar data",
     startDate: "Data Início",
     endDate: "Data Fim",
+    apply: "Aplicar período",
+    cancel: "Cancelar",
+    presets: "Períodos",
+    presetToday: "Hoje",
+    presetLast7: "Últimos 7 dias",
+    presetLast30: "Últimos 30 dias",
+    presetThisMonth: "Este mês",
+    presetLastMonth: "Mês passado",
+    holiday: "Feriado: {name}",
+    businessDays: "{count} dias úteis",
+    businessDaysOne: "1 dia útil",
   },
   inputSelect: {
     placeholder: "Selecionar uma opção",
@@ -934,6 +1052,10 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     notFound: "Nenhum item encontrado.",
     searchPlaceholder: "Pesquisar...",
     otherGroup: "Outros",
+    loading: "A carregar…",
+    loadError: "Não foi possível carregar as opções. Verifique a ligação e tente novamente.",
+    retry: "Tentar novamente",
+    noResultsFor: "Sem resultados para «{query}».",
   },
   commandDialog: {
     title: "Paleta de comandos",
@@ -968,6 +1090,13 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     learnMore: "Saber mais",
     accept: "Aceitar",
     decline: "Recusar",
+    environmentTest: "TESTES",
+    environmentTestText: "Ambiente de testes: os dados não são reais.",
+    environmentStaging: "PRÉ-PRODUÇÃO",
+    environmentStagingText: "Ambiente de pré-produção: confirme antes de alterar dados.",
+    environmentTraining: "FORMAÇÃO",
+    environmentTrainingText: "Ambiente de formação: os dados não são reais.",
+    environmentRegion: "Ambiente",
   },
   notification: {
     close: "Fechar notificação",
@@ -1035,6 +1164,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     close: "Fechar notificação",
     region: "Notificações",
     info: "Tem uma nova informação.",
+    repeated: "{count}×",
   },
   videoEmbed: {
     invalidUrl: "URL de vídeo inválido",
@@ -1243,7 +1373,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     goToNext: "Ir para a página seguinte",
   },
   breadcrumb: {
-    label: "Trilho de navegação",
+    label: "Caminho",
     more: "Mais",
   },
   inputAddons: {
@@ -1342,6 +1472,39 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     search: "Procurar em {label}",
     searchPlaceholder: "Procurar…",
     noResults: "Sem resultados",
+  },
+  secretField: {
+    show: "Mostrar",
+    hide: "Ocultar",
+    copy: "Copiar",
+    copied: "Copiado",
+    hidden: "Segredo oculto",
+    help: "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo.",
+  },
+  codeField: {
+    label: "Código de verificação",
+    help: "Pode colar o código; espaços e hífenes são ignorados.",
+    resendIn: "Pode pedir outro código daqui a {seconds} segundos.",
+    resendReady: "Já pode pedir outro código.",
+    resend: "Reenviar código",
+    incomplete: "Escreva os {length} algarismos do código.",
+  },
+  tag: {
+    remove: "Remover {value}",
+  },
+  tagInput: {
+    placeholder: "Adicionar…",
+    added: "{value} adicionado",
+    removed: "{value} removido",
+    max: "Pode adicionar até {max}.",
+    duplicate: "«{value}» já está na lista.",
+  },
+  iconPicker: {
+    label: "Ícone",
+    placeholder: "Escolher ícone",
+    searchPlaceholder: "Pesquisar ícone",
+    noResults: "Sem ícones para «{query}».",
+    none: "Sem ícone",
   },
   charts: {
     itemFallback: "Item {index}",

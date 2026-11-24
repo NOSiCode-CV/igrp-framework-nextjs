@@ -266,7 +266,13 @@ function ChartLegendContent({
   }
 
   return (
-    <div className={cn("flex items-center justify-center gap-4", verticalAlign === "top" ? "pb-3" : "pt-3", className)}>
+    <div
+      className={cn(
+        "flex items-center justify-center gap-4 text-muted-foreground",
+        verticalAlign === "top" ? "pb-3" : "pt-3",
+        className
+      )}
+    >
       {payload
         .filter((item) => item.type !== "none")
         .map((item, index) => {
@@ -282,7 +288,7 @@ function ChartLegendContent({
                 <itemConfig.icon />
               ) : (
                 <div
-                  className="h-2 w-2 shrink-0 rounded-xs"
+                  className="size-2.5 shrink-0 rounded-[2px]"
                   style={{
                     backgroundColor: item.color,
                   }}

@@ -54,7 +54,7 @@ All series extend `IGRPSeriesConfig`: `dataKey` (required), `name?` (legend/tool
 Per-chart extras:
 
 - **Area:** `expanded?: boolean`. `IGRPAreaConfig` adds `type?: "linear" | "monotone" | "step" | "basis" | "natural"`, `fillOpacity?` (0.4) and `gradient?`.
-- **Vertical / horizontal bar:** `barRadius = 5`, `barGap = 8`, `barCategoryGap = "30%"`. The horizontal chart also has `showXAxis = false`, so its value axis is hidden by default.
+- **Vertical / horizontal bar:** `barRadius = [4, 4, 0, 0]` (horizontal `[0, 4, 4, 0]`: rounded only at the value end), `barGap = 8`, `barCategoryGap = 14` (vertical; `"30%"` on horizontal). The vertical chart draws its baseline in `--border`. The horizontal chart also has `showXAxis = false`, so its value axis is hidden by default.
 - **Line:** `LineConfig` adds `type?`, `strokeWidth?` (2), `strokeDasharray?`, `dot?`, `activeDot?` (`{ r: 6 }`), `showLabels?`, `labelPosition?`, `labelOffset?` (12).
 - **Pie:** `centerLabel?: { show: boolean; text?: string }` (the centre total sums `pies[0].dataKey` over all rows) and `interactive?`. `PieConfig` adds `innerRadius`, `outerRadius`, `paddingAngle`, `cornerRadius`, `startAngle`, `endAngle`, `cx`, `cy`, `showLabels`, `labelType: "value" | "name" | "percent"`, `labelPosition`, `labelLine` and `activeShape`. Set `innerRadius` for a donut.
 - **Radar:** `polarGridType?: "polygon" | "circle"`, `polarGridLineType?`, `showPolarGrid = true`, `showRadiusAxis = false`, `radiusAxisDomain?`, `radiusAxisAngle = 30`, `showRadiusLines = true` and `gridFilled` (tints the grid with `--chart-1`). `IGRPRadarConfig` adds `fill`, `fillOpacity` (0.6), `strokeWidth`, `dot`, `activeDot` and `isAnimationActive`.

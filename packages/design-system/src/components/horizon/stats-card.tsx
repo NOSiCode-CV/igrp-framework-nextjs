@@ -11,7 +11,7 @@ import type { IGRPBaseAttributes } from "../../types.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
 
 const igrpStatsCardVariants = cva(
-  "flex items-center overflow-hidden bg-card p-4 text-card-foreground shadow-sm transition-[box-shadow,border-color]",
+  "flex items-center overflow-hidden bg-card p-4 text-card-foreground transition-[box-shadow,border-color]",
   {
     variants: {
       border: {
@@ -19,7 +19,7 @@ const igrpStatsCardVariants = cva(
         "rounded-sm": "rounded-sm border border-border",
         "rounded-md": "rounded-md border border-border",
         "rounded-lg": "rounded-lg border border-border",
-        "rounded-xl": "rounded-xl border border-border",
+        "rounded-xl": "rounded-surface border border-border",
         "rounded-2xl": "rounded-2xl border border-border",
         "rounded-3xl": "rounded-3xl border border-border",
         "rounded-full": "rounded-full border border-border",

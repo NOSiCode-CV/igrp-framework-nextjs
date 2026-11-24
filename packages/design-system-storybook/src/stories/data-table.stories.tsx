@@ -7,6 +7,7 @@ import {
   IGRPDataTableCellDate,
   IGRPDataTableCellExpander,
   IGRPDataTableCellLink,
+  IGRPDataTableFacetedFilterFn,
   IGRPDataTableFilterFaceted,
   IGRPDataTableFilterInput,
   IGRPDataTableFilterSelect,
@@ -90,6 +91,8 @@ const columns: ColumnDef<UserRow>[] = [
   },
   {
     accessorKey: 'status',
+    // Without it the auto filter matches by substring, so «Active» also kept «Inactive».
+    filterFn: IGRPDataTableFacetedFilterFn,
     header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Status" />,
     cell: ({ row }) => (
       <IGRPDataTableCellBadge

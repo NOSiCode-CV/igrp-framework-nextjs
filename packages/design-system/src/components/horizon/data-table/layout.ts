@@ -37,3 +37,10 @@ export function igrpDataTableHeadStyle(
 export function igrpDataTableTableClassName(layout: IGRPDataTableLayout): string {
   return layout === "fixed" ? "table-fixed" : ""
 }
+
+/** `meta.priority` as responsive visibility (for `mobile="priority"`). */
+export function igrpDataTablePriorityClassName(meta: IGRPDataTableColumnMeta | undefined): string {
+  if (meta?.priority === 3) return "hidden lg:table-cell"
+  if (meta?.priority === 2) return "hidden md:table-cell"
+  return ""
+}

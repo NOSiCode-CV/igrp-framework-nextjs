@@ -7,12 +7,13 @@ import { IGRPDataTableFilterFaceted } from "../filter.js"
 const options = Array.from({ length: 40 }, (_, i) => ({ value: `v${i}`, label: `Opção ${i}` }))
 
 describe("IGRPDataTableFilterFaceted", () => {
-  // CommandList carries max-h-72 + overflow-y-auto; without it a long list grows past the screen.
-  it("renders its options inside the scrollable CommandList", async () => {
+  // An adapter over IGRPFacetFilter: its listbox scrolls, and showFilter is its search.
+  it("renders its options inside the scrollable listbox, with a search", async () => {
     render(<IGRPDataTableFilterFaceted placeholder="Estado" options={options} showFilter />)
     await userEvent.click(screen.getByRole("button", { name: "Estado" }))
-    for (const label of ["Opção 0", "Opção 39"]) {
-      expect(screen.getByText(label).closest('[data-slot="command-list"]')).not.toBeNull()
-    }
+    expect(screen.getByRole("listbox")).toHaveClass("overflow-y-auto")
+    expect(screen.getAllByRole("option")).toHaveLength(40)
+    await userEvent.type(screen.getByRole("searchbox"), "39")
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Opção 390"])
   })
 })

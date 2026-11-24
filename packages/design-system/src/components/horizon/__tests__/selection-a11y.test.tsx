@@ -65,7 +65,8 @@ describe("A5: multiple choice lists", () => {
     expect(within(mindelo).queryByRole("checkbox")).toBeNull()
   })
 
-  it("IGRPDataTableFilterFaceted: aria-checked options, no multiselectable, no checkbox inside", async () => {
+  // An adapter over IGRPFacetFilter since wave 3: a real multiselect listbox, not cmdk.
+  it("IGRPDataTableFilterFaceted: multiselectable listbox, aria-selected options, no checkbox inside", async () => {
     const column = {
       getFacetedUniqueValues: () => new Map([["praia", 3]]),
       getFilterValue: () => ["praia"],
@@ -74,11 +75,11 @@ describe("A5: multiple choice lists", () => {
     render(<IGRPDataTableFilterFaceted column={column} placeholder="Estado" options={OPTIONS} />)
     await userEvent.click(screen.getByRole("button", { name: /Estado/ }))
 
-    expect(screen.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable")
+    expect(screen.getByRole("listbox")).toHaveAttribute("aria-multiselectable", "true")
     const praia = screen.getByRole("option", { name: /Praia/ })
     const mindelo = screen.getByRole("option", { name: /Mindelo/ })
-    expect(praia).toHaveAttribute("aria-checked", "true")
-    expect(mindelo).toHaveAttribute("aria-checked", "false")
+    expect(praia).toHaveAttribute("aria-selected", "true")
+    expect(mindelo).toHaveAttribute("aria-selected", "false")
     expect(within(praia).queryByRole("checkbox")).toBeNull()
     // The facet count stays.
     expect(praia).toHaveTextContent("3")

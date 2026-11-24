@@ -644,6 +644,10 @@ export type {
   IGRPDataTableQuery,
   IGRPServerPaginationState,
   IGRPDataTableVirtualizeConfig,
+  IGRPBulkResult,
+  IGRPDataTableBulkAction,
+  IGRPDataTableSelectAllMatching,
+  IGRPDataTableMobile,
 } from "./components/horizon/data-table/types.js"
 
 export {
@@ -847,6 +851,11 @@ export {
 } from "./components/horizon/status-badge.js"
 
 export { IGRPRowActions, type IGRPRowActionsProps, type IGRPRowAction } from "./components/horizon/row-actions-menu.js"
+export {
+  IGRPFacetFilter,
+  type IGRPFacetFilterProps,
+  type IGRPFacetFilterOption,
+} from "./components/horizon/facet-filter.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

@@ -93,11 +93,9 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
       void confirmLeave().then((leave) => {
         if (!leave) return
         bypassRef.current = true
-        try {
-          anchor.click()
-        } finally {
-          bypassRef.current = false
-        }
+        // click() never throws: the browser reports a listener's error instead of rethrowing it.
+        anchor.click()
+        bypassRef.current = false
       })
     }
     window.addEventListener("beforeunload", onBeforeUnload)

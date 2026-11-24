@@ -6,7 +6,6 @@ import { useCallback, useId, useMemo, useRef, useState, useTransition } from "re
 import { type Column, type Table } from "@tanstack/react-table"
 import { cn } from "../cn.js"
 import type { IGRPOptionsProps } from "../../../types.js"
-import { Button } from "../../primitives/button.js"
 import {
   Command,
   CommandEmpty,
@@ -14,14 +13,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
 } from "../../primitives/command.js"
 import { Input } from "../../primitives/input.js"
 import { Calendar } from "../../primitives/calendar.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select.js"
-import { Separator } from "../../primitives/separator.js"
-import { IGRPBadge } from "../badge.js"
+import { IGRPFacetFilter } from "../facet-filter.js"
 import { IGRPButton } from "../button.js"
 import { IGRPIcon, type IGRPIconName } from "../icon/index.js"
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
@@ -199,7 +196,10 @@ interface IGRPDataTableFilterFacetedProps<TData> extends Omit<
   showFilter?: boolean
 }
 
-/** Multi-select faceted filter with search. */
+/**
+ * Multi-select faceted filter on a table column: an adapter over {@link IGRPFacetFilter}.
+ * The counts come from the column's facets; `showFilter` is the search.
+ */
 function IGRPDataTableFilterFaceted<TData>({
   column,
   placeholder,
@@ -208,95 +208,36 @@ function IGRPDataTableFilterFaceted<TData>({
   labelFilter,
   labelSearchField,
   showFilter = false,
+  disabled,
   iconName = "BadgePlus",
 }: IGRPDataTableFilterFacetedProps<TData>) {
   const i18n = useIGRPi18n()
-  const resolvedPlaceholder = placeholder ?? i18n.dataTable.filterSelectPlaceholder
-  const resolvedLabelFilter = labelFilter ?? i18n.dataTable.clearFilter
-  const resolvedLabelSearchField = labelSearchField ?? i18n.dataTable.filterNoResults
-  const id = useId()
-
   const facets = column?.getFacetedUniqueValues()
-  const filterValue = column?.getFilterValue() as (string | number)[] | undefined
-  const selectedValues = useMemo(() => new Set<string | number>(filterValue ?? []), [filterValue])
-
-  const handleSelect = useCallback(
-    (value: string | number) => {
-      const next = new Set(selectedValues)
-      if (next.has(value)) {
-        next.delete(value)
-      } else {
-        next.add(value)
-      }
-      const filterValues = Array.from(next)
-      column?.setFilterValue(filterValues.length ? filterValues : undefined)
-    },
-    [column, selectedValues]
-  )
-
-  const handleClear = useCallback(() => {
-    column?.setFilterValue(undefined)
-  }, [column])
+  const filterValue = (column?.getFilterValue() as (string | number)[] | undefined) ?? []
+  // IGRPFacetFilter speaks strings; the column may hold numbers, so map back by key.
+  const byKey = new Map((options ?? []).map((option) => [String(option.value), option.value]))
 
   return (
-    <div id={`faceted-${id}`}>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">
-            <IGRPIcon iconName={iconName} />
-            {resolvedPlaceholder}
-            {selectedValues?.size > 0 && (
-              <>
-                <Separator orientation="vertical" className={cn("h-2")} />
-                <IGRPBadge variant="soft" color="primary" badgeClassName="rounded-sm px-1 font-normal">
-                  {selectedValues.size}
-                </IGRPBadge>
-              </>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className={cn("w-auto min-w-36 p-1")} align="start">
-          <Command>
-            {showFilter && <CommandInput placeholder={resolvedPlaceholder} className={cn("h-8")} />}
-            <CommandList>
-              <CommandEmpty>{resolvedLabelSearchField}</CommandEmpty>
-              <CommandGroup>
-                {options?.map((option) => (
-                  <CommandItem
-                    key={String(option.value)}
-                    value={String(option.value)}
-                    onSelect={() => handleSelect(option.value)}
-                    // cmdk's aria-selected marks the active option and can't be overridden (it is set after our props
-                    // and cmdk finds the active option by it), so the list isn't multiselectable: aria-checked is the choice.
-                    aria-checked={selectedValues.has(option.value)}
-                    className={cn("gap-2", className)}
-                  >
-                    <IGRPIcon
-                      iconName="Check"
-                      aria-hidden
-                      className={cn("size-4", !selectedValues.has(option.value) && "invisible")}
-                    />
-                    <span className="flex-1">{option.label}</span>
-                    <span className="ml-auto font-mono text-xs">{facets?.get(option.value) ?? 0}</span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-              {selectedValues.size > 0 && (
-                <>
-                  <CommandSeparator />
-                  <CommandGroup>
-                    <CommandItem onSelect={handleClear}>
-                      <IGRPIcon iconName="X" />
-                      {resolvedLabelFilter}
-                    </CommandItem>
-                  </CommandGroup>
-                </>
-              )}
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <IGRPFacetFilter
+      label={placeholder ?? i18n.dataTable.filterSelectPlaceholder}
+      options={(options ?? []).map((option) => ({
+        value: String(option.value),
+        label: option.label,
+        count: facets?.get(option.value) ?? 0,
+      }))}
+      value={filterValue.map(String)}
+      onValueChange={(next) => {
+        const values = next.map((key) => byKey.get(key) ?? key)
+        column?.setFilterValue(values.length ? values : undefined)
+      }}
+      showSelectedLabels={false}
+      searchable={showFilter}
+      clearLabel={labelFilter ?? i18n.dataTable.clearFilter}
+      noResultsText={labelSearchField ?? i18n.dataTable.filterNoResults}
+      iconName={iconName}
+      disabled={disabled}
+      className={className}
+    />
   )
 }
 

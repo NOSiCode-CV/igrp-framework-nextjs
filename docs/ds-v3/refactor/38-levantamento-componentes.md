@@ -42,6 +42,8 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 3: tabela
 
+**Feita** em [42-onda3-tabela.md](42-onda3-tabela.md).
+
 | Peça | O que falta | Canvas | Mais próximo hoje | Tamanho |
 |---|---|---|---|---|
 | Barra de seleção em lote | «3 selecionados de 57», ações em lote, «Selecionar todos os 57», «Limpar seleção», resultado por linha (as que falharam ficam selecionadas) | os 3 | `rowSelection` do `IGRPDataTable` | M |

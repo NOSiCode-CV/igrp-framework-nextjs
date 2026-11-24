@@ -1,7 +1,7 @@
 "use client"
 "use no memo"
 
-import { useCallback, useEffect, useId, useMemo, useReducer, useRef } from "react"
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react"
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -30,7 +30,10 @@ import { useVirtualizer } from "@tanstack/react-virtual"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
-import { Table, TableBody, TableHeader } from "../../primitives/table.js"
+import { TableBody, TableHeader } from "../../primitives/table.js"
+import { IGRPDataTableBulkBar } from "./bulk-bar.js"
+import { IGRPDataTableCards, useIGRPDataTableWide } from "./mobile-cards.js"
+import { IGRPDataTableScrollShadows, useIGRPScrollEdges } from "./scroll-shadow.js"
 import { type IGRPDataTableClientFilterListProps, IGRPDataTableClientFilter } from "./client-filter.js"
 import type { IGRPAccessorColumnDef } from "./column-helper.js"
 import {
@@ -49,7 +52,10 @@ import { IGRPDataTableToggleVisibility } from "./toggle-visibility.js"
 import { igrpDataTableTableClassName } from "./layout.js"
 import type {
   IGRPDataTableAction,
+  IGRPDataTableBulkAction,
   IGRPDataTableLayout,
+  IGRPDataTableMobile,
+  IGRPDataTableSelectAllMatching,
   IGRPDataTablePaginationConfig,
   IGRPDataTableQuery,
   IGRPDataTableVirtualizeConfig,
@@ -202,6 +208,26 @@ interface IGRPDataTableProps<TData, TValue> {
    * the total with `aria-rowcount` and each row's position with `aria-rowindex`.
    */
   virtualize?: boolean | IGRPDataTableVirtualizeConfig
+  /**
+   * Actions on every selected row (canvas «Ações em lote»). While a row is selected, a bar with
+   * the count, these actions (destructive last) and «Limpar seleção» takes the toolbar's place.
+   * Needs a selection column (`id: "select"`) and `getRowId`: a failed row is kept by its id.
+   */
+  bulkActions?: IGRPDataTableBulkAction<TData>[]
+  /**
+   * Server data: the rows matching the query, beyond the page. With the whole page selected,
+   * the bar offers «Selecionar todos os {total}» and calls `onSelectAll`. Client data needs
+   * none: the table selects every filtered row itself.
+   */
+  selectAllMatching?: IGRPDataTableSelectAllMatching
+  /**
+   * Narrow screens. "scroll" (default): the table scrolls sideways in a focusable region.
+   * "priority": columns hide by `meta.priority` (3 below `lg`, 2 below `md`). "cards": below
+   * `sm` each row is a card (see `rowTitle`, `meta.mobileLabel`, `meta.mobileStatus`).
+   */
+  mobile?: IGRPDataTableMobile
+  /** `mobile="cards"`: the card title, in place of the first visible data column. */
+  rowTitle?: (row: TData) => React.ReactNode
 }
 
 /** What the table hands its own columns through TanStack's `meta`. */
@@ -297,6 +323,10 @@ function IGRPDataTable<TData, TValue>({
   pagination,
   virtualize,
   getRowLabel,
+  bulkActions,
+  selectAllMatching,
+  mobile = "scroll",
+  rowTitle,
 }: IGRPDataTableProps<TData, TValue>) {
   const i18n = useIGRPi18n()
   const resolvedClearLabel = clientClearLabel ?? i18n.dataTable.clearFilters
@@ -373,8 +403,14 @@ function IGRPDataTable<TData, TValue>({
   )
   const controlledSelection = rowSelectionProp !== undefined
   const rowSelection = rowSelectionProp ?? state.rowSelection
+  // Bulk bar: «all matching» picked on the server, and rows the last action could not change.
+  // Any change to the selection drops both.
+  const [matchingAll, setMatchingAll] = useState(false)
+  const [failedCount, setFailedCount] = useState(0)
   const setRowSelection = useCallback(
     (updater: Updater<RowSelectionState>) => {
+      setMatchingAll(false)
+      setFailedCount(0)
       if (!controlledSelection) {
         dispatch({
           type: "rowSelection",
@@ -490,7 +526,16 @@ function IGRPDataTable<TData, TValue>({
 
   const virtualConfig = virtualize === true ? {} : virtualize || undefined
   const maxHeight = virtualConfig?.maxHeight ?? 600
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  // State, not only a ref: the box remounts when `mobile="cards"` swaps it out, and the edges follow it.
+  const [scrollBox, setScrollBox] = useState<HTMLDivElement | null>(null)
+  const attachScrollBox = useCallback((element: HTMLDivElement | null) => {
+    scrollRef.current = element
+    setScrollBox(element)
+  }, [])
+  const edges = useIGRPScrollEdges(scrollBox)
+  // `mobile="cards"`: null on the server and while hydrating (CSS picks), then the one that shows.
+  const wide = useIGRPDataTableWide()
   const modelRows = table.getRowModel().rows
   const headerRowCount = table.getHeaderGroups().length
   // aria-rowcount and aria-rowindex count every row, not only the page: earlier pages, and each
@@ -570,6 +615,27 @@ function IGRPDataTable<TData, TValue>({
   // The filter block has always rendered whenever the toolbar row did (showFilter or showToggleColumn).
   const showFilters = showFilter || showToggleColumn
 
+  const hasBulk = !!bulkActions?.length
+  const selectedCount = Object.values(rowSelection).filter(Boolean).length
+  const bulkShown = hasBulk && selectedCount > 0
+  const matchingTotal = selectAllMatching?.total ?? (onQueryChange ? rowCount : totalRows)
+  const pageSelected = table.getIsAllPageRowsSelected()
+  const allMatching =
+    matchingTotal !== undefined &&
+    (selectAllMatching
+      ? matchingAll && pageSelected
+      : !onQueryChange && selectedCount >= matchingTotal && matchingTotal > modelRows.length)
+  const canSelectMatching = !!selectAllMatching || !onQueryChange
+  const onSelectAllMatching =
+    canSelectMatching && !allMatching && pageSelected && matchingTotal !== undefined && matchingTotal > selectedCount
+      ? () => {
+          if (!selectAllMatching) return table.toggleAllRowsSelected(true)
+          selectAllMatching.onSelectAll()
+          setMatchingAll(true)
+        }
+      : undefined
+  const priority = mobile === "priority"
+
   const tableRows = (
     <>
       <TableHeader
@@ -579,7 +645,7 @@ function IGRPDataTable<TData, TValue>({
           tableHeaderClassName
         )}
       >
-        <IGRPDataTableHeaderRows table={table} layout={layout} indexRows={!!virtualConfig} />
+        <IGRPDataTableHeaderRows table={table} layout={layout} indexRows={!!virtualConfig} priority={priority} />
       </TableHeader>
       <TableBody className={cn(tableBodyClassName)}>
         <IGRPDataTableBodyRows
@@ -590,6 +656,7 @@ function IGRPDataTable<TData, TValue>({
           emptyState={emptyState}
           renderSubComponent={renderSubComponent}
           onRowClick={onRowClick}
+          priority={priority}
           virtual={
             virtualConfig && {
               items: virtualizer.getVirtualItems(),
@@ -607,10 +674,69 @@ function IGRPDataTable<TData, TValue>({
     </>
   )
 
+  const scrollFrame = {
+    "data-slot": "table-scroll",
+    "data-scroll-start": edges.start || undefined,
+    "data-scroll-end": edges.end || undefined,
+  }
+  const tableBox = virtualConfig ? (
+    <div {...scrollFrame} className={cn("group/scroll relative overflow-hidden rounded-inner border bg-card")}>
+      {/* The box itself scrolls, so the sticky header holds; `Table` would add its own
+          overflow wrapper in between. */}
+      <div ref={attachScrollBox} className={cn("relative overflow-auto")} style={{ maxHeight }}>
+        <table
+          data-slot="table"
+          className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}
+          // The empty state is one row too.
+          aria-rowcount={headerRowCount + Math.max(totalRows, 1) + openDetails}
+        >
+          {tableRows}
+        </table>
+      </div>
+      <IGRPDataTableScrollShadows />
+    </div>
+  ) : (
+    <div {...scrollFrame} className={cn("group/scroll relative overflow-hidden rounded-inner border bg-card")}>
+      {/* `Table`'s own scroll box, named and focusable so it scrolls with the keyboard. */}
+      <div
+        ref={attachScrollBox}
+        data-slot="table-container"
+        role="region"
+        aria-label={i18n.dataTableMobile.scrollRegion}
+        // A scroll box must take focus to scroll with the keyboard (WCAG 2.1.1, axe scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="relative w-full overflow-x-auto focus-visible:focus-ring focus-visible:outline-offset-[-2px]"
+      >
+        <table
+          data-slot="table"
+          className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}
+        >
+          {tableRows}
+        </table>
+      </div>
+      <IGRPDataTableScrollShadows />
+    </div>
+  )
+
   return (
     <div className={cn("flex flex-col gap-4", className)} id={ref}>
+      {hasBulk && (
+        <IGRPDataTableBulkBar
+          table={table}
+          actions={bulkActions}
+          selectedCount={selectedCount}
+          total={matchingTotal}
+          allMatching={allMatching}
+          onSelectAllMatching={onSelectAllMatching}
+          failedCount={failedCount}
+          onFailed={setFailedCount}
+        />
+      )}
       {showFilters || toolbar ? (
         <div
+          // The bulk bar takes its place; hidden, not unmounted, so the controls keep their state.
+          hidden={bulkShown}
           className={cn(
             "flex flex-col gap-3 md:flex-1 md:flex-row md:items-center md:justify-between",
             filterClassName
@@ -687,23 +813,24 @@ function IGRPDataTable<TData, TValue>({
           label={loadingLabel ?? i18n.loadingSpinner.label}
           className="rounded-inner border bg-card p-4"
         />
-      ) : virtualConfig ? (
-        // The box itself scrolls, so the sticky header holds; `Table` would add its own
-        // overflow wrapper in between.
-        <div ref={scrollRef} className={cn("relative overflow-auto rounded-inner border bg-card")} style={{ maxHeight }}>
-          <table
-            data-slot="table"
-            className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}
-            // The empty state is one row too.
-            aria-rowcount={headerRowCount + Math.max(totalRows, 1) + openDetails}
-          >
-            {tableRows}
-          </table>
-        </div>
+      ) : mobile === "cards" ? (
+        <>
+          {/* The server renders both and CSS picks, so nothing flashes; after hydration only the
+              one that shows stays, so no cell renders twice. */}
+          {wide !== false && <div className={cn(wide === null && "hidden sm:block")}>{tableBox}</div>}
+          {wide !== true && (
+            <IGRPDataTableCards
+              table={table}
+              rowTitle={rowTitle}
+              onRowClick={onRowClick}
+              emptyState={emptyState}
+              notFoundLabel={resolvedNotFoundLabel}
+              virtual={virtualConfig && { maxHeight, estimateHeight: virtualConfig.estimateCardHeight }}
+            />
+          )}
+        </>
       ) : (
-        <div className={cn("overflow-hidden rounded-inner border bg-card")}>
-          <Table className={cn(igrpDataTableTableClassName(layout), tableClassName)}>{tableRows}</Table>
-        </div>
+        tableBox
       )}
 
       {/* Against the smallest of the options and the current size: picking a size >= the row

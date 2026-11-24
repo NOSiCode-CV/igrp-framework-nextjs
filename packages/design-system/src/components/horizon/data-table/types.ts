@@ -81,6 +81,8 @@ export interface IGRPDataTableVirtualizeConfig {
   maxHeight?: number
   /** Row height to plan with before a row is measured, in px. Default 45. */
   estimateRowHeight?: number
+  /** `mobile="cards"`: card height to plan with before a card is measured, in px. Default 120. */
+  estimateCardHeight?: number
 }
 
 // ─── Server-side query ───────────────────────────────────────────────────────
@@ -110,9 +112,51 @@ export interface IGRPDataTableColumnMeta {
   cellClassName?: string
   /** A number column: header and cells right aligned, digits in equal widths (`tabular-nums`). */
   numeric?: boolean
+  /**
+   * With `mobile="priority"`: 3 hides below `lg`, 2 below `md`; 1 (or none) never hides.
+   */
+  priority?: 1 | 2 | 3
+  /** With `mobile="cards"`: the label of this column's value in a card (default: the header text). */
+  mobileLabel?: string
+  /** With `mobile="cards"`: this column (a status badge) shows under the card title, without a label. */
+  mobileStatus?: boolean
 }
 
 export type IGRPDataTableLayout = "auto" | "fixed"
+
+/**
+ * How the table fits a narrow screen. "scroll": it scrolls sideways in a focusable region.
+ * "priority": columns hide by `meta.priority`. "cards": below `sm` each row is a card.
+ */
+export type IGRPDataTableMobile = "scroll" | "cards" | "priority"
+
+// ─── Bulk actions ────────────────────────────────────────────────────────────
+
+/** What a bulk action reports: the rows (by row id) it could not change. */
+export interface IGRPBulkResult {
+  failed: { id: string; reason?: string }[]
+}
+
+/** An action on every selected row (canvas «Ações em lote»). Confirmation and reason are the caller's. */
+export interface IGRPDataTableBulkAction<TData> {
+  id: string
+  label: string
+  iconName?: IGRPIconName
+  /** "destructive" actions render last, in the destructive style. */
+  tone?: "default" | "destructive"
+  /**
+   * Gets the selected rows. Resolve to `{ failed }` to keep those rows selected; every other
+   * row is deselected.
+   */
+  onAction: (rows: TData[]) => void | Promise<IGRPBulkResult | void>
+}
+
+/** Server data: every row matching the query, beyond the page. */
+export interface IGRPDataTableSelectAllMatching {
+  total: number
+  /** Called when the user picks «Selecionar todos os {total}». */
+  onSelectAll: () => void
+}
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TanStack's signature

@@ -43,7 +43,7 @@ describe("IGRPStepperProcess completed step", () => {
         <p>conteúdo</p>
       </IGRPStepperProcess>
     )
-    expect(screen.getByRole("button", { name: /Pedido.*concluído/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Pedido.*concluída/ })).toBeInTheDocument()
   })
 })
 

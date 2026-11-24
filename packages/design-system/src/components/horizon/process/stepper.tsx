@@ -10,7 +10,7 @@ import { Stepper, StepperItem, StepperTitle, StepperTrigger } from "../../primit
 import { Button } from "../../primitives/button.js"
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../primitives/tooltip.js"
 import { IGRPTooltipProvider } from "../tooltip.js"
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 
 function getScrollBehavior(): ScrollBehavior {
   if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -273,6 +273,7 @@ function IGRPStepperProcess({
                             (!isDisabled || isCompleted) && "text-background hover:text-background"
                           )}
                           size="xs"
+                          aria-disabled={isDisabled || undefined}
                         >
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -280,10 +281,14 @@ function IGRPStepperProcess({
                                 <CheckIcon
                                   className={cn(
                                     "hidden",
-                                    isCompleted && "block shrink-0 stroke-[2.5] group-focus-within/step:hidden group-hover/step:hidden"
+                                    isCompleted &&
+                                      "block shrink-0 stroke-[2.5] group-focus-within/step:hidden group-hover/step:hidden"
                                   )}
                                   aria-hidden="true"
                                 />
+                                <span className={cn("sr-only")}>
+                                  {igrpFormatMessage(i18n.stepper.stepOf, { step: index + 1, total: steps.length })}:
+                                </span>{" "}
                                 <StepperTitle
                                   className={cn(
                                     isCompleted
@@ -294,7 +299,7 @@ function IGRPStepperProcess({
                                 >
                                   {title}
                                 </StepperTitle>
-                                {isCompleted && <span className={cn("sr-only")}>, {i18n.stepper.completed}</span>}
+                                {isCompleted && <span className={cn("sr-only")}>, {i18n.stepper.stepDone}</span>}
                               </span>
                             </TooltipTrigger>
                             <TooltipContent side="bottom">{title}</TooltipContent>

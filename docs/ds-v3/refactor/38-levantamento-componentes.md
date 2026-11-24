@@ -71,6 +71,8 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 5: processos (Process Management)
 
+**Feita** em [44-onda5-processos.md](44-onda5-processos.md).
+
 | Peça | O que falta | Canvas | Mais próximo hoje | Tamanho |
 |---|---|---|---|---|
 | `IGRPTaskCard` | Cartão de tarefa: atribuição (sem dono, minha, de outro), prazo, «Atribuir a mim» / «Abrir tarefa», suspensa e concluída | Fundações | `IGRPCard` | M |

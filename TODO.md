@@ -2,37 +2,10 @@
 
 ## Design System
 
-- Review the input color [x]
 - Review Data-table filters 
 - fix the pagination on mobile
 - Add Switch to the DataTable as checkbox
-- Review info-card orientation horizontal and see design for this, review the colors mode [x]
 - Review the ```<TooltipProvider></TooltipProvider>``` usage
-
-## New shadcn Components
-
-Add the following components to the design system:
-
-- [ ] button-group
-- [ ] item
-- [ ] empty
-- [ ] field
-- [ ] spinner
-- [ ] input-group
-
-## Component Updates
-
-## New Components
-
-- [ ] Progress
-- [ ] Form
-- [ ] Combobox
-
-## Component Reviews
-
-- [ ] Charts
-- [ ] Banner status
-- [ ] IGRPColors
 
 ## Research & Documentation
 
@@ -51,7 +24,7 @@ Add the following components to the design system:
 ## Next UI
 
 -- Get breadcrumbs via script
--- Hide notifications, profile and settings from the sidebar
+-- Hide notifications, profile, locales witcher and settings from the sidebar and the sidebar header
 
 ## Animations component see: <https://animations.dev/learn/animation-theory/the-easing-blueprint>
 
@@ -59,12 +32,12 @@ Add the following components to the design system:
 
 - better auth
 - nextjs 16
-- shadcn latest
-- design system by registry
+- shadcn latest [documentado][x]
+- design system by registry [documentado][x]
 - design system new components
-- i8n for template and packages
-- design system, rich text editor
-- design system server data table paginated
+- i8n for template and packages [done][x]
+- design system, rich text editor [done][x]
+- design system server data table paginated [done][x]
 - https://nextjs.org/blog/next-16-3-ai-improvements
 - https://github.com/vercel-labs/next-skills
 - https://github.com/vercel/next.js/tree/canary/skills
@@ -75,14 +48,6 @@ Add the following components to the design system:
 - emailcn: https://www.emailcn.run/
 - mcpcn: https://www.mcpcn.dev
 - ogimage: https://www.ogimagecn.com/
-
-
-[next-auth][debug][CHUNKING_SESSION_COOKIE] {
-  message: 'Session cookie exceeds allowed 4096 bytes.',
-  emptyCookieSize: 163,
-  valueSize: 3952,
-  chunks: [ 4096, 182 ]
-}
 
 igrp-hidden is a hidden input but still show in the html
 

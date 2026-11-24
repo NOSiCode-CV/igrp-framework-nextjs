@@ -164,7 +164,7 @@ Para **cada** primitive, nesta ordem: os 4 iguais ao upstream primeiro, depois o
 - [ ] **Passo 4:** PASS. Commit: `fix(ds): textos do upstream neutralizados`.
 
 ### Tarefa 3.5: Inputs sobre `Field` (Q24)
-- [ ] **Passo 1:** Para cada um dos 13 inputs, teste de não-regressão: erro visível com ícone, `aria-invalid`, `aria-describedby` só com partes presentes.
+- [ ] **Passo 1:** Para cada um dos 16 inputs (11 diretos + 5 via `IGRPFormField`, §3.3), teste de não-regressão: erro visível com ícone, `aria-invalid`, `aria-describedby` só com partes presentes.
 - [ ] **Passo 2:** Reescreva sobre `Field` (`FieldError`, `data-invalid`), mantendo as props públicas `IGRP*`.
 - [ ] **Passo 3:** Mova o primitive `form` atual para `src/components/legacy/form-legacy.tsx` (para o item `@igrp/form-legacy`, Q26). Apague `primitives/form.tsx`.
 - [ ] **Passo 4:** Testes e Storybook. Commit por input: `refactor(ds): <input> sobre Field`.

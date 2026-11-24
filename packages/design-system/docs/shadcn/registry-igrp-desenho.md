@@ -39,14 +39,18 @@ Hoje o design system é um pacote npm, publicado em beta no Sonatype. A migraç�
 
 ## 3. Estado atual (factos medidos)
 
+Medido de novo em 2026-11-24 sobre `refactor/ds-v3` atualizado (`d14901e3`, depois das ondas 1 a 3 do levantamento e do canvas «Identidades v3»).
+
 | Item | Valor |
 |---|---|
-| Componentes | 56 primitives (54 vindos do shadcn + `cropper` e `stepper` IGRP), 53 Horizon, 4 Custom |
-| Exports em `src/index.ts` | 197 linhas `export`, explícitos |
-| Ficheiros com `createContext` | 11: `i18n/context.tsx`, `horizon/form/form-context.tsx`, `horizon/menu-navigation.tsx`, `horizon/multi-step-form/context.tsx`, `horizon/tooltip.tsx`, `primitives/{carousel,chart,form,sidebar,stepper,toggle-group}.tsx` |
-| `framework-next-ui` usa o DS | 39 ficheiros, 66 símbolos (`Sidebar*`, `Command*`, `Dialog*`, `DropdownMenu*`, `IGRPButton`, `IGRPIcon`, `IGRPToaster`, `useIGRPToast`, `useIGRPLocale`, ...) |
-| `framework-next` usa o DS | 17 símbolos: o sistema i18n e o locale switcher |
-| Catálogo i18n | `src/i18n/strings.ts` (1144 linhas), 116 grupos |
+| Componentes | 56 primitives (53 vindos do shadcn + `form`, `cropper` e `stepper`, que não existem no `radix-nova`), 68 entradas Horizon, 4 Custom |
+| Exports em `src/index.ts` | 213 linhas `export`, explícitos |
+| Ficheiros com `createContext` | 12: `i18n/context.tsx`, `horizon/form/form-context.tsx`, `horizon/form-dialog.tsx`, `horizon/menu-navigation.tsx`, `horizon/multi-step-form/context.tsx`, `horizon/tooltip.tsx`, `primitives/{carousel,chart,form,sidebar,stepper,toggle-group}.tsx` |
+| `framework-next-ui` usa o DS | 36 ficheiros, 74 símbolos (`Sidebar*`, `Command*`, `Dialog*`, `DropdownMenu*`, `IGRPButton`, `IGRPIcon`, `IGRPToaster`, `useIGRPToast`, `useIGRPLocale`, ...) |
+| `framework-next` usa o DS | 6 ficheiros, 17 símbolos: o sistema i18n e o locale switcher |
+| `demo-v1` usa o DS | 5 ficheiros, 4 símbolos (`cn`, `IGRPButton`, `IGRPIcon`, `IGRP_META_THEME_COLORS`) |
+| Catálogo i18n | `src/i18n/strings.ts` (1366 linhas), 140 grupos |
+| Variantes em `tokens.css` | `data-checked`, `data-unchecked`, `data-vertical`, `data-horizontal`, `data-active`, `data-open`, `data-closed`. As 7 duplicam variantes do `shadcn/tailwind.css`. Não há `data-selected` |
 | Catálogo de tokens de branding | `framework-next-ui/src/branding/catalog.ts` (`IGRP_BRANDING_CORE_TOKENS`), aplicado em runtime por `<style data-igrp-branding>` |
 | React Compiler | Corre no build do DS. O `demo-v1` não ativa `reactCompiler` |
 | `demo-v1/next.config.ts` | O alias `lucide-react/dynamicIconImports` resolve o caminho do pacote DS em `node_modules` |
@@ -69,39 +73,49 @@ Hoje o design system é um pacote npm, publicado em beta no Sonatype. A migraç�
 - O sidebar é configurado **só por dados** (`layoutData.getSidebarData()`, `getHeaderData().showIGRPSidebarTrigger`).
 - Conclusão: o contrato a proteger é o `layoutData`, não o primitive.
 
-### 3.3 Primitives IGRP vs. upstream (medido em 2026-11-24)
-- **Iguais ao upstream:** 4 de 54 (`aspect-ratio`, `collapsible`, `label`; `kbd` só difere na sintaxe). Os outros 50 têm alterações IGRP.
+### 3.3 Primitives IGRP vs. upstream `radix-nova` (medido de novo em 2026-11-24, sobre `d14901e3`)
+- **Comparação com o `radix-nova`** (normalizado: sem imports, comentários e `"use client"`; `IconPlaceholder` convertido; prettier; classes e exports ordenados):
+
+| Resultado | N.º | Primitives |
+|---|---|---|
+| Iguais | 9 | aspect-ratio, avatar, collapsible, kbd, label, separator, skeleton, sonner, table |
+| Só strings diferentes (sobretudo classes e tokens IGRP) | 25 | alert-dialog, alert, button-group, button, card, context-menu, drawer, dropdown-menu, empty, hover-card, input-otp, item, menubar, native-select, navigation-menu, popover, radio-group, resizable, scroll-area, select, slider, switch, toggle-group, toggle, tooltip |
+| Lógica diferente | 19 | accordion, badge, breadcrumb, calendar, carousel, chart, checkbox, command, dialog, field, input-group, input, pagination, progress, sheet, sidebar, spinner, tabs, textarea |
+| Sem upstream | 3 | form, cropper, stepper |
+
+  A medição anterior (contra o `new-york-v4`) dava 4 iguais. A diferença vem do estilo de referência e das alterações dos últimos commits.
+- **Primitives com i18n dentro:** `useIGRPi18n` em breadcrumb, carousel, command, dialog, pagination, sheet, sidebar, spinner e stepper; `useIGRPLocale` em calendar e chart.
 - **8 estilos Radix** existem (`radix-nova`, `-vega`, `-luma`, `-sera`, `-rhea`, `-mira`, `-lyra`, `-maia`). **A API é igual nos 8**: exports, props, variantes `cva` e `data-slot`. Só mudam classes e ícones.
 - **O que parte a compilação** ao trocar pelo upstream:
 
 | Primitive | Porquê | Usado por |
 |---|---|---|
-| `form` | Não existe nos estilos Radix (o upstream trocou-o por `Field`). APIs IGRP: `FormMessage message`, `useFormField().formDescribedBy` | 13 inputs Horizon (`text`, `select`, `search`, `currency`, `date-field`, `identifier-field`, `address-field`, `date-picker/*`), `horizon/form/*` |
-| `accordion` | Props IGRP no trigger: `iconName`, `showIcon`, `iconPlacement`, `headerAction` | `horizon/accordion.tsx`, `horizon/form/form-list.tsx` |
-| `chart` | `chartColorVar` e `valueFormatter` | 6 charts Horizon |
+| `form` | Não existe nos estilos Radix (o upstream trocou-o por `Field`). APIs IGRP: `FormMessage message`, `useFormField().formDescribedBy`/`formInvalid` | 13 ficheiros Horizon importam-no (`form/form-field.tsx`, `form/index.tsx` e 11 inputs: `address-field`, `currency`, `date-field`, `date-picker/{input-single,multiple,range,single}`, `identifier-field`, `search`, `select`, `text`). Mais 5 inputs indiretos via `IGRPFormField` (`checkbox`, `color`, `combobox`, `multi-select`, `switch`): **16 inputs** no total. 3 testes |
+| `accordion` | Props IGRP no trigger: `iconName`, `showIcon`, `iconPlacement`, `headerAction` | `horizon/accordion.tsx:104-109`, `horizon/form/form-list.tsx:358-361` |
+| `chart` | `chartColorVar` e `valueFormatter` | 6 charts Horizon (`area`, `bars/horizontal`, `bars/vertical`, `line`, `pie`, `radar`) |
 | `cropper`, `stepper` | Não existem no shadcn | `image-cropper`, `multi-step-form`, `process/stepper` |
 
 - **Correções IGRP que o upstream não tem** (nos 8 estilos):
 
 | Ficheiro | Correção IGRP | Upstream |
 |---|---|---|
-| `chart.tsx:59, 81–83, 103–105` | Limpa `id`, chaves e cores antes do `<style>` | **Injeção de CSS/HTML**: `id` só perde `:`, chave e cor entram sem limpeza (confirmado no chart de hoje, `recharts@3.8.0`) |
-| `form.tsx`, `field.tsx:204` | `aria-describedby` só com partes presentes; ícone no erro (WCAG 1.4.1) | Referência pendente; erro só por cor |
+| `chart.tsx:59, 82–83, 104–105` | Limpa `id`, chaves e cores antes do `<style>` | **Injeção de CSS/HTML**: `id` só perde `:` (linha 59), chave e cor entram sem limpeza (linha 104). Confirmado no `radix-nova` de hoje (`recharts@3.8.0`) |
+| `form.tsx:69–72, 88, 139–148, 161–179`, `field.tsx:163, 205` | `aria-describedby` só com partes presentes; ícone no erro (WCAG 1.4.1) | Referência pendente; erro só por cor |
 | `sidebar.tsx:556–560` | Largura do skeleton por `useId` | `Math.random()` → hydration mismatch |
-| `carousel.tsx:63–85` | Remove os listeners `reInit` e `select` | Fuga do listener `reInit` |
-| `tabs.tsx:13` | Passa `orientation` ao Radix | Setas do teclado erradas em tabs verticais |
-| `progress.tsx:12` | Passa `value` | Barra anunciada como indeterminada |
-| `command.tsx:125` | `data-[selected=true]:` | **Não é bug do upstream** (verificado, ver nota abaixo). Só falha sem `shadcn/tailwind.css` |
-| `calendar.tsx:38–46` | Locale BCP-47 fixo | Meses em inglês; render diferente servidor/cliente |
-| `input.tsx`, `textarea.tsx` | Contraste em `aria-disabled` e autofill | — |
-| `input-group.tsx:47–70` | O addon respeita o `onClick` e não rouba o foco | Foca sempre o input |
+| `carousel.tsx:62–81` | Remove os listeners `reInit` e `select` | Fuga do listener `reInit` |
+| `tabs.tsx:9, 13–14` | Passa `orientation` ao Radix | Setas do teclado erradas em tabs verticais |
+| `progress.tsx:8, 13` | Passa `value` | Barra anunciada como indeterminada |
+| `command.tsx:125–130, 146` | `data-[selected=true]:` | **Não é bug do upstream** (verificado, ver nota abaixo). Só falha sem `shadcn/tailwind.css` |
+| `calendar.tsx:40–46` | Locale BCP-47 fixo | Meses em inglês; render diferente servidor/cliente |
+| `input.tsx:16–17`, `textarea.tsx:12–13` | Contraste em `aria-disabled` e autofill | — |
+| `input-group.tsx:47–73` | O addon respeita o `onClick` e não rouba o foco | Foca sempre o input |
 | spinner, pagination, breadcrumb, dialog, sheet, sidebar, command, carousel | Textos acessíveis traduzidos | Inglês fixo ("Loading", "Close", "More", "Toggle Sidebar", ...) |
 
 - **Nota sobre o `data-selected` do `command` (verificado em 2026-11-24, Tailwind 4.3.4, cmdk 1.1.1, shadcn 4.23.0):**
   - O cmdk escreve `data-selected="false"` nas linhas não selecionadas (`"data-selected": !!selected`).
   - Sem `shadcn/tailwind.css`, a variante `data-selected:` compila para `[data-selected]` (só presença): **todas as linhas ficam realçadas**. É o caso do DS atual, porque o `tokens.css` não define essa variante. Por isso o comentário IGRP estava certo no seu contexto.
   - Com `shadcn/tailwind.css`, a variante é redefinida como `:where([data-selected="true"])`: **só a linha ativa fica realçada**. O upstream está correto.
-  - O CSS base do `radix-nova` importa `shadcn/tailwind.css`. Por isso o `@igrp/base` tem de o importar (e o pacote `shadcn` tem de estar nas dependências da app). As variantes `data-open` e `data-closed` do `tokens.css` IGRP ficam duplicadas e saem.
+  - O CSS base do `radix-nova` importa `shadcn/tailwind.css`. Por isso o `@igrp/base` tem de o importar (e o pacote `shadcn` tem de estar nas dependências da app). As 7 variantes do `tokens.css` IGRP (`data-checked`, `data-unchecked`, `data-vertical`, `data-horizontal`, `data-active`, `data-open`, `data-closed`) ficam duplicadas e saem. Atenção: as do IGRP aceitam o atributo vazio (`&[data-checked]`), e as do shadcn exigem que não seja `"false"`. Confirmar que nenhum componente IGRP depende da forma IGRP.
 - **Instalação:** os ficheiros do upstream só compilam se forem instalados pelo CLI `shadcn` (19 de 54 importam `IconPlaceholder` de um caminho interno do site; o CLI reescreve-o).
 
 ## 4. Abordagens consideradas
@@ -139,7 +153,7 @@ Hoje o design system é um pacote npm, publicado em beta no Sonatype. A migraç�
 | **Catálogo único de tokens** (o de branding, `IGRP_BRANDING_CORE_TOKENS`, sai do `next-ui`) | **core** (Q5) |
 | Catálogo de strings | **registry**, partido por item (`<nome>.strings.ts`, secção 7.1) |
 | 54 primitives vindos do shadcn | **Upstream `radix-nova`**, não publicados pelo `@igrp` (Q8) |
-| 53 Horizon, 4 Custom | **registry `@igrp`**, `registry:component` |
+| 68 Horizon, 4 Custom | **registry `@igrp`**, `registry:component` |
 | `cropper` (implementação própria, sem `@origin-space/image-cropper`) e `stepper` | **registry `@igrp`**, como componentes IGRP (Q24, Q30) |
 | `form` antigo | Sai. Os inputs Horizon passam a `Field`. Item temporário `@igrp/form-legacy` só para a migração das apps (Q26) |
 | Contextos locais (form, multi-step-form, carousel, chart, stepper, toggle-group, menu-navigation, tooltip) | No item do seu provider |
@@ -288,7 +302,7 @@ Migração declarativa + adoção uma vez no repo. **Depois da fase do template,
 | 0. Decisões | D3 e D8 em aberto; comparação visual dos 8 estilos | Decisões registadas |
 | 1. Core | `@igrp/design-system-core`: i18n (mecanismo), locale, catálogo de tokens | Build do framework verde; apps sem mudanças |
 | 2. Chrome desacoplado | Cópia interna no `next-ui` (da fonte atual), `IGRPLocaleMenu`, `useIGRPSidebar` | `next-ui` e `next` sem o pacote DS; e2e verde; chrome volta a poder fazer release |
-| 3. IGRP sobre o upstream | Pacote DS congela. Cópia `radix-nova` em `components/ui/`. Correções e textos para os componentes IGRP. 13 inputs sobre `Field`. Cropper próprio, stepper IGRP. Componente IGRP de sidebar. `sync:internal-ui` do chrome | Nenhuma correção da tabela 3.3 perdida; Storybook e testes verdes; o chrome atualizado por MR |
+| 3. IGRP sobre o upstream | Pacote DS congela. Cópia `radix-nova` em `components/ui/`. Correções e textos para os componentes IGRP. 16 inputs sobre `Field`. Cropper próprio, stepper IGRP. Componente IGRP de sidebar. `sync:internal-ui` do chrome | Nenhuma correção da tabela 3.3 perdida; Storybook e testes verdes; o chrome atualizado por MR |
 | 4. Fonte do registry | Imports por alias, strings por item, manifesto, carimbos, `symbols.json`, `@igrp/base`, agregados, `form-legacy`, `meta.studio`, smoke install | `shadcn build` gera todos os itens; app de teste com `@igrp/all` compila |
 | 5. Hosting | Site público (Storybook + `/r`), CalVer, snapshots, drift semanal no CI | `shadcn view @igrp/<item>` funciona sem credenciais |
 | 6. Template | Migração declarativa, `adopt`/`status`, `demo-v1` adotado, regras de qualidade, docs e skill | `check:drift` e e2e verdes; zip sem o pacote DS |

@@ -3,6 +3,8 @@ import type { Decorator } from '@storybook/nextjs-vite';
 import { IGRPChat } from '@igrp/igrp-framework-react-design-system';
 
 /**
+ * Deprecated in DS v3: IGRPChat leaves the design system; build chat UIs in the app.
+ *
  * IGRPChat POSTs the conversation to `apiEndpoint` and expects `{ messages: IGRPChatMessage[] }` back.
  * This decorator mocks `window.fetch` so the stories are interactive without a real backend —
  * it echoes a canned assistant reply for any request to the demo endpoint.

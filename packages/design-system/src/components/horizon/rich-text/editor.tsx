@@ -196,10 +196,11 @@ function RichTextField({
 
       <div
         className={cn(
-          "rounded-lg border bg-background shadow-xs",
+          // Canvas «Identidades v3»: the same box as the other fields.
+          "rounded-control border border-input bg-card",
           "has-[[contenteditable=true]:focus-visible]:focus-ring",
-          error && "border-destructive",
-          disabled && "cursor-not-allowed opacity-50",
+          error && "border-destructive has-[[contenteditable=true]:focus-visible]:outline-destructive",
+          disabled && "cursor-not-allowed bg-muted text-muted-foreground",
           editorClassName
         )}
       >

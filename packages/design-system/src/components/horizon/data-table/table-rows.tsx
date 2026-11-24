@@ -69,6 +69,16 @@ interface IGRPDataTableBodyRowsProps<TData> {
   expandedCellClassName?: string
   /** Render only these rows, with spacers for the rest (see `IGRPDataTable`'s `virtualize`). */
   virtual?: IGRPDataTableVirtualRows
+  /** Opens a row: the row takes focus, and a click or Enter/Space on it (not on a control inside) calls it. */
+  onRowClick?: (row: TData) => void
+}
+
+// A click on a control inside the row is that control's, not the row's.
+const ROW_CONTROLS = "a,button,input,select,textarea,label,[role=checkbox],[role=switch],[role=menuitem],[role=combobox]"
+
+function isFromControl(event: { target: EventTarget; currentTarget: Element }): boolean {
+  const control = (event.target as Element).closest?.(ROW_CONTROLS)
+  return !!control && event.currentTarget.contains(control)
 }
 
 interface IGRPDataTableVirtualRows {
@@ -92,6 +102,7 @@ function IGRPDataTableBodyRows<TData>({
   renderSubComponent,
   expandedCellClassName,
   virtual,
+  onRowClick,
 }: IGRPDataTableBodyRowsProps<TData>): ReactElement {
   const i18n = useIGRPi18n()
 
@@ -143,7 +154,22 @@ function IGRPDataTableBodyRows<TData>({
               aria-rowindex={rowIndex}
               data-state={row.getIsSelected() && "selected"}
               // Selection tint plus the 2px bar on the first cell: a box-shadow on <tr> is unreliable.
-              className="data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]"
+              className={cn(
+                "data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]",
+                // The ring is drawn inside: the table box clips anything outside the row.
+                onRowClick && "cursor-pointer focus-visible:focus-ring focus-visible:outline-offset-[-2px]"
+              )}
+              {...(onRowClick && {
+                tabIndex: 0,
+                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => {
+                  if (!isFromControl(event)) onRowClick(row.original)
+                },
+                onKeyDown: (event: React.KeyboardEvent<HTMLTableRowElement>) => {
+                  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return
+                  event.preventDefault()
+                  onRowClick(row.original)
+                },
+              })}
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell

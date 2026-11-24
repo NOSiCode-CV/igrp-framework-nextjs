@@ -82,6 +82,38 @@ export const IGRP_CHROME_STRINGS_EN: IGRPChromeStrings = {
     retrying: 'Retrying...',
     errorRef: 'Reference ID:',
   },
+  errorPage: {
+    unauthorizedTitle: 'Your session has ended',
+    unauthorizedDescription:
+      'For security, the session ends after a period of inactivity. Sign in to continue where you left off.',
+    forbiddenTitle: 'No access to this area',
+    forbiddenDescription:
+      'Your profile does not give access to this page. Ask your organisation administrator for access.',
+    notFoundTitle: 'This page does not exist',
+    notFoundDescription: 'The link may be incomplete or the page may have moved.',
+    serverErrorTitle: 'This page could not be loaded',
+    serverErrorDescription:
+      'Try again. If the problem continues, contact support and quote the reference.',
+    unavailableTitle: 'Service under maintenance',
+    unavailableDescription: 'The service is temporarily unavailable. Saved work is not lost.',
+    unknownTitle: 'Something went wrong',
+    unknownDescription:
+      'Try again in a moment. If the problem continues, contact support and quote the reference.',
+    signIn: 'Sign in',
+    home: 'Go to home',
+    back: 'Back to the previous page',
+    retry: 'Try again',
+    reference: 'ref.',
+  },
+  sessionTimeout: {
+    title: 'Session ending',
+    description:
+      'For security, the session ends after {minutes} minutes of inactivity. Continue to keep what you are doing.',
+    remaining: 'Time remaining: {time}',
+    continue: 'Continue session',
+    end: 'End session',
+    continueFailed: 'The session could not be continued. Try again.',
+  },
   segmentError: {
     title: 'An error occurred in this section.',
     description: 'Try again or go back home. If the problem persists, contact the support team.',

@@ -2,12 +2,19 @@
 
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import Link from "next/link"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 
 import { useIGRPi18n } from "../../i18n/index.js"
 import { type IGRPColorRole, type IGRPColorVariants } from "../../lib/colors.js"
 
 import { Button } from "../primitives/button.js"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../primitives/dropdown-menu.js"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../primitives/tabs.js"
 import { IGRPBadge } from "./badge.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
@@ -80,6 +87,8 @@ interface IGRPTabItem {
   label: React.ReactNode
   /** Accessible name for the tab. Required when `label` is empty; it replaces the visible content (icon, label, badge) in the accessible name. */
   ariaLabel?: string
+  /** Route of this item. Used by `as="nav"`, where each item is a link. */
+  href?: string
   /** Tab icon. */
   icon?: IGRPIconName
   /** Tab panel content. */
@@ -89,7 +98,7 @@ interface IGRPTabItem {
   /** Keep the panel mounted (hidden) while inactive, preserving form and component state across tab switches. */
   keepMounted?: boolean
   /**
-   * Badge node, e.g. `<IGRPBadge color="info">3</IGRPBadge>`. Rendered at
+   * Badge node, e.g. `<IGRPBadge color="info">3</IGRPBadge>`, or a count (a number renders as an `IGRPBadge`). Rendered at
    * `badgePlacement` whether or not `showBadge` is set, and when set (`null` included,
    * which hides it) wins over `badgeContent` and friends.
    */
@@ -153,7 +162,21 @@ interface IGRPTabsProps extends Omit<React.ComponentProps<typeof Tabs>, "childre
   showScrollIndicators?: boolean
   /** CSS classes for scroll buttons. */
   scrollButtonClassName?: string
+  /**
+   * `tabs` (default): ARIA tabs with panels. `nav`: a `<nav>` of links (`item.href`), the item
+   * matching `value` marked `aria-current="page"`, and only that item's `content` rendered.
+   * Name the landmark with `aria-label`.
+   */
+  as?: "tabs" | "nav"
+  /** What happens when items do not fit. `menu` applies only to `as="nav"`; `tabs` always scrolls. */
+  overflow?: "scroll" | "menu"
+  /** With `overflow="menu"`: how many items stay in the bar; the rest go into the «Mais secções» menu. */
+  maxVisible?: number
 }
+
+// Selected indicator: 2px bar plus weight 600, so selection is not shown by colour alone.
+const navLinkClassName =
+  "relative inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-active-bar"
 
 interface ScrollState {
   /** Content is hidden past the start edge (left in LTR, right in RTL). */
@@ -221,6 +244,9 @@ function IGRPTabs({
   name,
   showScrollIndicators = true,
   scrollButtonClassName,
+  as = "tabs",
+  overflow = "scroll",
+  maxVisible,
   ...restProps
 }: IGRPTabsProps) {
   const i18n = useIGRPi18n()
@@ -333,13 +359,100 @@ function IGRPTabs({
   const endLabel = scrollState.rtl ? i18n.tabs.scrollLeft : i18n.tabs.scrollRight
 
   const renderBadge = (item: IGRPTabItem, placement: "start" | "end") =>
-    badgePlacement !== placement ? null : item.badge !== undefined ? (
+    badgePlacement !== placement ? null : typeof item.badge === "number" ? (
+      <IGRPBadge>{item.badge}</IGRPBadge>
+    ) : item.badge !== undefined ? (
       item.badge
     ) : showBadge && item.badgeContent !== undefined ? (
       <IGRPBadge variant={item.badgeVariant} color={item.badgeColor} badgeClassName={item.badgeClassName}>
         {item.badgeContent}
       </IGRPBadge>
     ) : null
+
+  const renderItemBody = (item: IGRPTabItem) => (
+    <>
+      {renderBadge(item, "start")}
+      {showIcon && item.icon && iconPlacement !== "end" && <IGRPIcon iconName={item.icon} />}
+      {item.label !== undefined && item.label !== null && item.label !== "" && <span>{item.label}</span>}
+      {showIcon && item.icon && iconPlacement === "end" && <IGRPIcon iconName={item.icon} />}
+      {renderBadge(item, "end")}
+    </>
+  )
+
+  if (as === "nav") {
+    const split = overflow === "menu" && maxVisible !== undefined && maxVisible < tabItems.length
+    const visible = split ? tabItems.slice(0, Math.max(0, maxVisible)) : tabItems
+    const hidden = split ? tabItems.slice(Math.max(0, maxVisible)) : []
+    const currentItem = tabItems.find((item) => item.value === currentValue)
+    const current = (item: IGRPTabItem) => (item.value === currentValue ? ("page" as const) : undefined)
+
+    return (
+      <div id={rootId} className={cn("flex w-full flex-col gap-2", tabClassName)}>
+        <nav
+          aria-label={restProps["aria-label"]}
+          aria-labelledby={restProps["aria-labelledby"]}
+          className={cn(
+            "flex w-full items-center gap-1 border-b border-border",
+            overflow === "scroll" &&
+              "[scrollbar-width:none] overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+            tabListClassName
+          )}
+        >
+          {visible.map((item) => (
+            <Link
+              key={item.value}
+              href={item.href ?? "#"}
+              aria-current={current(item)}
+              aria-label={item.ariaLabel}
+              className={cn(
+                navLinkClassName,
+                iconPlacement === "top" && "flex-col",
+                tabTriggerClassName,
+                item.className
+              )}
+            >
+              {renderItemBody(item)}
+            </Link>
+          ))}
+          {hidden.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  className={cn("shrink-0", hidden.some((item) => current(item)) && "font-semibold text-foreground")}
+                >
+                  {i18n.tabsNav.more}
+                  <IGRPIcon iconName="ChevronDown" size={12} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-auto">
+                {hidden.map((item) => (
+                  <DropdownMenuItem key={item.value} asChild className="aria-[current=page]:font-semibold">
+                    <Link href={item.href ?? "#"} aria-current={current(item)} aria-label={item.ariaLabel}>
+                      {renderItemBody(item)}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </nav>
+        {currentItem?.content !== undefined && currentItem.content !== null && (
+          <div
+            className={cn(
+              "w-full rounded-md border border-transparent p-4",
+              contentBorder === true && "border-border",
+              tabContentClassName
+            )}
+          >
+            {currentItem.content}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <Tabs
@@ -402,15 +515,7 @@ function IGRPTabs({
                   item.className
                 )}
               >
-                {renderBadge(item, "start")}
-
-                {showIcon && item.icon && iconPlacement !== "end" && <IGRPIcon iconName={item.icon} />}
-
-                {item.label !== undefined && item.label !== null && item.label !== "" && <span>{item.label}</span>}
-
-                {showIcon && item.icon && iconPlacement === "end" && <IGRPIcon iconName={item.icon} />}
-
-                {renderBadge(item, "end")}
+                {renderItemBody(item)}
               </TabsTrigger>
             ))}
           </TabsList>

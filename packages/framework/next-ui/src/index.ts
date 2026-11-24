@@ -26,6 +26,8 @@ export {
 
 export { IGRPGlobalError, type IGRPGlobalErrorProps } from './errors/global.js';
 export { IGRPSegmentError, type IGRPSegmentErrorProps } from './errors/segment.js';
+export { IGRPErrorPage, type IGRPErrorPageProps } from './errors/error-page.js';
+export { statusFromDigest } from './errors/status-from-digest.js';
 export {
   IGRPLayoutErrorBoundary,
   useIGRPLayoutErrorReset,
@@ -141,6 +143,11 @@ export {
   type IGRPTemplateNotificationsProps,
   type IGRPNotificationsLabels,
 } from './templates/notifications.js';
+
+export {
+  IGRPSessionTimeout,
+  type IGRPSessionTimeoutProps,
+} from './templates/session-timeout.js';
 
 export {
   IGRPSessionWatcher,

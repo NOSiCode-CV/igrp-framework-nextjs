@@ -24,6 +24,8 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 2: páginas e painéis
 
+**Feita** em [40-onda2-paginas.md](40-onda2-paginas.md).
+
 | Peça | O que falta | Canvas | Mais próximo hoje | Tamanho |
 |---|---|---|---|---|
 | `IGRPEntityHeader` | Avatar ou iniciais, h1, badge de estado, identificador copiável, linha de metadados, ações (primária, secundária, ⋯; a 375 px só a primária), título editável | os 3 | `IGRPPageHeader` | M |

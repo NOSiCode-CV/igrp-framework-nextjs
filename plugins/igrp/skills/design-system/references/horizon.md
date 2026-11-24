@@ -87,6 +87,26 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPRowActions`**: the ⋯ menu of a row outside the data table (trees, cards, lists). `itemLabel` (trigger reads «Ações para {itemLabel}»), `actions: { id; label; iconName?; onSelect? | href?; tone?: "destructive"; disabled?; disabledReason?; hidden? }[]`. Destructive actions go last after a separator; a disabled action shows its reason; one visible action becomes a direct button; a touch screen gets a bottom sheet.
 
+**Page templates** (canvas «Templates v3»; each one owns the page states)
+- **`IGRPListPage`**: `header` (IGRPPageHeader props), `toolbar` (an `IGRPListToolbar`), `status: loading | error | empty | no-results | ready`, `error` (IGRPInlineError props; loaded rows stay under it), `empty` (IGRPEmptyState props; `kind` follows `status`), `loadingLabel`, `children` (the table).
+- **`IGRPDetailPage`**: `back: { href, label }` (required), `entity` (IGRPEntityHeader props; its title is the h1), `tabs: { id, label, href, badge? }[]` + `activeTab` (navigation, `aria-current`), `status: loading | not-found | error | ready`, `notFound`, `error`, `children` (the section panel).
+- **`IGRPFormPage`**: `title`, `back`, `formId`, `dirty`, `pending`, `submitLabel`, `pendingLabel`, `onCancel` (after «Sair sem guardar?»), `leaveDescription`, `children` (the form with `IGRPFormSection`s). Renders the sticky `IGRPUnsavedChangesBar` and the leave guard.
+- **`IGRPSettingsPage`**: `title`, `sections: { id, label, href }[]`, `current`, `navLabel`, `children` (`IGRPSettingsCard`s). Section links, not tabs.
+- **`IGRPDashboardPage`**: `title`, `subtitle`, `status: loading | error | ready`, slots `attention`, `metrics`, `activity`, `shortcuts`.
+
+**Page pieces**
+- **`IGRPEntityHeader`**: `title` (h1), `subtitle`, `avatar` (node or `{ src?, name }` → initials), `status` (an `IGRPStatusBadge`), `identifier: { label, value, copyable? }`, `meta: { label, value }[]`, `actions` (primary, always visible), `secondaryActions: IGRPRowAction[]` (buttons from `sm`, in «Mais ações» on phones; destructive ones always in the menu), `editableTitle` (IGRPInlineEdit props).
+- **`IGRPInlineEdit`**: `value`, `label` (pencil reads «Editar {label}»), `onSave(value)` (a Promise shows pending; a rejection keeps the field open with the catalog error), `validate`, `as`.
+- **`IGRPPageHeader meta`**: a line under the title for a status badge or dates.
+- **`IGRPTabs as="nav"`**: items with `href` render as links with `aria-current="page"`; `overflow="menu"` + `maxVisible` put the rest in «Mais secções». A number `badge` renders as a badge in both modes.
+- **`IGRPFormDialog`** + **`IGRPDialogFormFooter`**: sizes sm 440 · md 560 · lg 720 · xl 960; `dirtyGuard` + `dirty` ask «Sair sem guardar?» before closing; footer `form`, `submitLabel`, `pendingLabel`, `pending` (blocks every close), `submitDisabledReason` (submit stays focusable with the reason), `onCancel`, `onSubmitAndAddAnother`. Full screen on phones; only the body scrolls.
+- **`useIGRPLeaveGuard(dirty, { description })`** → `{ dialog, confirmLeave }`: render `dialog` once; in-app links and tab close ask before leaving; `await confirmLeave()` before a programmatic leave. Browser Back is not guarded.
+- **`IGRPUnsavedChangesBar`**: sticky bar with «Alterações por guardar», Cancelar and the primary (`submitLabel`, `pendingLabel`, `pending`, `formId` or `onSubmit`).
+- **`IGRPFormSection`**: `title` (h2) with the error count («1 erro», «{count} erros»), `description`. Never collapsed.
+- **`IGRPSettingsCard`**: `title`, `saveLabel` (named after the card), `onSave`, `dirty`, `pending`, `savedAt` («Guardado {time}»), `readOnlyNote` (who can change); **`IGRPSettingsNav`**: `sections`, `current`.
+- **`IGRPResponsivePanel`**: `open`, `onOpenChange`, `title`, `side`, `breakpoint` (inline column above it; Sheet from 640px, bottom Drawer below), `trigger` (id of the opener: gets `aria-controls`/`aria-expanded`, focus returns to it).
+- **`IGRPActivityFeed`**: `items: { id, actor, action, at }[]` (first 5, relative time), `href` («Ver auditoria completa»), empty text.
+
 **Dashboard**
 - **`IGRPMetricGrid`**: the metric row; the first child takes 2fr, the next three 1fr (stacks below `lg`).
 - **`IGRPMetricCard`**: `label`, `href` (makes the label a link), `value` (a number is formatted in the provider locale), `caption`, `emphasis` (40px value, for the first metric), `trend: number[]` (sparkline).

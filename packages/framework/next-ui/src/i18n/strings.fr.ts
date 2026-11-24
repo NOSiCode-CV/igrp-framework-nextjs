@@ -82,6 +82,39 @@ export const IGRP_CHROME_STRINGS_FR: IGRPChromeStrings = {
     retrying: 'Nouvelle tentative...',
     errorRef: 'Identifiant de référence :',
   },
+  errorPage: {
+    unauthorizedTitle: 'Votre session est terminée',
+    unauthorizedDescription:
+      'Par sécurité, la session se termine après une période d’inactivité. Connectez-vous pour reprendre là où vous étiez.',
+    forbiddenTitle: 'Pas d’accès à cette zone',
+    forbiddenDescription:
+      'Votre profil ne donne pas accès à cette page. Demandez l’accès à l’administrateur de votre entité.',
+    notFoundTitle: 'Cette page n’existe pas',
+    notFoundDescription: 'Le lien est peut-être incomplet ou la page a été déplacée.',
+    serverErrorTitle: 'Impossible de charger cette page',
+    serverErrorDescription:
+      'Réessayez. Si le problème persiste, contactez le support et indiquez la référence.',
+    unavailableTitle: 'Service en maintenance',
+    unavailableDescription:
+      'Le service est temporairement indisponible. Le travail enregistré n’est pas perdu.',
+    unknownTitle: 'Une erreur est survenue',
+    unknownDescription:
+      'Réessayez dans un instant. Si le problème persiste, contactez le support et indiquez la référence.',
+    signIn: 'Se connecter',
+    home: 'Aller à l’accueil',
+    back: 'Revenir à la page précédente',
+    retry: 'Réessayer',
+    reference: 'réf.',
+  },
+  sessionTimeout: {
+    title: 'Session sur le point de se terminer',
+    description:
+      'Par sécurité, la session se termine après {minutes} minutes d’inactivité. Continuez pour conserver ce que vous faites.',
+    remaining: 'Temps restant : {time}',
+    continue: 'Continuer la session',
+    end: 'Terminer la session',
+    continueFailed: 'Impossible de prolonger la session. Réessayez.',
+  },
   segmentError: {
     title: "Une erreur s'est produite dans cette section.",
     description:

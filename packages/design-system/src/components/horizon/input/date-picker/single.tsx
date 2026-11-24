@@ -6,7 +6,7 @@ import { useFormContext } from "react-hook-form"
 import { CalendarIcon } from "lucide-react"
 
 import { toLocalDate } from "../../../../lib/calendar-utils.js"
-import { DD_MM_YYYY } from "../../../../lib/utilities.js"
+import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
 import { cn } from "../../cn.js"
 import { type IGRPDatePickerBaseProps } from "../../../../types.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../../primitives/form.js"
@@ -155,7 +155,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
     required = false,
     disabledPicker = false,
     disabled,
-    dateFormat = DD_MM_YYYY,
+    dateFormat = IGRP_DEFAULT_DATE_FORMAT,
     placeholder,
     ...calendarProps
   } = allProps

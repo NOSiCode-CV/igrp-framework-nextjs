@@ -132,3 +132,62 @@ describe("useIGRPToast", () => {
     expect(screen.queryByText("Notificação")).toBeNull()
   })
 })
+
+describe("repeated toast", () => {
+  const toastWith = (text: string) => screen.getByText(text).closest("[data-sonner-toast]")!
+
+  it("counts a repeat with the same id instead of stacking, without touching the read text", () => {
+    vi.useFakeTimers()
+    mount()
+    act(() => {
+      api.error("Não foi possível guardar.", { id: "save-client" })
+    })
+    advance(1)
+    const textNode = screen.getByText("Não foi possível guardar.").firstChild
+    act(() => {
+      api.error("Não foi possível guardar.", { id: "save-client" })
+      api.igrpToast({ type: "error", title: "Não foi possível guardar.", id: "save-client" })
+    })
+    advance(1)
+    expect(document.querySelectorAll("[data-sonner-toast]")).toHaveLength(1)
+    const counter = screen.getByText("3×")
+    expect(counter.closest("[aria-hidden=true]")).not.toBeNull()
+    expect(toastWith("Não foi possível guardar.")).toContainElement(counter)
+    // Same text node: the live region sees no new text, so the message is not read again.
+    expect(screen.getByText("Não foi possível guardar.").firstChild).toBe(textNode)
+  })
+
+  it("does not count a loading toast turning into its outcome", () => {
+    vi.useFakeTimers()
+    mount()
+    act(() => {
+      api.loading("A guardar…", { id: "save" })
+    })
+    advance(1)
+    act(() => {
+      api.success("Guardado.", { id: "save" })
+    })
+    advance(1)
+    expect(screen.getByText("Guardado.")).toBeInTheDocument()
+    expect(screen.queryByText(/×$/)).toBeNull()
+  })
+
+  it("starts again at one after the toast closes", () => {
+    vi.useFakeTimers()
+    mount()
+    act(() => {
+      api.info("Copiado.", { id: "copy" })
+      api.info("Copiado.", { id: "copy" })
+    })
+    advance(1)
+    expect(screen.getByText("2×")).toBeInTheDocument()
+    advance(6000)
+    expect(screen.queryByText("Copiado.")).toBeNull()
+    act(() => {
+      api.info("Copiado.", { id: "copy" })
+    })
+    advance(1)
+    expect(screen.getByText("Copiado.")).toBeInTheDocument()
+    expect(screen.queryByText(/×$/)).toBeNull()
+  })
+})

@@ -114,5 +114,5 @@ export const igrpAlertIconMappings: Record<IGRPColorVariants, IGRPIconName> = {
 export const DEFAULT_HIDE_TIME_INDICATOR =
   "appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
 
-/** date-fns format string for dd-MM-yyyy. */
-export const DD_MM_YYYY = "dd-MM-yyyy"
+/** Default date-fns format of the date pickers: dd/MM/yyyy, as dates are written in Cabo Verde. */
+export const IGRP_DEFAULT_DATE_FORMAT = "dd/MM/yyyy"

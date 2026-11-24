@@ -3,9 +3,17 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from "react-day-picker"
+import {
+  DayPicker,
+  getDefaultClassNames,
+  labelDayButton as rdpDateLabel,
+  type DayButton,
+  type Labels,
+  type Locale,
+  type Modifiers,
+} from "react-day-picker"
 
-import { useIGRPLocale } from "../../i18n/context.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../i18n/context.js"
 import { igrpDateFnsLocale } from "../../i18n/date-fns-locale.js"
 import { Button, buttonVariants } from "./button.js"
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react"
@@ -15,6 +23,31 @@ function hasRegion(tag: string) {
     return Boolean(new Intl.Locale(tag).region)
   } catch {
     return false
+  }
+}
+
+const NO_MODIFIERS = {} as Modifiers
+
+/**
+ * IGRP: react-day-picker's labels are English («Today», «selected», «Go to the Next Month»).
+ * These read the catalog. Exported so a picker that adds to the day label (holidays) builds on them.
+ */
+function useIGRPCalendarLabels(): Partial<Labels> {
+  const t = useIGRPi18n().calendar
+  return {
+    labelDayButton: (date, modifiers, options, dateLib) => {
+      // react-day-picker's own label with no modifiers is just the date, in the calendar's locale.
+      let label = rdpDateLabel(date, NO_MODIFIERS, options, dateLib)
+      if (modifiers.today) label = igrpFormatMessage(t.dayToday, { date: label })
+      if (modifiers.selected) label = igrpFormatMessage(t.daySelected, { date: label })
+      return label
+    },
+    labelNext: () => t.nextMonth,
+    labelPrevious: () => t.previousMonth,
+    labelMonthDropdown: () => t.monthDropdown,
+    labelYearDropdown: () => t.yearDropdown,
+    labelWeekNumber: (week) => igrpFormatMessage(t.weekNumber, { week }),
+    labelWeekNumberHeader: () => t.weekNumberHeader,
   }
 }
 
@@ -31,6 +64,7 @@ function Calendar({
   locale,
   formatters,
   components,
+  labels,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
@@ -45,6 +79,7 @@ function Calendar({
   // trusted only when it carries a region, as `pt-BR` does.
   const intlLocale = locale?.code && hasRegion(locale.code) ? locale.code : igrpLocale
   const defaultClassNames = getDefaultClassNames()
+  const igrpLabels = useIGRPCalendarLabels()
 
   return (
     <DayPicker
@@ -152,6 +187,7 @@ function Calendar({
         },
         ...components,
       }}
+      labels={{ ...igrpLabels, ...labels }}
       {...props}
     />
   )
@@ -198,4 +234,4 @@ function CalendarDayButton({
   )
 }
 
-export { Calendar, CalendarDayButton }
+export { Calendar, CalendarDayButton, useIGRPCalendarLabels }

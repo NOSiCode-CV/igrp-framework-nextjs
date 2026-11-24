@@ -49,9 +49,11 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - An optional link: `showLink`, `linkUrl`, `linkIcon`, with **`label` as the link text** (`linkLabel` is unused).
 - It gets `role="alert"` for destructive and `role="status"` otherwise.
 
-**`IGRPBanner`**: `variant: "cookie" | "announcement"` and `message` are required.
+**`IGRPBanner`**: `variant: "cookie" | "announcement" | "environment" | "maintenance"`; `message` (or `children`) is the text.
 - `cookie` is fixed to the bottom with accept/decline buttons (`acceptLabel`, `declineLabel`, `onAccept`, `onDecline`, `learnMoreHref` / `learnMoreLabel`).
 - `announcement` is a primary bar with a dismiss button (`onDismiss`).
+- `environment` (`environment: "test" | "staging" | "training"`): the «TESTES» bar with the catalog text, sticky at the top, cannot be dismissed, adds its height to `scroll-padding-top`. Never render it in production.
+- `maintenance`: warning tone, dismissible, with the app's text.
 - Visibility is local state only, so persist the dismissal yourself.
 
 **`IGRPNotification`**: a static inline notice, not a toast.
@@ -84,6 +86,10 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - **`IGRPInlineError`**: a request that failed in a section or dialog (`role=alert`). `message` (the public text, never `error.message`), `title`, `onRetry` (a Promise shows «A tentar…»), `reference` («ref. 7f3a9c»), `details` (folded under «Detalhe técnico»). For a whole page that fails, use the framework's segment error; for the result of an action, a toast.
 
 **`IGRPFacetFilter`**: a faceted filter without a table: `label`, `options: { value, label, count? }[]`, `value: string[]`, `onValueChange`, `showSelectedLabels` (from 3 values the trigger says «N selecionados»), `clearLabel`, `emptyText`, `resultCount` (drawer footer «Mostrar {n} resultados»), `searchable` (a search above the list that ignores case and accents; ↓ moves to the first option), `iconName`. A listbox with ✓ and `aria-selected` (no checkboxes); counts in `tabular-nums`, 0 still selectable. Touch screens get a bottom drawer. Inside an `IGRPDataTable`, use `IGRPDataTableFilterFaceted`: an adapter over this one that reads the column's facets (the column still needs `filterFn: IGRPDataTableFacetedFilterFn`).
+
+**`IGRPCount`**: a counter: `value` (nothing at 0 or undefined), `max` (99 → «99+»), `tone: "neutral" | "accent"`, `label` (screen-reader noun). **`IGRPTag`**: a chosen value with `onRemove` (X «Remover {valor}», 24 px, 44 px on touch). Neither is clickable; for a state use `IGRPStatusBadge`.
+
+**`IGRPBreadcrumb`**: a path for pages outside the app chrome: `items: { label, href? }[]` (last = current page), `maxVisible` (3 below 768 px: the middle levels fold into «…»). Inside the app layout, the framework draws the path.
 
 **`IGRPStatusBadge`**: an entity state from the platform map: `status: active | inactive | pending | expired | deleted | error | success | warning` (tone and catalog label; dot and text), `gender: "m" | "f"` («Ativo» / «Ativa»), `statusMap` for the app's own states (`{ tone, label }`). An unknown state reads «—». Don't build status chips from `IGRPBadge` by hand.
 
@@ -160,7 +166,7 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 
 **Re-exports under IGRP names** (same API as the primitive, nothing added): `IGRPCommand*`, `IGRPDropdownMenu*`, `IGRPMenubar*`, `IGRPSidebar*` + `IGRPSidebarProvider` + `useIGRPSidebar`.
 
-**Toasts**: `const { success, error, info, warning, loading, dismiss, igrpToast } = useIGRPToast()`. `igrpToast` takes either `{ type, title, description }` or `{ promise, loading, success, error }`. The promise labels default to the catalog, so pass them only for specific copy. The template already mounts `IGRPToaster`, so don't mount a second one.
+**Toasts**: `const { success, error, info, warning, loading, dismiss, igrpToast } = useIGRPToast()`. `igrpToast` takes either `{ type, title, description }` or `{ promise, loading, success, error }`. The promise labels default to the catalog, so pass them only for specific copy. The template already mounts `IGRPToaster`, so don't mount a second one. Give a repeatable error an `id` (`error(msg, { id: "save-client" })`): shown again while visible, it updates a «2×» counter instead of stacking.
 
 ## Navigation and process
 

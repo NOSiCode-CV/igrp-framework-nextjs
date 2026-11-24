@@ -52,6 +52,8 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 4: campos e controlos
 
+**Feita** em [43-onda4-campos.md](43-onda4-campos.md).
+
 | Peça | O que falta | Canvas | Mais próximo hoje | Tamanho |
 |---|---|---|---|---|
 | `IGRPSecretField` | Segredo mostrado uma vez: escondido, «Mostrar» e «Copiar» separados, Copiar copia sempre o valor inteiro | Application Center | `IGRPCopyTo`, `IGRPInputPassword` | P |

@@ -85,7 +85,7 @@ describe("date pickers render a date-only ISO form value on the correct day", ()
       </Wrapper>
     )
     // The trigger is labelled by its <label>, so assert on the rendered text, not the name.
-    expect(screen.getByText("26-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("26/08/2026")).toBeInTheDocument()
   })
 
   it("IGRPDatePickerInputSingle", () => {
@@ -94,7 +94,7 @@ describe("date pickers render a date-only ISO form value on the correct day", ()
         <IGRPDatePickerInputSingle name="d" label="Data" />
       </Wrapper>
     )
-    expect(screen.getByRole("textbox")).toHaveValue("26-08-2026")
+    expect(screen.getByRole("textbox")).toHaveValue("26/08/2026")
   })
 
   it("IGRPDatePickerRange", () => {
@@ -103,7 +103,7 @@ describe("date pickers render a date-only ISO form value on the correct day", ()
         <IGRPDatePickerRange name="r" label="Intervalo" />
       </Wrapper>
     )
-    expect(screen.getByText("26-08-2026 - 28-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("26/08/2026 - 28/08/2026")).toBeInTheDocument()
   })
 
   it("IGRPDatePickerMultiple", () => {
@@ -112,6 +112,6 @@ describe("date pickers render a date-only ISO form value on the correct day", ()
         <IGRPDatePickerMultiple name="m" label="Datas" />
       </Wrapper>
     )
-    expect(screen.getByText(/26-08-2026 - 28-08-2026/)).toBeInTheDocument()
+    expect(screen.getByText(/26\/08\/2026 - 28\/08\/2026/)).toBeInTheDocument()
   })
 })

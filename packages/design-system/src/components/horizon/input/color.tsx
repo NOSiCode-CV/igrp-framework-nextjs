@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useFormContext } from "react-hook-form"
 import { ChevronDown } from "lucide-react"
 
@@ -16,7 +16,7 @@ import {
 } from "../../primitives/dropdown-menu.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { hexToFormat, formatToHex, detectFormat, type ColorFormat } from "../../../lib/color-utils.js"
 import { Field, FieldError } from "../../primitives/field.js"
 
@@ -37,7 +37,38 @@ interface IGRPInputColorProps extends Omit<IGRPInputProps, "onChange" | "value" 
   showHexValue?: boolean
   /** Overrides the message shown when the typed color cannot be parsed. */
   invalidValueMessage?: string
+  /**
+   * Text colour drawn on the chosen colour (e.g. "#ffffff"). When set, the field shows the WCAG
+   * contrast ratio, its level and a sample button, and is `aria-invalid` below 3:1.
+   */
+  contrastWith?: string
+  /** Fires when the contrast ratio or level changes, so a form can block saving on "fail". */
+  onContrastChange?: (ratio: number, level: IGRPContrastLevel) => void
 }
+
+/** WCAG level of a contrast ratio: "pass" ≥ 4.5, "warn" 3–4.5 (large text, icons), "fail" < 3. */
+type IGRPContrastLevel = "pass" | "warn" | "fail"
+
+/** sRGB relative luminance of a `#rrggbb` colour (WCAG 2.x). */
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+
+/** WCAG contrast ratio (1–21) between two `#rrggbb` colours, in either order. */
+function igrpContrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}
+
+function igrpContrastLevel(ratio: number): IGRPContrastLevel {
+  return ratio >= 4.5 ? "pass" : ratio >= 3 ? "warn" : "fail"
+}
+
+const CONTRAST_MESSAGE = { pass: "contrastPass", warn: "contrastWarn", fail: "contrastFail" } as const
 
 const FORMAT_LABELS: Record<ColorFormat, string> = {
   hex: "HEX",
@@ -80,6 +111,8 @@ interface ColorFieldProps {
   disabled?: boolean
   hasError: boolean
   invalidValueMessage?: string
+  contrastWith?: string
+  onContrastChange?: (ratio: number, level: IGRPContrastLevel) => void
   label?: string
   inputClassName?: string
   /** Rest props forwarded to the value text field. */
@@ -109,6 +142,8 @@ function ColorField({
   disabled,
   hasError,
   invalidValueMessage,
+  contrastWith,
+  onContrastChange,
   label,
   inputClassName,
   inputProps,
@@ -121,9 +156,15 @@ function ColorField({
   // The caller's blur/keydown run after the field's own, never instead of them.
   const { onBlur: callerOnBlur, onKeyDown: callerOnKeyDown, ...textInputProps } = inputProps ?? {}
   const i18n = useIGRPi18n()
+  const locale = useIGRPLocale()
   const generatedId = useId()
   const controlId = id ?? generatedId
   const messageId = `${controlId}-invalid`
+  const contrastId = `${controlId}-contrast`
+  const ratioFormat = useMemo(
+    () => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    [locale]
+  )
 
   const [internalValue, setInternalValue] = useState(defaultValue)
   const [draft, setDraft] = useState<string | null>(null)
@@ -154,7 +195,19 @@ function ColorField({
   // No value (an unset or cleared form field) shows an empty swatch, not black or the last colour.
   const empty = !source
   const text = draft ?? (empty ? "" : sourceInvalid ? source : hexToFormat(hexValue, format))
-  const invalid = hasError || sourceInvalid || ariaInvalid === true
+  const contrastHex = contrastWith ? formatToHex(contrastWith, detectFormat(contrastWith) ?? "hex") : null
+  const contrastRatio = contrastHex && !empty ? igrpContrastRatio(hexValue, contrastHex) : null
+  const contrastLevel = contrastRatio === null ? null : igrpContrastLevel(contrastRatio)
+  // Only a new ratio is news; a fresh callback identity is not, so the callback is read from a ref.
+  const contrastCallback = useRef(onContrastChange)
+  useEffect(() => {
+    contrastCallback.current = onContrastChange
+  })
+  useEffect(() => {
+    if (contrastRatio !== null && contrastLevel !== null) contrastCallback.current?.(contrastRatio, contrastLevel)
+  }, [contrastRatio, contrastLevel])
+
+  const invalid = hasError || sourceInvalid || ariaInvalid === true || contrastLevel === "fail"
 
   const emit = (next: string) => {
     setDraft(null)
@@ -179,7 +232,9 @@ function ColorField({
 
   // A field-level error from the consumer already says what is wrong — don't stack.
   const showInvalidMessage = sourceInvalid && !hasError
-  const describedByIds = [describedBy, showInvalidMessage ? messageId : null].filter(Boolean).join(" ") || undefined
+  const describedByIds =
+    [describedBy, showInvalidMessage ? messageId : null, contrastLevel ? contrastId : null].filter(Boolean).join(" ") ||
+    undefined
   const formatLabel = FORMAT_LABELS[format]
   // With a visible label the picker is already named through `htmlFor`; only fall
   // back to an aria-label when there is none.
@@ -281,6 +336,35 @@ function ColorField({
       {showInvalidMessage && (
         <FieldError id={messageId}>{invalidValueMessage ?? i18n.inputColor.invalidValueMessage}</FieldError>
       )}
+
+      {contrastRatio !== null && contrastLevel !== null && (
+        <div className="flex flex-wrap items-center gap-3">
+          {/* No live region: read through aria-describedby, so it is not announced on every keystroke. */}
+          <p
+            id={contrastId}
+            data-level={contrastLevel}
+            className={cn(
+              "min-w-0 flex-1 text-xs",
+              contrastLevel === "pass" && "text-muted-foreground",
+              contrastLevel === "warn" && "text-warning",
+              contrastLevel === "fail" && "text-destructive"
+            )}
+          >
+            {igrpFormatMessage(i18n.inputColor[CONTRAST_MESSAGE[contrastLevel]], {
+              // Floored, so a failing 4.48 never reads «4,5».
+              ratio: ratioFormat.format(Math.floor(contrastRatio * 10) / 10),
+            })}
+          </p>
+          {/* A picture of the result, not a control: hidden from the tab order and the accessibility tree. */}
+          <span
+            aria-hidden="true"
+            className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium"
+            style={{ backgroundColor: hexValue, color: contrastHex! }}
+          >
+            {i18n.inputColor.contrastSample}
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -307,6 +391,8 @@ function IGRPInputColor({
   showFormatValue: showFormatValueProp,
   showHexValue,
   invalidValueMessage,
+  contrastWith,
+  onContrastChange,
   error,
   disabled,
   ...props
@@ -325,6 +411,8 @@ function IGRPInputColor({
     showFormatValue,
     disabled,
     invalidValueMessage,
+    contrastWith,
+    onContrastChange,
     label,
     inputClassName,
     inputProps: toInputProps(props),
@@ -388,4 +476,4 @@ function IGRPInputColor({
   )
 }
 
-export { IGRPInputColor, type IGRPInputColorProps }
+export { IGRPInputColor, igrpContrastRatio, igrpContrastLevel, type IGRPInputColorProps, type IGRPContrastLevel }

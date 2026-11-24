@@ -9,7 +9,12 @@ import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { TableCell, TableHead, TableRow } from "../../primitives/table.js"
 import { IGRPIcon } from "../icon/index.js"
-import { igrpDataTableCellClassName, igrpDataTableHeadClassName, igrpDataTableHeadStyle } from "./layout.js"
+import {
+  igrpDataTableCellClassName,
+  igrpDataTableHeadClassName,
+  igrpDataTableHeadStyle,
+  igrpDataTablePriorityClassName,
+} from "./layout.js"
 import type { IGRPDataTableLayout } from "./types.js"
 
 interface IGRPDataTableHeaderRowsProps<TData> {
@@ -17,12 +22,15 @@ interface IGRPDataTableHeaderRowsProps<TData> {
   layout: IGRPDataTableLayout
   /** Give each header row its `aria-rowindex` (a virtualized body leaves rows out of the DOM). */
   indexRows?: boolean
+  /** Hide columns by `meta.priority` (`mobile="priority"`). */
+  priority?: boolean
 }
 
 function IGRPDataTableHeaderRows<TData>({
   table,
   layout,
   indexRows,
+  priority,
 }: IGRPDataTableHeaderRowsProps<TData>): ReactElement {
   return (
     <>
@@ -45,7 +53,7 @@ function IGRPDataTableHeaderRows<TData>({
                 key={header.id}
                 colSpan={header.colSpan}
                 style={igrpDataTableHeadStyle(header.column as Column<unknown, unknown>, layout)}
-                className={cn("h-[38px] px-3 text-[13px] font-semibold text-muted-foreground", igrpDataTableHeadClassName(header.column.columnDef.meta, layout))}
+                className={cn("h-[38px] px-3 text-[13px] font-semibold text-muted-foreground", igrpDataTableHeadClassName(header.column.columnDef.meta, layout), priority && igrpDataTablePriorityClassName(header.column.columnDef.meta))}
                 aria-sort={ariaSort}
               >
                 {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -73,6 +81,8 @@ interface IGRPDataTableBodyRowsProps<TData> {
   virtual?: IGRPDataTableVirtualRows
   /** Opens a row: the row takes focus, and a click or Enter/Space on it (not on a control inside) calls it. */
   onRowClick?: (row: TData) => void
+  /** Hide columns by `meta.priority` (`mobile="priority"`). */
+  priority?: boolean
 }
 
 // A click on a control inside the row is that control's, not the row's.
@@ -106,6 +116,7 @@ function IGRPDataTableBodyRows<TData>({
   expandedCellClassName,
   virtual,
   onRowClick,
+  priority,
 }: IGRPDataTableBodyRowsProps<TData>): ReactElement {
   const i18n = useIGRPi18n()
 
@@ -179,7 +190,8 @@ function IGRPDataTableBodyRows<TData>({
                   key={cell.id}
                   className={cn(
                     "h-13 px-3 py-0 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
-                    igrpDataTableCellClassName(cell.column.columnDef.meta, layout)
+                    igrpDataTableCellClassName(cell.column.columnDef.meta, layout),
+                    priority && igrpDataTablePriorityClassName(cell.column.columnDef.meta)
                   )}
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -219,6 +231,7 @@ function useIGRPDataTableRowIdWarning(componentName: string, hasSubComponent: bo
 }
 
 export {
+  isFromControl,
   IGRPDataTableBodyRows,
   type IGRPDataTableBodyRowsProps,
   type IGRPDataTableVirtualRows,

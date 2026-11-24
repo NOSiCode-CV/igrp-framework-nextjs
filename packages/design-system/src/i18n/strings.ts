@@ -796,6 +796,41 @@ export interface IGRPI18nStrings {
     seeAll: string
     empty: string
   }
+  /** Canvas DS v3 (wave 3): bulk selection, mobile table, facet filter. */
+  dataTableBulk: {
+    /** Name of the bulk actions toolbar. */
+    toolbar: string
+    selectedOne: string
+    /** «{count} selecionados». */
+    selected: string
+    /** «{count} selecionados de {total}». */
+    selectedOf: string
+    /** «Selecionar todos os {total}». */
+    selectAll: string
+    /** «Todos os {total} selecionados». */
+    allSelected: string
+    clear: string
+    /** «{count} não foram alterados». */
+    failed: string
+    failedOne: string
+  }
+  dataTableMobile: {
+    /** Accessible name of the horizontally scrollable table region. */
+    scrollRegion: string
+  }
+  facetFilter: {
+    /** «{count} selecionados» (from 3 selected values). */
+    selectedCount: string
+    clear: string
+    noOptions: string
+    /** Drawer footer: «Mostrar {count} resultados». */
+    show: string
+    /** Accessible name of the search: «Procurar em {label}». */
+    search: string
+    searchPlaceholder: string
+    /** The search matches no option. */
+    noResults: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1287,6 +1322,27 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   settings: { savedAt: "Guardado {time}", noChanges: "Sem alterações", back: "Voltar" },
   responsivePanel: { close: "Fechar" },
   activityFeed: { seeAll: "Ver auditoria completa", empty: "Sem atividade recente." },
+  dataTableBulk: {
+    toolbar: "Ações em lote",
+    selectedOne: "1 selecionado",
+    selected: "{count} selecionados",
+    selectedOf: "{count} selecionados de {total}",
+    selectAll: "Selecionar todos os {total}",
+    allSelected: "Todos os {total} selecionados",
+    clear: "Limpar seleção",
+    failed: "{count} não foram alterados",
+    failedOne: "1 não foi alterado",
+  },
+  dataTableMobile: { scrollRegion: "Tabela: deslize para ver mais colunas" },
+  facetFilter: {
+    selectedCount: "{count} selecionados",
+    clear: "Limpar filtro",
+    noOptions: "Sem opções",
+    show: "Mostrar {count} resultados",
+    search: "Procurar em {label}",
+    searchPlaceholder: "Procurar…",
+    noResults: "Sem resultados",
+  },
   charts: {
     itemFallback: "Item {index}",
   },

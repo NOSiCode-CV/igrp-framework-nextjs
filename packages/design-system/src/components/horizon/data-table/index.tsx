@@ -486,7 +486,7 @@ function IGRPDataTable<TData, TValue>({
   const virtualizer = useVirtualizer({
     count: virtualConfig ? modelRows.length : 0,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => virtualConfig?.estimateRowHeight ?? 45,
+    estimateSize: () => virtualConfig?.estimateRowHeight ?? 53,
     overscan: 10,
     // A row and its open detail (the next <tr>) scroll as one item.
     measureElement: (element, entry) => {
@@ -658,7 +658,7 @@ function IGRPDataTable<TData, TValue>({
       {virtualConfig ? (
         // The box itself scrolls, so the sticky header holds; `Table` would add its own
         // overflow wrapper in between.
-        <div ref={scrollRef} className={cn("relative overflow-auto rounded-md border")} style={{ maxHeight }}>
+        <div ref={scrollRef} className={cn("relative overflow-auto rounded-inner border bg-card")} style={{ maxHeight }}>
           <table
             data-slot="table"
             className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}
@@ -669,7 +669,7 @@ function IGRPDataTable<TData, TValue>({
           </table>
         </div>
       ) : (
-        <div className={cn("overflow-hidden rounded-md border")}>
+        <div className={cn("overflow-hidden rounded-inner border bg-card")}>
           <Table className={cn(igrpDataTableTableClassName(layout), tableClassName)}>{tableRows}</Table>
         </div>
       )}

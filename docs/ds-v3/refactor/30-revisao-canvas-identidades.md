@@ -67,6 +67,8 @@ Valores com Tailwind v4: `--radius` = 10 px, `rounded-md` = 8 px, `rounded-xl` =
 
 ### 3. Lista: barra de ferramentas, tabela, badge e paginação
 
+**Corrigida** em [33-lista-canvas.md](33-lista-canvas.md), exceto a barra de ferramentas, a célula com duas linhas e a coluna numérica (peças em falta).
+
 | Ponto | Canvas | Código |
 |---|---|---|
 | Barra de ferramentas da lista | pesquisa flex-1 com ícone de lupa, select «Departamento: Todos», botão secundário «Filtros», espaço 10 | não há componente; a fila de filtros do `IGRPDataTable` tem pesquisa `min-w-60`, ícone `ListFilter` 12 px, select sem prefixo, espaço 12/8 |

@@ -313,7 +313,7 @@ function IGRPDataTableFilterInput<TData>({
   column,
   placeholder,
   className,
-  iconName = "ListFilter",
+  iconName = "Search",
   ariaLabel,
 }: IGRPDataTableFilterInputProps<TData>) {
   const i18n = useIGRPi18n()
@@ -352,10 +352,10 @@ function IGRPDataTableFilterInput<TData>({
       />
       <div
         className={cn(
-          "pointer-events-none absolute inset-y-0 inset-s-0 flex items-center justify-center ps-3 text-muted-foreground/80 peer-disabled:opacity-50"
+          "pointer-events-none absolute inset-y-0 inset-s-0 flex items-center justify-center ps-3 text-muted-foreground peer-disabled:opacity-50"
         )}
       >
-        <IGRPIcon iconName={iconName} className={cn("size-3")} />
+        <IGRPIcon iconName={iconName} className={cn("size-4")} />
       </div>
       {Boolean(value) && (
         <button

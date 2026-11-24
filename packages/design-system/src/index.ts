@@ -883,6 +883,24 @@ export {
 export { IGRPTag, type IGRPTagProps, IGRPCount, type IGRPCountProps } from "./components/horizon/tag.js"
 export { IGRPTagInput, type IGRPTagInputProps } from "./components/horizon/input/tag-input.js"
 export { IGRPBreadcrumb, type IGRPBreadcrumbProps, type IGRPBreadcrumbItem } from "./components/horizon/breadcrumb.js"
+// Wave 5 of the canvas survey: processes.
+export { IGRPDueIndicator, type IGRPDueIndicatorProps } from "./components/horizon/process/due-indicator.js"
+export { IGRPTaskCard, type IGRPTaskCardProps, type IGRPTaskCardTask } from "./components/horizon/process/task-card.js"
+export {
+  IGRPTaskDecision,
+  type IGRPTaskDecisionProps,
+  type IGRPTaskDecisionOutcome,
+} from "./components/horizon/process/task-decision.js"
+export {
+  IGRPProcessTimeline,
+  type IGRPProcessTimelineProps,
+  type IGRPProcessTimelineStep,
+} from "./components/horizon/process/timeline.js"
+export {
+  IGRPMilestoneStepper,
+  type IGRPMilestoneStepperProps,
+  type IGRPMilestonePhase,
+} from "./components/horizon/process/milestone-stepper.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

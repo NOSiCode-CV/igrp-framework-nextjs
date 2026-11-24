@@ -83,7 +83,7 @@ function IGRPMultiStepForm({
         if (form && step.blockingMessage && step.blockingMessage(form.getValues()) !== null) return false
         if (onStepValidation) return await onStepValidation(step)
         if (!form || !step.fields.length) return true
-        await form.trigger(step.fields)
+        await form.trigger(step.fields, { shouldFocus: true })
         // The resolver validates the whole schema and RHF writes every field's error; keep only this step's.
         const related = (key: string) =>
           step.fields.some(

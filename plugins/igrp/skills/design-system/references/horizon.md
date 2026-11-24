@@ -91,6 +91,14 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPBreadcrumb`**: a path for pages outside the app chrome: `items: { label, href? }[]` (last = current page), `maxVisible` (3 below 768 px: the middle levels fold into «…»). Inside the app layout, the framework draws the path.
 
+**Processes** (Process Management; names of steps and outcomes come from the BPMN model, never rewritten):
+
+- **`IGRPDueIndicator`**: `due`, `paused`, `completedAt`, `now`. Text chip: «Faltam 3 dias», «Vence hoje», «Atrasada 2 dias», «Sem prazo», «Prazo parado», «Concluída a 08/11».
+- **`IGRPTaskCard`**: `task: { id, name, processLabel, reference?, due?, completedAt?, state: "unassigned" | "mine" | "other" | "suspended" | "done", candidateGroup?, assignee?: { name, initials? }, suspendedReason?, outcome? }`, `onClaim` (a Promise shows «A atribuir…»), `onOpen` or `href`, `now`.
+- **`IGRPTaskDecision`**: `outcomes: { id, label, description? }[]`, `reasonRequiredFor: string[]`, `onComplete(outcome, reason?)`, `onSaveDraft`, `title`, `description`. Validates on «Concluir tarefa». Use it outside an `IGRPForm`.
+- **`IGRPProcessTimeline`**: `steps: { id, label, state: "completed" | "current" | "pending", actor?, at?, outcome?, due?, detail? }[]`, `orientation`, `now`.
+- **`IGRPMilestoneStepper`**: `label`, `phases: { label, start, end, done, total }[]`, `today` (decides the current phase and the delay), `orientation: "auto" | "horizontal" | "vertical"`. For a wizard use `IGRPMultiStepForm`; for a BPMN path, `IGRPProcessTimeline`.
+
 **`IGRPStatusBadge`**: an entity state from the platform map: `status: active | inactive | pending | expired | deleted | error | success | warning` (tone and catalog label; dot and text), `gender: "m" | "f"` («Ativo» / «Ativa»), `statusMap` for the app's own states (`{ tone, label }`). An unknown state reads «—». Don't build status chips from `IGRPBadge` by hand.
 
 **`IGRPRowActions`**: the ⋯ menu of a row outside the data table (trees, cards, lists). `itemLabel` (trigger reads «Ações para {itemLabel}»), `actions: { id; label; iconName?; onSelect? | href?; tone?: "destructive"; disabled?; disabledReason?; hidden? }[]`. Destructive actions go last after a separator; a disabled action shows its reason; one visible action becomes a direct button; a touch screen gets a bottom sheet.
@@ -211,6 +219,7 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 - `blockingMessage(values)` returns why the step cannot be left, or `null`. It disables Next and the header shows the reason; it needs an `IGRPForm` ancestor (it uses `useWatch`).
 - `useIGRPMultiStepForm()`: `steps`, `currentStepIndex` (1-based), `currentStepData`, `isFirstStep`, `isLastStep`, `goToNext`, `goToPrevious`, `goToFirstStep`, `goToStep(n, { force })` (`force` skips validating the steps passed over). `setSteps` is deprecated (internal); pass a new `steps` array instead.
 - `IGRPMultiStepFormHeader`: `variant` `"ring"` (default) or `"number"`, `navigable` (off by default; a click calls `goToStep`), `isLoading`. `IGRPMultiStepFormSteps` takes `animate` (default true; CSS, motion-safe only).
+- Header and steps: focus moves to the step title (an `h2`; `showTitle` on `IGRPMultiStepFormSteps` makes it visible) when the step changes. A step whose `fields` have errors shows «!» and «n campos por corrigir» (`stepErrors: Record<key, number>` on the header overrides); Next with errors focuses the first invalid field. Below `md` the header becomes «Etapa n de m», the title and «a seguir: …». Completed steps are buttons back even when not `navigable`.
 - Previous, Next and Submit are `IGRPButton`s: `children` overrides the pt-PT default label. Previous is hidden on the first step, Next and Submit swap on the last.
 
 ## Data and media

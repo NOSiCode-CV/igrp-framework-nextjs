@@ -6,6 +6,7 @@ import { useWatch } from "react-hook-form"
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { IGRPButton, type IGRPButtonProps } from "../button.js"
+import { IGRPFormContext } from "../form/form-context.js"
 import { IGRPTooltip } from "../tooltip.js"
 import { IGRPMultiStepFormBlockingContext, useIGRPMultiStepForm } from "./context.js"
 
@@ -21,7 +22,7 @@ function IGRPMultiStepFormFooter({ className, ...props }: React.ComponentProps<"
 }
 
 /** Goes back one step. Hidden on the first step. */
-function IGRPMultiStepFormPrevious({ children, onClick, ...props }: IGRPButtonProps) {
+function IGRPMultiStepFormPrevious({ children, onClick, className, ...props }: IGRPButtonProps) {
   const { isFirstStep, goToPrevious } = useIGRPMultiStepForm()
   const i18n = useIGRPi18n()
   if (isFirstStep) return null
@@ -32,6 +33,8 @@ function IGRPMultiStepFormPrevious({ children, onClick, ...props }: IGRPButtonPr
       showIcon
       iconName="ChevronLeft"
       {...props}
+      // Back sits at the start of the row; Cancel / Continue stay at the end.
+      className={cn("me-auto", className)}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) goToPrevious()
@@ -91,13 +94,17 @@ function IGRPMultiStepFormNext(props: IGRPButtonProps) {
   return <IGRPButton {...buttonProps} />
 }
 
-/** Submits the enclosing form. Shown only on the last step. */
-function IGRPMultiStepFormSubmit({ children, ...props }: IGRPButtonProps) {
+/**
+ * Submits the enclosing form. Shown only on the last step. Inside an IGRPForm it shows its pending
+ * state (`loadingText`, e.g. «A criar a conta…») while the form submits, unless `loading` is set.
+ */
+function IGRPMultiStepFormSubmit({ children, loading, ...props }: IGRPButtonProps) {
   const { isLastStep } = useIGRPMultiStepForm()
+  const submitting = use(IGRPFormContext)?.isSubmitting ?? false
   const i18n = useIGRPi18n()
   if (!isLastStep) return null
   return (
-    <IGRPButton type="submit" {...props}>
+    <IGRPButton type="submit" {...props} loading={loading ?? submitting}>
       {children ?? i18n.multiStepForm.submit}
     </IGRPButton>
   )

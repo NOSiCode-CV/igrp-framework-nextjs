@@ -324,6 +324,15 @@ export interface IGRPI18nStrings {
     step: string
     /** Visually hidden state appended to a completed step. */
     completed: string
+    /** Visually hidden before each step: «Etapa {step} de {total}». */
+    stepOf: string
+    /** Appended to a completed step (an «etapa» is feminine). */
+    stepDone: string
+    /** Compact view: «a seguir: {title}». */
+    nextStep: string
+    /** Marker of a step with errors. */
+    stepErrors: string
+    stepErrorsOne: string
   }
   accordion: {
     /** Default empty-state text of an accordion item. */
@@ -923,6 +932,72 @@ export interface IGRPI18nStrings {
     noResults: string
     none: string
   }
+  dueIndicator: {
+    /** «Faltam {count} dias». */
+    daysLeft: string
+    dayLeft: string
+    today: string
+    /** «Atrasada {count} dias». */
+    overdueDays: string
+    overdueDay: string
+    none: string
+    /** The process is suspended, so the clock stops. */
+    paused: string
+    /** «Concluída a {date}». */
+    doneOn: string
+  }
+  taskCard: {
+    /** State chip. */
+    unassigned: string
+    mine: string
+    other: string
+    overdue: string
+    suspended: string
+    done: string
+    /** «Grupo {name}». */
+    group: string
+    assignedToYou: string
+    /** «{name} está a tratar». */
+    handledBy: string
+    claim: string
+    claiming: string
+    open: string
+    view: string
+    viewProcess: string
+  }
+  processTimeline: {
+    /** Name of the list. */
+    label: string
+    /** Appended to a completed step's name. */
+    completed: string
+    /** Appended to the current step's name. */
+    current: string
+    /** Current step: «Com {name} {since}», `since` is «há 2 dias». */
+    currentWith: string
+  }
+  milestoneStepper: {
+    /** Visible chip: «{done}/{total}». */
+    tasks: string
+    /** Read instead of the chip. */
+    tasksSr: string
+    /** Vertical header: «Fase {current} de {total} · {done} de {all} tarefas feitas». */
+    summary: string
+    stateDone: string
+    stateCurrent: string
+    stateLate: string
+    statePending: string
+  }
+  taskDecision: {
+    /** Legend of the outcomes. */
+    decision: string
+    reason: string
+    reasonRequired: string
+    decisionRequired: string
+    saveDraft: string
+    saving: string
+    complete: string
+    completing: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1130,6 +1205,11 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     scrollNext: "Ver etapas seguintes",
     step: "Passo",
     completed: "concluído",
+    stepOf: "Etapa {step} de {total}",
+    stepDone: "concluída",
+    nextStep: "a seguir: {title}",
+    stepErrors: "{count} campos por corrigir",
+    stepErrorsOne: "1 campo por corrigir",
   },
   accordion: {
     empty: "Sem registos.",
@@ -1505,6 +1585,57 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     searchPlaceholder: "Pesquisar ícone",
     noResults: "Sem ícones para «{query}».",
     none: "Sem ícone",
+  },
+  dueIndicator: {
+    daysLeft: "Faltam {count} dias",
+    dayLeft: "Falta 1 dia",
+    today: "Vence hoje",
+    overdueDays: "Atrasada {count} dias",
+    overdueDay: "Atrasada 1 dia",
+    none: "Sem prazo",
+    paused: "Prazo parado",
+    doneOn: "Concluída a {date}",
+  },
+  taskCard: {
+    unassigned: "Por atribuir",
+    mine: "Atribuída a mim",
+    other: "Atribuída a outra pessoa",
+    overdue: "Em atraso",
+    suspended: "Processo suspenso",
+    done: "Concluída",
+    group: "Grupo {name}",
+    assignedToYou: "Atribuída a si",
+    handledBy: "{name} está a tratar",
+    claim: "Atribuir a mim",
+    claiming: "A atribuir…",
+    open: "Abrir tarefa",
+    view: "Ver tarefa",
+    viewProcess: "Ver processo",
+  },
+  processTimeline: {
+    label: "Etapas do processo",
+    completed: "concluída",
+    current: "etapa atual",
+    currentWith: "Com {name} {since}",
+  },
+  milestoneStepper: {
+    tasks: "{done}/{total}",
+    tasksSr: "{done} de {total} tarefas",
+    summary: "Fase {current} de {total} · {done} de {all} tarefas feitas",
+    stateDone: "concluída",
+    stateCurrent: "etapa atual",
+    stateLate: "etapa atual, atrasada",
+    statePending: "por fazer",
+  },
+  taskDecision: {
+    decision: "Decisão",
+    reason: "Motivo",
+    reasonRequired: "Escreva o motivo: o requerente recebe-o.",
+    decisionRequired: "Escolha uma decisão.",
+    saveDraft: "Guardar rascunho",
+    saving: "A guardar…",
+    complete: "Concluir tarefa",
+    completing: "A concluir…",
   },
   charts: {
     itemFallback: "Item {index}",

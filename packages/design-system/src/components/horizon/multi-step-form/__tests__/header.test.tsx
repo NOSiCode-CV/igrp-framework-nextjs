@@ -15,6 +15,8 @@ const formRef = { current: null }
 const mk = (keys: string[]): IGRPWizardStep[] =>
   keys.map((key) => ({ key, title: key, fields: [], component: <p>content {key}</p> }))
 
+const stepList = () => document.querySelector<HTMLElement>('[data-slot="stepper"]')!
+
 const items = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]'))
 
 describe("IGRPMultiStepFormHeader", () => {
@@ -28,7 +30,8 @@ describe("IGRPMultiStepFormHeader", () => {
     expect(list).toHaveLength(3)
     expect(list[0]).toHaveAttribute("data-state", "active")
     expect(list[1]).toHaveAttribute("data-state", "inactive")
-    for (const t of ["a", "b", "c"]) expect(screen.getByText(t)).toBeInTheDocument()
+    // The compact view (below md) repeats the current title; check the step list.
+    for (const t of ["a", "b", "c"]) expect(within(stepList()).getByText(t)).toBeInTheDocument()
   })
 
   it("renders a step's description under its title", () => {
@@ -108,9 +111,9 @@ describe("IGRPMultiStepFormHeader", () => {
         </IGRPMultiStepForm>
       </IGRPForm>
     )
-    const b = screen.getByText("b").closest("button")!
+    const b = within(stepList()).getByText("b").closest("button")!
     expect(b).toBeDisabled()
-    expect(screen.getByText("a").closest("button")).toBeEnabled()
+    expect(within(stepList()).getByText("a").closest("button")).toBeEnabled()
     await userEvent.hover(b.closest('[data-slot="tooltip-trigger-wrapper"]')!)
     expect((await screen.findAllByRole("tooltip"))[0]).toHaveTextContent("Indique o nome")
   })

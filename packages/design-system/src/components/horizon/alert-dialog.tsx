@@ -20,7 +20,10 @@ import {
 } from "../primitives/alert-dialog.js"
 import { IGRPButton } from "./button.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
-import { useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
+import { Input } from "../primitives/input.js"
+import { Textarea } from "../primitives/textarea.js"
+import { Button } from "../primitives/button.js"
 
 /**
  * Props for the IGRPAlertDialog component.
@@ -64,7 +67,15 @@ interface IGRPAlertDialogProps extends Omit<IGRPBaseAttributes, "ref" | "iconPla
    * stays open on reject, with the catalog's error message in an alert inside the dialog.
    * The rejection goes to `reportError`, so global error handlers still see it.
    */
-  onAction?: () => void | Promise<unknown>
+  onAction?: (details: { reason?: string }) => void | Promise<unknown>
+  /**
+   * Typed confirmation (canvas «Confirmações»): the code the user must type, e.g. the record's code.
+   * The action stays `aria-disabled` (still focusable) until the text matches exactly, capitals
+   * included, ignoring spaces around it. The code is selectable and has a Copy button.
+   */
+  confirmText?: string
+  /** A reason field for the audit log. `"required"` blocks the action until it is filled. It reaches `onAction`. */
+  reason?: "optional" | "required"
   /** Called when the cancel button is clicked. */
   onCancel?: () => void
   /** Whether to show the cancel button. */
@@ -104,6 +115,8 @@ function IGRPAlertDialog({
   onCancel,
   showCancel = true,
   showAction = true,
+  confirmText,
+  reason,
   actionProps,
   cancelProps,
   name,
@@ -122,9 +135,23 @@ function IGRPAlertDialog({
   const [internalOpen, setInternalOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [typed, setTyped] = useState("")
+  const [typedTouched, setTypedTouched] = useState(false)
+  const [reasonText, setReasonText] = useState("")
+  const [reasonMissing, setReasonMissing] = useState(false)
+  const [copied, setCopied] = useState(false)
   const isOpen = open ?? internalOpen
   // A controlled parent can close it with `open={false}` without going through onOpenChange.
   if (!isOpen && failed) setFailed(false)
+  // Closed: the next opening starts clean. Kept while open, also after a failed action.
+  if (!isOpen && (typed || typedTouched || reasonText || reasonMissing)) {
+    setTyped("")
+    setTypedTouched(false)
+    setReasonText("")
+    setReasonMissing(false)
+  }
+  const matches = !confirmText || typed.trim() === confirmText
+  const showMismatch = !!confirmText && typedTouched && !matches
 
   const commitOpen = (next: boolean) => {
     setFailed(false)
@@ -143,7 +170,18 @@ function IGRPAlertDialog({
       event.preventDefault()
       return
     }
-    const result = onAction?.()
+    if (!matches) {
+      event.preventDefault()
+      setTypedTouched(true)
+      return
+    }
+    const reasonValue = reasonText.trim()
+    if (reason === "required" && !reasonValue) {
+      event.preventDefault()
+      setReasonMissing(true)
+      return
+    }
+    const result = onAction?.({ reason: reason ? reasonValue || undefined : undefined })
     if (!result || typeof (result as Promise<unknown>).then !== "function") return
     // AlertDialogAction closes on click unless the default is prevented.
     event.preventDefault()
@@ -209,6 +247,62 @@ function IGRPAlertDialog({
                   <AlertDialogDescription className={descriptionClassName}>{description}</AlertDialogDescription>
                 )}
               </AlertDialogHeader>
+              {confirmText && (
+                <div className="mt-3 flex flex-col gap-1.5">
+                  <label htmlFor={`${ref}-confirm`} className="text-sm font-medium">
+                    {igrpFormatMessage(i18n.confirmDialog.typeToConfirm, { text: confirmText })}
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      id={`${ref}-confirm`}
+                      value={typed}
+                      onChange={(event) => setTyped(event.target.value)}
+                      onBlur={() => typed && setTypedTouched(true)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-invalid={showMismatch || undefined}
+                      aria-describedby={showMismatch ? `${ref}-confirm-error` : undefined}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(confirmText).then(() => setCopied(true))
+                      }}
+                    >
+                      {copied ? i18n.confirmDialog.copied : i18n.confirmDialog.copy}
+                    </Button>
+                  </div>
+                  {showMismatch && (
+                    <p id={`${ref}-confirm-error`} className="text-sm text-destructive">
+                      {igrpFormatMessage(i18n.confirmDialog.mismatch, { text: confirmText })}
+                    </p>
+                  )}
+                </div>
+              )}
+              {reason && (
+                <div className="mt-3 flex flex-col gap-1.5">
+                  <label htmlFor={`${ref}-reason`} className="text-sm font-medium">
+                    {reason === "required" ? i18n.confirmDialog.reason : i18n.confirmDialog.reasonOptional}
+                  </label>
+                  <Textarea
+                    id={`${ref}-reason`}
+                    value={reasonText}
+                    onChange={(event) => {
+                      setReasonText(event.target.value)
+                      if (event.target.value.trim()) setReasonMissing(false)
+                    }}
+                    required={reason === "required"}
+                    aria-invalid={reasonMissing || undefined}
+                    aria-describedby={reasonMissing ? `${ref}-reason-error` : undefined}
+                  />
+                  {reasonMissing && (
+                    <p id={`${ref}-reason-error`} className="text-sm text-destructive">
+                      {i18n.confirmDialog.reasonRequired}
+                    </p>
+                  )}
+                </div>
+              )}
               {children && <div className={cn("my-4", iconPlacement === "center" && "text-center")}>{children}</div>}
               {failed && (
                 <div
@@ -235,7 +329,13 @@ function IGRPAlertDialog({
                   </AlertDialogCancel>
                 )}
                 {showAction && (
-                  <AlertDialogAction asChild onClick={handleAction} {...actionProps} className={actionClassName}>
+                  <AlertDialogAction
+                    asChild
+                    onClick={handleAction}
+                    aria-disabled={!matches || undefined}
+                    {...actionProps}
+                    className={actionClassName}
+                  >
                     <IGRPButton loading={pending}>{actionLabel ?? i18n.alertDialog.action}</IGRPButton>
                   </AlertDialogAction>
                 )}

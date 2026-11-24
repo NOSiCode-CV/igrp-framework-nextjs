@@ -41,6 +41,7 @@ import {
   IGRPDataTableFilterMinMax,
   IGRPDataTableFilterSelect,
 } from "./filter.js"
+import { IGRPLoadingState } from "../feedback-states.js"
 import { IGRPDataTablePagination, IGRPDataTablePaginationNumeric } from "./pagination.js"
 import { IGRPDataTableRowActionsCell } from "./row-actions-cell.js"
 import { IGRPDataTableBodyRows, IGRPDataTableHeaderRows, useIGRPDataTableRowIdWarning } from "./table-rows.js"
@@ -158,6 +159,16 @@ interface IGRPDataTableProps<TData, TValue> {
    * theirs.
    */
   onRowClick?: (row: TData) => void
+  /**
+   * While true, a table-shaped `IGRPLoadingState` with the real column count replaces the table
+   * (canvas «Tabela de dados»). `loadingLabel` is read by screen readers: «A carregar utilizadores…».
+   */
+  loading?: boolean
+  loadingLabel?: string
+  /** A load error (an `IGRPInlineError` with retry), shown above the table; rows already loaded stay. */
+  error?: React.ReactNode
+  /** Replaces the bare «not found» text of an empty table (an `IGRPEmptyState`). */
+  emptyState?: React.ReactNode
   /** Total row count for server-side pagination display (use with onQueryChange). */
   rowCount?: number
   /** Called whenever pagination, sorting, or filters change. Enables server-side mode. The latest callback is used, so an inline function does not refire it. */
@@ -247,6 +258,10 @@ function tableReducer(state: TableState, action: TableAction): TableState {
 function IGRPDataTable<TData, TValue>({
   columns,
   data,
+  loading = false,
+  loadingLabel,
+  error,
+  emptyState,
   onRowClick,
   showPagination = false,
   isNumericPagination = false,
@@ -572,6 +587,7 @@ function IGRPDataTable<TData, TValue>({
           layout={layout}
           emptyColSpan={allColumns.length}
           notFoundLabel={resolvedNotFoundLabel}
+          emptyState={emptyState}
           renderSubComponent={renderSubComponent}
           onRowClick={onRowClick}
           virtual={
@@ -663,7 +679,15 @@ function IGRPDataTable<TData, TValue>({
         </div>
       ) : null}
 
-      {virtualConfig ? (
+      {error}
+      {loading ? (
+        <IGRPLoadingState
+          variant="table"
+          columns={table.getVisibleLeafColumns().length}
+          label={loadingLabel ?? i18n.loadingSpinner.label}
+          className="rounded-inner border bg-card p-4"
+        />
+      ) : virtualConfig ? (
         // The box itself scrolls, so the sticky header holds; `Table` would add its own
         // overflow wrapper in between.
         <div ref={scrollRef} className={cn("relative overflow-auto rounded-inner border bg-card")} style={{ maxHeight }}>

@@ -73,10 +73,19 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPPageFooter`**: `children`, `isSticky`.
 
-**`IGRPListToolbar`**: the row above a list (search, filters, actions; 10px apart, wraps). Children:
+**`IGRPListToolbar`**: the row above a list (10px apart, wraps). Slots: `search`, `filters` (below `sm` they move to a drawer opened by «Filtros (n)»), `activeFilterCount` + `onClearFilters` («Limpar filtros» only while filters are active), `viewToggle`, `resultCount` / `totalCount` / `countNoun` («3 de 18 clientes» in `role=status`). The primary action is not in the toolbar: it goes in `IGRPPageHeader`. Pieces:
 - **`IGRPListToolbarSearch`**: `value`, `onValueChange`, `placeholder` (also the accessible name; defaults to the catalog's «Pesquisar…»). Takes the free space.
 - **`IGRPListToolbarSelect`**: `label`, `value`, `onValueChange`, `options: { value; label }[]`. The trigger reads «Label: value».
 - For «Filtros», an `IGRPButton variant="outline"` with an icon.
+
+**Feedback states** (one way each, everywhere)
+- **`IGRPEmptyState`**: `kind: "first-time" | "no-results" | "done" | "no-data"`, `title` (heading, `level` 2–4, default 3), `description` (what to do next), `action` (full width on phones). Inside a table: `IGRPDataTable emptyState`.
+- **`IGRPLoadingState`**: `label` («A carregar {objeto}…», in `role=status`), `variant: spinner | list | table | detail | tree | cards`, `rows`, `columns`, `size` (spinner), `delayMs` (300: fast requests do not flash), `slowAfterMs` (10000: shows `slowMessage` and «Cancelar» with `onCancel`). `IGRPDataTable loading` uses the table variant with the real columns.
+- **`IGRPInlineError`**: a request that failed in a section or dialog (`role=alert`). `message` (the public text, never `error.message`), `title`, `onRetry` (a Promise shows «A tentar…»), `reference` («ref. 7f3a9c»), `details` (folded under «Detalhe técnico»). For a whole page that fails, use the framework's segment error; for the result of an action, a toast.
+
+**`IGRPStatusBadge`**: an entity state from the platform map: `status: active | inactive | pending | expired | deleted | error | success | warning` (tone and catalog label; dot and text), `gender: "m" | "f"` («Ativo» / «Ativa»), `statusMap` for the app's own states (`{ tone, label }`). An unknown state reads «—». Don't build status chips from `IGRPBadge` by hand.
+
+**`IGRPRowActions`**: the ⋯ menu of a row outside the data table (trees, cards, lists). `itemLabel` (trigger reads «Ações para {itemLabel}»), `actions: { id; label; iconName?; onSelect? | href?; tone?: "destructive"; disabled?; disabledReason?; hidden? }[]`. Destructive actions go last after a separator; a disabled action shows its reason; one visible action becomes a direct button; a touch screen gets a bottom sheet.
 
 **Dashboard**
 - **`IGRPMetricGrid`**: the metric row; the first child takes 2fr, the next three 1fr (stacks below `lg`).
@@ -114,6 +123,8 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - `title`, `description` (a node), `variant: IGRPColorVariants`, `iconPlacement: "start" | "center"` (`"end"` is deprecated and renders as `"start"`).
 - `actionLabel` / `cancelLabel` (i18n defaults), `onAction`, `onCancel`, `showCancel`, `showAction` (default true).
 - `onAction` may return a Promise: the dialog stays open with the action button loading (cancel, Escape and overlay disabled) until it settles, closes on resolve and stays open on reject. The rejection is rethrown after the button resets, so it also reaches global error reporting (`unhandledrejection`); report or handle the error inside `onAction` if that is unwanted. While pending, both buttons stay focusable (`aria-disabled`) and ignore clicks.
+- `confirmText`: typed confirmation. The action stays `aria-disabled` (focusable) until the user types the code exactly (capitals included, spaces around ignored); the mismatch shows after leaving the field or on confirm; the code has a Copy button. Use it for what cannot be undone.
+- `reason: "optional" | "required"`: a reason field for the audit log; required blocks the action until filled. `onAction` receives `{ reason }`.
 - The icon follows `variant` unless you pass `iconName`.
 - Don't put `onClick` or `className` in `actionProps`; they override the built-in handler and colour.
 

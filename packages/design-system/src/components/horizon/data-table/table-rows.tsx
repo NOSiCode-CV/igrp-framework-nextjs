@@ -2,7 +2,7 @@
 // `table` keeps its identity across renders, so compiler memoization would freeze these rows.
 "use no memo"
 
-import { Fragment, type ReactElement, useEffect, useRef } from "react"
+import { Fragment, type ReactElement, type ReactNode, useEffect, useRef } from "react"
 import { flexRender, type Column, type Row, type Table } from "@tanstack/react-table"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
@@ -64,6 +64,8 @@ interface IGRPDataTableBodyRowsProps<TData> {
   /** colSpan of the empty-state cell. */
   emptyColSpan: number
   notFoundLabel: string
+  /** Replaces `notFoundLabel` in the empty row (an `IGRPEmptyState`). */
+  emptyState?: ReactNode
   renderSubComponent?: (row: Row<TData>) => ReactElement | undefined
   /** Classes for the full-width cell of an expanded row. */
   expandedCellClassName?: string
@@ -99,6 +101,7 @@ function IGRPDataTableBodyRows<TData>({
   layout,
   emptyColSpan,
   notFoundLabel,
+  emptyState,
   renderSubComponent,
   expandedCellClassName,
   virtual,
@@ -118,8 +121,8 @@ function IGRPDataTableBodyRows<TData>({
   if (!rows?.length) {
     return (
       <TableRow aria-rowindex={virtual?.firstRowIndex}>
-        <TableCell colSpan={emptyColSpan} className={cn("h-24 text-center font-semibold")}>
-          {notFoundLabel}
+        <TableCell colSpan={emptyColSpan} className={cn(emptyState ? "p-0" : "h-24 text-center font-semibold")}>
+          {emptyState ?? notFoundLabel}
         </TableCell>
       </TableRow>
     )

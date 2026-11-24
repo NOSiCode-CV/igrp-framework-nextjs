@@ -695,6 +695,61 @@ export interface IGRPI18nStrings {
     /** Announced once when the text reaches the limit. `{max}` is the limit. */
     counterLimit: string
   }
+  /** Canvas DS v3 (wave 1): states, confirmations, status and list toolbar. */
+  loadingState: {
+    /** Shown after `slowAfterMs`. */
+    slow: string
+    cancel: string
+  }
+  inlineError: {
+    retry: string
+    /** While the retry runs. */
+    retrying: string
+    details: string
+    /** «ref. {ref}». */
+    reference: string
+  }
+  confirmDialog: {
+    /** Label of the typed-confirmation field: «Escreva {text} para confirmar». */
+    typeToConfirm: string
+    /** Shown after leaving the field, or on confirm, when the text does not match. */
+    mismatch: string
+    copy: string
+    copied: string
+    reason: string
+    reasonOptional: string
+    reasonRequired: string
+  }
+  /** Platform-wide entity states for `IGRPStatusBadge`; `…F` is the feminine form, when the word agrees in gender. */
+  status: {
+    active: string
+    activeF: string
+    inactive: string
+    inactiveF: string
+    pending: string
+    expired: string
+    expiredF: string
+    deleted: string
+    deletedF: string
+    error: string
+    success: string
+    successF: string
+    warning: string
+    unknown: string
+  }
+  listToolbar: {
+    filters: string
+    /** «Filtros ({count})». */
+    filtersCount: string
+    clear: string
+    clearShort: string
+    /** «{count} {noun}», all shown. */
+    result: string
+    /** «{count} de {total} {noun}». */
+    resultOf: string
+    /** Drawer footer: «Mostrar {count} {noun}». */
+    show: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1125,6 +1180,50 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     counterOf: "de",
     counterNear: "Está perto do limite de {max} caracteres.",
     counterLimit: "Chegou ao limite de {max} caracteres.",
+  },
+  loadingState: {
+    slow: "Ainda a carregar. Pode demorar um pouco mais.",
+    cancel: "Cancelar",
+  },
+  inlineError: {
+    retry: "Tentar novamente",
+    retrying: "A tentar…",
+    details: "Detalhe técnico",
+    reference: "ref. {ref}",
+  },
+  confirmDialog: {
+    typeToConfirm: "Escreva {text} para confirmar",
+    mismatch: "Escreva {text} exatamente, com maiúsculas.",
+    copy: "Copiar",
+    copied: "Copiado",
+    reason: "Motivo",
+    reasonOptional: "Motivo (opcional)",
+    reasonRequired: "Indique o motivo.",
+  },
+  status: {
+    active: "Ativo",
+    activeF: "Ativa",
+    inactive: "Inativo",
+    inactiveF: "Inativa",
+    pending: "Pendente",
+    expired: "Expirado",
+    expiredF: "Expirada",
+    deleted: "Eliminado",
+    deletedF: "Eliminada",
+    error: "Com erro",
+    success: "Concluído",
+    successF: "Concluída",
+    warning: "Atenção",
+    unknown: "—",
+  },
+  listToolbar: {
+    filters: "Filtros",
+    filtersCount: "Filtros ({count})",
+    clear: "Limpar filtros",
+    clearShort: "Limpar",
+    result: "{count} {noun}",
+    resultOf: "{count} de {total} {noun}",
+    show: "Mostrar {count} {noun}",
   },
   charts: {
     itemFallback: "Item {index}",

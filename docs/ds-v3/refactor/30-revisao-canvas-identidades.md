@@ -86,6 +86,8 @@ Valores com Tailwind v4: `--radius` = 10 px, `rounded-md` = 8 px, `rounded-xl` =
 
 ### 4. Painel, cards, gráfico e superfícies elevadas
 
+**Corrigida** em [34-superficies-canvas.md](34-superficies-canvas.md), exceto o card de métrica, o card «Precisa de atenção» e o card de atalhos (peças em falta).
+
 | Ponto | Canvas | Código |
 |---|---|---|
 | Card | borda 1 px `--border`, raio 12, padding 16 18, espaço 10, sem sombra, título 15 a negrito | `ring-foreground/10`, raio 14, 24/24, espaço 24, `shadow-xs`, título 16/500 (`primitives/card.tsx:12, 37`) |
@@ -102,6 +104,8 @@ Valores com Tailwind v4: `--radius` = 10 px, `rounded-md` = 8 px, `rounded-xl` =
 | Toast | fundo popover, borda da cor do estado a 35 %, `--shadow-overlay`, padding 12 14, ícone na cor do estado, título 600, descrição muted-fg | `richColors` ligado: cores pastel do sonner, sombra e padding do sonner (16), título 500 |
 
 ## O que falta no design system
+
+**Feito** em [35-pecas-canvas.md](35-pecas-canvas.md), exceto o foco na linha da tabela (a tabela não tem clique na linha). Os pontos 9 e 11 ficaram nas áreas 4 e 3.
 
 1. Barra de ferramentas da lista (pesquisa, select com prefixo, botão «Filtros»).
 2. Célula principal com duas linhas (nome e e-mail).

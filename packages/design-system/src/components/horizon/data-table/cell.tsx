@@ -203,6 +203,7 @@ function IGRPDataTableCellDate({ date, language, dateOptions, dateFormat }: IGRP
 function IGRPDataTableCellLink({
   href,
   children,
+  description,
   target,
   showIcon = false,
   rel,
@@ -211,8 +212,11 @@ function IGRPDataTableCellLink({
   iconClassName,
   iconPlacement,
   ...props
-}: IGRPLinkProps) {
-  return (
+}: IGRPLinkProps & {
+  /** A second line under the link, 12px in the muted colour (an email, a code). */
+  description?: React.ReactNode
+}) {
+  const link = (
     <IGRPLink
       href={href}
       target={target}
@@ -227,6 +231,13 @@ function IGRPDataTableCellLink({
     >
       {children}
     </IGRPLink>
+  )
+  if (description == null) return link
+  return (
+    <div className="flex min-w-0 flex-col">
+      {link}
+      <span className="truncate text-xs text-muted-foreground">{description}</span>
+    </div>
   )
 }
 

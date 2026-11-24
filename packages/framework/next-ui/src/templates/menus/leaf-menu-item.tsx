@@ -3,6 +3,7 @@
 import {
   cn,
   IGRPIcon,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@igrp/igrp-framework-react-design-system';
@@ -22,9 +23,11 @@ interface LeafMenuItemProps {
   node: LeafNode;
   activeHref: string | null;
   labels: IGRPMenuLabels;
+  /** Counter beside the item (the sidebar data's `menuBadges`). */
+  badge?: number | string;
 }
 
-export function LeafMenuItem({ node, activeHref, labels }: LeafMenuItemProps) {
+export function LeafMenuItem({ node, activeHref, labels, badge }: LeafMenuItemProps) {
   const { item } = node;
   const href = resolveHref(item);
   const isAnchor = resolveAnchorTag(item);
@@ -36,7 +39,7 @@ export function LeafMenuItem({ node, activeHref, labels }: LeafMenuItemProps) {
         asChild
         tooltip={item.name}
         isActive={isActive}
-        className={cn(ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS)}
+        className={cn(ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS, badge != null && 'pr-10')}
       >
         <MenuItemLink
           href={href}
@@ -50,6 +53,7 @@ export function LeafMenuItem({ node, activeHref, labels }: LeafMenuItemProps) {
           <span className={cn('truncate')}>{item.name}</span>
         </MenuItemLink>
       </SidebarMenuButton>
+      {badge != null && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
     </SidebarMenuItem>
   );
 }

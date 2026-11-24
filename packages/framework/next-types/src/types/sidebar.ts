@@ -27,6 +27,11 @@ export interface IGRPSidebarDataArgs {
   appCode?: string;
   appCenterUrl?: string;
   showMenuSearch?: boolean;
+  /**
+   * Counters beside top-level menu items, keyed by menu `code` (for example
+   * `{ users: 42 }`). UI only: the app computes them; Access Management does not send them.
+   */
+  menuBadges?: Record<string, number | string>;
   showNotifications?: boolean;
   /** Profile entry of the sidebar user menu. Defaults to `/profile`. */
   profileUrl?: string;

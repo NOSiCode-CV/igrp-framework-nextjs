@@ -22,9 +22,10 @@ interface SectionGroupProps {
   section: Section;
   activeHref: string | null;
   labels: IGRPMenuLabels;
+  badges?: Record<string, number | string>;
 }
 
-export function SectionGroup({ section, activeHref, labels }: SectionGroupProps) {
+export function SectionGroup({ section, activeHref, labels, badges }: SectionGroupProps) {
   const [open, setOpen] = useState(true);
   const { state, isMobile } = useIGRPSidebar();
   // Icon mode hides the trigger, so a collapsed section would have no way back; show its items there.
@@ -47,6 +48,7 @@ export function SectionGroup({ section, activeHref, labels }: SectionGroupProps)
               node={node}
               activeHref={activeHrefWithin(node, activeHref)}
               labels={labels}
+              badge={badges?.[node.item.code]}
             />
           ),
         )}

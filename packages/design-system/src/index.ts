@@ -829,6 +829,28 @@ export {
   IGRPNotificationVariants,
 } from "./components/horizon/notification.js"
 
+export {
+  IGRPListToolbar,
+  IGRPListToolbarSearch,
+  type IGRPListToolbarSearchProps,
+  IGRPListToolbarSelect,
+  type IGRPListToolbarSelectProps,
+  type IGRPListToolbarSelectOption,
+} from "./components/horizon/list-toolbar.js"
+
+export {
+  IGRPMetricGrid,
+  IGRPMetricCard,
+  type IGRPMetricCardProps,
+  IGRPAttentionCard,
+  type IGRPAttentionCardProps,
+  type IGRPAttentionItem,
+  IGRPShortcutsCard,
+  type IGRPShortcutsCardProps,
+  type IGRPShortcut,
+  type IGRPDashboardAction,
+} from "./components/horizon/dashboard.js"
+
 export { IGRPPageFooter, type IGRPPageFooterProps } from "./components/horizon/page-footer.js"
 export { IGRPPageHeader, type IGRPPageHeaderProps } from "./components/horizon/page-header/index.js"
 export {

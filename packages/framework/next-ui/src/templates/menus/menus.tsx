@@ -31,6 +31,8 @@ export type IGRPTemplateMenuArgs = {
   query?: string;
   /** Called with every query change (typing, clear), controlled or not. */
   onQueryChange?: (query: string) => void;
+  /** Counters beside top-level items, keyed by menu `code`. */
+  badges?: Record<string, number | string>;
 };
 
 export function IGRPTemplateMenus({
@@ -40,6 +42,7 @@ export function IGRPTemplateMenus({
   labels: labelOverrides,
   query: controlledQuery,
   onQueryChange,
+  badges,
 }: IGRPTemplateMenuArgs) {
   const pathname = usePathname();
   const [internalQuery, setInternalQuery] = useState('');
@@ -167,6 +170,7 @@ export function IGRPTemplateMenus({
               section.nodes.some((node) => activeHrefWithin(node, activeHref)) ? activeHref : null
             }
             labels={labels}
+            badges={badges}
           />
         ))
       )}

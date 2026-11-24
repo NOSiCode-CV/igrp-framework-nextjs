@@ -148,7 +148,7 @@ A union discriminated by `type`. Every action has `label`, `icon?` and `hidden?(
 | `IGRPDataTableCellBadge` | `label` + `IGRPBadge` props (`variant: solid \| soft \| outline`, `color: IGRPColorVariants`, `size`, `badgeClassName`). |
 | `IGRPDataTableCellDate` | `date: string \| Date`, `language?` (defaults to the provider locale), `dateOptions?: Intl.DateTimeFormatOptions`. `dateFormat` is deprecated. |
 | `IGRPDataTableCellAmount` | `field: string` (the numeric value **as a string**, `parseFloat`'d), `currency?` (without it a currency cell renders as a plain number; pass `"CVE"` / `"EUR"`), `language?`, `formatStyle: currency \| decimal \| percent`. Renders nothing when `field` is not a number. |
-| `IGRPDataTableCellLink` | `IGRPLink` props (`href`, `children`, …). |
+| `IGRPDataTableCellLink` | `IGRPLink` props (`href`, `children`, …). Reads as text: foreground, weight 500, underlined in `--input`; `showIcon` defaults to `false`. `description` adds a 12px muted second line (an email, a code). |
 | `IGRPDataTableCellTooltip` | `text`, `side`, `align`. It renders the text truncated with a tooltip; it doesn't wrap children. |
 | `IGRPDataTableCellExpander` | `row`, `label?`. Renders nothing when the row can't expand. |
 | `IGRPDataTableCellCheckbox` / `IGRPDataTableCellSwitch` | `row` + primitive props. See Row selection. |
@@ -236,5 +236,6 @@ const [pagination, setPagination] = useState<IGRPServerPaginationState>({
 
 - `meta.isActionsColumn`: keeps the column on one line and, under `layout="auto"`, shrinks it to fit (no inline width). This is the only way actions columns are detected; `IGRPDataTable`'s generated `actions` column sets it.
 - `meta.cellClassName`: replaces the column's default cell classes.
+- `meta.numeric`: a number column; the header and cells are right aligned with `tabular-nums`.
 - `layout`: `"auto"` (default) lets the browser size columns; `"fixed"` uses `table-fixed` and `ColumnDef.size` widths.
 - Default cells truncate below `lg` and wrap from `lg`; headers can wrap from `lg` (not under `"fixed"`).

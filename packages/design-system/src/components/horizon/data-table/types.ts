@@ -108,6 +108,8 @@ export interface IGRPDataTableColumnMeta {
   isActionsColumn?: boolean
   /** Replaces the default cell classes (`truncate`/wrap, or the actions classes). */
   cellClassName?: string
+  /** A number column: header and cells right aligned, digits in equal widths (`tabular-nums`). */
+  numeric?: boolean
 }
 
 export type IGRPDataTableLayout = "auto" | "fixed"

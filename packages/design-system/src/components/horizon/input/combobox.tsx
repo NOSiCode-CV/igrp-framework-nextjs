@@ -23,7 +23,7 @@ import { IGRPLabel } from "../label.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPCircleFull } from "../icon/custom.js"
 import { Field } from "../../primitives/field.js"
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 
 /** @internal Options list for combobox dropdown. */
 function ComboboxOptionsList({
@@ -97,6 +97,9 @@ function ComboboxField({
   triggerRef,
   iconName = "CornerDownRight",
   renderChips,
+  loading,
+  loadError,
+  emptyMessage,
   id: slotId,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
@@ -132,6 +135,9 @@ function ComboboxField({
   iconName?: string
   /** Removable chips (variant="multiple"), rendered outside the trigger: a button inside a <button> is invalid. */
   renderChips?: (val: string | string[], handler: (v: string | string[]) => void) => React.ReactNode
+  loading?: boolean
+  loadError?: IGRPComboboxLoadError
+  emptyMessage?: string | ((query: string) => string)
   /** `id` and the aria props below come from `FormControl` (via Slot) in form mode, or the caller standalone; they go on the trigger. */
   id?: string
   "aria-invalid"?: boolean
@@ -139,10 +145,21 @@ function ComboboxField({
   "aria-required"?: boolean
 }) {
   const i18n = useIGRPi18n()
+  const [query, setQuery] = useState("")
   const onOpenChange = (next: boolean) => {
     setOpen(next)
-    if (!next) onClose?.()
+    if (!next) {
+      setQuery("")
+      onClose?.()
+    }
   }
+  const emptyText =
+    typeof emptyMessage === "function"
+      ? emptyMessage(query)
+      : (emptyMessage ??
+        selectLabel ??
+        (query ? igrpFormatMessage(i18n.combobox.noResultsFor, { query }) : i18n.combobox.notFound))
+  const busy = loading || !!loadError
   return (
     <div className={cn("w-full max-w-full min-w-0")}>
       {/* Non-modal: a field's popover must not scroll-lock the page or hide the rest of the form. */}
@@ -180,24 +197,44 @@ function ComboboxField({
           <Command>
             {showSearch && (
               <div className={cn("relative p-2")}>
-                <CommandInput placeholder={searchText ?? i18n.combobox.searchPlaceholder} className={cn("h-8")} />
-                <CommandEmpty>{selectLabel ?? i18n.combobox.notFound}</CommandEmpty>
+                <CommandInput
+                  placeholder={searchText ?? i18n.combobox.searchPlaceholder}
+                  className={cn("h-8")}
+                  value={query}
+                  onValueChange={setQuery}
+                />
+                {!busy && <CommandEmpty>{emptyText}</CommandEmpty>}
+              </div>
+            )}
+            {loading && (
+              <p role="status" className={cn("px-3 py-6 text-center text-sm text-muted-foreground")}>
+                {i18n.combobox.loading}
+              </p>
+            )}
+            {!loading && loadError && (
+              <div role="alert" className={cn("flex flex-col items-center gap-2 px-3 py-4 text-center text-sm")}>
+                <p className={cn("text-muted-foreground")}>{loadError.message ?? i18n.combobox.loadError}</p>
+                <IGRPButton variant="outline" size="sm" onClick={loadError.onRetry}>
+                  {i18n.combobox.retry}
+                </IGRPButton>
               </div>
             )}
             {/* Keep native wheel scrolling in this portaled list from reaching a parent dialog's document scroll lock. */}
             <CommandList id={listId} onWheel={(event) => event.stopPropagation()}>
-              <ComboboxOptionsList
-                groupedOptions={groupedOptions}
-                showGroup={showGroup}
-                showStatus={showStatus}
-                showIcon={showIcon}
-                currentValue={currentValue}
-                onSelectHandler={(selectedValue) =>
-                  onOptionsChangeHandler(selectedValue, currentValue, onChangeHandler)
-                }
-                isSelected={isSelected}
-                iconName={iconName}
-              />
+              {!busy && (
+                <ComboboxOptionsList
+                  groupedOptions={groupedOptions}
+                  showGroup={showGroup}
+                  showStatus={showStatus}
+                  showIcon={showIcon}
+                  currentValue={currentValue}
+                  onSelectHandler={(selectedValue) =>
+                    onOptionsChangeHandler(selectedValue, currentValue, onChangeHandler)
+                  }
+                  isSelected={isSelected}
+                  iconName={iconName}
+                />
+              )}
             </CommandList>
           </Command>
         </PopoverContent>
@@ -252,7 +289,16 @@ interface IGRPComboboxProps extends Omit<IGRPInputProps, "onChange"> {
   showIcon?: boolean
   /** Input id. */
   id?: string
+  /** Options are being fetched: the list shows a status line instead of options. */
+  loading?: boolean
+  /** Options failed to load: the list shows the message and a retry button. */
+  loadError?: IGRPComboboxLoadError
+  /** Text when the search matches nothing; a function receives the query. Defaults to the catalog. */
+  emptyMessage?: string | ((query: string) => string)
 }
+
+/** Load failure shown by `IGRPCombobox`; `message` defaults to the catalog text. */
+type IGRPComboboxLoadError = { message?: string; onRetry: () => void }
 
 let warnedMultipleDeprecated = false
 
@@ -282,6 +328,9 @@ function IGRPCombobox({
   showStatus,
   showIcon = false,
   iconName = "CornerDownRight",
+  loading,
+  loadError,
+  emptyMessage,
 }: IGRPComboboxProps) {
   const i18n = useIGRPi18n()
   const placeholder = placeholderProp ?? i18n.combobox.placeholder
@@ -474,6 +523,9 @@ function IGRPCombobox({
             triggerRef={field.ref}
             iconName={iconName}
             renderChips={renderChips}
+            loading={loading}
+            loadError={loadError}
+            emptyMessage={emptyMessage}
           />
         )}
       </IGRPFormField>
@@ -509,6 +561,9 @@ function IGRPCombobox({
         isSelected={isSelected}
         iconName={iconName}
         renderChips={renderChips}
+        loading={loading}
+        loadError={loadError}
+        emptyMessage={emptyMessage}
         aria-invalid={!!errorText}
         aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         aria-required={required}
@@ -519,4 +574,4 @@ function IGRPCombobox({
   )
 }
 
-export { IGRPCombobox, type IGRPComboboxProps }
+export { IGRPCombobox, type IGRPComboboxProps, type IGRPComboboxLoadError }

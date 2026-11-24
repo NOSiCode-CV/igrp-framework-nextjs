@@ -48,14 +48,14 @@ describe("IGRPDatePickerInputSingle — typing", () => {
       </Wrapper>
     )
 
-    expect(input()).toHaveValue("26-08-2026")
+    expect(input()).toHaveValue("26/08/2026")
 
     // Backspacing used to round-trip through the form, parse as invalid and blank the field.
     await user.type(input(), "{Backspace}")
-    expect(input()).toHaveValue("26-08-202")
+    expect(input()).toHaveValue("26/08/202")
 
     await user.type(input(), "5")
-    expect(input()).toHaveValue("26-08-2025")
+    expect(input()).toHaveValue("26/08/2025")
   })
 
   it("inserts the format's separators while digits are typed", async () => {
@@ -69,7 +69,7 @@ describe("IGRPDatePickerInputSingle — typing", () => {
 
     await user.type(input(), "26082026")
 
-    expect(input()).toHaveValue("26-08-2026")
+    expect(input()).toHaveValue("26/08/2026")
     expect(onDateChange).toHaveBeenLastCalledWith(new Date(2026, 7, 26))
   })
 
@@ -82,9 +82,9 @@ describe("IGRPDatePickerInputSingle — typing", () => {
       </Wrapper>
     )
 
-    await user.type(input(), "1-8-2026")
+    await user.type(input(), "1/8/2026")
 
-    expect(input()).toHaveValue("01-08-2026")
+    expect(input()).toHaveValue("01/08/2026")
     expect(onDateChange).toHaveBeenLastCalledWith(new Date(2026, 7, 1))
   })
 
@@ -128,10 +128,10 @@ describe("IGRPDatePickerInputSingle — typing", () => {
     )
 
     await user.type(input(), "{Backspace}{Backspace}")
-    expect(input()).toHaveValue("26-08-20")
+    expect(input()).toHaveValue("26/08/20")
 
     await user.tab()
-    expect(input()).toHaveValue("26-08-2026")
+    expect(input()).toHaveValue("26/08/2026")
   })
 
   it("stops at the format's width", async () => {
@@ -143,7 +143,7 @@ describe("IGRPDatePickerInputSingle — typing", () => {
     )
 
     await user.type(input(), "260820269999")
-    expect(input()).toHaveValue("26-08-2026")
+    expect(input()).toHaveValue("26/08/2026")
   })
 
   it("does not offer browser form-history suggestions in place of the calendar", () => {
@@ -213,7 +213,7 @@ describe("IGRPDatePickerInputSingle — clearing", () => {
     }
     render(<Host />)
 
-    expect(input()).toHaveValue("26-08-2026")
+    expect(input()).toHaveValue("26/08/2026")
     await user.click(screen.getByLabelText("Limpar data"))
     expect(input()).toHaveValue("")
   })
@@ -262,11 +262,11 @@ describe("IGRPDatePickerSingle", () => {
       </Wrapper>
     )
 
-    expect(screen.getByText("26-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("26/08/2026")).toBeInTheDocument()
 
     await user.click(screen.getByLabelText("Limpar data"))
 
-    expect(screen.queryByText("26-08-2026")).not.toBeInTheDocument()
+    expect(screen.queryByText("26/08/2026")).not.toBeInTheDocument()
     expect(screen.getByText("Selecionar data")).toBeInTheDocument()
     expect(formValue).toBeNull()
   })
@@ -279,7 +279,7 @@ describe("IGRPDatePickerSingle", () => {
     }
     render(<Host />)
 
-    expect(screen.getByText("26-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("26/08/2026")).toBeInTheDocument()
     await user.click(screen.getByLabelText("Limpar data"))
     expect(screen.getByText("Selecionar data")).toBeInTheDocument()
   })
@@ -301,11 +301,11 @@ describe("IGRPDatePickerMultiple", () => {
       </Wrapper>
     )
 
-    expect(screen.getByText("26-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("26/08/2026")).toBeInTheDocument()
 
     await user.click(screen.getByLabelText("Limpar data"))
 
-    expect(screen.queryByText("26-08-2026")).not.toBeInTheDocument()
+    expect(screen.queryByText("26/08/2026")).not.toBeInTheDocument()
     expect(formValue).toBeNull()
   })
 })
@@ -342,12 +342,12 @@ describe("pickers cleared by a controlling parent", () => {
     }
     render(<Host />)
 
-    await user.click(screen.getByText("03-08-2026"))
+    await user.click(screen.getByText("03/08/2026"))
     await user.click(day(new Date(2026, 7, 10)))
-    expect(screen.getByText("03-08-2026 - 10-08-2026")).toBeInTheDocument()
+    expect(screen.getByText("03/08/2026 - 10/08/2026")).toBeInTheDocument()
 
     await user.click(screen.getByText("reset"))
-    expect(screen.queryByText(/03-08-2026/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/03\/08\/2026/)).not.toBeInTheDocument()
   })
 
   it("IGRPDatePickerMultiple drops picked dates when the parent passes no date", async () => {
@@ -363,12 +363,12 @@ describe("pickers cleared by a controlling parent", () => {
     }
     render(<Host />)
 
-    await user.click(screen.getByText("03-08-2026"))
+    await user.click(screen.getByText("03/08/2026"))
     await user.click(day(new Date(2026, 7, 10)))
-    expect(screen.getByText(/10-08-2026/)).toBeInTheDocument()
+    expect(screen.getByText(/10\/08\/2026/)).toBeInTheDocument()
 
     await user.click(screen.getByText("reset"))
-    expect(screen.queryByText(/10-08-2026/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/10\/08\/2026/)).not.toBeInTheDocument()
   })
 
   it("IGRPDatePickerSingle writes null when the selected day is clicked again", async () => {
@@ -384,7 +384,7 @@ describe("pickers cleared by a controlling parent", () => {
       </Wrapper>
     )
 
-    await user.click(screen.getByText(`15-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`))
+    await user.click(screen.getByText(`15/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`))
     await user.click(day(picked))
     expect(formValue).toBeNull()
   })

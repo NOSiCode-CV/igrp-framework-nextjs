@@ -55,23 +55,29 @@ function IGRPDataTableBulkBar<TData>({
           ? igrpFormatMessage(t.selectedOf, { count: selectedCount, total })
           : igrpFormatMessage(t.selected, { count: selectedCount })
 
-  const run = async (action: IGRPDataTableBulkAction<TData>) => {
+  // Promise handlers, not try/catch/finally: the React Compiler can lower neither `finally` nor `?.` in a try.
+  const run = (action: IGRPDataTableBulkAction<TData>) => {
     setBusy(action.id)
     setErrored(false)
-    try {
-      const result = await action.onAction(table.getSelectedRowModel().flatRows.map((row) => row.original))
-      const failed = result?.failed ?? []
-      // Through TanStack, so onRowSelectionChange hears it like any other change.
-      table.setRowSelection(Object.fromEntries(failed.map((row) => [row.id, true])))
-      onFailed(failed.length)
-    } catch (error) {
-      // The selection stays, so the user can try again; the catalog text, never `error.message`.
-      setErrored(true)
-      if (typeof globalThis.reportError === "function") globalThis.reportError(error)
-      else console.error("IGRPDataTable bulk action failed:", error)
-    }
-    // Not in `finally`: the React Compiler cannot lower it.
-    setBusy(null)
+    const rows = table.getSelectedRowModel().flatRows.map((row) => row.original)
+    return Promise.resolve()
+      .then(() => action.onAction(rows))
+      .then(
+        (result) => {
+          const failed = result?.failed ?? []
+          // Through TanStack, so onRowSelectionChange hears it like any other change.
+          table.setRowSelection(Object.fromEntries(failed.map((row) => [row.id, true])))
+          onFailed(failed.length)
+          setBusy(null)
+        },
+        (error: unknown) => {
+          // The selection stays, so the user can try again; the catalog text, never `error.message`.
+          setErrored(true)
+          if (typeof globalThis.reportError === "function") globalThis.reportError(error)
+          else console.error("IGRPDataTable bulk action failed:", error)
+          setBusy(null)
+        }
+      )
   }
 
   // Destructive actions last; the sort is stable, so the caller's order holds otherwise.

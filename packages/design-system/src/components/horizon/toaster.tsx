@@ -3,7 +3,7 @@
 import { toast, type ExternalToast } from "sonner"
 import { useCallback, useMemo } from "react"
 import { Toaster } from "../primitives/sonner.js"
-import { useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
 import type { IGRPI18nStrings } from "../../i18n/strings.js"
 
 /** Errors and toasts with an action stay until the user closes them. */
@@ -12,6 +12,51 @@ const STICKY = Number.POSITIVE_INFINITY
 /** `Infinity` for an error or a toast with an action, unless the app gives its own duration. */
 const durationFor = (type: IGRPToastKind, opts?: ExternalToast) =>
   opts?.duration ?? (type === "error" || opts?.action ? STICKY : undefined)
+
+/** How many times each visible toast id has been shown. Cleared when the toast closes. */
+const repeatCounts = new Map<string | number, number>()
+
+/**
+ * A toast shown again with the same `id` while still on screen updates a «2×» counter on it instead of
+ * stacking. The counter sits in an `aria-hidden` span that is always rendered for a toast with an id, so
+ * a repeat changes only hidden text: the message's text node is untouched and sonner's live region
+ * («additions text») does not read it again.
+ */
+function withRepeatCount(
+  type: IGRPToastKind,
+  message: React.ReactNode,
+  opts: ExternalToast | undefined,
+  strings: ToastStrings
+): [React.ReactNode, ExternalToast | undefined] {
+  const id = opts?.id
+  if (id === undefined) return [message, opts]
+  // Same id and same type: a loading toast turning into its outcome is an update, not a repeat.
+  const visible = toast
+    .getToasts()
+    .some((t) => t.id === id && ("type" in t ? (t.type ?? "default") : "default") === type)
+  const count = visible ? (repeatCounts.get(id) ?? 1) + 1 : 1
+  repeatCounts.set(id, count)
+  const forget = () => repeatCounts.delete(id)
+  return [
+    <>
+      <span aria-hidden="true" className="me-1.5 font-semibold tabular-nums empty:hidden">
+        {count > 1 ? igrpFormatMessage(strings.repeated, { count }) : null}
+      </span>
+      {message}
+    </>,
+    {
+      ...opts,
+      onDismiss: (t) => {
+        forget()
+        opts?.onDismiss?.(t)
+      },
+      onAutoClose: (t) => {
+        forget()
+        opts?.onAutoClose?.(t)
+      },
+    },
+  ]
+}
 
 /** Toast type variants. */
 type IGRPToastKind = "default" | "success" | "error" | "info" | "warning" | "loading"
@@ -142,12 +187,12 @@ function createToast<T>(props: ToastProps<T>, strings: ToastStrings): string | n
 
   const { type = "default", title, description, content, ...rest } = props as PlainToastProps
 
-  if (content) return toast(content, rest)
+  if (content) return toast(...withRepeatCount("default", content, rest, strings))
 
   const fn = TOAST_TYPE_MAP[type] ?? toast
   // No generic title: without one, the description is the message; without either, the type's catalog text.
   const opts = { ...rest, description: title ? description : undefined, duration: durationFor(type, rest) }
-  return fn(title || description || emptyText(type, strings), opts)
+  return fn(...withRepeatCount(type, title || description || emptyText(type, strings), opts, strings))
 }
 
 function useIGRPToast<T = unknown>() {
@@ -163,17 +208,18 @@ function useIGRPToast<T = unknown>() {
   const helpers = useMemo(
     () => ({
       success: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.success(msg, { ...opts, duration: durationFor("success", opts) }),
+        toast.success(...withRepeatCount("success", msg, { ...opts, duration: durationFor("success", opts) }, strings)),
       error: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.error(msg, { ...opts, duration: durationFor("error", opts) }),
+        toast.error(...withRepeatCount("error", msg, { ...opts, duration: durationFor("error", opts) }, strings)),
       info: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.info(msg, { ...opts, duration: durationFor("info", opts) }),
+        toast.info(...withRepeatCount("info", msg, { ...opts, duration: durationFor("info", opts) }, strings)),
       warning: (msg: React.ReactNode, opts?: ExternalToast) =>
-        toast.warning(msg, { ...opts, duration: durationFor("warning", opts) }),
+        toast.warning(...withRepeatCount("warning", msg, { ...opts, duration: durationFor("warning", opts) }, strings)),
+      // A loading toast is replaced by its outcome under the same id, so it is not a repeat.
       loading: (msg: React.ReactNode, opts?: ExternalToast) => toast.loading(msg, opts),
       dismiss: toast.dismiss,
     }),
-    []
+    [strings]
   )
 
   return useMemo(() => ({ igrpToast, ...helpers }), [igrpToast, helpers])

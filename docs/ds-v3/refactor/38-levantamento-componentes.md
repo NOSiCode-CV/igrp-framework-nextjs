@@ -8,6 +8,8 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 1: base, usada em quase todos os ecrãs
 
+**Feita** em [39-onda1-base.md](39-onda1-base.md).
+
 | Peça | O que falta | Canvas | Mais próximo hoje | Tamanho |
 |---|---|---|---|---|
 | `IGRPEmptyState` | Estado vazio com 4 casos (primeira vez, sem resultados, tudo feito, ainda sem dados), cada um com a ação seguinte | os 3 | primitivo `Empty` | P |

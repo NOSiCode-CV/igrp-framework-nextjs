@@ -33,6 +33,32 @@ describe("canvas Identidades v3 · list toolbar", () => {
   })
 })
 
+describe("canvas Templates v3 · list toolbar slots", () => {
+  it("clear filters only with active filters; result count in a status region; filters move to a drawer below sm", async () => {
+    const onClear = vi.fn()
+    const { rerender } = render(
+      <IGRPListToolbar
+        filters={<span>filtro Estado</span>}
+        activeFilterCount={2}
+        onClearFilters={onClear}
+        resultCount={3}
+        totalCount={18}
+        countNoun="clientes"
+      />
+    )
+    expect(screen.getByRole("status")).toHaveTextContent("3 de 18 clientes")
+    await userEvent.click(screen.getByRole("button", { name: "Limpar filtros" }))
+    expect(onClear).toHaveBeenCalled()
+    expect(screen.getByText("filtro Estado").parentElement).toHaveClass("hidden", "sm:flex")
+    expect(screen.getByRole("button", { name: "Filtros (2)" })).toHaveClass("sm:hidden")
+
+    rerender(<IGRPListToolbar filters={<span>filtro Estado</span>} activeFilterCount={0} onClearFilters={onClear} resultCount={18} totalCount={18} countNoun="clientes" />)
+    expect(screen.queryByRole("button", { name: "Limpar filtros" })).toBeNull()
+    expect(screen.getByRole("status")).toHaveTextContent("18 clientes")
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeInTheDocument()
+  })
+})
+
 describe("canvas Identidades v3 · dashboard cards", () => {
   it("metric grid: the first metric is 2fr, the other three 1fr, 12px apart", () => {
     render(<IGRPMetricGrid data-testid="grid">x</IGRPMetricGrid>)

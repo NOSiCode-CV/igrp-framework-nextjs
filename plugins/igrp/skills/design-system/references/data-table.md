@@ -237,5 +237,7 @@ const [pagination, setPagination] = useState<IGRPServerPaginationState>({
 - `meta.isActionsColumn`: keeps the column on one line and, under `layout="auto"`, shrinks it to fit (no inline width). This is the only way actions columns are detected; `IGRPDataTable`'s generated `actions` column sets it.
 - `meta.cellClassName`: replaces the column's default cell classes.
 - `meta.numeric`: a number column; the header and cells are right aligned with `tabular-nums`.
+- States: `loading` (+ `loadingLabel`) shows a table-shaped `IGRPLoadingState`; `error` (an `IGRPInlineError` with `onRetry`) shows above the table and keeps the loaded rows; `emptyState` (an `IGRPEmptyState`) replaces the bare «not found» row.
+- `onRowClick(row)`: rows become focusable and open on click or Enter/Space; clicks on controls inside the row stay theirs.
 - `layout`: `"auto"` (default) lets the browser size columns; `"fixed"` uses `table-fixed` and `ColumnDef.size` widths.
 - Default cells truncate below `lg` and wrap from `lg`; headers can wrap from `lg` (not under `"fixed"`).

@@ -24,6 +24,8 @@ export const AuditLog: Story = {
       <IGRPAuditLog
         variant="page"
         onExport={() => {}}
+        filterSummary="Últimos 7 dias · sem filtros"
+        toolbar={<p>Filtros da app: período, utilizador, entidade.</p>}
         events={[
           {
             id: '1',
@@ -36,8 +38,10 @@ export const AuditLog: Story = {
               { field: 'Válido até', before: null, after: '31/12/2026' },
             ],
             reason: 'Mudança de funções',
+            result: 'success',
           },
-          { id: '2', at: '2026-11-10T09:15:00Z', actor: { name: 'Rui Tavares' }, action: 'convidou', target: 'tania.santos@gov.cv' },
+          { id: '2', at: '2026-11-10T09:15:00Z', actor: { name: 'Rui Tavares' }, action: 'convidou', target: 'tania.santos@gov.cv', result: 'success' },
+          { id: '4', at: '2026-11-10T08:57:00Z', actor: { name: 'Anónimo' }, action: 'Acesso negado', target: '/api/users', result: 'denied' },
           { id: '3', at: '2026-11-09T16:03:00Z', actor: { name: 'Ana Lopes' }, action: 'criou o departamento', target: 'Finanças' },
         ]}
         hasMore
@@ -128,6 +132,7 @@ export const CaseFile: Story = {
         },
       ]}
       history={<p>Histórico do processo.</p>}
+      historyHref="#auditoria"
     />
   ),
 };

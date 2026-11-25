@@ -1071,6 +1071,8 @@ export interface IGRPI18nStrings {
     documentsEmpty: string
     /** Accessible name of the download link. `{name}` is the file name. */
     download: string
+    /** Link next to the history title to the full audit page, filtered by this entity. */
+    viewInAudit: string
   }
   /** Wave 6: audit log and before/after of a change. */
   auditLog: {
@@ -1084,6 +1086,26 @@ export interface IGRPI18nStrings {
     loading: string
     emptyTitle: string
     emptyDescription: string
+    /** Audit page column headers. */
+    columnDate: string
+    columnAction: string
+    columnActor: string
+    columnTarget: string
+    columnResult: string
+    /** `result: "success"` / `"denied"`. */
+    resultSuccess: string
+    resultDenied: string
+    /** An empty cell (no result). */
+    none: string
+    /** Title of the dialog behind «Ver alterações» on the audit page. */
+    changesTitle: string
+    /** The filter panel toggle, closed and open. */
+    filtersOpen: string
+    filtersClose: string
+    /** Empty state when the filters match nothing. */
+    noMatchTitle: string
+    noMatchText: string
+    clearFilters: string
   }
   sortableList: {
     /** Accessible name of a row's drag handle. `{label}` is the row's name. */
@@ -1848,6 +1870,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     documents: "Documentos",
     documentsEmpty: "Ainda não há documentos.",
     download: "Descarregar {name}",
+    viewInAudit: "Ver na auditoria",
   },
   auditLog: {
     before: "antes",
@@ -1860,6 +1883,20 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     loading: "A carregar o histórico…",
     emptyTitle: "Sem registos",
     emptyDescription: "Ainda não há alterações registadas.",
+    columnDate: "Data",
+    columnAction: "Ação",
+    columnActor: "Utilizador",
+    columnTarget: "Entidade",
+    columnResult: "Resultado",
+    resultSuccess: "Sucesso",
+    resultDenied: "Recusado",
+    none: "—",
+    changesTitle: "Alterações",
+    filtersOpen: "Período e filtros",
+    filtersClose: "Fechar filtros",
+    noMatchTitle: "Nenhum evento corresponde aos filtros",
+    noMatchText: "Limpe os filtros para ver todos os eventos do período.",
+    clearFilters: "Limpar filtros",
   },
   sortableList: {
     handle: "Reordenar {label}",

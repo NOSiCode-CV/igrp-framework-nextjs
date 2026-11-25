@@ -6,7 +6,33 @@ import { IGRPCaseFile, IGRPCaseFileDocuments, IGRPCaseFileNotes, type IGRPCaseFi
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }))
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+/** Viewport `width` px: `(min-width: Npx)` queries match when N <= width. */
+function setWidth(width: number) {
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches: Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity) <= width,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList
+  )
+}
+
+const tabSections = [
+  { id: "resumo", label: "Resumo", content: <p>Dados</p> },
+  { id: "documentos", label: "Documentos", count: 2, content: <p>Lista</p> },
+]
+const history = <p>Marta Silva aprovou o pedido</p>
 
 const notes: IGRPCaseFileNote[] = [
   {
@@ -19,6 +45,7 @@ const notes: IGRPCaseFileNote[] = [
 
 describe("IGRPCaseFile", () => {
   it("mostra o cabeçalho, os separadores com contagem e o histórico ao lado", async () => {
+    setWidth(1440)
     render(
       <IGRPCaseFile
         header={{ title: "Ana Maria Lopes", status: <span>Ativa</span> }}
@@ -39,8 +66,69 @@ describe("IGRPCaseFile", () => {
   })
 
   it("sem histórico não há coluna lateral", () => {
+    setWidth(1440)
     render(<IGRPCaseFile header={{ title: "X" }} sections={[{ id: "a", label: "A", content: null }]} />)
     expect(screen.queryByRole("complementary")).toBeNull()
+  })
+
+  it("a partir de 1280 px: coluna sem botão nem separador «Histórico», com «Ver na auditoria»", () => {
+    setWidth(1440)
+    render(
+      <IGRPCaseFile header={{ title: "X" }} sections={tabSections} history={history} historyHref="/auditoria?e=1" />
+    )
+    const aside = screen.getByRole("complementary", { name: "Histórico" })
+    expect(within(aside).getByRole("link", { name: "Ver na auditoria" })).toHaveAttribute("href", "/auditoria?e=1")
+    expect(screen.queryByRole("button", { name: "Histórico" })).toBeNull()
+    expect(screen.queryByRole("tab", { name: "Histórico" })).toBeNull()
+  })
+
+  it("entre 1024 e 1280 px: o botão «Histórico» abre uma gaveta que fecha com Esc e devolve o foco", async () => {
+    setWidth(1100)
+    render(<IGRPCaseFile header={{ title: "X" }} sections={tabSections} history={history} historyHref="/auditoria" />)
+    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(screen.queryByRole("tab", { name: "Histórico" })).toBeNull()
+    expect(screen.queryByText("Marta Silva aprovou o pedido")).toBeNull()
+    const button = screen.getByRole("button", { name: "Histórico" })
+    await userEvent.click(button)
+    const sheet = screen.getByRole("dialog", { name: "Histórico" })
+    expect(within(sheet).getByText("Marta Silva aprovou o pedido")).toBeInTheDocument()
+    expect(within(sheet).getByRole("link", { name: "Ver na auditoria" })).toHaveAttribute("href", "/auditoria")
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(button).toHaveFocus()
+    await userEvent.click(button)
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fechar" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(button).toHaveFocus()
+  })
+
+  it("abaixo de 1024 px: o histórico é o último separador", async () => {
+    setWidth(375)
+    render(<IGRPCaseFile header={{ title: "X" }} sections={tabSections} history={history} historyHref="/auditoria" />)
+    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(screen.queryByRole("button", { name: "Histórico" })).toBeNull()
+    const tabs = screen.getAllByRole("tab")
+    expect(tabs.at(-1)).toHaveAccessibleName("Histórico")
+    await userEvent.click(tabs.at(-1)!)
+    const panel = screen.getByRole("tabpanel", { name: "Histórico" })
+    expect(within(panel).getByText("Marta Silva aprovou o pedido")).toBeInTheDocument()
+    expect(within(panel).getByRole("link", { name: "Ver na auditoria" })).toHaveAttribute("href", "/auditoria")
+  })
+
+  it("abaixo de 1024 px com secções em links: o histórico abre na gaveta", async () => {
+    setWidth(375)
+    render(
+      <IGRPCaseFile
+        header={{ title: "X" }}
+        value="resumo"
+        sections={[{ id: "resumo", label: "Resumo", href: "/u/1", content: <p>R</p> }]}
+        history={history}
+      />
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Histórico" }))
+    expect(
+      within(screen.getByRole("dialog", { name: "Histórico" })).getByText("Marta Silva aprovou o pedido")
+    ).toBeInTheDocument()
   })
 
   it("com href em todos os separadores, é uma navegação com a secção atual marcada", () => {

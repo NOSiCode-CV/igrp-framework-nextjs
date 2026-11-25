@@ -139,4 +139,20 @@ describe("IGRPDataTable mobile layouts", () => {
     expect(shadows).toHaveLength(2)
     for (const shadow of shadows) expect(shadow).toHaveAttribute("aria-hidden", "true")
   })
+
+  // The audit page (Data first on desktop) lost the date on phones: the card took the first column as
+  // its title. `meta.mobileTitle` names the title column; every other column stays a field.
+  it("cards: meta.mobileTitle picks the title column and keeps the first column as a field", () => {
+    const titled: ColumnDef<Client>[] = [
+      { accessorKey: "secret", header: "Segredo" },
+      { accessorKey: "name", header: "Cliente", meta: { mobileTitle: true } },
+      { accessorKey: "type", header: "Tipo" },
+    ]
+    render(<IGRPDataTable columns={titled} data={data} mobile="cards" />)
+    const card = within(screen.getByRole("list")).getByRole("listitem")
+    expect(card.querySelector("[data-slot=data-table-card-title]")).toHaveTextContent("Portal do Cidadão")
+    expect(card).toHaveTextContent("Segredo")
+    expect(card).toHaveTextContent("Expira em 5 dias")
+    expect(within(card).queryByText("Cliente")).toBeNull()
+  })
 })

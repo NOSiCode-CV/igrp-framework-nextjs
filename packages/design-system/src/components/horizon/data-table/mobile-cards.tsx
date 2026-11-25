@@ -79,7 +79,10 @@ function IGRPDataTableCards<TData>({
     const select = cells.find((cell) => cell.column.id === "select")
     const actions = cells.find((cell) => cell.column.columnDef.meta?.isActionsColumn)
     const status = cells.filter((cell) => cell.column.columnDef.meta?.mobileStatus)
-    const [titleCell, ...fields] = cells.filter((cell) => cell !== select && cell !== actions && !status.includes(cell))
+    const rest = cells.filter((cell) => cell !== select && cell !== actions && !status.includes(cell))
+    // The title is the `meta.mobileTitle` column, else the first one; every other column stays a field.
+    const titleCell = rest.find((cell) => cell.column.columnDef.meta?.mobileTitle) ?? rest[0]
+    const fields = rest.filter((cell) => cell !== titleCell)
     const render = (cell: (typeof cells)[number]) => flexRender(cell.column.columnDef.cell, cell.getContext())
 
     return (

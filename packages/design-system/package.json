@@ -34,7 +34,7 @@
   },
   "scripts": {
     "dev": "tsc --watch",
-    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.json --noEmit",
     "build": "pnpm build:reactcompiler",
     "build:reactcompiler": "pnpm clean:dist && pnpm build:js && pnpm build:types && pnpm check:dist",
     "build:js": "babel src --out-dir dist --extensions .ts,.tsx --source-maps --ignore \"src/**/__tests__,src/**/*.test.ts,src/**/*.test.tsx,src/**/*.d.ts\" && cpy src/*.css dist/ --flat",

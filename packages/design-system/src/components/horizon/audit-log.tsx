@@ -1,14 +1,19 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
+import type { ColumnDef } from "@tanstack/react-table"
 
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale, useIGRPTimeZone } from "../../i18n/index.js"
 import { igrpDateTimeFormat } from "../../lib/intl.js"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../primitives/collapsible.js"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "../primitives/dialog.js"
 import { IGRPAvatar } from "./avatar.js"
 import { IGRPButton } from "./button.js"
 import { cn } from "./cn.js"
+import { IGRPDataTable } from "./data-table/index.js"
+import type { IGRPDataTableAction } from "./data-table/types.js"
 import { IGRPEmptyState, IGRPInlineError, IGRPLoadingState } from "./feedback-states.js"
+import { IGRPStatusBadge } from "./status-badge.js"
 import { IGRPTimestamp } from "./timestamp.js"
 
 /** Cabo Verde time, unless the `IGRPI18nProvider` names another zone (as `IGRPTimestamp`). */
@@ -79,6 +84,8 @@ interface IGRPAuditEvent {
   changes?: IGRPChange[]
   /** The reason given (access changes). */
   reason?: string
+  /** The audit page's «Resultado»: «Sucesso» / «Recusado». Absent reads «—». */
+  result?: "success" | "denied"
 }
 
 interface IGRPAuditLogProps {
@@ -100,8 +107,15 @@ interface IGRPAuditLogProps {
   /** A failure message; replaces the list with `IGRPInlineError`. */
   error?: string
   onRetry?: () => void | Promise<unknown>
-  /** Replaces the default empty state, e.g. «Nenhum registo com estes filtros» + «Limpar filtros». */
+  /** Replaces the default empty state (and the `onClearFilters` one). */
   empty?: ReactNode
+  /**
+   * The filters in force, «Últimos 7 dias · sem filtros». With it the `toolbar` sits in a panel,
+   * closed by default, behind «Período e filtros».
+   */
+  filterSummary?: string
+  /** No events with filters on: «Nenhum evento corresponde aos filtros» + «Limpar filtros». */
+  onClearFilters?: () => void
   /** Shows «Ver mais», which calls `onLoadMore`. */
   hasMore?: boolean
   onLoadMore?: () => void
@@ -110,9 +124,91 @@ interface IGRPAuditLogProps {
   className?: string
 }
 
+/** «Ver alterações» on an audit page row: the reason and the before and after, in a dialog. */
+function IGRPAuditChangesButton({ event }: { event: IGRPAuditEvent }) {
+  const i18n = useIGRPi18n()
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <IGRPButton variant="ghost" size="icon-sm" iconName="History" aria-label={i18n.auditLog.showChanges} />
+      </DialogTrigger>
+      <DialogContent aria-describedby={undefined} className="flex flex-col gap-4">
+        <DialogTitle>{i18n.auditLog.changesTitle}</DialogTitle>
+        {event.reason ? (
+          <p className="text-sm text-muted-foreground">
+            {igrpFormatMessage(i18n.auditLog.reason, { reason: event.reason })}
+          </p>
+        ) : null}
+        <IGRPChangeDiff changes={event.changes ?? []} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Canvas T18 · Auditoria: one row per event, a card each below `sm`. */
+function IGRPAuditTable({ events, loading, empty }: { events: IGRPAuditEvent[]; loading: boolean; empty: ReactNode }) {
+  const t = useIGRPi18n().auditLog
+  const date: ColumnDef<IGRPAuditEvent> = {
+    id: "at",
+    header: t.columnDate,
+    cell: ({ row }) => <IGRPTimestamp value={row.original.at} format="absolute" />,
+  }
+  // Ação is the card title on phones; Data, first on desktop, stays a field there.
+  const action: ColumnDef<IGRPAuditEvent> = {
+    accessorKey: "action",
+    header: t.columnAction,
+    meta: { mobileTitle: true },
+  }
+  const columns: ColumnDef<IGRPAuditEvent>[] = [
+    date,
+    action,
+    { id: "actor", header: t.columnActor, cell: ({ row }) => row.original.actor.name },
+    { id: "target", header: t.columnTarget, cell: ({ row }) => row.original.target ?? t.none },
+    {
+      id: "result",
+      header: t.columnResult,
+      meta: { mobileStatus: true },
+      cell: ({ row }) =>
+        row.original.result ? (
+          <IGRPStatusBadge
+            status={row.original.result}
+            statusMap={{
+              success: { tone: "success", label: t.resultSuccess },
+              denied: { tone: "destructive", label: t.resultDenied },
+            }}
+          />
+        ) : (
+          t.none
+        ),
+    },
+  ]
+  const actions: IGRPDataTableAction<IGRPAuditEvent>[] = [
+    {
+      type: "custom",
+      label: t.showChanges,
+      // The dialog shows the reason too, so an event with only a reason still gets the action.
+      hidden: (row) => !row.original.reason && (!row.original.changes || row.original.changes.length === 0),
+      render: (row) => <IGRPAuditChangesButton event={row.original} />,
+    },
+  ]
+  return (
+    <IGRPDataTable
+      columns={columns}
+      data={events}
+      getRowId={(event) => event.id}
+      actions={actions}
+      loading={loading}
+      loadingLabel={t.loading}
+      emptyState={empty}
+      mobile="cards"
+    />
+  )
+}
+
 /**
- * Who did what, to what and when: a read-only list of events grouped by day, each with
- * its avatar, its reason and, behind «Ver alterações», the before and after.
+ * Who did what, to what and when. `variant="entity"`: a read-only list of events grouped by
+ * day, each with its avatar, its reason and, behind «Ver alterações», the before and after.
+ * `variant="page"`: a table (cards on phones), the changes in a dialog.
  */
 function IGRPAuditLog({
   events,
@@ -123,6 +219,8 @@ function IGRPAuditLog({
   error,
   onRetry,
   empty,
+  filterSummary,
+  onClearFilters,
   hasMore = false,
   onLoadMore,
   level = 3,
@@ -134,6 +232,8 @@ function IGRPAuditLog({
   const dayFormat = igrpDateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone })
   const timeFormat = igrpDateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone })
   const Heading = `h${level}` as const
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const panelId = useId()
 
   const days: { label: string; events: IGRPAuditEvent[] }[] = []
   for (const event of events) {
@@ -143,11 +243,28 @@ function IGRPAuditLog({
     else days.push({ label, events: [event] })
   }
 
+  let emptyState: ReactNode = empty
+  if (emptyState === undefined)
+    emptyState = onClearFilters ? (
+      <IGRPEmptyState
+        kind="no-results"
+        title={i18n.auditLog.noMatchTitle}
+        description={i18n.auditLog.noMatchText}
+        action={
+          <IGRPButton variant="outline" onClick={onClearFilters}>
+            {i18n.auditLog.clearFilters}
+          </IGRPButton>
+        }
+      />
+    ) : (
+      <IGRPEmptyState title={i18n.auditLog.emptyTitle} description={i18n.auditLog.emptyDescription} />
+    )
+
   let body: ReactNode
   if (error) body = <IGRPInlineError message={error} onRetry={onRetry} />
+  else if (variant === "page") body = <IGRPAuditTable events={events} loading={loading} empty={emptyState} />
   else if (loading) body = <IGRPLoadingState label={i18n.auditLog.loading} variant="list" />
-  else if (events.length === 0)
-    body = empty ?? <IGRPEmptyState title={i18n.auditLog.emptyTitle} description={i18n.auditLog.emptyDescription} />
+  else if (events.length === 0) body = emptyState
   else
     body = days.map((day) => (
       <section key={day.label} className="flex flex-col gap-2">
@@ -172,13 +289,9 @@ function IGRPAuditLog({
                         </>
                       ) : null}
                     </p>
-                    {variant === "page" ? (
-                      <IGRPTimestamp value={date} format="absolute" className="text-xs text-muted-foreground" />
-                    ) : (
-                      <time dateTime={date.toISOString()} className="text-xs text-muted-foreground tabular-nums">
-                        {timeFormat.format(date)}
-                      </time>
-                    )}
+                    <time dateTime={date.toISOString()} className="text-xs text-muted-foreground tabular-nums">
+                      {timeFormat.format(date)}
+                    </time>
                   </div>
                   {event.reason ? (
                     <p className="text-muted-foreground">
@@ -205,16 +318,44 @@ function IGRPAuditLog({
       </section>
     ))
 
+  const exportButton = onExport ? (
+    <IGRPButton variant="outline" showIcon iconName="Download" onClick={onExport}>
+      {i18n.auditLog.export}
+    </IGRPButton>
+  ) : null
+
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      {toolbar || onExport ? (
+      {filterSummary !== undefined ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-sm text-muted-foreground">{filterSummary}</p>
+              {toolbar ? (
+                <IGRPButton
+                  variant="outline"
+                  size="sm"
+                  showIcon
+                  iconName={filtersOpen ? "X" : "SlidersHorizontal"}
+                  aria-expanded={filtersOpen}
+                  aria-controls={panelId}
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                >
+                  {filtersOpen ? i18n.auditLog.filtersClose : i18n.auditLog.filtersOpen}
+                </IGRPButton>
+              ) : null}
+            </div>
+            {exportButton}
+          </div>
+          {/* Hidden, not unmounted, so the app's controls keep their state. */}
+          <div id={panelId} hidden={!filtersOpen}>
+            {toolbar}
+          </div>
+        </div>
+      ) : toolbar || onExport ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">{toolbar}</div>
-          {onExport ? (
-            <IGRPButton variant="outline" showIcon iconName="Download" onClick={onExport}>
-              {i18n.auditLog.export}
-            </IGRPButton>
-          ) : null}
+          {exportButton}
         </div>
       ) : null}
       {body}

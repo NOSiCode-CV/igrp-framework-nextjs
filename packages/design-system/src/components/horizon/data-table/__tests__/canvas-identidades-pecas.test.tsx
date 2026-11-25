@@ -19,7 +19,7 @@ describe("canvas Identidades v3 · missing table pieces", () => {
         header: "Nome",
         cell: (info) => (
           <IGRPDataTableCellLink href="/u" description={info.row.original.email}>
-            {info.getValue()}
+            {String(info.getValue())}
           </IGRPDataTableCellLink>
         ),
       }),
@@ -45,7 +45,7 @@ describe("canvas Identidades v3 · missing table pieces", () => {
         header: "Nome",
         cell: (info) => (
           <IGRPDataTableCellLink href="/u" description={info.row.original.email}>
-            {info.getValue()}
+            {String(info.getValue())}
           </IGRPDataTableCellLink>
         ),
       }),

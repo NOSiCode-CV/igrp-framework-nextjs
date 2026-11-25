@@ -25,8 +25,11 @@ const mount = () =>
 
 /** The duration sonner holds for the toast showing `text`. */
 const durationOf = (text: string) =>
-  toast.getToasts().find((t) => "title" in t && (t.title === text || t.description === text))?.duration as
-    number | undefined
+  // A dismissed toast has no `duration` in sonner's types: read it from the shown ones only.
+  (
+    toast.getToasts().find((t) => "title" in t && (t.title === text || t.description === text)) as
+      { duration?: number } | undefined
+  )?.duration
 
 /** Advance sonner's timers, including its 200 ms exit before unmounting a toast. */
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))

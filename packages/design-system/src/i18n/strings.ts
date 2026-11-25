@@ -998,6 +998,62 @@ export interface IGRPI18nStrings {
     complete: string
     completing: string
   }
+  chartCard: {
+    /** View toggle: the chart. */
+    chart: string
+    /** View toggle: the same data as a table. */
+    table: string
+    /** Accessible name of the view toggle. */
+    view: string
+    loading: string
+    errorTitle: string
+    retry: string
+    emptyTitle: string
+    /** Table column with the row total. */
+    total: string
+    /** Table header of the series column. */
+    series: string
+    /** Default error text when the app gives none. */
+    errorMessage: string
+    /** Accessible name of the chart image: it points to the table. */
+    chartLabel: string
+  }
+  scopedPicker: {
+    /** Shown instead of the list until a scope is chosen. */
+    scopeFirst: string
+    selectedOne: string
+    selected: string
+    /** Why the confirm button cannot save. */
+    noneSelected: string
+    empty: string
+    loading: string
+    filter: string
+    alreadyAssigned: string
+    /** Counter of new picks. */
+    newOne: string
+    newMany: string
+    existingOne: string
+    existingMany: string
+    noDescription: string
+    validUntil: string
+    validUntilHelp: string
+    reason: string
+    reasonHelp: string
+  }
+  entitySwitcher: {
+    /** Accessible name of the switcher button. */
+    label: string
+    /** Small caption under the entity name. */
+    caption: string
+    /** Marks the current entity in the list. */
+    current: string
+  }
+  authCard: {
+    /** Legend of the required mark. */
+    required: string
+    /** Accessible name of the top bar with language and theme. */
+    controls: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1636,6 +1692,47 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     saving: "A guardar…",
     complete: "Concluir tarefa",
     completing: "A concluir…",
+  },
+  chartCard: {
+    chart: "Gráfico",
+    table: "Tabela",
+    view: "Vista",
+    loading: "A carregar os dados do gráfico",
+    errorTitle: "Não foi possível carregar o gráfico",
+    retry: "Tentar de novo",
+    emptyTitle: "Ainda não há dados",
+    total: "Total",
+    series: "Série",
+    errorMessage: "O serviço não respondeu. Tente daqui a pouco.",
+    chartLabel: "Gráfico «{title}». Os mesmos dados estão na tabela.",
+  },
+  scopedPicker: {
+    scopeFirst: "Escolha primeiro um valor em «{scope}»: a lista depende dele.",
+    selectedOne: "1 selecionado",
+    selected: "{count} selecionados",
+    noneSelected: "Escolha pelo menos um.",
+    empty: "Não há itens neste âmbito.",
+    loading: "A carregar…",
+    filter: "Filtrar por nome",
+    alreadyAssigned: "Já atribuído",
+    newOne: "1 novo",
+    newMany: "{count} novos",
+    existingOne: "1 já atribuído",
+    existingMany: "{count} já atribuídos",
+    noDescription: "Sem descrição",
+    validUntil: "Válido até",
+    validUntilHelp: "Deixe vazio para não expirar.",
+    reason: "Motivo (opcional)",
+    reasonHelp: "Fica registado na auditoria com a data e o seu nome.",
+  },
+  entitySwitcher: {
+    label: "Trocar de entidade",
+    caption: "Entidade",
+    current: "atual",
+  },
+  authCard: {
+    required: "obrigatório",
+    controls: "Preferências",
   },
   charts: {
     itemFallback: "Item {index}",

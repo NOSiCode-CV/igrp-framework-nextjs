@@ -29,3 +29,24 @@ export function withBasePath(src: string): string {
   }
   return `${base}${src}`;
 }
+
+/**
+ * Builds the URL to open after an entity switch from a serialisable template.
+ * `{entity}` becomes the URI-encoded entity id; `{path}` the current pathname,
+ * as is in the path part and URI-encoded after a `?`. Other `{...}` text is left alone.
+ *
+ * Examples: `/{entity}{path}` for entity-prefixed routes, or
+ * `/entidade?id={entity}&next={path}` for a route handler that switches the
+ * entity and redirects. Falling back to «Início» when the page does not exist
+ * in the new entity needs server knowledge, so it is the app's job (that
+ * route handler, or a `not-found` in the entity's segment).
+ */
+export function igrpBuildEntityHref(template: string, entityId: string, pathname: string): string {
+  // A function replacer: a string one would interpret `$&`, `$'`… in the values. In the query string
+  // the path is encoded, or a «&» or «#» in it would break the URL; in the path part it stays as is.
+  return template.replace(/\{(entity|path)\}/g, (_match, key: string, offset: number) => {
+    if (key === 'entity') return encodeURIComponent(entityId);
+    const inQuery = template.lastIndexOf('?', offset) !== -1;
+    return inQuery ? encodeURIComponent(pathname) : pathname;
+  });
+}

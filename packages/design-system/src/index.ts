@@ -902,6 +902,26 @@ export {
   type IGRPMilestonePhase,
 } from "./components/horizon/process/milestone-stepper.js"
 export { IGRPWizard, type IGRPWizardProps, type IGRPWizardStepDef } from "./components/horizon/wizard.js"
+// Wave 6 of the canvas survey, round 1.
+export {
+  IGRPChartCard,
+  type IGRPChartCardProps,
+  type IGRPChartCardTable,
+} from "./components/horizon/charts/chart-card.js"
+export {
+  IGRPScopedPickerDialog,
+  type IGRPScopedPickerDialogProps,
+  IGRPAssignmentDialog,
+  type IGRPAssignmentDialogProps,
+} from "./components/horizon/scoped-picker.js"
+export {
+  IGRPEntitySwitcher,
+  type IGRPEntitySwitcherProps,
+  type IGRPEntity,
+  IGRPBrandLockup,
+  type IGRPBrandLockupProps,
+} from "./components/horizon/brand.js"
+export { IGRPAuthCardLayout, type IGRPAuthCardLayoutProps } from "./components/horizon/auth-card-layout.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

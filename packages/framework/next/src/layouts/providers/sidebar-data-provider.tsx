@@ -7,7 +7,7 @@ import type {
   IGRPSidebarDataArgs,
 } from '@igrp/framework-next-types';
 import { IGRPSidebarDataProvider, IGRPTemplateSidebar } from '@igrp/framework-next-ui';
-import type { IGRPSidebarLabelProps } from '@igrp/framework-next-ui';
+import type { IGRPSidebarEntityProps, IGRPSidebarLabelProps } from '@igrp/framework-next-ui';
 
 import { IgrpLayoutDataError } from '../../errors.js';
 import { igrpEnsureAccessClientConfig } from '../../lib/permissions.js';
@@ -43,20 +43,30 @@ function toSidebarApp(a: IGRPApplicationArgs): IGRPApplicationArgs {
   return { id, code, name, description, status, type, picture, slug, url, departments: [] };
 }
 
-export type SidebarDataProviderProps = IGRPSidebarLabelProps & {
-  config: Pick<IGRPConfigArgs, 'appCode' | 'layoutData' | 'previewMode'>;
-  // See header-data-provider.tsx: re-applied here rather than relied on from
-  // the caller's AsyncLocalStorage context, since this component also renders
-  // inside its own <Suspense> boundary in IGRPLayoutFull.
-  token: string;
-  baseUrl: string;
-  /** Per-request AM client timeout; see igrp-layout-full.tsx. */
-  timeout?: number;
-  /** Base locale for `Accept-Language`; see igrp-layout-full.tsx. */
-  locale?: string;
-  /** A composition of `IGRPSidebar*` parts, rendered instead of the default sidebar. */
-  children?: React.ReactNode;
-};
+/**
+ * The entity props a server component can pass: `onEntityChange` and
+ * `entityHref` are functions, which cannot cross to the client sidebar.
+ */
+export type IGRPLayoutSidebarEntityProps = Pick<
+  IGRPSidebarEntityProps,
+  'entities' | 'currentEntityId' | 'entityHrefTemplate'
+>;
+
+export type SidebarDataProviderProps = IGRPSidebarLabelProps &
+  IGRPLayoutSidebarEntityProps & {
+    config: Pick<IGRPConfigArgs, 'appCode' | 'layoutData' | 'previewMode'>;
+    // See header-data-provider.tsx: re-applied here rather than relied on from
+    // the caller's AsyncLocalStorage context, since this component also renders
+    // inside its own <Suspense> boundary in IGRPLayoutFull.
+    token: string;
+    baseUrl: string;
+    /** Per-request AM client timeout; see igrp-layout-full.tsx. */
+    timeout?: number;
+    /** Base locale for `Accept-Language`; see igrp-layout-full.tsx. */
+    locale?: string;
+    /** A composition of `IGRPSidebar*` parts, rendered instead of the default sidebar. */
+    children?: React.ReactNode;
+  };
 
 export async function SidebarDataProvider({
   config,
@@ -66,6 +76,9 @@ export async function SidebarDataProvider({
   locale,
   menuLabels,
   navUserLabels,
+  entities,
+  currentEntityId,
+  entityHrefTemplate,
   children,
 }: SidebarDataProviderProps) {
   const { appCode, previewMode } = config;
@@ -76,7 +89,14 @@ export async function SidebarDataProvider({
   }
 
   const render = (data: IGRPSidebarDataArgs) => (
-    <IGRPSidebarDataProvider data={data} menuLabels={menuLabels} navUserLabels={navUserLabels}>
+    <IGRPSidebarDataProvider
+      data={data}
+      menuLabels={menuLabels}
+      navUserLabels={navUserLabels}
+      entities={entities}
+      currentEntityId={currentEntityId}
+      entityHrefTemplate={entityHrefTemplate}
+    >
       {children ?? <IGRPTemplateSidebar />}
     </IGRPSidebarDataProvider>
   );

@@ -103,10 +103,14 @@ export {
   IGRPSidebarAppSwitcher,
   IGRPSidebarMenus,
   IGRPSidebarUser,
+  IGRPSidebarEntitySwitcher,
   type IGRPTemplateSidebarProps,
+  type IGRPSidebarEntityProps,
   type IGRPSidebarDataProviderProps,
   type IGRPSidebarLabelProps,
 } from './templates/sidebar.js';
+
+export { igrpBuildEntityHref } from './lib/utils.js';
 
 export { IGRPTemplateLoading, type IGRPTemplateLoadingProps } from './templates/loading.js';
 

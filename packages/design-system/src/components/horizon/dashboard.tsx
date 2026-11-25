@@ -5,6 +5,7 @@ import Link from "next/link"
 
 import { cn } from "./cn.js"
 import { useIGRPLocale } from "../../i18n/index.js"
+import { igrpNumberFormat } from "../../lib/intl.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
 import { IGRPLink } from "./typography/link.js"
 import { Button } from "../primitives/button.js"
@@ -31,9 +32,7 @@ function IGRPSparkline({ values, className }: { values: number[]; className?: st
   if (values.length < 2) return null
   const min = Math.min(...values)
   const range = Math.max(...values) - min || 1
-  const points = values
-    .map((v, i) => `${(i / (values.length - 1)) * 100},${34 - ((v - min) / range) * 32}`)
-    .join(" ")
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${34 - ((v - min) / range) * 32}`).join(" ")
   return (
     <svg
       viewBox="0 0 100 36"
@@ -70,7 +69,7 @@ type IGRPMetricCardProps = {
 
 function IGRPMetricCard({ label, href, value, caption, emphasis = false, trend, className }: IGRPMetricCardProps) {
   const locale = useIGRPLocale()
-  const shown = typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : value
+  const shown = typeof value === "number" ? igrpNumberFormat(locale).format(value) : value
   const labelClass = "text-[13px] text-foreground"
   return (
     <Card className={cn("gap-1", className)}>
@@ -82,9 +81,7 @@ function IGRPMetricCard({ label, href, value, caption, emphasis = false, trend, 
         ) : (
           <span className={labelClass}>{label}</span>
         )}
-        <span
-          className={cn("font-bold tabular-nums", emphasis ? "text-[40px] leading-[1.1]" : "text-2xl")}
-        >
+        <span className={cn("font-bold tabular-nums", emphasis ? "text-[40px] leading-[1.1]" : "text-2xl")}>
           {shown}
         </span>
         {trend && <IGRPSparkline values={trend} />}

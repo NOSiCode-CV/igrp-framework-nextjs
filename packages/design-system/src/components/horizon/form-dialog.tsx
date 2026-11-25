@@ -25,17 +25,18 @@ const SHORT = "[@media(max-height:479px)]"
 const igrpFormDialogVariants = cva(
   cn(
     "flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0",
-    // Phones: full screen.
-    "max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none",
+    // Below 768 px (md, the design system's narrow-screen breakpoint): full screen. `sm:max-w-none`
+    // cancels the primitive's `sm:max-w-md` between 640 and 768 px; the size applies from `md`.
+    "max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none sm:max-w-none",
     `${SHORT}:overflow-y-auto`
   ),
   {
     variants: {
       size: {
-        sm: "sm:max-w-[440px]",
-        md: "sm:max-w-[560px]",
-        lg: "sm:max-w-[720px]",
-        xl: "sm:max-w-[960px]",
+        sm: "md:max-w-[440px]",
+        md: "md:max-w-[560px]",
+        lg: "md:max-w-[720px]",
+        xl: "md:max-w-[960px]",
       },
     },
     defaultVariants: { size: "md" },
@@ -141,7 +142,7 @@ function IGRPFormDialog({
                 variant="ghost"
                 size="icon-sm"
                 aria-disabled={pending || undefined}
-                className="-mt-1 -mr-2 max-sm:size-11"
+                className="-mt-1 -mr-2 max-md:size-11"
               >
                 <XIcon />
                 <span className="sr-only">{i18n.dialog.close}</span>
@@ -235,15 +236,15 @@ function IGRPDialogFormFooter({
   const blockClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (blocked) event.preventDefault()
   }
-  const buttonClassName = "max-sm:h-11 max-sm:w-full"
+  const buttonClassName = "max-md:h-11 max-md:w-full"
 
   return (
     <div
       data-igrp-slot="dialog-form-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end", className)}
+      className={cn("flex flex-col-reverse gap-2 md:flex-row md:items-center md:justify-end", className)}
     >
       {submitDisabledReason && (
-        <p id={reasonId} className="text-sm text-muted-foreground sm:mr-auto">
+        <p id={reasonId} className="text-sm text-muted-foreground md:mr-auto">
           {submitDisabledReason}
         </p>
       )}

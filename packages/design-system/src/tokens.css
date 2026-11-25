@@ -61,6 +61,7 @@
   --color-ring: var(--ring);
   --color-ring-invalid: var(--ring-invalid);
   --color-focus-ring: var(--focus-ring);
+  --color-brand-sun: var(--brand-sun);
   --color-scrim: var(--scrim);
   --color-active-bar: var(--active-bar);
   --color-control-checked: var(--control-checked);
@@ -108,8 +109,9 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   /* Tailwind's default transition list minus the outline, so `transition-all` never animates the ring in. */
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity,
-    box-shadow, transform, translate, scale, rotate, filter, backdrop-filter;
+  transition-property:
+    color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform,
+    translate, scale, rotate, filter, backdrop-filter;
 }
 
 /* Links, as in the canvas «Identidades v3»: underlined in both themes, 1px, 3px away, at 45% of the link colour. */
@@ -165,6 +167,8 @@
   --input: oklch(0.6438 0.0372 253.809); /* #7E8FA4 */
   /* Focus is its own token and never derives from --primary, so an entity accent cannot change it (R02). */
   --focus-ring: oklch(0.3803 0.1386 258.028);
+  /* The sun of the Horizon symbol (board «Marca e lockup»): slate blue #5F86C6, never the entity accent. */
+  --brand-sun: oklch(0.6189 0.1069 259.944);
   --ring: var(--focus-ring); /* expand–contract alias, kept until no consumer uses it */
   --ring-invalid: color-mix(in oklch, var(--destructive) 20%, transparent);
   --active-bar: var(--primary);
@@ -245,6 +249,7 @@
   --input: oklch(0.6372 0.0735 257.361); /* #6F8DB8 */
   /* Névoa is the one light tone for focus, the active bar and links. */
   --focus-ring: oklch(0.9452 0.0145 264.498);
+  --brand-sun: oklch(0.9452 0.0145 264.498); /* Névoa */
   --ring: var(--focus-ring);
   --ring-invalid: color-mix(in oklch, var(--destructive) 40%, transparent);
   --active-bar: oklch(0.9452 0.0145 264.498);

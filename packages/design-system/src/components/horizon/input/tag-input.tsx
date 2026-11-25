@@ -105,7 +105,7 @@ function IGRPTagInput({
       <IGRPLabel label={label} required={required} id={fieldId} />
       <div
         className={cn(
-          "flex min-h-9 flex-wrap items-center gap-2 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs has-[input:focus-visible]:focus-ring",
+          "flex min-h-9 flex-wrap items-center gap-2 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs has-[input:focus-visible]:focus-ring max-md:min-h-11",
           shownError && "border-destructive",
           disabled && "opacity-50"
         )}

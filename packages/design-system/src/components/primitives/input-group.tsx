@@ -16,7 +16,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-control border border-input bg-card transition-[color,box-shadow] outline-none in-data-[slot=combobox-content]:outline-none! has-[[data-slot=input-group-control]:focus-visible]:focus-ring has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-control border border-input bg-card transition-[color,box-shadow] outline-none in-data-[slot=combobox-content]:outline-none! has-[[data-slot=input-group-control]:focus-visible]:focus-ring has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto max-md:h-11 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-2",
         className
       )}
       {...props}
@@ -26,8 +26,15 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 
 // IGRP: a Select inside an addon sits on the group's dark tint already; its own tint doubled it
 // and dropped the muted text to 3.8:1 (same reason InputGroupInput carries dark:bg-transparent).
+// IGRP: below md the group is 44 px and is the target, so any button inside it (an IGRPButton in
+// IGRPInputSearch or IGRPLookupField too) drops back to 32 px. The descendant selector outranks
+// the button's own max-md size.
+const ADDON_BUTTONS_BELOW_MD =
+  "max-md:[&_[data-slot=button][data-size^=icon]]:size-8 max-md:[&_[data-slot=button]:not([data-size^=icon])]:h-8"
+
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 dark:[&_[data-slot=select-trigger]]:bg-transparent [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  ADDON_BUTTONS_BELOW_MD +
+    " flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 dark:[&_[data-slot=select-trigger]]:bg-transparent [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
@@ -79,10 +86,11 @@ function InputGroupAddon({
 const inputGroupButtonVariants = cva("flex items-center gap-2 text-sm shadow-none", {
   variants: {
     size: {
-      xs: "h-6 gap-1 rounded-[calc(var(--radius)-5px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
-      sm: "",
-      "icon-xs": "size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0",
-      "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+      // IGRP: a button inside a field keeps its size below md: the 44 px field is the target.
+      xs: "h-6 gap-1 rounded-[calc(var(--radius)-5px)] px-1.5 max-md:h-6 [&>svg:not([class*='size-'])]:size-3.5",
+      sm: "max-md:h-9",
+      "icon-xs": "size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0 max-md:size-6",
+      "icon-sm": "size-8 p-0 has-[>svg]:p-0 max-md:size-8",
     },
   },
   defaultVariants: {

@@ -73,7 +73,7 @@ describe("canvas Identidades v3 · dashboard cards", () => {
       </>
     )
     expect(screen.getByRole("link", { name: "Utilizadores ativos" })).toHaveClass("text-foreground", "text-[13px]")
-    const big = screen.getByText("1284")
+    const big = screen.getByText("1.284")
     expect(big).toHaveClass("text-[40px]", "font-bold", "tabular-nums")
     expect(screen.getByText("12")).toHaveClass("text-2xl")
     expect(screen.getByText("+12 em 7 dias")).toHaveClass("text-xs", "text-muted-foreground")

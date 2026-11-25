@@ -15,7 +15,10 @@ import type { IGRPConfigArgs } from '@igrp/framework-next-types';
 import type { IGRPI18nConfig } from '../i18n/config.js';
 import { igrpResolveLocale } from '../i18n/server/resolve.js';
 import { HeaderDataProvider } from './providers/header-data-provider.js';
-import { SidebarDataProvider } from './providers/sidebar-data-provider.js';
+import {
+  SidebarDataProvider,
+  type IGRPLayoutSidebarEntityProps,
+} from './providers/sidebar-data-provider.js';
 
 /** What the data providers need to reach Access Management for this request. */
 export type LayoutAccess = {
@@ -74,19 +77,26 @@ export type IGRPLayoutHeaderArgs = IGRPHeaderLabelProps & {
   readonly children?: React.ReactNode;
 };
 
-export type IGRPLayoutSidebarArgs = IGRPSidebarLabelProps & {
-  readonly config: IGRPConfigArgs;
-  /** Shown while the sidebar data loads. Defaults to `IGRPSidebarSkeleton`. */
-  readonly fallback?: React.ReactNode;
-  /** Shown when the sidebar fails. Defaults to `IGRPSidebarError`. */
-  readonly errorFallback?: React.ReactNode;
-  /**
-   * A composition of `IGRPSidebar*` parts (plus the design system's
-   * `SidebarHeader` / `SidebarContent` / `SidebarFooter`), rendered with the
-   * fetched data instead of the default sidebar.
-   */
-  readonly children?: React.ReactNode;
-};
+/**
+ * `entities`, `currentEntityId` and `entityHrefTemplate` show the entity
+ * switcher at the top of the sidebar (see `IGRPSidebarEntityProps` in
+ * `@igrp/framework-next-ui`). Opening «Início» when the page does not exist in
+ * the new entity is the app's job, e.g. in the route the template points to.
+ */
+export type IGRPLayoutSidebarArgs = IGRPSidebarLabelProps &
+  IGRPLayoutSidebarEntityProps & {
+    readonly config: IGRPConfigArgs;
+    /** Shown while the sidebar data loads. Defaults to `IGRPSidebarSkeleton`. */
+    readonly fallback?: React.ReactNode;
+    /** Shown when the sidebar fails. Defaults to `IGRPSidebarError`. */
+    readonly errorFallback?: React.ReactNode;
+    /**
+     * A composition of `IGRPSidebar*` parts (plus the design system's
+     * `SidebarHeader` / `SidebarContent` / `SidebarFooter`), rendered with the
+     * fetched data instead of the default sidebar.
+     */
+    readonly children?: React.ReactNode;
+  };
 
 // token/baseUrl are passed explicitly to each provider: each renders inside its
 // own <Suspense> boundary, which resumes on a later tick that doesn't reliably

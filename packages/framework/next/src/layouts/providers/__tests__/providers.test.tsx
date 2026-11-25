@@ -268,6 +268,21 @@ describe('SidebarDataProvider', () => {
     expect(props(custom).children).toBe('CUSTOM');
   });
 
+  it('passes the serialisable entity props to the client sidebar provider', async () => {
+    const entities = [{ id: 'nosi', name: 'NOSi' }];
+    const el = await SidebarDataProvider({
+      ...base,
+      entities,
+      currentEntityId: 'nosi',
+      entityHrefTemplate: '/{entity}{path}',
+    } as never);
+    expect(props(el)).toMatchObject({
+      entities,
+      currentEntityId: 'nosi',
+      entityHrefTemplate: '/{entity}{path}',
+    });
+  });
+
   it('throws a coded error when appCode is missing outside preview mode', async () => {
     await expect(
       SidebarDataProvider({

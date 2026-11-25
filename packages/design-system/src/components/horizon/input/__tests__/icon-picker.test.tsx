@@ -49,7 +49,8 @@ describe("IGRPIconPicker", () => {
     expect(onValueChange).toHaveBeenCalledWith(undefined)
   })
 
-  it("defaults to the design system's icon names and renders a bounded list", async () => {
+  // Renders the whole icon catalog: slow under load (it timed out at 5 s while other packages built).
+  it("defaults to the design system's icon names and renders a bounded list", { timeout: 15_000 }, async () => {
     const user = userEvent.setup()
     render(<IGRPIconPicker label="Ícone do menu" onValueChange={() => {}} />)
     await user.click(screen.getByRole("combobox", { name: /^Ícone do menu/ }))

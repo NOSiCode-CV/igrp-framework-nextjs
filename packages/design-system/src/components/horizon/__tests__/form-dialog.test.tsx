@@ -75,7 +75,7 @@ describe("IGRPFormDialog", () => {
     render(<Harness size="lg" />)
     const dialog = await openDialog()
     expect(dialog).toHaveAttribute("data-size", "lg")
-    expect(dialog.className).toContain("sm:max-w-[720px]")
+    expect(dialog.className).toContain("md:max-w-[720px]")
   })
 
   it("closes with Esc and returns focus to the trigger", async () => {
@@ -161,5 +161,17 @@ describe("IGRPDialogFormFooter", () => {
     render(<Harness />)
     await openDialog()
     expect(screen.queryByRole("button", { name: "Criar e adicionar outro" })).toBeNull()
+  })
+
+  // Canvas (ScopedPicker, M22, M06): «375 px · ecrã inteiro»; the design system's narrow-screen
+  // breakpoint is 768 px (md), as for the 44 px controls. It was 640 px (sm).
+  it("is full screen below 768 px, and its width applies from 768 px", async () => {
+    render(<Harness size="lg" />)
+    const dialog = await openDialog()
+    const classes = dialog.className.split(/\s+/)
+    expect(classes).toEqual(expect.arrayContaining(["max-md:h-dvh", "max-md:max-w-none", "md:max-w-[720px]"]))
+    expect(classes.filter((c) => c.startsWith("max-sm:"))).toEqual([])
+    const footer = dialog.querySelector('[data-igrp-slot="dialog-form-footer"]')!
+    expect(footer.className).toContain("md:flex-row")
   })
 })

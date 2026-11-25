@@ -1,16 +1,21 @@
 'use client';
 
 import { createContext, use } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import {
+  IGRPEntitySwitcher,
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  useIGRPSidebar,
+  type IGRPEntity,
 } from '@igrp/igrp-framework-react-design-system';
 import type { IGRPSidebarDataArgs } from '@igrp/framework-next-types';
 
 import { IGRPChromeI18nProvider, type IGRPChromeStringsOverrides } from '../i18n/context.js';
+import { igrpBuildEntityHref } from '../lib/utils.js';
 import { IGRPTemplateAppSwitcher } from './app-switcher.js';
 import { IGRPTemplateMenus } from './menus.js';
 import type { IGRPMenuLabels } from './menus.js';
@@ -31,7 +36,36 @@ export interface IGRPSidebarLabelProps {
   navUserLabels?: Partial<IGRPNavUserLabels>;
 }
 
-export interface IGRPSidebarDataProviderProps extends IGRPSidebarLabelProps {
+/**
+ * The entities the person can work in, shown at the top of the sidebar.
+ * With one entity only its name shows; with more, a menu to switch.
+ */
+export interface IGRPSidebarEntityProps {
+  /** Entities the person has access to. None (or an empty list): no entity block. */
+  entities?: IGRPEntity[];
+  /** Id of the current entity. Defaults to the first entity. */
+  currentEntityId?: string;
+  /** Called with the chosen entity id (not when the current one is chosen again). */
+  onEntityChange?: (entityId: string) => void;
+  /**
+   * URL to open after a switch, from the chosen id and the current pathname;
+   * the sidebar navigates there with `router.push`. A function, so it cannot
+   * cross from a server component: use `entityHrefTemplate` there.
+   */
+  entityHref?: (entityId: string, currentPathname: string) => string;
+  /**
+   * Serialisable form of `entityHref`, used when it is absent: `{entity}` is
+   * replaced by the encoded id and `{path}` by the current pathname (see
+   * `igrpBuildEntityHref`). Opening «Início» when the page does not exist in
+   * the new entity is the app's job: it needs server knowledge.
+   */
+  entityHrefTemplate?: string;
+}
+
+const SidebarEntityContext = createContext<IGRPSidebarEntityProps | undefined>(undefined);
+
+export interface IGRPSidebarDataProviderProps
+  extends IGRPSidebarLabelProps, IGRPSidebarEntityProps {
   /** Sidebar data; inherited from an enclosing provider when omitted. */
   data?: IGRPSidebarDataArgs;
   children: React.ReactNode;
@@ -45,10 +79,26 @@ export function IGRPSidebarDataProvider({
   data,
   menuLabels,
   navUserLabels,
+  entities,
+  currentEntityId,
+  onEntityChange,
+  entityHref,
+  entityHrefTemplate,
   children,
 }: IGRPSidebarDataProviderProps) {
   const parent = use(SidebarDataContext);
-  const content = <SidebarDataContext value={data ?? parent}>{children}</SidebarDataContext>;
+  const parentEntity = use(SidebarEntityContext);
+  // Inherited as a whole when this provider sets none of them (the default
+  // sidebar nests a provider inside the one the layout mounts).
+  const entity =
+    (entities ?? currentEntityId ?? onEntityChange ?? entityHref ?? entityHrefTemplate)
+      ? { entities, currentEntityId, onEntityChange, entityHref, entityHrefTemplate }
+      : parentEntity;
+  const content = (
+    <SidebarDataContext value={data ?? parent}>
+      <SidebarEntityContext value={entity}>{children}</SidebarEntityContext>
+    </SidebarDataContext>
+  );
   if (!menuLabels && !navUserLabels) return content;
   const overrides: IGRPChromeStringsOverrides = { menus: menuLabels, navUser: navUserLabels };
   return <IGRPChromeI18nProvider overrides={overrides}>{content}</IGRPChromeI18nProvider>;
@@ -77,6 +127,39 @@ export function IGRPSidebarAppSwitcher() {
       apps={data?.apps}
       appCode={data?.appCode}
       appCenterUrl={data?.appCenterUrl}
+    />
+  );
+}
+
+/**
+ * The entity switcher, from the sidebar provider's entity props. Renders
+ * nothing without entities. Follows the sidebar's collapsed state.
+ */
+export function IGRPSidebarEntitySwitcher() {
+  const entity = use(SidebarEntityContext);
+  const { state, isMobile } = useIGRPSidebar();
+  const pathname = usePathname();
+  const router = useRouter();
+  const entities = entity?.entities;
+  if (!entity || !entities?.length) return null;
+  const { currentEntityId, onEntityChange, entityHref, entityHrefTemplate } = entity;
+
+  const change = (id: string) => {
+    if (id === (currentEntityId ?? entities[0]?.id)) return;
+    onEntityChange?.(id);
+    const href =
+      entityHref?.(id, pathname) ??
+      (entityHrefTemplate ? igrpBuildEntityHref(entityHrefTemplate, id, pathname) : undefined);
+    if (href) router.push(href);
+  };
+
+  return (
+    <IGRPEntitySwitcher
+      entities={entities}
+      currentId={currentEntityId ?? ''}
+      onEntityChange={change}
+      // The mobile drawer always shows the sidebar expanded.
+      collapsed={state === 'collapsed' && !isMobile}
     />
   );
 }
@@ -125,7 +208,7 @@ export function IGRPSidebarUser({
 }
 
 interface IGRPTemplateSidebarProps
-  extends React.ComponentProps<typeof Sidebar>, IGRPSidebarLabelProps {
+  extends React.ComponentProps<typeof Sidebar>, IGRPSidebarLabelProps, IGRPSidebarEntityProps {
   /** Sidebar data. Optional inside `IGRPSidebarDataProvider`, whose data is used. */
   data?: IGRPSidebarDataArgs;
 }
@@ -139,6 +222,11 @@ function IGRPTemplateSidebar({
   data: dataProp,
   menuLabels,
   navUserLabels,
+  entities,
+  currentEntityId,
+  onEntityChange,
+  entityHref,
+  entityHrefTemplate,
   ...props
 }: IGRPTemplateSidebarProps) {
   const inherited = useIGRPSidebarData();
@@ -151,9 +239,21 @@ function IGRPTemplateSidebar({
   if (!data) return <IGRPSidebarError />;
 
   return (
-    <IGRPSidebarDataProvider data={data} menuLabels={menuLabels} navUserLabels={navUserLabels}>
+    <IGRPSidebarDataProvider
+      data={data}
+      menuLabels={menuLabels}
+      navUserLabels={navUserLabels}
+      entities={entities}
+      currentEntityId={currentEntityId}
+      onEntityChange={onEntityChange}
+      entityHref={entityHref}
+      entityHrefTemplate={entityHrefTemplate}
+    >
       <IGRPSidebarRoot {...props}>
-        <SidebarHeader>{data.showAppSwitcher && <IGRPSidebarAppSwitcher />}</SidebarHeader>
+        <SidebarHeader>
+          {data.showAppSwitcher && <IGRPSidebarAppSwitcher />}
+          <IGRPSidebarEntitySwitcher />
+        </SidebarHeader>
         <SidebarContent>
           <IGRPSidebarMenus />
         </SidebarContent>

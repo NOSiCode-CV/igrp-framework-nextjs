@@ -40,3 +40,5 @@ Never run `npx shadcn add` in an IGRP app. If something is missing, use the DS p
 - **Popovers inside a `Dialog` / `Drawer`** should pass `container` on `PopoverContent`, so focus management keeps working.
 - **Icons inside a `Button`:** a lucide icon with `data-icon="inline-start"` / `"inline-end"` gets the right padding.
 - **Tokens only** here as well. Any `dark:` you see inside DS primitives is the DS's own opacity tuning. It doesn't license `dark:` in app code.
+
+**Touch targets.** Below 768 px (`md`) every button, field and trigger is 44 px, whatever its size prop: `Button` (icon sizes become 44 × 44; `variant="link"` stays inline), `Input`, `InputGroup`, `NativeSelect`, `SelectTrigger`, `Toggle`. Buttons inside an `InputGroupAddon` drop to 32 px inside the 44 px field. Don't fix control heights with your own `h-*` classes on phones; let the primitives do it.

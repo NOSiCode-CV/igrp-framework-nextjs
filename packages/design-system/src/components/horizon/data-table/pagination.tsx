@@ -44,7 +44,7 @@ function IGRPDataTablePagination<TData>({
       table.getState().pagination.pageSize
     : table.getRowCount()
   return (
-    <div className={cn("flex items-center gap-6 px-2", className)}>
+    <div className={cn("flex flex-wrap items-center justify-end gap-x-6 gap-y-2 px-2 max-sm:gap-x-3", className)}>
       <div className={cn("flex grow items-center justify-end gap-3")}>
         <Label htmlFor={id} className={cn("max-sm:sr-only")}>
           {i18n.dataTable.rowsPerPage}

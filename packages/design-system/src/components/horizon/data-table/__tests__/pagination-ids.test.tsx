@@ -25,4 +25,12 @@ describe("data table pagination ids", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
     expect(container.querySelector("#results-per-page")).toBeNull()
   })
+
+  // Seen in Storybook at 375 px: with 44 px buttons below md the row no longer fit and the page
+  // scrolled sideways. The row wraps instead.
+  it("the default pagination row wraps on narrow screens", () => {
+    const { container } = render(<IGRPDataTable columns={columns} data={data} showPagination />)
+    const row = container.querySelector('[data-slot="select-trigger"]')!.parentElement!.parentElement!
+    expect(row).toHaveClass("flex-wrap")
+  })
 })

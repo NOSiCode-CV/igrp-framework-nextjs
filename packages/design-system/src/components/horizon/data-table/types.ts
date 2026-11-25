@@ -120,6 +120,8 @@ export interface IGRPDataTableColumnMeta {
   mobileLabel?: string
   /** With `mobile="cards"`: this column (a status badge) shows under the card title, without a label. */
   mobileStatus?: boolean
+  /** With `mobile="cards"`: this column is the card title (default: the first visible data column). */
+  mobileTitle?: boolean
 }
 
 export type IGRPDataTableLayout = "auto" | "fixed"

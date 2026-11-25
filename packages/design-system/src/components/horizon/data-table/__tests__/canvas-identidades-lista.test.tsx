@@ -14,14 +14,14 @@ const rows = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: St
 const columns = [
   col.accessor("name", {
     header: "Nome",
-    cell: (info) => <IGRPDataTableCellLink href="/u">{info.getValue()}</IGRPDataTableCellLink>,
+    cell: (info) => <IGRPDataTableCellLink href="/u">{String(info.getValue())}</IGRPDataTableCellLink>,
   }),
 ]
-const noop = () => {}
 const threeActions = [
-  { type: "button" as const, label: "Ver", onClick: noop },
-  { type: "button" as const, label: "Editar", onClick: noop },
-  { type: "button" as const, label: "Arquivar", onClick: noop },
+  // `type: "button"` is not an action type; links give the same three menu items.
+  { type: "link" as const, label: "Ver", href: () => "#ver" },
+  { type: "link" as const, label: "Editar", href: () => "#editar" },
+  { type: "link" as const, label: "Arquivar", href: () => "#arquivar" },
 ]
 
 describe("canvas Identidades v3 · list (area 3)", () => {

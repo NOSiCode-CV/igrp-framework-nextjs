@@ -1,16 +1,18 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useRef, useState, useSyncExternalStore } from "react"
 import { DownloadIcon } from "lucide-react"
 
 import { cn } from "./cn.js"
+import { IGRPLink } from "./typography/link.js"
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../i18n/index.js"
 import { igrpNumberFormat } from "../../lib/intl.js"
 import { Button } from "../primitives/button.js"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../primitives/sheet.js"
 import { IGRPButton } from "./button.js"
 import { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./entity-header.js"
 import { IGRPTextarea } from "./input/textarea.js"
-import { IGRPTabs } from "./tabs.js"
+import { IGRPTabs, type IGRPTabItem } from "./tabs.js"
 import { IGRPTimestamp } from "./timestamp.js"
 
 // Canvas «Horizon DS v3 — Onda 6», board «Dossiê»: the case file of a long-lived entity (a user, an
@@ -33,6 +35,36 @@ type IGRPCaseFileDocument = {
   href?: string
 }
 
+/** Value of the «Histórico» tab below `lg`. */
+// An unlikely value, so it never collides with an app section id such as "history".
+const HISTORY_TAB = "__igrp-case-file-history"
+
+// Tailwind's `xl` and `lg`.
+const XL_QUERY = "(min-width: 1280px)"
+const LG_QUERY = "(min-width: 1024px)"
+type HistoryLayout = "column" | "sheet" | "tab"
+
+function subscribeLayout(onChange: () => void) {
+  const lists = [XL_QUERY, LG_QUERY].map((query) => window.matchMedia(query))
+  lists.forEach((list) => list.addEventListener("change", onChange))
+  return () => lists.forEach((list) => list.removeEventListener("change", onChange))
+}
+
+/**
+ * Where the history goes at this width. `null` on the server and while hydrating, so every place
+ * renders and CSS picks; after that only the visible one renders (the history node mounts once).
+ */
+function useHistoryLayout(): HistoryLayout | null {
+  return useSyncExternalStore(
+    subscribeLayout,
+    () => {
+      if (window.matchMedia(XL_QUERY).matches) return "column"
+      return window.matchMedia(LG_QUERY).matches ? "sheet" : "tab"
+    },
+    () => null
+  )
+}
+
 /**
  * Props for the IGRPCaseFile component.
  * @see IGRPCaseFile
@@ -45,47 +77,131 @@ type IGRPCaseFileProps = {
   value?: string
   defaultValue?: string
   onValueChange?: (id: string) => void
-  /** The entity's history, usually its audit log. From `xl` up it is a 360 px column; below it, under the sections. */
+  /**
+   * The entity's history, usually its audit log. From `xl` up it is a 360 px column; from `lg` to `xl`
+   * a «Histórico» button in the header opens it in a sheet; below `lg` it is the last tab, value
+   * `"__igrp-case-file-history"` (with link sections, which cannot hold it, the button and sheet stay
+   * below `lg` too).
+   */
   history?: React.ReactNode
+  /** The full audit page, filtered by this entity: «Ver na auditoria» next to the history title. */
+  historyHref?: string
   className?: string
 }
 
 /** Case file layout: entity header, sections, and the «Histórico» column. */
-function IGRPCaseFile({ header, sections, value, defaultValue, onValueChange, history, className }: IGRPCaseFileProps) {
+function IGRPCaseFile({
+  header,
+  sections,
+  value,
+  defaultValue,
+  onValueChange,
+  history,
+  historyHref,
+  className,
+}: IGRPCaseFileProps) {
   const t = useIGRPi18n().caseFile
   const historyId = useId()
   const nav = sections.length > 0 && sections.every((section) => section.href)
+  const layout = useHistoryLayout()
+  const [active, setActive] = useState(defaultValue ?? sections[0]?.id)
+  const has = history != null
+  // `null` (server, hydration): render every place and let CSS show one.
+  const column = has && (layout === null || layout === "column")
+  const tab = has && !nav && (layout === null || layout === "tab")
+  const sheet = has && (layout === null || layout === "sheet" || (nav && layout === "tab"))
+  const current = value ?? active
+  // A wider window drops the «Histórico» tab: show the first section instead of an empty panel.
+  const shown = current === HISTORY_TAB && !tab ? sections[0]?.id : current
+
+  // IGRPLink: the link colour and underline of every link (not --primary), and next/link for routing.
+  const auditLink = historyHref && (
+    <IGRPLink href={historyHref} size="sm" className="shrink-0">
+      {t.viewInAudit}
+    </IGRPLink>
+  )
+
+  const items: IGRPTabItem[] = sections.map((section) => ({
+    value: section.id,
+    label: section.label,
+    href: section.href,
+    badge: section.count,
+    content: section.content,
+  }))
+  if (tab) {
+    items.push({
+      value: HISTORY_TAB,
+      label: t.history,
+      className: "lg:hidden",
+      content: (
+        <div className="flex flex-col gap-3">
+          {auditLink && <div className="flex justify-end">{auditLink}</div>}
+          {history}
+        </div>
+      ),
+    })
+  }
+
+  const historyButton = sheet && (
+    <SheetTrigger asChild>
+      <IGRPButton variant="outline" className={nav ? "xl:hidden" : "hidden lg:max-xl:inline-flex"}>
+        {t.history}
+      </IGRPButton>
+    </SheetTrigger>
+  )
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      <IGRPEntityHeader {...header} />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <IGRPTabs
-          as={nav ? "nav" : "tabs"}
-          aria-label={t.sections}
-          variant="underline"
-          className="min-w-0"
-          items={sections.map((section) => ({
-            value: section.id,
-            label: section.label,
-            href: section.href,
-            badge: section.count,
-            content: section.content,
-          }))}
-          value={value}
-          defaultValue={defaultValue ?? sections[0]?.id}
-          onValueChange={onValueChange}
+    <Sheet>
+      <div className={cn("flex flex-col gap-6", className)}>
+        <IGRPEntityHeader
+          {...header}
+          actions={
+            historyButton ? (
+              <>
+                {header.actions}
+                {historyButton}
+              </>
+            ) : (
+              header.actions
+            )
+          }
         />
-        {history != null && (
-          <aside aria-labelledby={historyId} className="flex min-w-0 flex-col gap-3">
-            <h2 id={historyId} className="text-base font-semibold text-foreground">
-              {t.history}
-            </h2>
-            {history}
-          </aside>
-        )}
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <IGRPTabs
+            as={nav ? "nav" : "tabs"}
+            aria-label={t.sections}
+            variant="underline"
+            className="min-w-0"
+            items={items}
+            value={shown}
+            onValueChange={(id) => {
+              setActive(id)
+              onValueChange?.(id)
+            }}
+          />
+          {column && (
+            <aside aria-labelledby={historyId} className="hidden min-w-0 flex-col gap-3 xl:flex">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id={historyId} className="text-base font-semibold text-foreground">
+                  {t.history}
+                </h2>
+                {auditLink}
+              </div>
+              {history}
+            </aside>
+          )}
+        </div>
       </div>
-    </div>
+      {sheet && layout !== null && (
+        <SheetContent aria-describedby={undefined} className="gap-0">
+          <SheetHeader className="flex-row items-baseline gap-3 pr-12">
+            <SheetTitle className="text-base font-semibold">{t.history}</SheetTitle>
+            {auditLink}
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{history}</div>
+        </SheetContent>
+      )}
+    </Sheet>
   )
 }
 

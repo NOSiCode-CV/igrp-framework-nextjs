@@ -71,8 +71,9 @@ Visto no Storybook (histórias novas em `Horizon/Domain v3 Round 2`):
 - **Acessibilidade:** o axe (WCAG 2 A/AA) não encontrou violações nas 7 histórias, nos 2 temas, depois da correção dos separadores.
 - **375 px:** nenhuma das 7 transborda.
 
-**Não verificado:**
-- **Arrastar com o rato:** a automação do browser não dispara o arrastar nativo, por isso só está testado no Vitest, com eventos simulados.
-- **Leitura do QR:** este browser não tem leitor de códigos. O padrão vem da própria `qrcode`, mas não foi lido com uma câmara.
-- **Impressão:** não foi impresso, nem guardado em PDF.
-- **Leitor de ecrã e ecrã tátil:** não foram usados.
+**Verificado à mão pelo utilizador (25/11/2026), no Storybook:**
+- **Arrastar com o rato:** «Início» arrastado pela pega para «Relatórios»: aparece a linha que mostra onde a linha vai ficar, e a ordem muda.
+- **Leitura do QR:** o telemóvel leu o QR no ecrã e abriu `https://entidade.cv/verificar/7KQ42MZP9TXA`, também com o tema escuro.
+- **Impressão:** guardado em PDF A4 no Chrome. O botão «Imprimir» não sai na folha, o rodapé diz «CMP-2026-000142 · Página 1 de 1», e o texto e o QR saem escuros sobre branco, também a partir do tema escuro.
+
+**Não verificado:** um leitor de ecrã real e um ecrã tátil.

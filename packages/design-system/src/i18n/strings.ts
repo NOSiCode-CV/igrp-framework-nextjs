@@ -1054,6 +1054,105 @@ export interface IGRPI18nStrings {
     /** Accessible name of the top bar with language and theme. */
     controls: string
   }
+  caseFile: {
+    /** Accessible name of the section navigation. */
+    sections: string
+    history: string
+    notes: string
+    notesEmpty: string
+    newNote: string
+    /** Help under the new-note box. */
+    notesHelp: string
+    noteRequired: string
+    noteFailed: string
+    saveNote: string
+    savingNote: string
+    documents: string
+    documentsEmpty: string
+    /** Accessible name of the download link. `{name}` is the file name. */
+    download: string
+  }
+  /** Wave 6: audit log and before/after of a change. */
+  auditLog: {
+    before: string
+    after: string
+    empty: string
+    showChanges: string
+    reason: string
+    export: string
+    loadMore: string
+    loading: string
+    emptyTitle: string
+    emptyDescription: string
+  }
+  sortableList: {
+    /** Accessible name of a row's drag handle. `{label}` is the row's name. */
+    handle: string
+    /** Screen reader instructions, read as the handle's description. */
+    instructions: string
+    /** Announced when an item is picked up. `{label}`, `{position}`, `{total}`. */
+    lifted: string
+    /** Announced on each move while lifted. `{position}`, `{total}`. */
+    moved: string
+    /** Announced when an item is dropped. `{label}`, `{position}`, `{total}`. */
+    dropped: string
+    /** Announced when Esc cancels a move. */
+    cancelled: string
+    /** Row menu item: move the row one place up. */
+    moveUp: string
+    /** Row menu item: move the row one place down. */
+    moveDown: string
+  }
+  workQueue: {
+    /** Back control of the split view on narrow screens. */
+    back: string
+    /** Default region names of the split view. */
+    list: string
+    detail: string
+    loading: string
+    empty: string
+    /** Wide screens, nothing open yet. */
+    noSelection: string
+    claiming: string
+    claimFailed: string
+    claim: string
+    /** «{name} está a tratar». */
+    lockedBy: string
+  }
+  receipt: {
+    number: string
+    print: string
+    verifyTitle: string
+    verifyHelp: string
+    qrLabel: string
+    issued: string
+    issuedBy: string
+    pageOf: string
+    void: string
+    replacedBy: string
+    valid: string
+    validText: string
+    voidTitle: string
+    voidText: string
+    notFound: string
+    notFoundText: string
+  }
+  treeView: {
+    /** «Mover para cima» in a row's actions. */
+    moveUp: string
+    /** «Mover para baixo» in a row's actions. */
+    moveDown: string
+    /** Announced after a move inside a parent: `{name}`, `{position}`, `{total}`, `{parent}`. */
+    moved: string
+    /** Announced after a move at the top level: `{name}`, `{position}`, `{total}`. */
+    movedRoot: string
+    /** Screen-reader text after a node's count: «3 itens». */
+    countLabel: string
+    /** Status text while the tree loads. */
+    loading: string
+    /** Title of the empty state. */
+    empty: string
+  }
   charts: {
     /** Legend label of a data row without a `nameKey` value. `{index}` is replaced with its 1-based position. */
     itemFallback: string
@@ -1733,6 +1832,83 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   authCard: {
     required: "obrigatório",
     controls: "Preferências",
+  },
+  caseFile: {
+    sections: "Secções do dossiê",
+    history: "Histórico",
+    notes: "Notas internas",
+    notesEmpty: "Ainda não há notas.",
+    newNote: "Nota nova",
+    notesHelp:
+      "Só quem tem acesso a este dossiê a vê; o titular nunca a recebe. Depois de guardada não se edita: corrige-se com uma nota nova.",
+    noteRequired: "Escreva a nota.",
+    noteFailed: "A nota não foi guardada. Tente de novo.",
+    saveNote: "Guardar nota",
+    savingNote: "A guardar…",
+    documents: "Documentos",
+    documentsEmpty: "Ainda não há documentos.",
+    download: "Descarregar {name}",
+  },
+  auditLog: {
+    before: "antes",
+    after: "depois",
+    empty: "(vazio)",
+    showChanges: "Ver alterações",
+    reason: "Motivo: {reason}",
+    export: "Exportar",
+    loadMore: "Ver mais",
+    loading: "A carregar o histórico…",
+    emptyTitle: "Sem registos",
+    emptyDescription: "Ainda não há alterações registadas.",
+  },
+  sortableList: {
+    handle: "Reordenar {label}",
+    instructions: "Para reordenar, prima espaço na pega, use as setas e prima espaço para largar. Esc cancela.",
+    lifted: "{label} levantado. Posição {position} de {total}.",
+    moved: "Posição {position} de {total}",
+    dropped: "{label} largado na posição {position} de {total}",
+    cancelled: "Reordenação cancelada.",
+    moveUp: "Mover para cima",
+    moveDown: "Mover para baixo",
+  },
+  workQueue: {
+    back: "Voltar à lista",
+    list: "Lista",
+    detail: "Detalhe",
+    loading: "A carregar a caixa de trabalho…",
+    empty: "Não há pedidos por tratar.",
+    noSelection: "Escolha um pedido na lista.",
+    claiming: "A atribuir a si…",
+    claimFailed: "Não foi possível atribuir o pedido a si. Tente novamente.",
+    claim: "Atribuir a mim",
+    lockedBy: "{name} está a tratar",
+  },
+  receipt: {
+    number: "N.º {number}",
+    print: "Imprimir",
+    verifyTitle: "Verificar este comprovativo",
+    verifyHelp: "Na página de verificação da entidade, com o código",
+    qrLabel: "Código QR para verificar o comprovativo",
+    issued: "Emitido a {date}",
+    issuedBy: "Emitido a {date}, por {by}",
+    pageOf: "Página {page} de {total}",
+    void: "Anulado",
+    replacedBy: "Substituído pelo comprovativo {number}",
+    valid: "Comprovativo válido",
+    validText: "{title}, emitido a {date} pela entidade «{issuer}».",
+    voidTitle: "Comprovativo anulado",
+    voidText: "Foi substituído a {date} pelo comprovativo {number}.",
+    notFound: "Nenhum comprovativo com este código",
+    notFoundText: "Confira os 12 caracteres. O código está por baixo do QR, no fim da página.",
+  },
+  treeView: {
+    moveUp: "Mover para cima",
+    moveDown: "Mover para baixo",
+    moved: "«{name}» movido. Posição {position} de {total} em {parent}.",
+    movedRoot: "«{name}» movido. Posição {position} de {total}.",
+    countLabel: "itens",
+    loading: "A carregar a árvore…",
+    empty: "Ainda não há elementos",
   },
   charts: {
     itemFallback: "Item {index}",

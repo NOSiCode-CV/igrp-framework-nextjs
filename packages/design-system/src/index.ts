@@ -922,6 +922,34 @@ export {
   type IGRPBrandLockupProps,
 } from "./components/horizon/brand.js"
 export { IGRPAuthCardLayout, type IGRPAuthCardLayoutProps } from "./components/horizon/auth-card-layout.js"
+// Wave 6 of the canvas survey, round 2.
+export {
+  IGRPAuditLog,
+  type IGRPAuditLogProps,
+  type IGRPAuditEvent,
+  IGRPChangeDiff,
+  type IGRPChangeDiffProps,
+  type IGRPChange,
+} from "./components/horizon/audit-log.js"
+export {
+  IGRPWorkQueue,
+  type IGRPWorkQueueProps,
+  IGRPSplitView,
+  type IGRPSplitViewProps,
+} from "./components/horizon/work-queue.js"
+export {
+  IGRPCaseFile,
+  IGRPCaseFileNotes,
+  IGRPCaseFileDocuments,
+  type IGRPCaseFileProps,
+  type IGRPCaseFileNotesProps,
+  type IGRPCaseFileDocumentsProps,
+  type IGRPCaseFileSection,
+  type IGRPCaseFileNote,
+  type IGRPCaseFileDocument,
+} from "./components/horizon/case-file.js"
+export { IGRPReceipt, type IGRPReceiptProps, IGRPQRCode, type IGRPQRCodeProps } from "./components/horizon/receipt.js"
+export { IGRPSortableList, igrpMoveItem, type IGRPSortableListProps } from "./components/horizon/sortable-list.js"
 
 export { IGRPEntityHeader, type IGRPEntityHeaderProps } from "./components/horizon/entity-header.js"
 export { IGRPInlineEdit, type IGRPInlineEditProps } from "./components/horizon/inline-edit.js"

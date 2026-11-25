@@ -84,7 +84,7 @@ Tamanho: **P** (uma prop ou um componente pequeno), **M** (componente novo com e
 
 ## Onda 6: padrões de domínio (depois)
 
-**1.ª ronda feita** em [47-onda6-ronda1.md](47-onda6-ronda1.md): `IGRPChartCard`, `IGRPScopedPickerDialog`, `IGRPAssignmentDialog`, `IGRPEntitySwitcher`, `IGRPBrandLockup` e `IGRPAuthCardLayout`. A 2.ª ronda tem as 6 peças grandes (arrastar nativo, sem biblioteca; QR com a biblioteca `qrcode`).
+**1.ª ronda feita** em [47-onda6-ronda1.md](47-onda6-ronda1.md): `IGRPChartCard`, `IGRPScopedPickerDialog`, `IGRPAssignmentDialog`, `IGRPEntitySwitcher`, `IGRPBrandLockup` e `IGRPAuthCardLayout`. **2.ª ronda feita** em [48-onda6-ronda2.md](48-onda6-ronda2.md): `IGRPAuditLog`, `IGRPChangeDiff`, `IGRPWorkQueue`, `IGRPSplitView`, `IGRPCaseFile`, `IGRPReceipt`, `IGRPQRCode`, `IGRPSortableList` e as extensões do `IGRPTreeView`. Com isto, as 6 ondas do levantamento estão feitas.
 
 | Peça | O que falta | Canvas | Tamanho |
 |---|---|---|---|

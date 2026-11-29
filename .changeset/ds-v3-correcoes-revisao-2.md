@@ -13,4 +13,4 @@ More fixes from the DS v3 final review.
 - Sidebar group labels (`SidebarGroupLabel`, and the next-ui menu sections and search results) use the full `--sidebar-foreground` instead of 70 % of it, which was 3.34:1 on the light sidebar.
 - next-ui: the skip link, the breadcrumbs and the command-search button use the design system's focus ring (`focus-ring`) instead of a ring of their own from `--ring`.
 - Branding: the editor offers `--active-bar` (the active item's bar) instead of `--sidebar-ring`, which no longer changes anything. There are still 50 tokens. A brand that already sets `--sidebar-ring` keeps the value, without effect.
-- Template migration `100-outline-focus-ring`: the base layer of `src/styles/globals.css` uses `outline-focus-ring/50` instead of `outline-ring/50`. Same colour; it prepares the removal of the `--ring` alias.
+- Template migration `114-outline-focus-ring`: the base layer of `src/styles/globals.css` uses `outline-focus-ring/50` instead of `outline-ring/50`. Same colour; it prepares the removal of the `--ring` alias.

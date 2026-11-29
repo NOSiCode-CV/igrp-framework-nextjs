@@ -691,6 +691,12 @@
       "cliVersion": "0.2.0-beta.29",
       "manifestHash": "33f5af01bbe85163",
       "payloadHash": "68d8c6928d363728"
+    },
+    {
+      "id": "115-next-16",
+      "cliVersion": "0.2.0-beta.29",
+      "manifestHash": "a8d48c675947dbe7",
+      "payloadHash": "f9cfca23df7ee946"
     }
   ]
 }

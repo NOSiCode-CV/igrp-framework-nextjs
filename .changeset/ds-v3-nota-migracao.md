@@ -10,7 +10,7 @@ Migration note for DS v3 (Atlântico). Read this before updating an app. The ent
 - `text-primary` used for text, links or icons is unreadable in dark (1.88:1). Use `text-link`.
 - `text-destructive-foreground` on `bg-destructive` is unreadable in dark. A solid destructive fill is `bg-destructive-solid`; `--destructive` is only for error text, icons and borders.
 - The active sidebar item no longer tints `--sidebar-primary`; it uses `--sidebar-accent` with a 2px `--active-bar`. An app that overrides `--sidebar-active` keeps its value.
-- The type is Atkinson Hyperlegible Next and Mono, which is wider than Geist. Apply template migration `99-fonts-atkinson-hyperlegible` (or copy `src/lib/fonts.ts`), then check labels, buttons and table columns that were close to their width.
+- The type is Atkinson Hyperlegible Next and Mono, which is wider than Geist. Apply template migration `113-fonts-atkinson-hyperlegible` (or copy `src/lib/fonts.ts`), then check labels, buttons and table columns that were close to their width.
 
 **Default behaviour**
 
@@ -33,4 +33,4 @@ These names still work and will be removed in a later version, once the apps hav
 - `--ring` → `--focus-ring` (and the `ring-ring` utility → `focus-visible:focus-ring`).
 - `--sidebar-ring` → `--focus-ring`.
 
-A brand that sets `--ring` keeps the value, but it no longer changes the focus ring: the ring does not follow the brand accent. The branding editor no longer offers `--ring` or `--sidebar-ring`. Template migration `100-outline-focus-ring` moves the template's `globals.css` off `outline-ring/50`; check your own styles for `ring-ring`, `outline-ring` and `var(--ring)`.
+A brand that sets `--ring` keeps the value, but it no longer changes the focus ring: the ring does not follow the brand accent. The branding editor no longer offers `--ring` or `--sidebar-ring`. Template migration `114-outline-focus-ring` moves the template's `globals.css` off `outline-ring/50`; check your own styles for `ring-ring`, `outline-ring` and `var(--ring)`.

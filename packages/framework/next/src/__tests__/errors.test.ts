@@ -1,4 +1,4 @@
-import { createFlightReactServerErrorHandler } from 'next/dist/server/app-render/create-error-handler.js';
+import { createReactServerErrorHandler } from 'next/dist/server/app-render/create-error-handler.js';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -106,10 +106,11 @@ describe('IgrpError digest', () => {
     },
   );
 
-  it("is the digest Next 15's RSC error handler sends to the client", () => {
+  it("is the digest Next's RSC error handler sends to the client", () => {
     // Next keeps a digest the error already has (create-error-handler.ts).
     const error = new IgrpConfigError('IGRP_CONFIG_INVALID', 'segredo');
-    const handler = createFlightReactServerErrorHandler(false, () => {});
+    // Next 16 signature: (shouldFormatError, isBuildTimePrerendering, reactServerErrors, onError).
+    const handler = createReactServerErrorHandler(false, false, new Map(), () => {});
 
     expect(handler(error)).toBe(error.digest);
   });

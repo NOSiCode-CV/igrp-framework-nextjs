@@ -177,6 +177,9 @@ const nextConfig = (phase: string): NextConfig => ({
     remotePatterns: getRemotePatterns(),
   },
   typedRoutes: true,
+  logging: {
+    browserToTerminal: true,
+  },
   turbopack: {
     root: turbopackRoot,
     resolveAlias: {
@@ -190,10 +193,6 @@ const nextConfig = (phase: string): NextConfig => ({
   experimental: {
     authInterrupts: true,
     typedEnv: true,
-    browserDebugInfoInTerminal: {
-      depthLimit: 5,
-      edgeLimit: 1000,
-    },
     optimizePackageImports: [
       "@igrp/igrp-framework-react-design-system",
       "@igrp/framework-next-ui",

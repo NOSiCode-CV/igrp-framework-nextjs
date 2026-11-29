@@ -5,7 +5,7 @@ import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
 // Edge runtime: import the instance from its Edge-safe module, NOT "@/lib/auth"
 // (which also carries Node-only session helpers — see lib/auth-instance.ts).
-import { auth } from "@/lib/auth-instance";
+import { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 
 /**
@@ -147,6 +147,18 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
       csp,
     );
   };
+
+  // Auth bypass: next-auth's SessionProvider fetches /api/auth/session again
+  // whenever it remounts (React's dev double effects; seen on Next 16). The
+  // bypass redirect below would answer with the home page's HTML, the client
+  // would read "no session", and the session watcher would bounce to /login and
+  // from there to /. Answer with the same stub the layouts pass instead.
+  if (
+    pathname === "/api/auth/session" &&
+    (auth.isPreviewMode() || auth.isAuthDisabled())
+  ) {
+    return withSecurityHeaders(NextResponse.json(PREVIEW_SESSION_STUB));
+  }
 
   // Redirect URLs come from the framework (`auth.resolveAppUrl`), not
   // `new URL(path, request.url)`: behind a TLS-terminating proxy `request.url`

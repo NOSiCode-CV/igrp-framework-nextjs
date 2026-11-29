@@ -19,7 +19,11 @@ const auth = vi.hoisted(() => ({
   isPreviewMode: () => isPreviewModeEnabled(process.env),
   isAuthDisabled: () => isAuthDisabled(process.env),
 }));
-vi.mock("@/lib/auth-instance", () => ({ auth }));
+const PREVIEW_SESSION_STUB = vi.hoisted(() => ({
+  user: { name: "Preview User", email: "preview@example.com" },
+  expires: "9999-12-31T23:59:59.999Z",
+}));
+vi.mock("@/lib/auth-instance", () => ({ auth, PREVIEW_SESSION_STUB }));
 
 const { middleware } = await import("../middleware");
 const { isAuthBypass } = await import("../lib/utilities");
@@ -57,13 +61,21 @@ describe.each([
 ])("bypass on (%s=%s)", (key, value) => {
   beforeEach(() => vi.stubEnv(key, value));
 
-  it.each(["/login", "/logout", "/api/auth/session"])(
+  it.each(["/login", "/logout", "/api/auth/signin"])(
     "sends %s to /",
     async (path) => {
       const response = await middleware(request(path));
       expect(response.headers.get("location")).toBe("http://localhost/");
     },
   );
+
+  // A SessionProvider remount refetches the session; HTML from a redirect read as
+  // "no session" sent the user to /login and from there to the home page.
+  it("answers /api/auth/session with the preview session, not a redirect", async () => {
+    const response = await middleware(request("/api/auth/session"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(await response.json()).toEqual(PREVIEW_SESSION_STUB);
+  });
 
   it("lets a protected page through without asking for a token", async () => {
     const response = await middleware(request("/clientes"));

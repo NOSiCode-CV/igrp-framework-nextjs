@@ -25,7 +25,7 @@ const auth = vi.hoisted(() => ({
   isPreviewMode: () => isPreviewModeEnabled(process.env),
   isAuthDisabled: () => isAuthDisabled(process.env),
 }));
-vi.mock("@/lib/auth-instance", () => ({ auth }));
+vi.mock("@/lib/auth-instance", () => ({ auth, PREVIEW_SESSION_STUB: {} }));
 
 async function load(env: Record<string, string> = {}) {
   vi.resetModules();

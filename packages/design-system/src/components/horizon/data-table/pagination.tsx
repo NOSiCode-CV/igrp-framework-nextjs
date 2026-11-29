@@ -2,7 +2,7 @@
 "use no memo"
 
 import { useId } from "react"
-import { type Table } from "@tanstack/react-table"
+import { type Table, type RowData } from "./tanstack.js"
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Label } from "../../primitives/label.js"
@@ -18,7 +18,7 @@ import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
  * @see IGRPDataTablePagination
  * @see IGRPDataTablePaginationNumeric
  */
-interface IGRPDataTablePaginationProps<TData> {
+interface IGRPDataTablePaginationProps<TData extends RowData> {
   /** TanStack Table instance. */
   table: Table<TData>
   /** Page size options. */
@@ -30,7 +30,7 @@ interface IGRPDataTablePaginationProps<TData> {
 /**
  * Pagination with prev/next buttons and page size selector.
  */
-function IGRPDataTablePagination<TData>({
+function IGRPDataTablePagination<TData extends RowData>({
   table,
   pageSize = [50, 100, 150, 200],
   className,
@@ -39,10 +39,10 @@ function IGRPDataTablePagination<TData>({
   const id = useId()
 
   const rowCount = table.getRowCount()
-  const start = rowCount === 0 ? 0 : table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1
+  const start = rowCount === 0 ? 0 : table.store.state.pagination.pageIndex * table.store.state.pagination.pageSize + 1
   const end = table.getCanNextPage()
-    ? table.getState().pagination.pageIndex * table.getState().pagination.pageSize +
-      table.getState().pagination.pageSize
+    ? table.store.state.pagination.pageIndex * table.store.state.pagination.pageSize +
+      table.store.state.pagination.pageSize
     : rowCount
   return (
     <div className={cn("flex flex-wrap items-center justify-end gap-x-6 gap-y-2 px-2 max-sm:gap-x-3", className)}>
@@ -51,7 +51,7 @@ function IGRPDataTablePagination<TData>({
           {i18n.dataTable.rowsPerPage}
         </Label>
         <Select
-          value={table.getState().pagination.pageSize.toString()}
+          value={table.store.state.pagination.pageSize.toString()}
           onValueChange={(value) => {
             table.setPageSize(Number(value))
           }}
@@ -149,7 +149,7 @@ function IGRPDataTablePagination<TData>({
 /**
  * Pagination with numeric page buttons and page size selector.
  */
-function IGRPDataTablePaginationNumeric<TData>({
+function IGRPDataTablePaginationNumeric<TData extends RowData>({
   table,
   pageSize = [50, 100, 150, 200],
   className,
@@ -157,12 +157,12 @@ function IGRPDataTablePaginationNumeric<TData>({
   const i18n = useIGRPi18n()
   const id = useId()
   const { pages, showLeftEllipsis, showRightEllipsis } = usePagination({
-    currentPage: table.getState().pagination.pageIndex + 1,
+    currentPage: table.store.state.pagination.pageIndex + 1,
     totalPages: table.getPageCount(),
     paginationItemsToDisplay: 5,
   })
 
-  const { pageIndex, pageSize: size } = table.getState().pagination
+  const { pageIndex, pageSize: size } = table.store.state.pagination
   const start = pageIndex * size + 1
   const end = Math.min((pageIndex + 1) * size, table.getRowCount())
   // Canvas «Identidades v3»: the range on the left, text buttons for previous and next, 30px pages.
@@ -198,7 +198,7 @@ function IGRPDataTablePaginationNumeric<TData>({
             )}
 
             {pages.map((page) => {
-              const isActive = page === table.getState().pagination.pageIndex + 1
+              const isActive = page === table.store.state.pagination.pageIndex + 1
               return (
                 <PaginationItem key={page}>
                   <Button
@@ -240,7 +240,7 @@ function IGRPDataTablePaginationNumeric<TData>({
 
       <div className={cn("flex flex-1 justify-end")}>
         <Select
-          value={table.getState().pagination.pageSize.toString()}
+          value={table.store.state.pagination.pageSize.toString()}
           onValueChange={(value) => {
             table.setPageSize(Number(value))
           }}

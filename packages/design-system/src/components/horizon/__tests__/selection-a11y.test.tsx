@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { Column } from "@tanstack/react-table"
+import type { Column } from "../data-table/tanstack.js"
 
 import { IGRPSelect } from "../input/select.js"
 import { IGRPMultiSelect } from "../input/multi-select.js"
@@ -71,7 +71,7 @@ describe("A5: multiple choice lists", () => {
       getFacetedUniqueValues: () => new Map([["praia", 3]]),
       getFilterValue: () => ["praia"],
       setFilterValue: vi.fn(),
-    } as unknown as Column<unknown, unknown>
+    } as unknown as Column<{ estado: string }, unknown>
     render(<IGRPDataTableFilterFaceted column={column} placeholder="Estado" options={OPTIONS} />)
     await userEvent.click(screen.getByRole("button", { name: /Estado/ }))
 

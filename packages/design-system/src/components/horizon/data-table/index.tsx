@@ -2,31 +2,23 @@
 "use no memo"
 
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react"
+import { createColumnHelper, functionalUpdate, useTable } from "@tanstack/react-table"
 import {
+  igrpDataTableFeatures,
   type ColumnDef,
   type ColumnFiltersState,
-  createColumnHelper,
   type ExpandedState,
-  functionalUpdate,
-  getCoreRowModel,
-  getExpandedRowModel,
-  getFacetedMinMaxValues,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFilteredRowModel,
-  getGroupedRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
+  type IGRPDataTableFeatures,
   type OnChangeFn,
   type PaginationState,
+  type Row,
+  type RowData,
   type RowSelectionState,
   type SortingState,
+  type TableOptions,
   type Updater,
   type VisibilityState,
-  useReactTable,
-  type Row,
-  type TableOptions,
-} from "@tanstack/react-table"
+} from "./tanstack.js"
 import { useVirtualizer } from "@tanstack/react-virtual"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
@@ -76,12 +68,12 @@ const DESCRIPTOR_FILTER_FNS: Partial<Record<IGRPDataTableFilterType, typeof IGRP
  * Props for the IGRPDataTable component.
  * @see IGRPDataTable
  */
-interface IGRPDataTableProps<TData, TValue> {
+interface IGRPDataTableProps<TData extends RowData, TValue> {
   /**
    * TanStack Table column definitions.
    *
    * @remarks This component opts out of the React Compiler (`"use no memo"`,
-   * required by `useReactTable`). The table memoizes everything it derives from
+   * required by `useTable`). The table memoizes everything it derives from
    * `columns`, but the array identity is the caller's responsibility: define it
    * at module scope or wrap it in `useMemo`, otherwise a new array on every
    * parent render rebuilds the column model and resets per-column caches.
@@ -250,7 +242,7 @@ interface IGRPDataTableProps<TData, TValue> {
 }
 
 /** What the table hands its own columns through TanStack's `meta`. */
-type IGRPDataTableMeta<TData> = { getRowLabel?: (row: TData) => string }
+type IGRPDataTableMeta<TData extends RowData> = { getRowLabel?: (row: TData) => string }
 
 type TableState = {
   columnFilters: ColumnFiltersState
@@ -303,7 +295,7 @@ function tableReducer(state: TableState, action: TableAction): TableState {
  * Data table with sorting, filtering, pagination, and expandable rows.
  * Built on TanStack Table. Use IGRPDataTableHeader*, IGRPDataTableCell*, etc. for column setup.
  */
-function IGRPDataTable<TData, TValue>({
+function IGRPDataTable<TData extends RowData, TValue>({
   columns,
   data,
   loading = false,
@@ -420,11 +412,11 @@ function IGRPDataTable<TData, TValue>({
 
   // Column helper is identity-stable per instance (the compiler is off here via
   // "use no memo", so React's own useMemo owns stabilization).
-  const tableHelper = useMemo(() => createColumnHelper<TData>(), [])
+  const tableHelper = useMemo(() => createColumnHelper<IGRPDataTableFeatures, TData>(), [])
   const actionsColumnLabel = i18n.dataTable.actionsColumn
 
   // allColumns is rebuilt only when the caller's columns or actions change.
-  // Re-running this every render forces useReactTable to reset its column model
+  // Re-running this every render forces useTable to reset its column model
   // (and every faceted/grouped/sorted cache) on any unrelated parent re-render.
   const allColumns = useMemo(() => {
     const actionColumn =
@@ -481,19 +473,13 @@ function IGRPDataTable<TData, TValue>({
   )
 
   // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    // Row models and filter/sort registries are feature slots in v9 (see ./tanstack.ts).
+    features: igrpDataTableFeatures,
     data,
-    columns: allColumns,
+    // Each column has its own TValue; v9's types are invariant in it, the table reads values as unknown.
+    columns: allColumns as ColumnDef<TData>[],
 
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getGroupedRowModel: getGroupedRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getExpandedRowModel: getExpandedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
     getRowCanExpand: getRowCanExpand,
     getRowId,
 
@@ -532,7 +518,7 @@ function IGRPDataTable<TData, TValue>({
     rowCount: onQueryChange ? (rowCount ?? 0) : undefined,
   })
 
-  const { pageIndex, pageSize } = table.getState().pagination
+  const { pageIndex, pageSize } = table.state.pagination
   // `data` shrinking (a refetch, a delete) can leave the page past the end, with
   // an empty body. Clamp during render; dispatching here re-renders before commit.
   // Server-side waits for a known `rowCount`: a loading `undefined` (or the usual `data?.total ?? 0`) must not reset it.
@@ -559,7 +545,7 @@ function IGRPDataTable<TData, TValue>({
   // aria-rowcount and aria-rowindex count every row, not only the page: earlier pages, and each
   // open detail, which is a row of its own.
   const rowOffset = showPagination || onQueryChange ? pageIndex * pageSize : 0
-  const totalRows = onQueryChange ? (rowCount ?? modelRows.length) : table.getPrePaginationRowModel().rows.length
+  const totalRows = onQueryChange ? (rowCount ?? modelRows.length) : table.getPrePaginatedRowModel().rows.length
   let openDetails = 0
   const openBefore = virtualConfig
     ? modelRows.map((row) => {
@@ -584,8 +570,8 @@ function IGRPDataTable<TData, TValue>({
     // Rows to render before the box is measured (server render, first paint).
     initialRect: { width: 0, height: maxHeight },
   })
-  const sorting = table.getState().sorting
-  const columnFilters = table.getState().columnFilters
+  const sorting = table.state.sorting
+  const columnFilters = table.state.columnFilters
 
   // Selected rows' data for onSelectionChange, only when the selection actually changed
   // (not on mount, and not on StrictMode's second effect run).

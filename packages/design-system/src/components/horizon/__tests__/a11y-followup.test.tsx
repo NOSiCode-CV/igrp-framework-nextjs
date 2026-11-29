@@ -1,11 +1,6 @@
 import { act, render, screen } from "@testing-library/react"
-import {
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
-  type ColumnDef,
-} from "@tanstack/react-table"
+import { flexRender, useTable } from "@tanstack/react-table"
+import { igrpDataTableFeatures, type ColumnDef } from "../data-table/tanstack.js"
 import { describe, expect, it, vi } from "vitest"
 
 import { IGRPLabel } from "../label.js"
@@ -65,11 +60,10 @@ function Table({ withPagination = false }: { withPagination?: boolean }) {
     },
     { id: "expand", cell: ({ row }) => <IGRPDataTableCellExpander row={row} label={row.original.name} /> },
   ]
-  const table = useReactTable({
+  const table = useTable({
+    features: igrpDataTableFeatures,
     data: rows.slice(0, withPagination ? 30 : 1),
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getRowCanExpand: () => true,
     initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
   })

@@ -57,7 +57,7 @@
     "clean-all": "rimraf node_modules && rimraf dist && rimraf tsconfig.tsbuildinfo"
   },
   "peerDependencies": {
-    "@tanstack/react-table": "^8.0.0",
+    "@tanstack/react-table": "^9.0.0",
     "date-fns": "^4.0.0",
     "lucide-react": "^0.577.0 || ^1.0.0",
     "next": "^15.5.0 || ^16.0.0",
@@ -104,7 +104,7 @@
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
     "@eslint/js": "10.0.1",
-    "@tanstack/react-table": "8.21.3",
+    "@tanstack/react-table": "9.3.1",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",

@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState, type ReactNode } from "react"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { ColumnDef } from "./data-table/tanstack.js"
 
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale, useIGRPTimeZone } from "../../i18n/index.js"
 import { igrpDateTimeFormat } from "../../lib/intl.js"

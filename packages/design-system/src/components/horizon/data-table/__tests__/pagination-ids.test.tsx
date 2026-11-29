@@ -1,7 +1,7 @@
 // A2: the rows-per-page select had a fixed id="results-per-page", repeated by every table.
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { ColumnDef } from "../tanstack.js"
 
 import { IGRPDataTable } from "../index.js"
 

@@ -1,6 +1,6 @@
 "use client"
 
-import type { Row } from "@tanstack/react-table"
+import type { Row, RowData } from "./tanstack.js"
 
 import { IGRPDataTableButtonAlert, IGRPDataTableButtonLink, IGRPDataTableButtonModal } from "./action-button-icon.js"
 import {
@@ -16,7 +16,7 @@ import type { IGRPDataTableAction } from "./types.js"
 import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { useIGRPCoarsePointer } from "../../../hooks/use-coarse-pointer.js"
 
-interface IGRPDataTableRowActionsCellProps<TData> {
+interface IGRPDataTableRowActionsCellProps<TData extends RowData> {
   row: Row<TData>
   actions: IGRPDataTableAction<TData>[]
   /** The row's name, for «Ações para {name}» on the ⋯ trigger. */
@@ -30,7 +30,7 @@ interface IGRPDataTableRowActionsCellProps<TData> {
  * because `useReactTable` mutates state in ways the compiler can't reason about.
  * @internal
  */
-function IGRPDataTableRowActionsCell<TData>({ row, actions, rowLabel }: IGRPDataTableRowActionsCellProps<TData>) {
+function IGRPDataTableRowActionsCell<TData extends RowData>({ row, actions, rowLabel }: IGRPDataTableRowActionsCellProps<TData>) {
   const i18n = useIGRPi18n()
   // Touch screens get a bottom sheet, a mouse gets the dropdown: same name, same order.
   const coarsePointer = useIGRPCoarsePointer()

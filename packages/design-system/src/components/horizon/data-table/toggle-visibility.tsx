@@ -1,7 +1,7 @@
 "use client"
 "use no memo"
 
-import { type Table } from "@tanstack/react-table"
+import { type Table, type RowData } from "./tanstack.js"
 
 import {
   DropdownMenu,
@@ -18,7 +18,7 @@ import { useIGRPi18n } from "../../../i18n/index.js"
  * Props for the IGRPDataTableToggleVisibility component.
  * @see IGRPDataTableToggleVisibility
  */
-type IGRPDataTableVisibilityProps<TData> = {
+type IGRPDataTableVisibilityProps<TData extends RowData> = {
   /** TanStack Table instance. */
   table: Table<TData>
   /** Button label. */
@@ -31,7 +31,7 @@ type IGRPDataTableVisibilityProps<TData> = {
  * Dropdown to toggle column visibility in a data table.
  * Renders a button that opens a list of hideable columns.
  */
-function IGRPDataTableToggleVisibility<TData>({ table, label, optionsLabel }: IGRPDataTableVisibilityProps<TData>) {
+function IGRPDataTableToggleVisibility<TData extends RowData>({ table, label, optionsLabel }: IGRPDataTableVisibilityProps<TData>) {
   const i18n = useIGRPi18n()
   const resolvedOptionsLabel = optionsLabel ?? i18n.dataTable.toggleColumns
   const resolvedLabel = label ?? i18n.dataTable.view

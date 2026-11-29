@@ -3,13 +3,13 @@
 "use no memo"
 
 import { useCallback } from "react"
-import { type Table } from "@tanstack/react-table"
+import { type Table, type RowData } from "../tanstack.js"
 
-function useFilterState<TData>(
+function useFilterState<TData extends RowData>(
   table: Table<TData>,
   onFiltersCleared?: () => void
 ): { isFiltered: boolean; handleClear: () => void } {
-  const isFiltered = table.getState().columnFilters.length > 0
+  const isFiltered = table.store.state.columnFilters.length > 0
 
   const handleClear = useCallback(() => {
     table.resetColumnFilters()

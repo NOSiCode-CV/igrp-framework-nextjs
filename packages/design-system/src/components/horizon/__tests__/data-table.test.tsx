@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { ColumnDef } from "../data-table/tanstack.js"
 
 import { IGRPDataTable } from "../data-table/index.js"
 

@@ -3,14 +3,14 @@
 "use no memo"
 
 import { type ReactElement, useState } from "react"
-import type { Table } from "@tanstack/react-table"
+import type { Table, RowData } from "./tanstack.js"
 
 import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { IGRPButton } from "../button.js"
 import type { IGRPDataTableBulkAction } from "./types.js"
 
-interface IGRPDataTableBulkBarProps<TData> {
+interface IGRPDataTableBulkBarProps<TData extends RowData> {
   table: Table<TData>
   actions: IGRPDataTableBulkAction<TData>[]
   selectedCount: number
@@ -29,7 +29,7 @@ interface IGRPDataTableBulkBarProps<TData> {
  * The bar that takes the toolbar's place while rows are selected (canvas «Ações em lote»).
  * The status region stays mounted with no selection, so the first count is announced.
  */
-function IGRPDataTableBulkBar<TData>({
+function IGRPDataTableBulkBar<TData extends RowData>({
   table,
   actions,
   selectedCount,

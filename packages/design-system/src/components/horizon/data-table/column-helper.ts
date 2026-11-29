@@ -1,18 +1,18 @@
 import { createColumnHelper } from "@tanstack/react-table"
-import type { ColumnDef, ColumnHelper } from "@tanstack/react-table"
+import type { ColumnDef, ColumnHelper, IGRPDataTableFeatures, RowData } from "./tanstack.js"
 import type { IGRPDataTableFilterDescriptor } from "./types.js"
 
 // ─── Extended column definition ──────────────────────────────────────────────
 
 /** Column definition for `createIGRPColumnHelper`: a TanStack `ColumnDef` plus the IGRP `filter` descriptor. */
-export type IGRPAccessorColumnDef<TData, TValue = unknown> = Omit<ColumnDef<TData, TValue>, "cell"> & {
+export type IGRPAccessorColumnDef<TData extends RowData, TValue = unknown> = Omit<ColumnDef<TData, TValue>, "cell"> & {
   filter?: IGRPDataTableFilterDescriptor
   cell?: ColumnDef<TData, TValue>["cell"]
 }
 
 // ─── Column helper ───────────────────────────────────────────────────────────
 
-export interface IGRPColumnHelper<TData> {
+export interface IGRPColumnHelper<TData extends RowData> {
   /** Returns a real `ColumnDef` (plus the IGRP fields), so the result is assignable to `IGRPDataTable`'s `columns`. */
   accessor: <TValue>(
     accessor: keyof TData & string,
@@ -22,8 +22,8 @@ export interface IGRPColumnHelper<TData> {
   group: ColumnHelper<TData>["group"]
 }
 
-export function createIGRPColumnHelper<TData>(): IGRPColumnHelper<TData> {
-  const tanstackHelper = createColumnHelper<TData>()
+export function createIGRPColumnHelper<TData extends RowData>(): IGRPColumnHelper<TData> {
+  const tanstackHelper = createColumnHelper<IGRPDataTableFeatures, TData>()
 
   return {
     // The input type is `Omit` over TanStack's `ColumnDef` union, which collapses it; re-assert the union on the way out.

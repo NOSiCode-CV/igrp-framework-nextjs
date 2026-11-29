@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import type { Column } from "@tanstack/react-table"
+import type { Column, RowData } from "./tanstack.js"
 
 import type { IGRPDataTableColumnMeta, IGRPDataTableLayout } from "./types.js"
 
@@ -25,8 +25,8 @@ export function igrpDataTableHeadClassName(
   return meta?.numeric ? `${base} text-right`.trim() : base
 }
 
-export function igrpDataTableHeadStyle(
-  column: Column<unknown, unknown>,
+export function igrpDataTableHeadStyle<TData extends RowData>(
+  column: Column<TData, unknown>,
   layout: IGRPDataTableLayout
 ): CSSProperties | undefined {
   // No width here, so `w-px` on the actions column is not overridden.

@@ -3,7 +3,7 @@
 "use no memo"
 
 import { useCallback, useId, useMemo, useRef, useState, useTransition } from "react"
-import { type Column, type Table } from "@tanstack/react-table"
+import { type Column, type Table, type RowData } from "./tanstack.js"
 import { cn } from "../cn.js"
 import type { IGRPOptionsProps } from "../../../types.js"
 import {
@@ -31,7 +31,7 @@ import { igrpDateTimeFormat } from "../../../lib/intl.js"
  * @see IGRPDataTableFilterFaceted
  * @see IGRPDataTableFilterInput
  */
-interface IGRPDataTableFilterProps<TData> {
+interface IGRPDataTableFilterProps<TData extends RowData> {
   /** Column to filter. */
   column?: Column<TData, unknown>
   /** Placeholder text. */
@@ -59,7 +59,7 @@ function formatDate(date: Date, locale: string): string {
 }
 
 /** Date range filter. Opens a popover with a range calendar. */
-function IGRPDataTableFilterDate<TData>({
+function IGRPDataTableFilterDate<TData extends RowData>({
   column,
   clearDates,
   placeholder,
@@ -106,7 +106,7 @@ function IGRPDataTableFilterDate<TData>({
  * Props for the IGRPDataTableFilterDropdown component.
  * @see IGRPDataTableFilterDropdown
  */
-interface IGRPDataTableFilterDropdownProps<TData> extends Omit<
+interface IGRPDataTableFilterDropdownProps<TData extends RowData> extends Omit<
   IGRPDataTableFilterProps<TData>,
   "clearDates" | "placeholderMax" | "target"
 > {
@@ -114,7 +114,7 @@ interface IGRPDataTableFilterDropdownProps<TData> extends Omit<
   notFoundText?: string
 }
 
-function IGRPDataTableFilterDropdown<TData>({
+function IGRPDataTableFilterDropdown<TData extends RowData>({
   column,
   placeholder,
   options,
@@ -204,7 +204,7 @@ function IGRPDataTableFilterDropdown<TData>({
   )
 }
 
-interface IGRPDataTableFilterFacetedProps<TData> extends Omit<
+interface IGRPDataTableFilterFacetedProps<TData extends RowData> extends Omit<
   IGRPDataTableFilterProps<TData>,
   "clearDates" | "placeholderMax" | "target"
 > {
@@ -218,7 +218,7 @@ interface IGRPDataTableFilterFacetedProps<TData> extends Omit<
  * Multi-select faceted filter on a table column: an adapter over {@link IGRPFacetFilter}.
  * The counts come from the column's facets; `showFilter` is the search.
  */
-function IGRPDataTableFilterFaceted<TData>({
+function IGRPDataTableFilterFaceted<TData extends RowData>({
   column,
   placeholder,
   options,
@@ -259,7 +259,7 @@ function IGRPDataTableFilterFaceted<TData>({
   )
 }
 
-type IGRPDataTableFilterInputProps<TData> = Pick<
+type IGRPDataTableFilterInputProps<TData extends RowData> = Pick<
   IGRPDataTableFilterProps<TData>,
   "column" | "placeholder" | "className" | "iconName"
 > & {
@@ -268,7 +268,7 @@ type IGRPDataTableFilterInputProps<TData> = Pick<
 }
 
 /** Text input filter. */
-function IGRPDataTableFilterInput<TData>({
+function IGRPDataTableFilterInput<TData extends RowData>({
   column,
   placeholder,
   className,
@@ -338,7 +338,7 @@ function IGRPDataTableFilterInput<TData>({
 }
 
 /** Min/max number range filter. */
-function IGRPDataTableFilterMinMax<TData>({
+function IGRPDataTableFilterMinMax<TData extends RowData>({
   column,
   placeholder: placeholderMin,
   placeholderMax,
@@ -386,7 +386,7 @@ function IGRPDataTableFilterMinMax<TData>({
   )
 }
 
-function IGRPDataTableFilterSelect<TData>({
+function IGRPDataTableFilterSelect<TData extends RowData>({
   column,
   options,
   placeholder,

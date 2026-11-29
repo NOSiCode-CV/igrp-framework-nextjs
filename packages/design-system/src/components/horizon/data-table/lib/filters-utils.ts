@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import type { FilterFn } from "@tanstack/react-table"
+import type { FilterFn } from "../tanstack.js"
 import { addDays, startOfDay } from "date-fns"
 
 import { isValidDate, toLocalDate } from "../../../../lib/calendar-utils.js"

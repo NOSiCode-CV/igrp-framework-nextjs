@@ -2,7 +2,7 @@
 // `row` keeps its identity across renders, so compiler memoization would freeze selection and expansion state.
 "use no memo"
 
-import { type Row } from "@tanstack/react-table"
+import { type Row, type RowData } from "./tanstack.js"
 import { TZDate } from "@date-fns/tz"
 import { format } from "date-fns"
 
@@ -24,7 +24,7 @@ import { IGRPMoney } from "../money.js"
  * Props for the IGRPDataTableCellCheckbox component.
  * @see IGRPDataTableCellCheckbox
  */
-interface IGRPDataTableCellCheckboxProps<TData> extends React.ComponentProps<typeof Checkbox> {
+interface IGRPDataTableCellCheckboxProps<TData extends RowData> extends React.ComponentProps<typeof Checkbox> {
   /** Table row. */
   row: Row<TData>
   /** Accessible name, e.g. "Selecionar Maria Silva", so rows are told apart. Default: "Selecionar linha". */
@@ -32,7 +32,7 @@ interface IGRPDataTableCellCheckboxProps<TData> extends React.ComponentProps<typ
 }
 
 /** Checkbox for row selection. */
-function IGRPDataTableCellCheckbox<TData>({ row, label, className, ...props }: IGRPDataTableCellCheckboxProps<TData>) {
+function IGRPDataTableCellCheckbox<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellCheckboxProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (
@@ -51,14 +51,14 @@ function IGRPDataTableCellCheckbox<TData>({ row, label, className, ...props }: I
  * Props for the IGRPDataTableCellSwitch component.
  * @see IGRPDataTableCellSwitch
  */
-interface IGRPDataTableCellSwitchProps<TData> extends React.ComponentProps<typeof Switch> {
+interface IGRPDataTableCellSwitchProps<TData extends RowData> extends React.ComponentProps<typeof Switch> {
   row: Row<TData>
   /** Accessible name, e.g. "Selecionar Maria Silva", so rows are told apart. Default: "Alternar linha". */
   label?: string
 }
 
 /** Switch for row selection. */
-function IGRPDataTableCellSwitch<TData>({ row, label, className, ...props }: IGRPDataTableCellSwitchProps<TData>) {
+function IGRPDataTableCellSwitch<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellSwitchProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (
@@ -77,7 +77,7 @@ function IGRPDataTableCellSwitch<TData>({ row, label, className, ...props }: IGR
  * Props for the IGRPDataTableCellExpander component.
  * @see IGRPDataTableCellExpander
  */
-interface IGRPDataTableCellExpanderProps<TData> extends React.ComponentProps<typeof Button> {
+interface IGRPDataTableCellExpanderProps<TData extends RowData> extends React.ComponentProps<typeof Button> {
   /** Table row. */
   row: Row<TData>
   /** Field name for aria-label. */
@@ -87,7 +87,7 @@ interface IGRPDataTableCellExpanderProps<TData> extends React.ComponentProps<typ
 }
 
 /** Button to expand/collapse row details. */
-function IGRPDataTableCellExpander<TData>({ row, label }: IGRPDataTableCellExpanderProps<TData>) {
+function IGRPDataTableCellExpander<TData extends RowData>({ row, label }: IGRPDataTableCellExpanderProps<TData>) {
   const i18n = useIGRPi18n()
   if (!row.getCanExpand()) return null
 

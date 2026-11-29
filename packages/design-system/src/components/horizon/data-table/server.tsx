@@ -3,19 +3,18 @@
 "use no memo"
 
 import { type ReactElement, useState } from "react"
+import { useTable } from "@tanstack/react-table"
 import {
+  igrpDataTableFeatures,
   type ColumnDef,
   type ExpandedState,
-  getCoreRowModel,
-  getExpandedRowModel,
-  getSortedRowModel,
   type PaginationState,
   type Row,
+  type RowData,
   type SortingState,
   type TableOptions,
   type Updater,
-  useReactTable,
-} from "@tanstack/react-table"
+} from "./tanstack.js"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
@@ -30,7 +29,7 @@ import type { IGRPDataTableLayout, IGRPServerPaginationState } from "./types.js"
  * Props for the IGRPServerDataTable component.
  * @see IGRPServerDataTable
  */
-interface IGRPServerDataTableProps<TData, TValue> {
+interface IGRPServerDataTableProps<TData extends RowData, TValue> {
   /** TanStack column definitions. Keep the array referentially stable (module scope or `useMemo`). */
   columns: ColumnDef<TData, TValue>[]
   /** The current page's rows. Keep it referentially stable. */
@@ -72,7 +71,7 @@ interface IGRPServerDataTableProps<TData, TValue> {
 const noExpand = () => false
 
 /** Table whose pagination (and optionally sorting) is controlled by the parent. */
-function IGRPServerDataTable<TData, TValue>({
+function IGRPServerDataTable<TData extends RowData, TValue>({
   columns,
   data,
   pagination,
@@ -106,11 +105,12 @@ function IGRPServerDataTable<TData, TValue>({
   const paginationState: PaginationState = { pageIndex: pagination.pageIndex, pageSize: pagination.pageSize }
 
   // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    // Same features as IGRPDataTable; manualPagination/manualSorting skip the client stages.
+    features: igrpDataTableFeatures,
     data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getExpandedRowModel: getExpandedRowModel(),
+    // Each column has its own TValue; v9's types are invariant in it, the table reads values as unknown.
+    columns: columns as ColumnDef<TData>[],
     getRowCanExpand,
     getRowId,
 
@@ -124,12 +124,10 @@ function IGRPServerDataTable<TData, TValue>({
 
     manualSorting,
     enableSortingRemoval: false,
-    ...(manualSorting
-      ? {
-          onSortingChange: (updater: Updater<SortingState>) =>
-            onSortingChange(typeof updater === "function" ? updater(sorting) : updater),
-        }
-      : { getSortedRowModel: getSortedRowModel() }),
+    ...(manualSorting && {
+      onSortingChange: (updater: Updater<SortingState>) =>
+        onSortingChange(typeof updater === "function" ? updater(sorting) : updater),
+    }),
 
     onExpandedChange: setExpanded,
     // TanStack's auto-reset queues a state update in a microtask that fires before mount

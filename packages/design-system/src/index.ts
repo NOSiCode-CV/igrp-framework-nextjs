@@ -1185,18 +1185,22 @@ export {
 
 // external dependencies
 
+// TanStack Table v9 types with the IGRPDataTable feature set filled in, so they keep the
+// v8 generics (`ColumnDef<Row>`, `Row<Row>`). See components/horizon/data-table/tanstack.ts.
 export type {
   Column,
   ColumnDef,
   ColumnFiltersState,
+  ColumnVisibilityState,
   ExpandedState,
   FilterFn,
+  IGRPDataTableFeatures,
   PaginationState,
   OnChangeFn,
   Row,
   RowSelectionState,
   SortingState,
   VisibilityState,
-} from "@tanstack/react-table"
+} from "./components/horizon/data-table/tanstack.js"
 
 export type { DateRange } from "react-day-picker"

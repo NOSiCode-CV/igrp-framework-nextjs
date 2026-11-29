@@ -1,8 +1,8 @@
 # IGRPDataTable
 
-TanStack Table v8 under the hood. Use it for tables that sort, filter, page, expand or have row actions. For a static display table, `IGRPTable` (`horizon.md`) is lighter.
+TanStack Table v9 under the hood. Use it for tables that sort, filter, page, expand or have row actions. For a static display table, `IGRPTable` (`horizon.md`) is lighter.
 
-Import the TanStack types from the DS (`ColumnDef`, `Row`, `Column`, `SortingState`, …), not from `@tanstack/react-table`.
+Import the TanStack types from the DS (`ColumnDef`, `Row`, `Column`, `SortingState`, …), not from `@tanstack/react-table`. The DS versions carry its feature set, so they keep the short generics (`ColumnDef<Row>`); TanStack v9's own types need the feature set as a first generic (`ColumnDef<TFeatures, Row>`). Row types must be objects or arrays.
 
 ## Example
 

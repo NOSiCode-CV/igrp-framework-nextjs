@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
-import type { ColumnDef, RowSelectionState } from "@tanstack/react-table"
+import type { ColumnDef, RowSelectionState } from "../tanstack.js"
 
 import { IGRPDataTable } from "../index.js"
 import { IGRPDataTableCellCheckbox } from "../cell.js"

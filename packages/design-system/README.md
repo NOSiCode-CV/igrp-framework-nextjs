@@ -22,8 +22,8 @@ pnpm add @igrp/igrp-framework-react-design-system
 Install the peer dependencies too (ranges from `peerDependencies`):
 
 ```bash
-pnpm add react@^19 react-dom@^19 next@^15 react-hook-form@^7 zod@^4 date-fns@^4 \
-  @tanstack/react-table@^8 recharts@^3 lucide-react@^0.577.0
+pnpm add react@^19 react-dom@^19 next@^16 react-hook-form@^7 zod@^4 date-fns@^4 \
+  @tanstack/react-table@^9 recharts@^3 lucide-react@^0.577.0
 ```
 
 The CSS setup below also imports `tailwindcss` (v4) and `tw-animate-css`, so the app needs those as well.

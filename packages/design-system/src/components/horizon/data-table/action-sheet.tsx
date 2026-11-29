@@ -2,7 +2,7 @@
 
 import { isValidElement, useRef, useState } from "react"
 import Link from "next/link"
-import type { Row } from "@tanstack/react-table"
+import type { Row, RowData } from "./tanstack.js"
 
 import { cn } from "../cn.js"
 import { Button } from "../../primitives/button.js"
@@ -20,7 +20,7 @@ import { IGRPIcon } from "../icon/index.js"
 import { IGRPDataTableModalContent } from "./action-button-icon.js"
 import type { IGRPDataTableAction } from "./types.js"
 
-interface IGRPDataTableActionSheetProps<TData> {
+interface IGRPDataTableActionSheetProps<TData extends RowData> {
   row: Row<TData>
   /** Visible actions, in menu order. */
   actions: IGRPDataTableAction<TData>[]
@@ -36,7 +36,7 @@ const itemClassName = "h-12 w-full justify-start gap-3 px-4 text-base font-norma
  * sheet first and then opens its own dialog, so two modal layers never trap focus at once.
  * @internal
  */
-function IGRPDataTableActionSheet<TData>({ row, actions, label }: IGRPDataTableActionSheetProps<TData>) {
+function IGRPDataTableActionSheet<TData extends RowData>({ row, actions, label }: IGRPDataTableActionSheetProps<TData>) {
   const [open, setOpen] = useState(false)
   // The alert or modal action whose dialog is open. The action itself, not its position:
   // `actions` can change while the dialog is open (an action hidden after a save).

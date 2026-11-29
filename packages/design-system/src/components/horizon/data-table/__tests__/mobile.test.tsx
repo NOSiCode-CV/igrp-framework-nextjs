@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { ColumnDef } from "../tanstack.js"
 
 import { IGRPDataTable } from "../index.js"
 import { IGRPDataTableCellCheckbox } from "../cell.js"

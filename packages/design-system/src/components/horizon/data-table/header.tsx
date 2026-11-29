@@ -2,7 +2,7 @@
 // `column`/`table` keep their identity across renders, so compiler memoization would freeze sort and selection state.
 "use no memo"
 
-import { type Column, type Table } from "@tanstack/react-table"
+import { type Column, type Table, type RowData } from "./tanstack.js"
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react"
 
 import { Button } from "../../primitives/button.js"
@@ -24,7 +24,7 @@ import { useIGRPi18n } from "../../../i18n/index.js"
  * @see IGRPDataTableHeaderSortDropdown
  * @see IGRPDataTableHeaderRowsSelect
  */
-interface IGRPDataTableHeaderProps<T> {
+interface IGRPDataTableHeaderProps<T extends RowData> {
   /** TanStack Table instance. */
   table: Table<T>
   /** Column for sorting/selection. */
@@ -34,7 +34,7 @@ interface IGRPDataTableHeaderProps<T> {
 }
 
 /** Sortable header with inline toggle (click to cycle asc/desc). */
-function IGRPDataTableHeaderSortToggle<T>({
+function IGRPDataTableHeaderSortToggle<T extends RowData>({
   column,
   title,
   className,
@@ -73,7 +73,7 @@ function IGRPDataTableHeaderSortToggle<T>({
 }
 
 /** Sortable header with dropdown (Asc/Desc options). */
-function IGRPDataTableHeaderSortDropdown<T>({
+function IGRPDataTableHeaderSortDropdown<T extends RowData>({
   column,
   title,
   className,
@@ -127,7 +127,7 @@ function IGRPDataTableHeaderSortDropdown<T>({
 }
 
 /** Checkbox to select/deselect all rows on the current page. */
-function IGRPDataTableHeaderRowsSelect<T>({
+function IGRPDataTableHeaderRowsSelect<T extends RowData>({
   table,
   className,
   ...props
@@ -145,7 +145,7 @@ function IGRPDataTableHeaderRowsSelect<T>({
 }
 
 /** Plain header with no sorting or selection. */
-function IGRPDataTableHeaderDefault<T>({
+function IGRPDataTableHeaderDefault<T extends RowData>({
   title,
   className,
   ...props

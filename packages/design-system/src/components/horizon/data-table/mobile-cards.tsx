@@ -3,7 +3,8 @@
 "use no memo"
 
 import { useRef, useSyncExternalStore, type ReactElement, type ReactNode } from "react"
-import { flexRender, type Row, type Table } from "@tanstack/react-table"
+import { flexRender } from "@tanstack/react-table"
+import type { Row, Table, RowData } from "./tanstack.js"
 import { useVirtualizer } from "@tanstack/react-virtual"
 
 import { cn } from "../cn.js"
@@ -30,7 +31,7 @@ function useIGRPDataTableWide(): boolean | null {
   )
 }
 
-interface IGRPDataTableCardsProps<TData> {
+interface IGRPDataTableCardsProps<TData extends RowData> {
   table: Table<TData>
   /** The card title (default: the first visible data column). */
   rowTitle?: (row: TData) => ReactNode
@@ -46,7 +47,7 @@ interface IGRPDataTableCardsProps<TData> {
  * column and the row actions. Under the title: `meta.mobileStatus` columns. Then the other
  * visible columns as «label: value».
  */
-function IGRPDataTableCards<TData>({
+function IGRPDataTableCards<TData extends RowData>({
   table,
   rowTitle,
   onRowClick,

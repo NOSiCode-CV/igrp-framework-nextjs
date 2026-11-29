@@ -3,7 +3,8 @@
 "use no memo"
 
 import { Fragment, type ReactElement, type ReactNode, useEffect, useRef } from "react"
-import { flexRender, type Column, type Row, type Table } from "@tanstack/react-table"
+import { flexRender } from "@tanstack/react-table"
+import type { Row, Table, RowData } from "./tanstack.js"
 
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
@@ -17,7 +18,7 @@ import {
 } from "./layout.js"
 import type { IGRPDataTableLayout } from "./types.js"
 
-interface IGRPDataTableHeaderRowsProps<TData> {
+interface IGRPDataTableHeaderRowsProps<TData extends RowData> {
   table: Table<TData>
   layout: IGRPDataTableLayout
   /** Give each header row its `aria-rowindex` (a virtualized body leaves rows out of the DOM). */
@@ -26,7 +27,7 @@ interface IGRPDataTableHeaderRowsProps<TData> {
   priority?: boolean
 }
 
-function IGRPDataTableHeaderRows<TData>({
+function IGRPDataTableHeaderRows<TData extends RowData>({
   table,
   layout,
   indexRows,
@@ -52,7 +53,7 @@ function IGRPDataTableHeaderRows<TData>({
               <TableHead
                 key={header.id}
                 colSpan={header.colSpan}
-                style={igrpDataTableHeadStyle(header.column as Column<unknown, unknown>, layout)}
+                style={igrpDataTableHeadStyle(header.column, layout)}
                 className={cn(
                   "h-[38px] px-3 text-[13px] font-semibold text-muted-foreground",
                   igrpDataTableHeadClassName(header.column.columnDef.meta, layout),
@@ -70,7 +71,7 @@ function IGRPDataTableHeaderRows<TData>({
   )
 }
 
-interface IGRPDataTableBodyRowsProps<TData> {
+interface IGRPDataTableBodyRowsProps<TData extends RowData> {
   table: Table<TData>
   layout: IGRPDataTableLayout
   /** colSpan of the empty-state cell. */
@@ -111,7 +112,7 @@ interface IGRPDataTableVirtualRows {
   measureElement: (element: Element | null) => void
 }
 
-function IGRPDataTableBodyRows<TData>({
+function IGRPDataTableBodyRows<TData extends RowData>({
   table,
   layout,
   emptyColSpan,

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react"
-import type { Row, RowData } from "@tanstack/react-table"
+import type { CellData, TableFeatures } from "@tanstack/react-table"
+import type { Row, RowData } from "./tanstack.js"
 import type { IGRPIconName } from "../icon/index.js"
 
 // ─── Actions ────────────────────────────────────────────────────────────────
 
 export type IGRPDataTableActionType = "link" | "alert" | "modal" | "custom"
 
-export interface IGRPDataTableActionBase<TData> {
+export interface IGRPDataTableActionBase<TData extends RowData> {
   type: IGRPDataTableActionType
   label: string
   icon?: IGRPIconName
@@ -14,12 +15,12 @@ export interface IGRPDataTableActionBase<TData> {
   disabled?: (row: Row<TData>) => boolean
 }
 
-export interface IGRPDataTableActionLink<TData> extends IGRPDataTableActionBase<TData> {
+export interface IGRPDataTableActionLink<TData extends RowData> extends IGRPDataTableActionBase<TData> {
   type: "link"
   href: (row: Row<TData>) => string
 }
 
-export interface IGRPDataTableActionAlert<TData> extends IGRPDataTableActionBase<TData> {
+export interface IGRPDataTableActionAlert<TData extends RowData> extends IGRPDataTableActionBase<TData> {
   type: "alert"
   title: string
   description?: string
@@ -31,7 +32,7 @@ export interface IGRPDataTableActionAlert<TData> extends IGRPDataTableActionBase
  * in the dropdown (>2). In both, `close` closes the dialog. The dialog shows a cancel
  * button; put your own submit/confirm controls in `render`.
  */
-export interface IGRPDataTableActionModal<TData> extends IGRPDataTableActionBase<TData> {
+export interface IGRPDataTableActionModal<TData extends RowData> extends IGRPDataTableActionBase<TData> {
   type: "modal"
   render: (row: Row<TData>, close: () => void) => ReactNode
 }
@@ -41,12 +42,12 @@ export interface IGRPDataTableActionModal<TData> extends IGRPDataTableActionBase
  * becomes the menu item itself (its `onClick` runs on select), so return one element such as
  * an `IGRPButton`, and keep any overlay it opens outside the menu.
  */
-export interface IGRPDataTableActionCustom<TData> extends IGRPDataTableActionBase<TData> {
+export interface IGRPDataTableActionCustom<TData extends RowData> extends IGRPDataTableActionBase<TData> {
   type: "custom"
   render: (row: Row<TData>) => ReactNode
 }
 
-export type IGRPDataTableAction<TData> =
+export type IGRPDataTableAction<TData extends RowData> =
   | IGRPDataTableActionLink<TData>
   | IGRPDataTableActionAlert<TData>
   | IGRPDataTableActionModal<TData>
@@ -140,7 +141,7 @@ export interface IGRPBulkResult {
 }
 
 /** An action on every selected row (canvas «Ações em lote»). Confirmation and reason are the caller's. */
-export interface IGRPDataTableBulkAction<TData> {
+export interface IGRPDataTableBulkAction<TData extends RowData> {
   id: string
   label: string
   iconName?: IGRPIconName
@@ -161,8 +162,10 @@ export interface IGRPDataTableSelectAllMatching {
 }
 
 declare module "@tanstack/react-table" {
+  // TanStack v9 signature: the feature set comes first.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TanStack's signature
-  interface ColumnMeta<TData extends RowData, TValue> extends IGRPDataTableColumnMeta {
+  interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData = CellData>
+    extends IGRPDataTableColumnMeta {
     // Without it the all-optional interface is a weak type, and a consumer's own
     // meta keys (`meta: { align: "right" }`) fail with TS2353.
     [key: string]: unknown

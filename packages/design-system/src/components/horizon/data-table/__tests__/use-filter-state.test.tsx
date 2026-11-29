@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { renderHook, act } from "@testing-library/react"
-import { useReactTable, getCoreRowModel, getFilteredRowModel, type ColumnDef } from "@tanstack/react-table"
+import { useTable } from "@tanstack/react-table"
+import { igrpDataTableFeatures, type ColumnDef } from "../tanstack.js"
 import { useFilterState } from "../hooks/use-filter-state.js"
 
 type Row = { id: number; name: string }
@@ -11,11 +12,10 @@ const data: Row[] = [
 ]
 
 function useHarness() {
-  const table = useReactTable({
+  const table = useTable({
+    features: igrpDataTableFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
   })
   return { table, ...useFilterState(table) }
 }

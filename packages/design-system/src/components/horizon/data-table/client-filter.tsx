@@ -1,7 +1,7 @@
 "use client"
 "use no memo"
 
-import { type Column, type Table } from "@tanstack/react-table"
+import { type Column, type Table, type RowData } from "./tanstack.js"
 import { Fragment, type JSX } from "react"
 
 import { cn } from "../cn.js"
@@ -12,7 +12,7 @@ import { IGRPButton } from "../button.js"
  * Single filter config for client-side filtering.
  * @see IGRPDataTableClientFilter
  */
-interface IGRPDataTableClientFilterListProps<TData> {
+interface IGRPDataTableClientFilterListProps<TData extends RowData> {
   /** Column id to filter. */
   columnId: keyof TData
   /** Filter component receiving the column. */
@@ -23,7 +23,7 @@ interface IGRPDataTableClientFilterListProps<TData> {
  * Props for the IGRPDataTableClientFilter component.
  * @see IGRPDataTableClientFilter
  */
-interface IGRPDataTableFilterClientProps<TData> {
+interface IGRPDataTableFilterClientProps<TData extends RowData> {
   /** TanStack Table instance. */
   table: Table<TData>
   /** Filter configurations. */
@@ -38,7 +38,7 @@ interface IGRPDataTableFilterClientProps<TData> {
 /**
  * Renders client-side filter components for each configured column.
  */
-function IGRPDataTableClientFilter<TData>({
+function IGRPDataTableClientFilter<TData extends RowData>({
   table,
   filterList,
   filterLabel,

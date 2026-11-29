@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { ColumnDef } from "../tanstack.js"
 
 import { IGRPDataTable } from "../index.js"
 import { IGRPDataTableCellCheckbox, IGRPDataTableCellExpander } from "../cell.js"

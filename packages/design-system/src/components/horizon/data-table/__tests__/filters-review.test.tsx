@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { type ColumnDef, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table"
+import { useTable } from "@tanstack/react-table"
+import { igrpDataTableFeatures, type ColumnDef } from "../tanstack.js"
 
 import { IGRPDataTable } from "../index.js"
 import { IGRPDataTableFilterDropdown, IGRPDataTableFilterFaceted, IGRPDataTableFilterSelect } from "../filter.js"
@@ -104,11 +105,10 @@ describe("IGRPDataTable filter descriptors", () => {
 })
 
 function EmptyPagination() {
-  const table = useReactTable<Row>({
+  const table = useTable({
+    features: igrpDataTableFeatures,
     data: [],
     columns: [{ accessorKey: "id" }],
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   })
   return <IGRPDataTablePagination table={table} />
 }

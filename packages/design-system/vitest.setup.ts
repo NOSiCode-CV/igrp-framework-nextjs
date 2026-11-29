@@ -40,6 +40,21 @@ if (typeof window !== "undefined") {
     if (!proto.getClientRects) proto.getClientRects = emptyRects
     if (!proto.getBoundingClientRect) proto.getBoundingClientRect = zeroRect
   }
+  // jsdom resolves animation-name from injected stylesheets (vaul's keyframes) but never runs an
+  // animation, so animationend never fires and Radix Presence keeps a closed drawer mounted. Report
+  // "none", as for an element without an animation, so Presence unmounts at once.
+  const realGetComputedStyle = window.getComputedStyle.bind(window)
+  window.getComputedStyle = (elt: Element, pseudoElt?: string | null) =>
+    new Proxy(realGetComputedStyle(elt, pseudoElt), {
+      get(style, prop) {
+        if (prop === "animationName") return "none"
+        if (prop === "getPropertyValue") {
+          return (name: string) => (name === "animation-name" ? "none" : style.getPropertyValue(name))
+        }
+        const value = Reflect.get(style, prop, style)
+        return typeof value === "function" ? value.bind(style) : value
+      },
+    })
   if (!window.ResizeObserver) {
     window.ResizeObserver = class {
       observe() {}

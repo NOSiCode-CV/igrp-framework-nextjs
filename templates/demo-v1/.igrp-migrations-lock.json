@@ -697,6 +697,12 @@
       "cliVersion": "0.2.0-beta.29",
       "manifestHash": "a8d48c675947dbe7",
       "payloadHash": "f9cfca23df7ee946"
+    },
+    {
+      "id": "116-vitest-5-1-2",
+      "cliVersion": "0.2.0-beta.29",
+      "manifestHash": "ba140198b9a0beb0",
+      "payloadHash": "e3b0c44298fc1c14"
     }
   ]
 }

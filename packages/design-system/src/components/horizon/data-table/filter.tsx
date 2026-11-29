@@ -13,6 +13,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "../../primitives/command.js"
 import { Input } from "../../primitives/input.js"
 import { Calendar } from "../../primitives/calendar.js"
@@ -141,6 +142,11 @@ function IGRPDataTableFilterDropdown<TData>({
     [column]
   )
 
+  const handleClear = useCallback(() => {
+    column?.setFilterValue(undefined)
+    setOpen(false)
+  }, [column])
+
   return (
     <div id={`dropdown-${id}`}>
       <Popover open={open} onOpenChange={setOpen}>
@@ -168,6 +174,7 @@ function IGRPDataTableFilterDropdown<TData>({
                   <CommandItem
                     key={opt.value}
                     value={opt.value.toString()}
+                    keywords={[opt.label]}
                     onSelect={(currentValue) => handleSelect(currentValue)}
                   >
                     <span className={opt.color}>{opt.label}</span>
@@ -178,6 +185,17 @@ function IGRPDataTableFilterDropdown<TData>({
                   </CommandItem>
                 ))}
               </CommandGroup>
+              {selectedValue !== undefined && (
+                <>
+                  <CommandSeparator />
+                  <CommandGroup>
+                    <CommandItem value="__igrp_clear__" forceMount onSelect={handleClear}>
+                      <IGRPIcon iconName="X" />
+                      {i18n.dataTable.clearFilter}
+                    </CommandItem>
+                  </CommandGroup>
+                </>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>
@@ -373,7 +391,11 @@ function IGRPDataTableFilterSelect<TData>({
   options,
   placeholder,
   className,
-}: Omit<IGRPDataTableFilterProps<TData>, "clearDates" | "placeholderMax" | "target">) {
+  ariaLabel,
+}: Omit<IGRPDataTableFilterProps<TData>, "clearDates" | "placeholderMax" | "target"> & {
+  /** Accessible label for the trigger, which shows no text until the list first opens. */
+  ariaLabel?: string
+}) {
   const i18n = useIGRPi18n()
   const resolvedPlaceholder = placeholder ?? i18n.dataTable.filterSelectPlaceholder
   const id = useId()
@@ -381,12 +403,12 @@ function IGRPDataTableFilterSelect<TData>({
 
   return (
     <Select
-      value={columnFilterValue?.toString() ?? resolvedPlaceholder}
+      value={columnFilterValue?.toString() ?? "all"}
       onValueChange={(value) => {
         column?.setFilterValue(value === "all" ? undefined : value)
       }}
     >
-      <SelectTrigger id={`${id}-select`} className={cn(className)}>
+      <SelectTrigger id={`${id}-select`} className={cn(className)} aria-label={ariaLabel ?? i18n.dataTable.filterLabel}>
         <SelectValue placeholder={resolvedPlaceholder} />
       </SelectTrigger>
       <SelectContent className={cn("max-h-72", className)}>

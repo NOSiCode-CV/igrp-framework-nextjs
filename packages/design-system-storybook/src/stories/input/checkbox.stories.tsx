@@ -48,7 +48,7 @@ const Template: StoryFn<IGRPCheckboxProps> = (args) => (
 
 const FormTemplate: StoryFn<IGRPCheckboxProps> = (args) => {
   const schema = z.object({
-    [args.name]: z.boolean().refine((val) => val === true, {
+    [args.name as string]: z.boolean().refine((val) => val === true, {
       message: 'Você precisa aceitar os termos para continuar',
     }),
   });
@@ -56,7 +56,7 @@ const FormTemplate: StoryFn<IGRPCheckboxProps> = (args) => {
   const form = useForm({
     resolver: zodResolver(schema) as any,
     defaultValues: {
-      [args.name]: args.defaultChecked || false,
+      [args.name as string]: args.defaultChecked || false,
     },
   });
 
@@ -70,7 +70,7 @@ const FormTemplate: StoryFn<IGRPCheckboxProps> = (args) => {
       <FormProvider {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className='space-y-4'
+          className='flex flex-col gap-4'
         >
           <IGRPCheckbox {...args} />
 
@@ -290,7 +290,7 @@ export const WithValidation: StoryObj<IGRPCheckboxProps> = {
 //                 </div>
 //               </IGRPPageHeader>
 //             </IGRPCardHeader>
-//             <IGRPCardContent className={cn('space-x-3', 'space-y-3')}>
+//             <IGRPCardContent className={cn('')}>
 //               <div className='grid grid-cols-6 gap-4'>
 //                 <IGRPCheckbox
 //                   name="checkbox1"

@@ -10,6 +10,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: nav.push, refresh: () => {} }),
   useSelectedLayoutSegments: () => [],
   usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const { SidebarProvider, TooltipProvider } =

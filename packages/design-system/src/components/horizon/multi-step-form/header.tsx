@@ -138,15 +138,15 @@ function HeaderView({
                     </StepperTrigger>
                   </IGRPTooltip>
                 ) : (
-                  <StepperTrigger asChild>
-                    <div
-                      className="flex flex-col items-center gap-3"
-                      aria-current={ariaCurrent}
-                      aria-disabled={n > currentStepIndex || undefined}
-                    >
-                      {content}
-                    </div>
-                  </StepperTrigger>
+                  // Not StepperTrigger asChild: that would make the step a button, and here it cannot be chosen.
+                  <div
+                    data-slot="stepper-trigger"
+                    className="flex flex-col items-center gap-3"
+                    aria-current={ariaCurrent}
+                    aria-disabled={n > currentStepIndex || undefined}
+                  >
+                    {content}
+                  </div>
                 )}
                 {i < steps.length - 1 && <StepperSeparator className="absolute m-0 w-auto" />}
               </StepperItem>

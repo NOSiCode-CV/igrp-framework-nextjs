@@ -369,6 +369,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
         inputId={fieldId}
         value={selected}
         displayValue={draft ?? formatDateToString(selected, dateFormat, locale)}
+        ariaInvalid={Boolean(error)}
         ariaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         {...buildHandlers((next) => {
           setLocalDate(next ?? undefined)

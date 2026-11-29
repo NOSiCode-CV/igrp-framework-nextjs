@@ -32,25 +32,22 @@ describe("ticket 01 · A3: IGRPTabs active indicator", () => {
   })
 })
 
+// The field is a plain Input (no stepper wrapper since development's fda3c7ed), so the input carries the styles.
 describe("ticket 01 · A6/A12: IGRPInputNumber", () => {
-  const wrapperOf = () => screen.getByRole("spinbutton").parentElement as HTMLElement
-
   it("a disabled field is muted, not translucent", () => {
     render(<IGRPInputNumber name="qtd" label="Quantidade" disabled />)
-    expect(screen.getByRole("spinbutton")).toBeDisabled()
-    expect(wrapperOf().className).not.toMatch(/opacity-50/)
-    expect(wrapperOf()).toHaveClass("bg-muted", "text-muted-foreground")
+    const input = screen.getByRole("spinbutton")
+    expect(input).toBeDisabled()
+    expect(input.className).not.toMatch(/opacity-50/)
+    expect(input).toHaveClass("disabled:bg-muted", "disabled:text-muted-foreground")
   })
 
-  it("an invalid field has a solid edge and a red focus ring, without the halo", async () => {
+  it("an invalid field has a solid edge and a red focus ring, without the halo", () => {
     render(<IGRPInputNumber name="qtd" label="Quantidade" error="Obrigatório" />)
     const input = screen.getByRole("spinbutton")
     expect(input).toHaveAttribute("aria-invalid", "true")
-    expect(wrapperOf().className).not.toMatch(/ring-ring-invalid/)
-    expect(wrapperOf()).toHaveClass("border-destructive")
-
-    await userEvent.click(input)
-    expect(wrapperOf()).toHaveClass("focus-ring", "outline-destructive")
+    expect(input.className).not.toMatch(/ring-ring-invalid/)
+    expect(input).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-destructive", "focus-visible:focus-ring")
   })
 })
 
@@ -62,27 +59,18 @@ describe("ticket 01 · A7", () => {
     expect(close.className).not.toMatch(/opacity-70/)
   })
 
-  it("the number field steppers are out of the Tab order but still work by mouse and keyboard", async () => {
+  it("the number field has no stepper buttons; ArrowUp/ArrowDown change the value", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<IGRPInputNumber name="qtd" label="Quantidade" value={1} onChange={onChange} />)
 
-    const up = screen.getByRole("button", { name: /aumentar|incrementar/i })
-    const down = screen.getByRole("button", { name: /diminuir|decrementar/i })
-    expect(up).toHaveAttribute("tabindex", "-1")
-    expect(down).toHaveAttribute("tabindex", "-1")
-
+    expect(screen.queryByRole("button")).toBeNull()
     await user.tab()
     expect(screen.getByRole("spinbutton")).toHaveFocus()
-    await user.tab()
-    expect(up).not.toHaveFocus()
-    expect(down).not.toHaveFocus()
-
-    await user.click(up)
+    await user.keyboard("{ArrowUp}")
     expect(onChange).toHaveBeenLastCalledWith(2)
-    screen.getByRole("spinbutton").focus()
     await user.keyboard("{ArrowDown}")
-    expect(onChange).toHaveBeenCalled()
+    expect(onChange).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -111,7 +99,7 @@ describe("ticket 01 · A8: IGRPStepperProcess", () => {
         <p />
       </IGRPStepperProcess>
     )
-    const title = screen.getByRole("heading", { name: "Pedido" })
+    const title = screen.getByText("Pedido", { selector: "[data-slot=stepper-title]" })
     expect(title).toHaveClass("group-hover/step:not-sr-only", "group-focus-within/step:not-sr-only")
   })
 })

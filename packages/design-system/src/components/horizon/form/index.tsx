@@ -373,7 +373,7 @@ function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
       <p id={titleId} className={cn("font-semibold text-foreground")}>
         {title}
       </p>
-      <ul className={cn("mt-2 list-disc space-y-1 ps-5 text-destructive")}>
+      <ul className={cn("mt-2 flex list-disc flex-col gap-1 ps-5 text-destructive")}>
         {items.map((item) => (
           <li key={item.name}>
             <a

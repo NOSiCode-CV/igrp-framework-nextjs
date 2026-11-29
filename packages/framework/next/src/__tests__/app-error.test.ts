@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AppError, getDisplayableErrorMessage, parsePublicDigest } from '../app-error.js';
+import {
+  AppError,
+  encodePublicCodeDigest,
+  getDisplayableErrorMessage,
+  parsePublicDigest,
+} from '../app-error.js';
 
 describe('AppError', () => {
   it('carries no message without a publicMessage, so the boundary shows its translated copy', () => {
@@ -22,6 +27,7 @@ describe('AppError', () => {
     expect(parsePublicDigest(err.digest)).toEqual({
       errorId: err.publicErrorId,
       message: 'Em manutenção.',
+      code: null,
       status: 503,
     });
   });
@@ -44,11 +50,13 @@ describe('AppError', () => {
     expect(parsePublicDigest('m1abc-x9z|Não foi possível.')).toEqual({
       errorId: 'm1abc-x9z',
       message: 'Não foi possível.',
+      code: null,
       status: null,
     });
     expect(parsePublicDigest('2649251245')).toEqual({
       errorId: null,
       message: null,
+      code: null,
       status: null,
     });
   });
@@ -57,6 +65,35 @@ describe('AppError', () => {
     const err = new AppError({ publicMessage: 'a|b', status: 500 });
     expect(err.digest.split('|', 1)[0]).toBe(err.publicErrorId);
     expect(parsePublicDigest(err.digest).message).toBe('a|b');
+  });
+});
+
+describe('parsePublicDigest', () => {
+  it('reads a code-shaped public part as a code, free text as a message', () => {
+    expect(parsePublicDigest('k1-ab|IGRP_CONFIG_INVALID')).toEqual({
+      errorId: 'k1-ab',
+      message: null,
+      code: 'IGRP_CONFIG_INVALID',
+      status: null,
+    });
+    expect(parsePublicDigest('k1-ab|Perfil indisponível.')).toEqual({
+      errorId: 'k1-ab',
+      message: 'Perfil indisponível.',
+      code: null,
+      status: null,
+    });
+  });
+
+  it("returns nulls for Next's own digests", () => {
+    expect(parsePublicDigest('2384712')).toEqual({ errorId: null, message: null, code: null, status: null });
+    expect(parsePublicDigest(undefined)).toEqual({ errorId: null, message: null, code: null, status: null });
+  });
+});
+
+describe('encodePublicCodeDigest', () => {
+  it('encodes only a machine-stable code', () => {
+    expect(encodePublicCodeDigest('IGRP_X_1')).toMatch(/\|IGRP_X_1$/);
+    expect(encodePublicCodeDigest('Mensagem livre')).toBeUndefined();
   });
 });
 

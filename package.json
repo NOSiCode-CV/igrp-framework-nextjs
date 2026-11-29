@@ -41,6 +41,7 @@
     "version:changesets": "changeset version",
     "skills:sync": "node scripts/sync-claude-skills.mjs",
     "skills:sync:check": "node scripts/sync-claude-skills.mjs --check",
+    "skills:lock": "node scripts/sync-claude-skills.mjs --update-lock",
     "install:deps": "dotenv -e .env -- pnpm install",
     "template-migrations": "pnpm --filter @igrp/template-migrator build"
   },
@@ -48,9 +49,9 @@
     "@changesets/cli": "3.0.3",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
-    "@vitest/coverage-v8": "5.1.0",
-    "dotenv-cli": "11.0.0",
-    "eslint": "10.12.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "dotenv-cli": "11.1.0",
+    "eslint": "10.15.0",
     "prettier": "3.10.1",
     "typescript": "~6.0.3"
   },

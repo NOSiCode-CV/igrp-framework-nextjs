@@ -76,6 +76,16 @@ describe("status", () => {
     expect(out).toContain("1 applied, 1 pending");
   });
 
+  it("counts a duplicated lock entry once", () => {
+    writeLock(appRoot, {
+      version: 1,
+      template: "demo-v1",
+      applied: [entry("01-a"), entry("01-a")],
+    });
+
+    expect(runStatus()).toContain("1 applied, 1 pending");
+  });
+
   it("reports 0 pending for a fully migrated app", () => {
     writeLock(appRoot, {
       version: 1,
@@ -98,7 +108,7 @@ describe("status", () => {
 
     const out = runStatus();
 
-    expect(out).toContain("? unknown  03-from-the-future (applied by CLI 0.1)");
+    expect(out).toContain("? unknown  03-from-the-future (applied by CLI 0.1.0-beta.999)");
     expect(out).toContain("3 applied (1 from a newer CLI), 0 pending");
     expect(out).toContain("migrated by a newer @igrp/template-migrator");
   });

@@ -127,7 +127,7 @@ describe("canvas Identidades v3 · dashboard cards", () => {
         title="Atalhos"
         items={[
           { id: "i", label: "Convidar utilizador", iconName: "UserPlus", href: "/convidar" },
-          { id: "d", label: "Criar departamento", iconName: "Building2", onClick: () => {} },
+          { id: "d", label: "Criar departamento", iconName: "Building", onClick: () => {} },
         ]}
       />
     )

@@ -8,6 +8,7 @@ import { SidebarProvider, TooltipProvider } from '@igrp/igrp-framework-react-des
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
   useRouter: () => ({ prefetch: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const { IGRPTemplateMenus } = await import('../menus.js');

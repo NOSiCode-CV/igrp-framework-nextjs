@@ -367,6 +367,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
 
       <DatePickerRangeField
         {...fieldProps}
+        aria-invalid={Boolean(error)}
         aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
         value={displayDate}
         onChange={(val) => {

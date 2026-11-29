@@ -44,7 +44,7 @@ describe("IGRPMenuNavigation", () => {
     expect(screen.getByRole("status")).toHaveTextContent("nenhuma")
     await userEvent.click(screen.getByRole("button", { name: /Morada/ }))
     expect(screen.getByRole("status")).toHaveTextContent("morada")
-    expect(screen.getByRole("button", { name: /Morada/ })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("button", { name: /Morada/ })).toHaveAttribute("aria-current", "true")
     expect(onSectionChange).toHaveBeenCalledWith("morada")
   })
 
@@ -52,11 +52,11 @@ describe("IGRPMenuNavigation", () => {
     render(<IGRPMenuNavigation sections={sections} />)
     const dados = screen.getByRole("button", { name: /Dados/ })
     const morada = screen.getByRole("button", { name: /Morada/ })
-    expect(dados).toHaveAttribute("aria-current", "page")
+    expect(dados).toHaveAttribute("aria-current", "true")
     expect(morada).not.toHaveAttribute("aria-current")
 
     await userEvent.click(morada)
-    expect(morada).toHaveAttribute("aria-current", "page")
+    expect(morada).toHaveAttribute("aria-current", "true")
     expect(dados).not.toHaveAttribute("aria-current")
     expect(morada).toHaveFocus()
   })
@@ -67,6 +67,6 @@ describe("IGRPMenuNavigation", () => {
         <IGRPMenuNavigation sections={sections} />
       </IGRPMenuNavigationProvider>
     )
-    expect(screen.getByRole("button", { name: /Morada/ })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("button", { name: /Morada/ })).toHaveAttribute("aria-current", "true")
   })
 })

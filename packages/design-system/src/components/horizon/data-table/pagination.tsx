@@ -38,11 +38,12 @@ function IGRPDataTablePagination<TData>({
   const i18n = useIGRPi18n()
   const id = useId()
 
-  const start = table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1
+  const rowCount = table.getRowCount()
+  const start = rowCount === 0 ? 0 : table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1
   const end = table.getCanNextPage()
     ? table.getState().pagination.pageIndex * table.getState().pagination.pageSize +
       table.getState().pagination.pageSize
-    : table.getRowCount()
+    : rowCount
   return (
     <div className={cn("flex flex-wrap items-center justify-end gap-x-6 gap-y-2 px-2 max-sm:gap-x-3", className)}>
       <div className={cn("flex grow items-center justify-end gap-3")}>
@@ -83,7 +84,7 @@ function IGRPDataTablePagination<TData>({
       <div>
         <Pagination>
           <PaginationContent>
-            <PaginationItem>
+            <PaginationItem className="max-sm:hidden">
               <Button
                 type="button"
                 size="icon"
@@ -125,7 +126,7 @@ function IGRPDataTablePagination<TData>({
               </Button>
             </PaginationItem>
 
-            <PaginationItem>
+            <PaginationItem className="max-sm:hidden">
               <Button
                 type="button"
                 size="icon"

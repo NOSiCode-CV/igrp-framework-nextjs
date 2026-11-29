@@ -135,6 +135,8 @@ function IGRPInputUrl({
       <Field className={className} data-invalid={error ? true : undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
+        {/* The visible input holds only the address; native forms submit the full URL from here. */}
+        <input type="hidden" name={fieldName} disabled={disabled} value={value ?? resolveUrl(displayProtocol, displayAddress).url} />
         <InputGroup className={cn("has-[[data-slot=select-trigger]:focus-visible]:focus-ring")}>
           <InputGroupAddon align="inline-start" className={cn("p-0")}>
             <Select value={displayProtocol} onValueChange={handleStandaloneProtocolChange} disabled={disabled}>
@@ -159,8 +161,6 @@ function IGRPInputUrl({
           <InputGroupInput
             className={inputClassName}
             id={fieldId}
-            name={fieldName}
-            type="url"
             inputMode="url"
             value={displayAddress}
             onChange={handleStandaloneAddressChange}
@@ -216,6 +216,7 @@ function IGRPInputUrl({
           <Field className={className} data-invalid={fieldState.error || error ? true : undefined}>
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
+            <input type="hidden" name={fieldName} disabled={disabled} value={field.value ?? ""} />
             <InputGroup className={cn("has-[[data-slot=select-trigger]:focus-visible]:focus-ring")}>
               <InputGroupAddon align="inline-start" className={cn("p-0")}>
                 <Select
@@ -247,8 +248,6 @@ function IGRPInputUrl({
               <InputGroupInput
                 className={inputClassName}
                 id={fieldId}
-                name={fieldName}
-                type="url"
                 inputMode="url"
                 ref={igrpMergeRefs(field.ref, ref)}
                 value={fieldAddress}

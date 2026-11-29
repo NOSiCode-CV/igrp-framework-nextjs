@@ -158,7 +158,6 @@ test(next): cover the access client retry path
 ```
 
 Common types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `ci`, `chore`. Common scopes: `design-system`, `next-auth`, `next-types`, `next-ui`, `next`, `next-i18n`, `template`, `template-migrator`, `storybook`, `ci`.
-
 ## 9. Open a merge request
 
 1. Push your branch and open an MR against `development`.

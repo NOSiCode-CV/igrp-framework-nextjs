@@ -138,6 +138,7 @@ function IGRPDataTableActionSheet<TData>({ row, actions, label }: IGRPDataTableA
       {dialogAction?.type === "modal" && (
         <Dialog open onOpenChange={(next) => !next && closeDialog()}>
           <IGRPDataTableModalContent
+            labelTrigger={dialogAction.label}
             render={(close) => dialogAction.render(row, close)}
             showConfirm={false}
             close={closeDialog}

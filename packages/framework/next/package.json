@@ -1,6 +1,6 @@
 {
   "name": "@igrp/framework-next",
-  "version": "0.2.0-beta.24",
+  "version": "0.2.0-beta.25",
   "description": "IGRP Framework for Next.js | Server Rendering components",
   "keywords": [
     "igrp",
@@ -43,6 +43,7 @@
   },
   "peerDependencies": {
     "next": "^15.5.0",
+    "next-intl": "^4.16.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.5.0"
@@ -52,9 +53,8 @@
     "@igrp/framework-next-types": "workspace:*",
     "@igrp/framework-next-ui": "workspace:*",
     "@igrp/igrp-framework-react-design-system": "workspace:*",
-    "@igrp/platform-access-management-client-ts": "^0.2.0-beta.21",
-    "next-intl": "^4.14.0",
-    "server-only": "^0.0.1"
+    "@igrp/platform-access-management-client-ts": "0.2.0-beta.21",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@babel/cli": "7.29.7",
@@ -62,22 +62,23 @@
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
     "@eslint/js": "10.0.1",
-    "@types/node": "^26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.7",
+    "@types/react": "19.3.1",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^10.11.0",
+    "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
     "next": "15.5.29",
+    "next-intl": "4.16.1",
     "prettier": "3.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rimraf": "6.1.3",
+    "rimraf": "6.1.4",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.71.2",
-    "vitest": "^5.0.4",
-    "zod": "^4.6.7"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.1",
+    "zod": "4.6.7"
   },
   "sideEffects": [
     "*.css"

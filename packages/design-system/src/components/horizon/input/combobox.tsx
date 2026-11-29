@@ -51,15 +51,18 @@ function ComboboxOptionsList({
         <div key={groupName}>
           {showGroup && index > 0 && <CommandSeparator />}
           <CommandGroup heading={showGroup ? groupName : ""}>
-            {groupOptions.map(({ label, value, status, icon }) => (
+            {groupOptions.map(({ label, value, status, statusLabel, icon }) => (
               <CommandItem
                 key={`${groupName}-${value}`}
                 onSelect={() => onSelectHandler(value)}
                 data-checked={isSelected(value, currentValue)}
+                // cmdk uses aria-selected for the highlighted option, so the chosen one is exposed as checked.
+                aria-checked={isSelected(value, currentValue)}
                 className={cn("flex cursor-pointer items-center justify-between gap-4")}
               >
                 <div className={cn("flex items-center gap-2")}>
                   {showStatus && status && <IGRPCircleFull className={igrpColorText(status)} />}
+                  {showStatus && statusLabel && <span className="sr-only">{statusLabel}: </span>}
                   {showIcon && <IGRPIcon iconName={icon ?? iconName} />}
                   {label}
                 </div>
@@ -195,7 +198,7 @@ function ComboboxField({
           side="bottom"
         >
           <Command>
-            {showSearch && (
+            {showSearch ? (
               <div className={cn("relative p-2")}>
                 <CommandInput
                   placeholder={searchText ?? i18n.combobox.searchPlaceholder}
@@ -204,6 +207,11 @@ function ComboboxField({
                   onValueChange={setQuery}
                 />
                 {!busy && <CommandEmpty>{emptyText}</CommandEmpty>}
+              </div>
+            ) : (
+              // Without it nothing in the popover takes focus, so cmdk never receives arrow keys or Enter.
+              <div className={cn("sr-only")}>
+                <CommandInput readOnly aria-labelledby={slotId ?? fieldId} />
               </div>
             )}
             {loading && (
@@ -366,6 +374,7 @@ function IGRPCombobox({
           {showStatus && selected?.status && (
             <IGRPCircleFull className={cn("shrink-0", igrpColorText(selected.status))} />
           )}
+          {showStatus && selected?.statusLabel && <span className="sr-only">{selected?.statusLabel}: </span>}
 
           {showIcon && <IGRPIcon iconName={iconValue} className={cn("shrink-0")} />}
 
@@ -422,6 +431,7 @@ function IGRPCombobox({
           return (
             <span key={val} className={cn("flex items-center gap-1 rounded-md bg-muted px-2 py-1")}>
               {showStatus && selected.status && <IGRPCircleFull className={igrpColorText(selected.status)} />}
+              {showStatus && selected.statusLabel && <span className="sr-only">{selected.statusLabel}: </span>}
 
               {showIcon && <IGRPIcon iconName={selected.icon ?? iconName} />}
 

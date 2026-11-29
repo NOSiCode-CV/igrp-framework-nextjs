@@ -76,8 +76,9 @@ function IGRPDataTableCards<TData>({
 
   const renderCard = (row: Row<TData>, measured?: { index: number }) => {
     const cells = row.getVisibleCells()
-    const select = cells.find((cell) => cell.column.id === "select")
-    const actions = cells.find((cell) => cell.column.columnDef.meta?.isActionsColumn)
+    // "__igrp_select__" is the column the `selection` prop adds; it also carries `isActionsColumn` for its sizing.
+    const select = cells.find((cell) => cell.column.id === "select" || cell.column.id === "__igrp_select__")
+    const actions = cells.find((cell) => cell !== select && cell.column.columnDef.meta?.isActionsColumn)
     const status = cells.filter((cell) => cell.column.columnDef.meta?.mobileStatus)
     const rest = cells.filter((cell) => cell !== select && cell !== actions && !status.includes(cell))
     // The title is the `meta.mobileTitle` column, else the first one; every other column stays a field.

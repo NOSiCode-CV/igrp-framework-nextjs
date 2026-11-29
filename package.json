@@ -46,7 +46,7 @@
     "template-migrations": "pnpm --filter @igrp/template-migrator build"
   },
   "devDependencies": {
-    "@changesets/cli": "3.0.3",
+    "@changesets/cli": "3.1.0",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@vitest/coverage-v8": "5.1.2",

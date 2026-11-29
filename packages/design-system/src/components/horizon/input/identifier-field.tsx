@@ -10,7 +10,12 @@ import { Button } from "../../primitives/button.js"
 import { Field } from "../../primitives/field.js"
 import { FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
-import { IGRPFieldDescription, IGRPFieldMessageSlot, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
+import {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+} from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
 
 /** The identity documents the field knows: NIF, CNI, passport and residence permit. */
@@ -18,9 +23,7 @@ type IGRPIdentifierDocument = "nif" | "cni" | "passport" | "residence"
 
 /** What the registry said about a number. */
 type IGRPIdentifierResult =
-  | { status: "found"; fields: { label: string; value: string }[] }
-  | { status: "notFound" }
-  | { status: "unverified" }
+  { status: "found"; fields: { label: string; value: string }[] } | { status: "notFound" } | { status: "unverified" }
 
 /** Looks a number up in the registry. Passed by the app, which knows the service; rejecting shows a generic error. */
 type IGRPIdentifierLookup = (number: string) => Promise<IGRPIdentifierResult>
@@ -67,7 +70,9 @@ interface IGRPIdentifierFieldProps extends IGRPDisabledReasonProps {
 /** A search and the number it ran for: shown only while the field still holds that number. */
 type Search =
   | { state: "idle" }
-  | ({ number: string } & ({ state: "searching" } | { state: "done"; result: IGRPIdentifierResult } | { state: "failed" }))
+  | ({ number: string } & (
+      { state: "searching" } | { state: "done"; result: IGRPIdentifierResult } | { state: "failed" }
+    ))
 
 /**
  * A field for a NIF, CNI, passport or residence permit number, typed by hand in a monospaced font, with a
@@ -100,7 +105,8 @@ function IGRPIdentifierField({
   // The outcome (found, unverified, error) describes the input, next to the help and the error.
   const resultId = `${fieldId}-result`
   const withResult = (describedBy: string | undefined, number: string) =>
-    [describedBy, search.state !== "idle" && search.number === number && resultId].filter(Boolean).join(" ") || undefined
+    [describedBy, search.state !== "idle" && search.number === number && resultId].filter(Boolean).join(" ") ||
+    undefined
   const formContext = useFormContext()
   const [local, setLocal] = useState(defaultValue)
   const [search, setSearch] = useState<Search>({ state: "idle" })
@@ -109,15 +115,20 @@ function IGRPIdentifierField({
 
   const min = MIN_LENGTH[documentType]
   const digitsOnly = DIGITS_ONLY[documentType]
-  const clean = (text: string) => (digitsOnly ? text.replace(/\D/g, "") : text.replace(/[^\dA-Za-z]/g, "").toUpperCase())
+  const clean = (text: string) =>
+    digitsOnly ? text.replace(/\D/g, "") : text.replace(/[^\dA-Za-z]/g, "").toUpperCase()
 
   const missingText = (number: string) => {
     const missing = min - number.length
     if (number.length === 0 || missing <= 0) return undefined
     if (digitsOnly) {
-      return missing === 1 ? i18n.identifierField.missingDigit : igrpFormatMessage(i18n.identifierField.missingDigits, { n: missing })
+      return missing === 1
+        ? i18n.identifierField.missingDigit
+        : igrpFormatMessage(i18n.identifierField.missingDigits, { n: missing })
     }
-    return missing === 1 ? i18n.identifierField.missingChar : igrpFormatMessage(i18n.identifierField.missingChars, { n: missing })
+    return missing === 1
+      ? i18n.identifierField.missingChar
+      : igrpFormatMessage(i18n.identifierField.missingChars, { n: missing })
   }
 
   const change = (text: string, write: (number: string) => void) => {
@@ -236,7 +247,15 @@ function IGRPIdentifierField({
                 </FormLabel>
               )}
               <FormBound>
-                {(wiring) => control(number, field.onChange, { ...wiring, "aria-describedby": withResult(wiring["aria-describedby"], number), name: fieldName, ref: field.ref, onBlur: field.onBlur })}
+                {(wiring) =>
+                  control(number, field.onChange, {
+                    ...wiring,
+                    "aria-describedby": withResult(wiring["aria-describedby"], number),
+                    name: fieldName,
+                    ref: field.ref,
+                    onBlur: field.onBlur,
+                  })
+                }
               </FormBound>
               <IGRPFieldMessageSlot reserve={!!label}>
                 {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
@@ -261,7 +280,10 @@ function IGRPIdentifierField({
         required,
         "aria-required": required,
         "aria-invalid": !!error || undefined,
-        "aria-describedby": withResult(igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint }), number),
+        "aria-describedby": withResult(
+          igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint }),
+          number
+        ),
       })}
       <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
       {outcome(number)}

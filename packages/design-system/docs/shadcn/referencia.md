@@ -16,19 +16,19 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
 
 ## 2. CLI (`pnpm dlx shadcn@latest <cmd>`)
 
-| Comando | Flags-chave |
-|---|---|
-| `init` (alias `create`) | `-t next\|vite\|start\|react-router\|laravel\|astro`, `-b base\|radix\|aria`, `-p <preset>`, `-d` (= next + nova), `-n <name>`, `--monorepo`, `--rtl`, `--pointer`, `--no-css-variables`, `--reinstall`, `-f`, `-y`, `-c <cwd>` |
-| `add <itens>` | `-o` overwrite, `-a` all, `-p <path>`, `--dry-run`, `--diff [path]`, `--view [path]`. Aceita nome, URL, ficheiro local, `@ns/item` ou `owner/repo/item#ref` |
-| `apply <preset>` | `--only theme\|font` |
-| `preset decode\|resolve\|url\|open` | `--json` |
-| `view`, `search` (alias `list`) | `-q`, `-l` (default 100), `-o` |
-| `build [registry.json]` | `-o ./public/r` (default) |
-| `docs [comp]` | `-b base\|radix\|aria`, `--json` |
-| `info` | `--json` (usado pelo Skill) |
-| `migrate <m> [path]` | `cn`, `icons` (`--from lucide --to phosphor`), `base-color` (`--to zinc`), `rtl`, `radix` (`@radix-ui/react-*` → `radix-ui`); `-l` lista |
-| `eject` | inline de `shadcn/tailwind.css` |
-| `mcp init --client claude` | configura o servidor MCP |
+| Comando                             | Flags-chave                                                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init` (alias `create`)             | `-t next\|vite\|start\|react-router\|laravel\|astro`, `-b base\|radix\|aria`, `-p <preset>`, `-d` (= next + nova), `-n <name>`, `--monorepo`, `--rtl`, `--pointer`, `--no-css-variables`, `--reinstall`, `-f`, `-y`, `-c <cwd>` |
+| `add <itens>`                       | `-o` overwrite, `-a` all, `-p <path>`, `--dry-run`, `--diff [path]`, `--view [path]`. Aceita nome, URL, ficheiro local, `@ns/item` ou `owner/repo/item#ref`                                                                     |
+| `apply <preset>`                    | `--only theme\|font`                                                                                                                                                                                                            |
+| `preset decode\|resolve\|url\|open` | `--json`                                                                                                                                                                                                                        |
+| `view`, `search` (alias `list`)     | `-q`, `-l` (default 100), `-o`                                                                                                                                                                                                  |
+| `build [registry.json]`             | `-o ./public/r` (default)                                                                                                                                                                                                       |
+| `docs [comp]`                       | `-b base\|radix\|aria`, `--json`                                                                                                                                                                                                |
+| `info`                              | `--json` (usado pelo Skill)                                                                                                                                                                                                     |
+| `migrate <m> [path]`                | `cn`, `icons` (`--from lucide --to phosphor`), `base-color` (`--to zinc`), `rtl`, `radix` (`@radix-ui/react-*` → `radix-ui`); `-l` lista                                                                                        |
+| `eject`                             | inline de `shadcn/tailwind.css`                                                                                                                                                                                                 |
+| `mcp init --client claude`          | configura o servidor MCP                                                                                                                                                                                                        |
 
 ## 3. components.json
 
@@ -74,6 +74,7 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
 ## 7. Componentes — API essencial
 
 **Inputs**
+
 - **Button:** `variant` default|outline|ghost|destructive|secondary|link. `size` default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg. Exporta `buttonVariants`. Ícones levam `data-icon="inline-start|inline-end"`. Para links, use `buttonVariants` num `<a>` (o Base UI Button força `role="button"`). O cursor pointer é opt-in (`--pointer`).
 - **ButtonGroup:** `orientation`, `ButtonGroupSeparator` e `ButtonGroupText render`. Aplica `role="group"`. Serve para ações. Para estado, use ToggleGroup.
 - **InputGroup:** `InputGroupAddon align` inline-start|inline-end|block-start|block-end (o addon fica depois do input no DOM). `InputGroupButton` (size xs|icon-xs|sm|icon-sm, variant ghost por default), `InputGroupText`, `InputGroupInput`/`Textarea`. Um controlo custom precisa de `data-slot="input-group-control"`.
@@ -88,6 +89,7 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
 - **DatePicker:** não é um componente. Compõe-se com Popover + Calendar e um trigger com `data-empty`.
 
 **Layout e navegação**
+
 - **Accordion:** `defaultValue` é array, `multiple`. **Tabs:** `TabsList variant="line"`, `orientation="vertical"`. **Separator**, **ScrollArea** + `ScrollBar orientation`. **Breadcrumb** (`BreadcrumbLink render`, `BreadcrumbEllipsis`). **NavigationMenu** (`navigationMenuTriggerStyle()`).
 - **Resizable** (react-resizable-panels v4):
   - `ResizablePanelGroup orientation` e `ResizableHandle withHandle`.
@@ -101,6 +103,7 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
   - A doc atual não menciona a persistência em cookie.
 
 **Overlays**
+
 - **Dialog/Sheet:** `showCloseButton={false}`. Sheet aceita `side` top|right|bottom|left.
 - **AlertDialog:** `size` default|sm e `AlertDialogMedia`.
 - **Drawer migrou de Vaul para Base UI:**
@@ -113,6 +116,7 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
 - **Command** (cmdk): `CommandDialog`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup heading`, `CommandShortcut`.
 
 **Feedback**
+
 - **Alert:** `variant` default|destructive e `AlertAction` (canto superior direito).
 - **Badge:** `variant` default|secondary|destructive|outline|ghost|link, `render` e `data-icon`.
 - **Toast (Base UI, novo):** `toast.add({title, description, type, actionProps, priority})`, `toast.close(id)` e `toast.promise`. O `type` aceita success|info|warning|error|loading.
@@ -120,6 +124,7 @@ Lacunas: `/docs/v0` dá 404. As páginas de detalhe do changelog anteriores a ju
 - **Progress:** `ProgressLabel`/`Value`/`Track`/`Indicator`. **Spinner:** `LoaderIcon` com `role="status"` e `size-4 animate-spin`. **Skeleton.** **Empty:** Header, Media (`variant="icon"`), Title, Description, Content.
 
 **Display**
+
 - **Card:**
   - Partes: Header, Title, Description, Action, Content, Footer. Aceita `size` default|sm.
   - `--card-spacing` vale 4 no default e 3 com `size="sm"`. Para conteúdo de ponta a ponta, use `-mx-(--card-spacing)`.

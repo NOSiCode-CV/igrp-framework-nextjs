@@ -8,7 +8,13 @@ describe("IGRPSettingsCard", () => {
   it("is titled and saves with its own named button when dirty", async () => {
     const onSave = vi.fn()
     render(
-      <IGRPSettingsCard title="Sessões" description="Quanto tempo dura." saveLabel="Guardar sessões" dirty onSave={onSave}>
+      <IGRPSettingsCard
+        title="Sessões"
+        description="Quanto tempo dura."
+        saveLabel="Guardar sessões"
+        dirty
+        onSave={onSave}
+      >
         <input aria-label="Minutos" />
       </IGRPSettingsCard>
     )

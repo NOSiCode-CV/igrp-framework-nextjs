@@ -12,7 +12,9 @@ const items: IGRPAssignmentItem[] = [
 ]
 
 const statusWith = (text: string | RegExp) =>
-  screen.getAllByRole("status").find((element) => (typeof text === "string" ? element.textContent === text : text.test(element.textContent ?? "")))
+  screen
+    .getAllByRole("status")
+    .find((element) => (typeof text === "string" ? element.textContent === text : text.test(element.textContent ?? "")))
 
 describe("IGRPAssignmentList, modo batch", () => {
   it("usa checkboxes e conta as alterações por guardar", async () => {
@@ -52,7 +54,9 @@ describe("IGRPAssignmentList, modo batch", () => {
     )
     expect(await screen.findByText("1 ativada, 1 desativada")).toBeInTheDocument()
     expect(screen.queryByText(/não pode ser desfeita/i)).toBeNull()
-    await waitFor(() => expect(screen.getByRole("button", { name: "Guardar" })).toHaveAttribute("aria-disabled", "true"))
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Guardar" })).toHaveAttribute("aria-disabled", "true")
+    )
   })
 
   it("se guardar falha, mantém as alterações e diz porquê", async () => {

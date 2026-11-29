@@ -33,7 +33,9 @@ describe("IGRPActivityFeed", () => {
   })
 
   it("accepts ISO strings", () => {
-    render(<IGRPActivityFeed items={[{ id: "a", actor: "Rui", action: "criou", at: "2026-11-08T09:15:00Z" }]} href="/a" />)
+    render(
+      <IGRPActivityFeed items={[{ id: "a", actor: "Rui", action: "criou", at: "2026-11-08T09:15:00Z" }]} href="/a" />
+    )
     const row = screen.getByRole("listitem")
     expect(within(row).getByText("Rui")).toBeInTheDocument()
     expect(row.querySelector("time")).toHaveAttribute("dateTime", "2026-11-08T09:15:00.000Z")

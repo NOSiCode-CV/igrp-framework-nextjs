@@ -13,28 +13,25 @@ import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import type { IGRPBaseAttributes, IGRPPlacementProps } from "../../../types.js"
 
-const IGRPLinkVariants = cva(
-  "rounded-[3px] transition-colors focus-visible:focus-ring",
-  {
-    variants: {
-      size: {
-        default: "text-base",
-        sm: "text-sm",
-        lg: "text-lg",
-      },
-      underline: {
-        none: "no-underline",
-        // Always underlined, as in the canvas; the line takes the full link colour on hover.
-        hover: "link-underline hover:decoration-current",
-        always: "underline underline-offset-3 hover:no-underline",
-      },
+const IGRPLinkVariants = cva("rounded-[3px] transition-colors focus-visible:focus-ring", {
+  variants: {
+    size: {
+      default: "text-base",
+      sm: "text-sm",
+      lg: "text-lg",
     },
-    defaultVariants: {
-      size: "default",
-      underline: "hover",
+    underline: {
+      none: "no-underline",
+      // Always underlined, as in the canvas; the line takes the full link colour on hover.
+      hover: "link-underline hover:decoration-current",
+      always: "underline underline-offset-3 hover:no-underline",
     },
-  }
-)
+  },
+  defaultVariants: {
+    size: "default",
+    underline: "hover",
+  },
+})
 
 type AnchorProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 type NextLinkProps = Omit<LinkProps, "href" | "as">

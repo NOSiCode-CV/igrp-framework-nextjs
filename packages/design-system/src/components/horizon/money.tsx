@@ -31,15 +31,11 @@ function IGRPMoney({ cents, size = "md", showEuros = false, className }: IGRPMon
   const i18n = useIGRPi18n()
   const locale = useIGRPLocale()
   const spoken = igrpNumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100)
-  const euros = igrpNumberFormat(locale, { style: "currency", currency: "EUR" }).format(
-    cents / 100 / IGRP_CVE_PER_EUR
-  )
+  const euros = igrpNumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100 / IGRP_CVE_PER_EUR)
 
   return (
     <span className={cn("inline-flex items-baseline gap-2 whitespace-nowrap", className)}>
-      <span
-        className={cn("tabular-nums", size === "lg" && "text-2xl leading-tight font-semibold md:text-[2rem]")}
-      >
+      <span className={cn("tabular-nums", size === "lg" && "text-2xl leading-tight font-semibold md:text-[2rem]")}>
         <span aria-hidden="true">{igrpFormatEscudos(cents)}</span>
         <span className="sr-only">{igrpFormatMessage(i18n.money.accessible, { amount: spoken })}</span>
       </span>

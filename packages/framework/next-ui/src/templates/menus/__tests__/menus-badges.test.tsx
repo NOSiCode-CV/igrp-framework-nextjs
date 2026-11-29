@@ -32,8 +32,22 @@ afterEach(() => {
 });
 
 const menus = [
-  { code: 'users', name: 'Utilizadores', status: 'ACTIVE', type: 'MENU_PAGE', pageSlug: 'users', position: 1 },
-  { code: 'apps', name: 'Aplicações', status: 'ACTIVE', type: 'MENU_PAGE', pageSlug: 'apps', position: 2 },
+  {
+    code: 'users',
+    name: 'Utilizadores',
+    status: 'ACTIVE',
+    type: 'MENU_PAGE',
+    pageSlug: 'users',
+    position: 1,
+  },
+  {
+    code: 'apps',
+    name: 'Aplicações',
+    status: 'ACTIVE',
+    type: 'MENU_PAGE',
+    pageSlug: 'apps',
+    position: 2,
+  },
 ] as unknown as IGRPMenuItemArgs[];
 
 // Canvas «Horizon · Identidades v3», board «IGRPListPage»: «Utilizadores» shows a count pill.

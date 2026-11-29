@@ -58,7 +58,12 @@ interface IGRPAddressFieldProps {
 const EMPTY: IGRPAddress = { abroad: false }
 
 /** The address with only the levels that exist, plus any level that is the only choice of its parent. */
-function settle(territory: IGRPTerritoryIsland[], island?: string, municipality?: string, parish?: string): IGRPAddress {
+function settle(
+  territory: IGRPTerritoryIsland[],
+  island?: string,
+  municipality?: string,
+  parish?: string
+): IGRPAddress {
   const isle = territory.find((item) => item.value === island)
   if (!isle) return { abroad: false }
   const town = isle.municipalities.find((item) => item.value === municipality) ?? only(isle.municipalities)
@@ -144,7 +149,10 @@ function IGRPAddressField({
   )
 }
 
-type AddressGroupProps = Pick<IGRPAddressFieldProps, "territory" | "label" | "required" | "readOnly" | "className" | "error"> & {
+type AddressGroupProps = Pick<
+  IGRPAddressFieldProps,
+  "territory" | "label" | "required" | "readOnly" | "className" | "error"
+> & {
   /** Base of the element ids. */
   id: string
   /** Base of the controls' `name` attributes. */
@@ -155,7 +163,19 @@ type AddressGroupProps = Pick<IGRPAddressFieldProps, "territory" | "label" | "re
   focusRef?: React.RefCallback<HTMLElement>
 }
 
-function AddressGroup({ territory, id: groupId, name, label, required, readOnly, className, error, address, onChange: emitChange, focusRef }: AddressGroupProps) {
+function AddressGroup({
+  territory,
+  id: groupId,
+  name,
+  label,
+  required,
+  readOnly,
+  className,
+  error,
+  address,
+  onChange: emitChange,
+  focusRef,
+}: AddressGroupProps) {
   const i18n = useIGRPi18n()
   const t = i18n.addressField
   // What each mode held when the person left it, so switching back restores it; only the active mode is emitted.
@@ -186,7 +206,9 @@ function AddressGroup({ territory, id: groupId, name, label, required, readOnly,
 
   // The group's error describes every control, so each one announces it.
   const describedBy = (id: string, helperText?: string) =>
-    [igrpFieldDescribedBy(id, { helperText }), error && igrpFieldDescribedBy(groupId, { error })].filter(Boolean).join(" ") || undefined
+    [igrpFieldDescribedBy(id, { helperText }), error && igrpFieldDescribedBy(groupId, { error })]
+      .filter(Boolean)
+      .join(" ") || undefined
 
   const level = (
     key: "island" | "municipality" | "parish",
@@ -265,13 +287,17 @@ function AddressGroup({ territory, id: groupId, name, label, required, readOnly,
         </div>
       ) : (
         <div className={cn("grid gap-x-4 gap-y-2 sm:grid-cols-3")}>
-          {level("island", territory, address.island, undefined, undefined, (code) => onChange(settle(territory, code)))}
+          {level("island", territory, address.island, undefined, undefined, (code) =>
+            onChange(settle(territory, code))
+          )}
           {level(
             "municipality",
             isle?.municipalities ?? [],
             address.municipality,
             isle ? undefined : t.needIsland,
-            isle && isle.municipalities.length === 1 ? igrpFormatMessage(t.onlyMunicipality, { island: isle.label }) : undefined,
+            isle && isle.municipalities.length === 1
+              ? igrpFormatMessage(t.onlyMunicipality, { island: isle.label })
+              : undefined,
             (code) => onChange(settle(territory, address.island, code))
           )}
           {level(
@@ -279,7 +305,9 @@ function AddressGroup({ territory, id: groupId, name, label, required, readOnly,
             town?.parishes ?? [],
             address.parish,
             town ? undefined : t.needMunicipality,
-            town && town.parishes.length === 1 ? igrpFormatMessage(t.onlyParish, { municipality: town.label }) : undefined,
+            town && town.parishes.length === 1
+              ? igrpFormatMessage(t.onlyParish, { municipality: town.label })
+              : undefined,
             (code) => onChange(settle(territory, address.island, address.municipality, code))
           )}
         </div>

@@ -55,7 +55,8 @@ function IGRPListToolbar({
 }: IGRPListToolbarProps) {
   const t = useIGRPi18n().listToolbar
   const canClear = activeFilterCount > 0 && !!onClearFilters
-  const filtersLabel = activeFilterCount > 0 ? igrpFormatMessage(t.filtersCount, { count: activeFilterCount }) : t.filters
+  const filtersLabel =
+    activeFilterCount > 0 ? igrpFormatMessage(t.filtersCount, { count: activeFilterCount }) : t.filters
   const hasCount = resultCount !== undefined
   const countText = !hasCount
     ? ""

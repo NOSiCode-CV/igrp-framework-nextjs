@@ -52,7 +52,16 @@ describe("canvas Templates v3 · list toolbar slots", () => {
     expect(screen.getByText("filtro Estado").parentElement).toHaveClass("hidden", "sm:flex")
     expect(screen.getByRole("button", { name: "Filtros (2)" })).toHaveClass("sm:hidden")
 
-    rerender(<IGRPListToolbar filters={<span>filtro Estado</span>} activeFilterCount={0} onClearFilters={onClear} resultCount={18} totalCount={18} countNoun="clientes" />)
+    rerender(
+      <IGRPListToolbar
+        filters={<span>filtro Estado</span>}
+        activeFilterCount={0}
+        onClearFilters={onClear}
+        resultCount={18}
+        totalCount={18}
+        countNoun="clientes"
+      />
+    )
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).toBeNull()
     expect(screen.getByRole("status")).toHaveTextContent("18 clientes")
     expect(screen.getByRole("button", { name: "Filtros" })).toBeInTheDocument()
@@ -68,7 +77,14 @@ describe("canvas Identidades v3 · dashboard cards", () => {
   it("metric card: fg label link, 700 tabular value (40px when emphasised), muted caption, sparkline", () => {
     render(
       <>
-        <IGRPMetricCard label="Utilizadores ativos" href="/u" value={1284} caption="+12 em 7 dias" emphasis trend={[3, 5, 4, 8]} />
+        <IGRPMetricCard
+          label="Utilizadores ativos"
+          href="/u"
+          value={1284}
+          caption="+12 em 7 dias"
+          emphasis
+          trend={[3, 5, 4, 8]}
+        />
         <IGRPMetricCard label="Convites pendentes" value={12} />
       </>
     )
@@ -88,7 +104,12 @@ describe("canvas Identidades v3 · dashboard cards", () => {
         title="Precisa de atenção"
         items={[
           { id: "a", iconName: "UserPlus", text: "5 pedidos à espera", action: { label: "Rever pedidos", href: "/p" } },
-          { id: "b", iconName: "KeyRound", text: "Segredo expira em 5 dias", action: { label: "Rodar segredo", href: "/s" } },
+          {
+            id: "b",
+            iconName: "KeyRound",
+            text: "Segredo expira em 5 dias",
+            action: { label: "Rodar segredo", href: "/s" },
+          },
         ]}
       />
     )

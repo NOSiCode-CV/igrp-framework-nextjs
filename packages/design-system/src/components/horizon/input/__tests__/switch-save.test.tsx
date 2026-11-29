@@ -48,9 +48,7 @@ describe("IGRPSwitch onSave", () => {
   it("reverts, shows the reason on the row and keeps focus when the save fails", async () => {
     const save = deferred()
     const onCheckedChange = vi.fn()
-    render(
-      <IGRPSwitch label="Alertas" defaultChecked onSave={() => save.promise} onCheckedChange={onCheckedChange} />
-    )
+    render(<IGRPSwitch label="Alertas" defaultChecked onSave={() => save.promise} onCheckedChange={onCheckedChange} />)
 
     const control = screen.getByRole("switch", { name: "Alertas" })
     await userEvent.click(control)
@@ -127,7 +125,9 @@ describe("IGRPSwitch onSave", () => {
   it("does not call onCheckedChange when the save settles after unmount", async () => {
     const save = deferred()
     const onCheckedChange = vi.fn()
-    const { unmount } = render(<IGRPSwitch label="Alertas" onSave={() => save.promise} onCheckedChange={onCheckedChange} />)
+    const { unmount } = render(
+      <IGRPSwitch label="Alertas" onSave={() => save.promise} onCheckedChange={onCheckedChange} />
+    )
 
     await userEvent.click(screen.getByRole("switch", { name: "Alertas" }))
     unmount()

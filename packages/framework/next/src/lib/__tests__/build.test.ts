@@ -220,7 +220,9 @@ describe('sessionTimeout (opt-in idle timeout)', () => {
   it.each([['https://evil.example/logout'], ['//evil.example'], ['logout']])(
     'rejects a logoutUrl that is not a path in the app: %s',
     async (logoutUrl) => {
-      await expect(igrpBuildConfig(baseConfig({ sessionTimeout: { logoutUrl } }))).rejects.toThrow();
+      await expect(
+        igrpBuildConfig(baseConfig({ sessionTimeout: { logoutUrl } })),
+      ).rejects.toThrow();
     },
   );
 

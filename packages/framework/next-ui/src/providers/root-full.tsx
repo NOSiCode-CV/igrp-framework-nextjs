@@ -57,7 +57,10 @@ export function IGRPRootProvidersFull({
     <main
       id={IGRP_MAIN_CONTENT_ID}
       tabIndex={-1}
-      className={cn('flex flex-col gap-4 px-6 pt-5 pb-6 outline-none scroll-mt-28 sm:scroll-mt-16', className)}
+      className={cn(
+        'flex flex-col gap-4 px-6 pt-5 pb-6 outline-none scroll-mt-28 sm:scroll-mt-16',
+        className,
+      )}
     >
       {children}
     </main>

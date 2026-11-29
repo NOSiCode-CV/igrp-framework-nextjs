@@ -86,7 +86,9 @@ describe("IGRPDateField", () => {
 
   it("o calendário abre pelo botão com a data atual, com a semana a começar à segunda", async () => {
     render(<IGRPDateField name="nascimento" label="Data de nascimento" defaultValue="2026-11-10" />)
-    expect(screen.getByRole("button", { name: "Escolher data, terça-feira, 10 de novembro de 2026" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Escolher data, terça-feira, 10 de novembro de 2026" })
+    ).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: /Escolher data/ }))
     const grid = await screen.findByRole("grid")
     // The weekday names are hidden from assistive tech; each day says its own weekday.
@@ -137,7 +139,12 @@ describe("IGRPDateField, defeitos da revisão final", () => {
   it("Enter depois de uma edição por acabar não submete a data antiga e diz porquê", async () => {
     const onSubmit = vi.fn()
     render(
-      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={onSubmit} defaultValues={{ nascimento: "2026-11-10" }}>
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ nascimento: "2026-11-10" }}
+      >
         <IGRPDateField name="nascimento" label="Data de nascimento" />
         <button type="submit">Guardar</button>
       </IGRPForm>

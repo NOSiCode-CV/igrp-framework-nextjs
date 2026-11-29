@@ -110,7 +110,12 @@ function IGRPInputText({
                 />
               </FormControl>
               {showIcon && (
-                <div className={cn("pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground", positionIcon)}>
+                <div
+                  className={cn(
+                    "pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground",
+                    positionIcon
+                  )}
+                >
                   <IGRPIcon iconName={iconName} size={iconSize} className={iconClassName} />
                 </div>
               )}
@@ -150,7 +155,12 @@ function IGRPInputText({
           {...igrpDisabledProps(disabled, reason)}
         />
         {showIcon && (
-          <div className={cn("pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground", positionIcon)}>
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground",
+              positionIcon
+            )}
+          >
             <IGRPIcon iconName={iconName} size={iconSize} className={iconClassName} />
           </div>
         )}

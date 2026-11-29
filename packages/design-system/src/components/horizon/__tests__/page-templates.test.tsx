@@ -2,13 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import {
-  IGRPDashboardPage,
-  IGRPDetailPage,
-  IGRPFormPage,
-  IGRPListPage,
-  IGRPSettingsPage,
-} from "../page-templates.js"
+import { IGRPDashboardPage, IGRPDetailPage, IGRPFormPage, IGRPListPage, IGRPSettingsPage } from "../page-templates.js"
 
 // Canvas «Horizon — Templates v3», «Templates de base»: the page templates compose the pieces of
 // waves 1 and 2, so each page reads the same and handles the same states.
@@ -156,6 +150,7 @@ describe("IGRPDashboardPage", () => {
       />
     )
     expect(screen.getByRole("heading", { name: "Início" })).toBeInTheDocument()
-    for (const text of ["atenção", "métricas", "atividade", "atalhos"]) expect(screen.getByText(text)).toBeInTheDocument()
+    for (const text of ["atenção", "métricas", "atividade", "atalhos"])
+      expect(screen.getByText(text)).toBeInTheDocument()
   })
 })

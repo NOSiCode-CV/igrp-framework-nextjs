@@ -12,7 +12,12 @@ import { Input } from "../../primitives/input.js"
 import { Label } from "../../primitives/label.js"
 import { Field } from "../../primitives/field.js"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
-import { IGRPFieldDescription, IGRPFieldMessageSlot, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
+import {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+} from "../field-description.js"
 import { IGRPRequiredMark } from "../label.js"
 import { FormDescription } from "../../primitives/form.js"
 

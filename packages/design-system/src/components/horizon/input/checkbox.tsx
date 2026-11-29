@@ -97,10 +97,7 @@ function IGRPCheckbox({
       {(field, fieldState) => (
         <Checkbox
           required={required}
-          className={cn(
-            (fieldState.error || error) && "border-destructive",
-            className
-          )}
+          className={cn((fieldState.error || error) && "border-destructive", className)}
           ref={igrpMergeRefs(field.ref, ref)}
           checked={field.value === "indeterminate" ? "indeterminate" : field.value === true}
           onCheckedChange={(checked) => {

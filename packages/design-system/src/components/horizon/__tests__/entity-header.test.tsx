@@ -42,7 +42,10 @@ describe("IGRPEntityHeader", () => {
     const user = userEvent.setup()
     const writeText = vi.fn().mockResolvedValue(undefined)
     render(
-      <IGRPEntityHeader title="Portal" identifier={{ label: "ID do cliente", value: "portal-cidadao", copyable: true }} />
+      <IGRPEntityHeader
+        title="Portal"
+        identifier={{ label: "ID do cliente", value: "portal-cidadao", copyable: true }}
+      />
     )
     // userEvent.setup() installs its own clipboard stub; replace it after setup.
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })

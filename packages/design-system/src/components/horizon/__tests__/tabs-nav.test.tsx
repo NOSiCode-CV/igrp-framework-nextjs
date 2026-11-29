@@ -131,7 +131,7 @@ describe('IGRPTabs as="nav" pending panel', () => {
 })
 
 describe('IGRPTabs as="nav" measured overflow', () => {
-  const widths: Record<string, number> = { Dados: 100, Perfis: 100, "Sessões": 100, Auditoria: 100, "Mais secções": 80 }
+  const widths: Record<string, number> = { Dados: 100, Perfis: 100, Sessões: 100, Auditoria: 100, "Mais secções": 80 }
   let barWidth = 0
   const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
 

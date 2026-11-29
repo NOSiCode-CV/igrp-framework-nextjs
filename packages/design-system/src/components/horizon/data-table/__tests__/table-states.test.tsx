@@ -14,7 +14,9 @@ const data: Row[] = [{ id: "1", name: "Ana Lopes", dept: "RH" }]
 describe("IGRPDataTable states", () => {
   it("loading: a table-shaped skeleton with the real column count, announced", () => {
     vi.useFakeTimers()
-    const { container } = render(<IGRPDataTable columns={columns} data={[]} loading loadingLabel="A carregar utilizadores…" />)
+    const { container } = render(
+      <IGRPDataTable columns={columns} data={[]} loading loadingLabel="A carregar utilizadores…" />
+    )
     act(() => vi.advanceTimersByTime(300))
     expect(screen.getByRole("status")).toHaveTextContent("A carregar utilizadores…")
     expect(container.querySelector("[data-slot=loading-row]")!.children).toHaveLength(2)
@@ -38,9 +40,8 @@ describe("IGRPDataTable states", () => {
         emptyState={<IGRPEmptyState kind="no-results" title="Nenhum utilizador corresponde à pesquisa" />}
       />
     )
-    expect(screen.getByRole("heading", { name: "Nenhum utilizador corresponde à pesquisa" }).closest("td")).toHaveAttribute(
-      "colspan",
-      "2"
-    )
+    expect(
+      screen.getByRole("heading", { name: "Nenhum utilizador corresponde à pesquisa" }).closest("td")
+    ).toHaveAttribute("colspan", "2")
   })
 })

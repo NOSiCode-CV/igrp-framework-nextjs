@@ -316,7 +316,10 @@ export type IGRPManagedSessionTimeoutProps = Pick<
  * (decided 24/11/2026). The return path is lost; a draft saved with `useIGRPSessionDraft` is not.
  * Renders nothing without a session and on the auth pages.
  */
-export function IGRPManagedSessionTimeout({ logoutUrl = '/logout', ...props }: IGRPManagedSessionTimeoutProps) {
+export function IGRPManagedSessionTimeout({
+  logoutUrl = '/logout',
+  ...props
+}: IGRPManagedSessionTimeoutProps) {
   const igrpSession = useIGRPSession();
   const router = useRouter();
   const pathname = usePathname();

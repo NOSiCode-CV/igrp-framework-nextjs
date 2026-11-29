@@ -302,7 +302,7 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
     it.each(Object.entries(DESIGN_HEX[mode]))("--%s equals DESIGN.md %s", (name, hex) => {
       const got = toHexChannels(tok(name).rgb)
       hexChannels(hex).forEach((want, i) =>
-        expect(Math.abs((got[i] ?? 0) - want), `--${name} channel ${i}`).toBeLessThanOrEqual(1),
+        expect(Math.abs((got[i] ?? 0) - want), `--${name} channel ${i}`).toBeLessThanOrEqual(1)
       )
     })
 
@@ -310,7 +310,9 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       const ceu = hexChannels("#BCD3F5")
       const matches = Object.entries(T).filter(
         ([name, t]) =>
-          !name.startsWith("seq-") && name !== "chart-peak" && toHexChannels(t.rgb).every((v, i) => Math.abs(v - (ceu[i] ?? 0)) <= 1),
+          !name.startsWith("seq-") &&
+          name !== "chart-peak" &&
+          toHexChannels(t.rgb).every((v, i) => Math.abs(v - (ceu[i] ?? 0)) <= 1)
       )
       expect(matches.map(([name]) => name)).toEqual([])
     })
@@ -322,7 +324,7 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
         expect(value).toBeDefined()
         if (mode === "dark") expect(value).toMatch(/^0 0 0 1px rgb\(255 255 255 \/ \d+%\)$/)
         else expect(value).toMatch(/^0 0 0 1px rgb\(0 0 0 \//)
-      },
+      }
     )
   })
 
@@ -337,10 +339,11 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       ["IGRPColors.solid.destructive.badge", solid.badge],
       ["IGRPColors.solid.destructive.alert", solid.alert],
     ])("%s", (_, classes) => {
-      const own = classes
-        .split(/\s+/)
-        .filter((c) => c !== "bg-clip-padding" && (mode === "dark" || !/^dark:/.test(c)))
-      const fgName = own.map((c) => /^(?:dark:)?text-([a-z-]+)$/.exec(c)?.[1]).filter(Boolean).at(-1)
+      const own = classes.split(/\s+/).filter((c) => c !== "bg-clip-padding" && (mode === "dark" || !/^dark:/.test(c)))
+      const fgName = own
+        .map((c) => /^(?:dark:)?text-([a-z-]+)$/.exec(c)?.[1])
+        .filter(Boolean)
+        .at(-1)
       expect(fgName, "text colour").toBeDefined()
       const fg = fgName === "white" ? WHITE : tok(fgName as string).rgb
       const fills = own.flatMap((c) => {
@@ -400,14 +403,18 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
 
   describe("checked controls (--control-checked)", () => {
     it("--control-checked-foreground on --control-checked (4.5:1)", () => {
-      expectRatio(tok("control-checked-foreground").rgb, tok("control-checked").rgb, AA_TEXT, "check mark on --control-checked")
+      expectRatio(
+        tok("control-checked-foreground").rgb,
+        tok("control-checked").rgb,
+        AA_TEXT,
+        "check mark on --control-checked"
+      )
     })
 
     it("--control-checked against --input, the unchecked edge (3:1 is not needed; they must differ)", () => {
       expect(toHexChannels(tok("control-checked").rgb)).not.toEqual(toHexChannels(tok("input").rgb))
     })
   })
-
 })
 
 // Canvas «Identidades v3»: links are underlined in both themes, 1px, 3px away, at 45% of the link colour.
@@ -437,7 +444,10 @@ describe("focus ring (R02)", () => {
     expect(body).toMatch(/outline-offset:\s*2px;/)
   })
 
-  it.each([":root {", ".dark {"])("--focus-ring in %s is a literal colour, so an entity accent cannot change it", (selector) => {
-    expect(rawValue(selector, "focus-ring")).toMatch(/^oklch\(/)
-  })
+  it.each([":root {", ".dark {"])(
+    "--focus-ring in %s is a literal colour, so an entity accent cannot change it",
+    (selector) => {
+      expect(rawValue(selector, "focus-ring")).toMatch(/^oklch\(/)
+    }
+  )
 })

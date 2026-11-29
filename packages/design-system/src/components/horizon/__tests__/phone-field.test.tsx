@@ -14,7 +14,9 @@ describe("IGRPPhoneField", () => {
   it("tem o indicativo à parte, com +238 primeiro", () => {
     render(<IGRPPhoneField name="telemovel" label="Telemóvel" />)
     expect(country()).toHaveValue("CV")
-    const options = within(country()).getAllByRole("option").filter((option) => option.getAttribute("value"))
+    const options = within(country())
+      .getAllByRole("option")
+      .filter((option) => option.getAttribute("value"))
     expect(options[0]).toHaveTextContent("+238")
     expect(screen.getByText("+238")).toBeInTheDocument()
   })
@@ -93,7 +95,9 @@ describe("IGRPPhoneField, defeitos da revisão final", () => {
 
   it("colar num campo desativado com motivo não muda o valor", async () => {
     const onChange = vi.fn()
-    render(<IGRPPhoneField name="telemovel" label="Telemóvel" disabled disabledReason="Bloqueado." onChange={onChange} />)
+    render(
+      <IGRPPhoneField name="telemovel" label="Telemóvel" disabled disabledReason="Bloqueado." onChange={onChange} />
+    )
     await userEvent.click(number())
     await userEvent.paste("+351 912 345 678")
     expect(onChange).not.toHaveBeenCalled()

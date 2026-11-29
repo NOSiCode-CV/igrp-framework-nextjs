@@ -23,7 +23,11 @@ describe("igrpNumberFormat: ponto nos milhares (DS v3, R45)", () => {
   it("separa os milhares com ponto em português, também com 4 algarismos", () => {
     expect(igrpNumberFormat("pt-PT").format(1284)).toBe("1.284")
     expect(igrpNumberFormat("pt-CV").format(1234567.5)).toBe("1.234.567,5")
-    expect(igrpNumberFormat("pt-PT").formatToParts(1284).find((part) => part.type === "group")?.value).toBe(".")
+    expect(
+      igrpNumberFormat("pt-PT")
+        .formatToParts(1284)
+        .find((part) => part.type === "group")?.value
+    ).toBe(".")
   })
 
   it("respeita useGrouping: false e as outras línguas", () => {

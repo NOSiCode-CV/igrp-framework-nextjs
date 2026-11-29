@@ -523,7 +523,10 @@ function IGRPTabs({
                   variant="ghost"
                   size="sm"
                   type="button"
-                  className={cn("shrink-0", hidden.some((item) => selected(item) !== undefined) && "font-semibold text-foreground")}
+                  className={cn(
+                    "shrink-0",
+                    hidden.some((item) => selected(item) !== undefined) && "font-semibold text-foreground"
+                  )}
                 >
                   {i18n.tabsNav.more}
                   <IGRPIcon iconName="ChevronDown" size={12} />

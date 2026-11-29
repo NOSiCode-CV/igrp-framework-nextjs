@@ -16,9 +16,7 @@ const png = (name = "foto.png", size = 2048) => new File([new Uint8Array(size)],
 const pdf = (name = "pedido.pdf") => new File([new Uint8Array(1024 * 1024)], name, { type: "application/pdf" })
 
 function renderZone(props: Partial<React.ComponentProps<typeof IGRPInputFile>> = {}) {
-  const { container } = render(
-    <IGRPInputFile variant="dropzone" name="anexos" label="Anexos" multiple {...props} />
-  )
+  const { container } = render(<IGRPInputFile variant="dropzone" name="anexos" label="Anexos" multiple {...props} />)
   const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
   return { input, zone: screen.getByRole("button", { name: /Anexos/ }) }
 }
@@ -71,7 +69,9 @@ describe("IGRPInputFile v3: envio", () => {
   })
 
   it("um envio que falhou repete-se sem escolher o ficheiro outra vez, e não trava os outros", async () => {
-    const upload = vi.fn<Upload>((file) => (file.name === "a.png" ? Promise.reject(new Error("500")) : Promise.resolve()))
+    const upload = vi.fn<Upload>((file) =>
+      file.name === "a.png" ? Promise.reject(new Error("500")) : Promise.resolve()
+    )
     const { input } = renderZone({ upload })
     await userEvent.upload(input, [png("a.png"), png("b.png")])
 

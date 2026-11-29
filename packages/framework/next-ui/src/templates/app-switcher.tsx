@@ -95,7 +95,9 @@ function IGRPTemplateAppSwitcher({
           fallback={<GalleryVerticalEndIcon size={16} />}
         />
       </div>
-      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>{activeApp.name}</span>
+      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>
+        {activeApp.name}
+      </span>
       <ChevronsUpDownIcon size={16} className={cn('ml-auto')} />
     </>
   ) : (
@@ -103,7 +105,9 @@ function IGRPTemplateAppSwitcher({
       <div className={cn('flex aspect-square size-5 items-center justify-center rounded-md')}>
         <CommandIcon size={16} />
       </div>
-      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>{unknownText}</span>
+      <span className={cn('flex-1 truncate text-left font-bold text-foreground')}>
+        {unknownText}
+      </span>
       <ChevronsUpDownIcon size={16} className={cn('ml-auto')} />
     </>
   );

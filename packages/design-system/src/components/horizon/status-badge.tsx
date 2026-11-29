@@ -10,15 +10,7 @@ import type { IGRPColorVariants } from "../../lib/colors.js"
 type IGRPStatusTone = "success" | "warning" | "destructive" | "info" | "neutral"
 
 type IGRPStatus =
-  | "active"
-  | "inactive"
-  | "pending"
-  | "expired"
-  | "deleted"
-  | "error"
-  | "success"
-  | "warning"
-  | (string & {})
+  "active" | "inactive" | "pending" | "expired" | "deleted" | "error" | "success" | "warning" | (string & {})
 
 type IGRPStatusBadgeProps = {
   status: IGRPStatus

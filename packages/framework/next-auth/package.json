@@ -91,14 +91,16 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "clean": "rimraf dist tsconfig.build.tsbuildinfo",
-    "format": "prettier --write .",
+    "format": "prettier --write . --ignore-path ../../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../../.prettierignore",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "build:js": "tsdown",
     "build": "pnpm clean && pnpm build:js",
     "clean-all": "rimraf node_modules && rimraf dist && rimraf tsconfig.tsbuildinfo",
-    "release": "pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag latest --no-git-checks",
-    "test": "vitest run"
+    "release": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag latest --no-git-checks",
+    "test": "vitest run",
+    "test:mutation": "stryker run"
   },
   "peerDependencies": {
     "next": "^15.5.0",
@@ -114,7 +116,7 @@
     "globals": "17.14.0",
     "next": "^15.5.29",
     "next-auth": "4.24.15",
-    "prettier": "^3.9.9",
+    "prettier": "3.10.1",
     "react": "19.3.1",
     "rimraf": "6.1.3",
     "tsdown": "0.23.4",

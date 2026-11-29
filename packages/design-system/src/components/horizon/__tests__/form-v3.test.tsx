@@ -119,7 +119,12 @@ describe("IGRPForm v3: resumo de erros", () => {
   it("liga também os campos do IGRPFormField genérico", async () => {
     const one = z.object({ code: z.string().min(1, "Indique o código.") })
     render(
-      <IGRPForm schema={one} formRef={createRef<IGRPFormHandle<typeof one>>()} onSubmit={vi.fn()} defaultValues={{ code: "" }}>
+      <IGRPForm
+        schema={one}
+        formRef={createRef<IGRPFormHandle<typeof one>>()}
+        onSubmit={vi.fn()}
+        defaultValues={{ code: "" }}
+      >
         <IGRPFormField name="code" label="Código">
           {(field) => <Input {...field} />}
         </IGRPFormField>

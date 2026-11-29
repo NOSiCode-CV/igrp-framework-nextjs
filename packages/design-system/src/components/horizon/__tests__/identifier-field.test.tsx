@@ -57,7 +57,10 @@ describe("IGRPIdentifierField", () => {
   it("a pesquisar diz «A pesquisar…» e depois mostra os dados confirmados", async () => {
     let resolve: () => void = () => {}
     const lookup = vi.fn<IGRPIdentifierLookup>(
-      () => new Promise((done) => (resolve = () => done({ status: "found", fields: [{ label: "Nome", value: "Ana Lopes" }] })))
+      () =>
+        new Promise(
+          (done) => (resolve = () => done({ status: "found", fields: [{ label: "Nome", value: "Ana Lopes" }] }))
+        )
     )
     render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={lookup} />)
     await userEvent.type(field(), "123456789")
@@ -159,7 +162,16 @@ describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
   const describedBy = () => field().getAttribute("aria-describedby")?.split(" ") ?? []
 
   it("o resultado tem id derivado do campo e entra no aria-describedby, com a ajuda", async () => {
-    render(<IGRPIdentifierField id="doc" name="nif" label="NIF" helperText="O NIF do requerente." documentType="nif" lookup={found} />)
+    render(
+      <IGRPIdentifierField
+        id="doc"
+        name="nif"
+        label="NIF"
+        helperText="O NIF do requerente."
+        documentType="nif"
+        lookup={found}
+      />
+    )
     await userEvent.type(field(), "123456789")
     await userEvent.click(search())
     await screen.findByText("Ana Lopes")
@@ -170,7 +182,13 @@ describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
 
   it("«Por verificar» e o erro também descrevem o campo, junto com o erro de validação", async () => {
     render(
-      <IGRPIdentifierField name="nif" label="NIF" error="Obrigatório" documentType="nif" lookup={async () => ({ status: "unverified" })} />
+      <IGRPIdentifierField
+        name="nif"
+        label="NIF"
+        error="Obrigatório"
+        documentType="nif"
+        lookup={async () => ({ status: "unverified" })}
+      />
     )
     await userEvent.type(field(), "123456789{Enter}")
     expect(await screen.findByText("Por verificar")).toBeInTheDocument()
@@ -181,7 +199,12 @@ describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
   it("dentro do IGRPForm, o resultado também descreve o campo", async () => {
     const schema = z.object({ nif: z.string() })
     render(
-      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={vi.fn()} defaultValues={{ nif: "" }}>
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={vi.fn()}
+        defaultValues={{ nif: "" }}
+      >
         <IGRPIdentifierField name="nif" label="NIF" documentType="nif" lookup={() => Promise.reject(new Error("x"))} />
       </IGRPForm>
     )

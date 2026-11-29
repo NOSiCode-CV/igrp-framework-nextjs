@@ -134,7 +134,12 @@ describe("IGRPAddressField, defeitos da revisão final", () => {
         .refine((value) => value.abroad || !!value.island, "Escolha a ilha."),
     })
     render(
-      <IGRPForm schema={schema} formRef={createRef<IGRPFormHandle<typeof schema>>()} onSubmit={vi.fn()} defaultValues={{ morada: { abroad: false } }}>
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={vi.fn()}
+        defaultValues={{ morada: { abroad: false } }}
+      >
         <IGRPAddressField name="morada" label="Morada" territory={territory} />
         <button type="submit">Guardar</button>
       </IGRPForm>
@@ -192,7 +197,9 @@ describe("IGRPAddressField: alternar mantém os dados (B6)", () => {
     await userEvent.click(abroad())
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ morada: { abroad: false, island: "ST", municipality: "PR", parish: "NSG" } })
+      expect(onSubmit).toHaveBeenCalledWith({
+        morada: { abroad: false, island: "ST", municipality: "PR", parish: "NSG" },
+      })
     )
   })
 })

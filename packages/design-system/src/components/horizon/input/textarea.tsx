@@ -174,12 +174,7 @@ function IGRPTextarea({
             aria-invalid={!!error}
             aria-describedby={describedBy(igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText }))}
             maxLength={maxLength}
-            className={cn(
-              "peer py-3 outline-hidden",
-              error && "border-destructive",
-              className,
-              inputClassName
-            )}
+            className={cn("peer py-3 outline-hidden", error && "border-destructive", className, inputClassName)}
             rows={rows}
             {...domProps}
             {...igrpDisabledProps(disabled, reason)}

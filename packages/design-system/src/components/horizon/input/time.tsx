@@ -74,12 +74,7 @@ function IGRPInputTime({
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
             aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
-            className={cn(
-              "peer py-3 text-sm outline-hidden",
-              error && "border-destructive",
-              className,
-              inputClassName
-            )}
+            className={cn("peer py-3 text-sm outline-hidden", error && "border-destructive", className, inputClassName)}
             value={value}
             defaultValue={defaultValue}
             onChange={handleChange}

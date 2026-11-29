@@ -178,10 +178,7 @@ function IGRPDateTimeInput({
               aria-describedby={
                 error || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined
               }
-              className={cn(
-                (fieldState.error || error) && "border-destructive",
-                inputClassName
-              )}
+              className={cn((fieldState.error || error) && "border-destructive", inputClassName)}
               {...callerProps}
             />
 

@@ -27,16 +27,66 @@ const options = [
 ]
 
 const cases: { name: string; schema: z.ZodTypeAny; field: ReactNode; focused: () => HTMLElement }[] = [
-  { name: "IGRPInputText", schema: z.string().min(1), field: <IGRPInputText name="f" label="Campo" />, focused: () => screen.getByRole("textbox") },
-  { name: "IGRPInputNumber", schema: z.number(), field: <IGRPInputNumber name="f" label="Campo" />, focused: () => screen.getByRole("spinbutton") },
-  { name: "IGRPTextarea", schema: z.string().min(1), field: <IGRPTextarea name="f" label="Campo" />, focused: () => screen.getByRole("textbox") },
-  { name: "IGRPSelect", schema: z.string().min(1), field: <IGRPSelect name="f" label="Campo" options={options} />, focused: () => screen.getByRole("combobox") },
-  { name: "IGRPCombobox", schema: z.string().min(1), field: <IGRPCombobox name="f" label="Campo" options={options} />, focused: () => screen.getByRole("combobox") },
-  { name: "IGRPMultiSelect", schema: z.array(z.string()).min(1), field: <IGRPMultiSelect name="f" label="Campo" options={options} />, focused: () => screen.getByRole("combobox") },
-  { name: "IGRPCheckbox", schema: z.literal(true), field: <IGRPCheckbox name="f" label="Campo" />, focused: () => screen.getByRole("checkbox") },
-  { name: "IGRPSwitch", schema: z.literal(true), field: <IGRPSwitch name="f" label="Campo" />, focused: () => screen.getByRole("switch") },
-  { name: "IGRPRadioGroup", schema: z.string().min(1), field: <IGRPRadioGroup name="f" label="Campo" options={options} />, focused: () => screen.getAllByRole("radio")[0]! },
-  { name: "IGRPDatePickerSingle", schema: z.date(), field: <IGRPDatePickerSingle name="f" label="Campo" />, focused: () => screen.getByRole("button", { name: /Campo/ }) },
+  {
+    name: "IGRPInputText",
+    schema: z.string().min(1),
+    field: <IGRPInputText name="f" label="Campo" />,
+    focused: () => screen.getByRole("textbox"),
+  },
+  {
+    name: "IGRPInputNumber",
+    schema: z.number(),
+    field: <IGRPInputNumber name="f" label="Campo" />,
+    focused: () => screen.getByRole("spinbutton"),
+  },
+  {
+    name: "IGRPTextarea",
+    schema: z.string().min(1),
+    field: <IGRPTextarea name="f" label="Campo" />,
+    focused: () => screen.getByRole("textbox"),
+  },
+  {
+    name: "IGRPSelect",
+    schema: z.string().min(1),
+    field: <IGRPSelect name="f" label="Campo" options={options} />,
+    focused: () => screen.getByRole("combobox"),
+  },
+  {
+    name: "IGRPCombobox",
+    schema: z.string().min(1),
+    field: <IGRPCombobox name="f" label="Campo" options={options} />,
+    focused: () => screen.getByRole("combobox"),
+  },
+  {
+    name: "IGRPMultiSelect",
+    schema: z.array(z.string()).min(1),
+    field: <IGRPMultiSelect name="f" label="Campo" options={options} />,
+    focused: () => screen.getByRole("combobox"),
+  },
+  {
+    name: "IGRPCheckbox",
+    schema: z.literal(true),
+    field: <IGRPCheckbox name="f" label="Campo" />,
+    focused: () => screen.getByRole("checkbox"),
+  },
+  {
+    name: "IGRPSwitch",
+    schema: z.literal(true),
+    field: <IGRPSwitch name="f" label="Campo" />,
+    focused: () => screen.getByRole("switch"),
+  },
+  {
+    name: "IGRPRadioGroup",
+    schema: z.string().min(1),
+    field: <IGRPRadioGroup name="f" label="Campo" options={options} />,
+    focused: () => screen.getAllByRole("radio")[0]!,
+  },
+  {
+    name: "IGRPDatePickerSingle",
+    schema: z.date(),
+    field: <IGRPDatePickerSingle name="f" label="Campo" />,
+    focused: () => screen.getByRole("button", { name: /Campo/ }),
+  },
 ]
 
 describe("Next with errors focuses the first invalid field, for every field type", () => {

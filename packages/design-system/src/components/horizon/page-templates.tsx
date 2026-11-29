@@ -110,7 +110,8 @@ function IGRPDetailPage({
 }: IGRPDetailPageProps) {
   const i18n = useIGRPi18n()
   let body: React.ReactNode = children
-  if (status === "loading") body = <IGRPLoadingState variant="detail" label={loadingLabel ?? i18n.loadingSpinner.label} />
+  if (status === "loading")
+    body = <IGRPLoadingState variant="detail" label={loadingLabel ?? i18n.loadingSpinner.label} />
   else if (status === "not-found" && notFound) body = <IGRPEmptyState {...notFound} kind={notFound.kind ?? "no-data"} />
   else if (status === "error" && error) body = <IGRPInlineError {...error} />
   const current = activeTab ?? tabs?.[0]?.id
@@ -210,7 +211,15 @@ type IGRPSettingsPageProps = {
   className?: string
 }
 
-function IGRPSettingsPage({ title, description, sections, current, navLabel, children, className }: IGRPSettingsPageProps) {
+function IGRPSettingsPage({
+  title,
+  description,
+  sections,
+  current,
+  navLabel,
+  children,
+  className,
+}: IGRPSettingsPageProps) {
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <IGRPPageHeader title={title} description={description} />

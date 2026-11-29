@@ -172,7 +172,9 @@ export function IGRPHeaderStart({ className, children }: DivProps) {
 /** Right cluster. */
 export function IGRPHeaderEnd({ className, children }: DivProps) {
   return (
-    <div className={cn('ml-auto flex min-h-13 items-center gap-3 shrink-0', className)}>{children}</div>
+    <div className={cn('ml-auto flex min-h-13 items-center gap-3 shrink-0', className)}>
+      {children}
+    </div>
   );
 }
 

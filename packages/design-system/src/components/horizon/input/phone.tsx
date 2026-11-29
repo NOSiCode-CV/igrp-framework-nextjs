@@ -109,7 +109,9 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
         <FlagComponent country={value} countryName={value} aria-hidden="true" />
         {/* The calling code shows apart from the number (DS v3, R44); the select carries the accessible name. */}
-        {value && <span className={cn("text-sm text-foreground tabular-nums")}>+{RPNInput.getCountryCallingCode(value)}</span>}
+        {value && (
+          <span className={cn("text-sm text-foreground tabular-nums")}>+{RPNInput.getCountryCallingCode(value)}</span>
+        )}
         <span className={cn("text-muted-foreground/80")}>
           <IGRPIcon iconName="ChevronDown" size={16} aria-hidden="true" />
         </span>
@@ -251,13 +253,7 @@ function IGRPInputPhone({
           {...igrpDisabledProps(disabled, reason)}
         />
 
-        <IGRPFieldDescription
-          reserve={!!label}
-          id={fieldId}
-          error={error}
-          disabledReason={reason}
-          helperText={hint}
-        />
+        <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
       </Field>
     )
   }

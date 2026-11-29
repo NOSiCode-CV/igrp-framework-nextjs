@@ -414,8 +414,7 @@ function IGRPDropzoneInternal({
           <p id={`${id}-prompt`} className="text-sm font-medium">
             {isDragActive ? (isDragReject ? dragRejectLabel : dragActiveLabel) : dropzoneLabel}
           </p>
-          {/* Text-only space: axe reads the zone's text with no break between paragraphs, so name and text would differ. */}
-          {" "}
+          {/* Text-only space: axe reads the zone's text with no break between paragraphs, so name and text would differ. */}{" "}
           <p id={`${id}-hint`} className="text-xs text-muted-foreground">
             {acceptTypes && (
               <span>

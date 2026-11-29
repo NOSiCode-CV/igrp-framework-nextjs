@@ -51,7 +51,11 @@ function IGRPEmptyState({ kind = "no-data", title, description, action, level = 
         <Heading className="text-base font-semibold text-balance text-foreground">{title}</Heading>
         {description && <EmptyDescription className="max-w-[36ch] sm:max-w-md">{description}</EmptyDescription>}
       </EmptyHeader>
-      {action && <EmptyContent className="w-full sm:w-auto [&>*]:h-11 [&>*]:w-full sm:[&>*]:h-9 sm:[&>*]:w-auto">{action}</EmptyContent>}
+      {action && (
+        <EmptyContent className="w-full sm:w-auto [&>*]:h-11 [&>*]:w-full sm:[&>*]:h-9 sm:[&>*]:w-auto">
+          {action}
+        </EmptyContent>
+      )}
     </Empty>
   )
 }
@@ -82,7 +86,12 @@ function Bar({ className, style }: { className?: string; style?: React.CSSProper
   return <Skeleton className={cn("motion-reduce:animate-none", className)} style={style} />
 }
 
-function LoadingShape({ variant, rows, columns, size }: Required<Pick<IGRPLoadingStateProps, "variant" | "rows" | "columns" | "size">>) {
+function LoadingShape({
+  variant,
+  rows,
+  columns,
+  size,
+}: Required<Pick<IGRPLoadingStateProps, "variant" | "rows" | "columns" | "size">>) {
   const list = Array.from({ length: rows }, (_, i) => i)
   switch (variant) {
     case "spinner":
@@ -91,7 +100,12 @@ function LoadingShape({ variant, rows, columns, size }: Required<Pick<IGRPLoadin
       return (
         <div className="flex w-full flex-col gap-3">
           {list.map((r) => (
-            <div key={r} data-slot="loading-row" className="grid gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            <div
+              key={r}
+              data-slot="loading-row"
+              className="grid gap-3"
+              style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+            >
               {Array.from({ length: columns }, (_, c) => (
                 <Bar key={c} className="h-4" />
               ))}
@@ -225,7 +239,9 @@ function IGRPInlineError({ title, message, onRetry, retryLabel, details, referen
       <p className="text-foreground">{message}</p>
       {(reference || details) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {reference && <span className="font-mono">{igrpFormatMessage(i18n.inlineError.reference, { ref: reference })}</span>}
+          {reference && (
+            <span className="font-mono">{igrpFormatMessage(i18n.inlineError.reference, { ref: reference })}</span>
+          )}
           {details && (
             <details>
               <summary className="cursor-pointer">{i18n.inlineError.details}</summary>

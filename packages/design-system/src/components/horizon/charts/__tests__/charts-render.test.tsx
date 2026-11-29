@@ -93,4 +93,3 @@ describe("chart colour variables", () => {
     expect(container.innerHTML.match(/<\/style>/g)).toHaveLength(1)
   })
 })
-

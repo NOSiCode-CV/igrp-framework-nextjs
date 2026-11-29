@@ -18,7 +18,12 @@ import { Field } from "../../primitives/field.js"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
-import { IGRPFieldDescription, IGRPFieldMessageSlot, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
+import {
+  IGRPFieldDescription,
+  IGRPFieldMessageSlot,
+  igrpDisabledProps,
+  igrpFieldDescribedBy,
+} from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
 
 const FORMAT = "dd/MM/yyyy" // igrp-i18n-ignore -- a date-fns pattern, not text
@@ -73,7 +78,13 @@ const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate(
 type Checked = { iso: string | null; error?: undefined } | { iso?: undefined; error: string }
 
 /** Reads typed text: a date in ISO 8601, `null` for empty, or the reason it is not a date. */
-function checkDate(text: string, strings: IGRPI18nStrings["dateField"], locale: string, min?: string, max?: string): Checked {
+function checkDate(
+  text: string,
+  strings: IGRPI18nStrings["dateField"],
+  locale: string,
+  min?: string,
+  max?: string
+): Checked {
   if (!text.trim()) return { iso: null }
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim())
   if (!match) return { error: strings.format }
@@ -234,9 +245,7 @@ function DateInput({
             className={cn("absolute end-1 top-1/2 size-7 -translate-y-1/2")}
             disabled={locked || readOnly}
             aria-label={
-              iso
-                ? igrpFormatMessage(i18n.dateField.pick, { date: fullDate(iso, locale) })
-                : i18n.dateField.pickEmpty
+              iso ? igrpFormatMessage(i18n.dateField.pick, { date: fullDate(iso, locale) }) : i18n.dateField.pickEmpty
             }
           >
             <CalendarIcon aria-hidden="true" className={cn("size-4")} />

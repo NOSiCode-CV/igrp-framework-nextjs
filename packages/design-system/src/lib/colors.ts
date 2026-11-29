@@ -257,7 +257,8 @@ export const IGRPColors = {
       text: "text-muted-foreground",
       border: "border-transparent",
       bgForeground: "bg-muted-foreground",
-      badge: "text-muted-foreground border-transparent bg-[color-mix(in_oklch,var(--muted-foreground)_14%,var(--card))]",
+      badge:
+        "text-muted-foreground border-transparent bg-[color-mix(in_oklch,var(--muted-foreground)_14%,var(--card))]",
       textCard: "text-muted-foreground",
       bgCardIcon: "bg-muted",
       borderCard: "border-border",

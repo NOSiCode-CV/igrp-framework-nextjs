@@ -92,7 +92,10 @@ const igrpConfigSchema = z
         // A path in this app, never another origin (no open redirect).
         logoutUrl: z
           .string()
-          .regex(/^\/(?!\/)/, 'sessionTimeout.logoutUrl tem de ser um caminho da app, por exemplo /logout.')
+          .regex(
+            /^\/(?!\/)/,
+            'sessionTimeout.logoutUrl tem de ser um caminho da app, por exemplo /logout.',
+          )
           .optional(),
       })
       .refine((t) => (t.warnSeconds ?? 120) < (t.idleMinutes ?? 30) * 60, {

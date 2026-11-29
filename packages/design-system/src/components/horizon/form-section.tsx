@@ -26,7 +26,7 @@ function IGRPFormSection({ title, errorCount = 0, description, className, childr
       {...props}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="flex items-baseline gap-2 font-heading text-[15px] font-bold">
+        <h2 className="font-heading flex items-baseline gap-2 text-[15px] font-bold">
           <span id={headingId}>{title}</span>
           {errors && <span className="text-sm font-normal text-destructive"> {errors}</span>}
         </h2>

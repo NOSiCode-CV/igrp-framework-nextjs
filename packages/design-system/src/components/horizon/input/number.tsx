@@ -132,7 +132,11 @@ function roundToPrecision(value: number, decimals: number): number {
  * fields are edited as 25, not 0.25). A formatted field is edited with the
  * locale decimal mark, which its parser reads back ("12,55" in pt).
  */
-function toEditableString(value: NumberValue, formatOptions: Intl.NumberFormatOptions | undefined, locale: string): string {
+function toEditableString(
+  value: NumberValue,
+  formatOptions: Intl.NumberFormatOptions | undefined,
+  locale: string
+): string {
   if (value === "") return ""
   const text =
     formatOptions?.style === "percent" ? String(roundToPrecision(value * 100, countDecimals(value) + 2)) : String(value)

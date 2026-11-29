@@ -245,11 +245,7 @@ function IGRPPdfViewerCard({ document: pdfDocument, onView, clickable = true }: 
   return (
     <Card
       key={pdfDocument.id}
-      className={cn(
-        "py-3 transition-shadow",
-        clickable &&
-          "cursor-pointer hover:shadow-md focus-visible:focus-ring"
-      )}
+      className={cn("py-3 transition-shadow", clickable && "cursor-pointer hover:shadow-md focus-visible:focus-ring")}
       onClick={clickable ? () => onView(pdfDocument) : undefined}
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -377,9 +373,7 @@ function IGRPPdfViewerInline({
       <div className={cn("flex flex-col")}>
         <div className={cn("flex items-center justify-between")}>
           <div>
-            <HeadingTag className={cn(igrpHeadlineVariants({ variant: "h6" }), "mb-1 text-link")}>
-              {title}
-            </HeadingTag>
+            <HeadingTag className={cn(igrpHeadlineVariants({ variant: "h6" }), "mb-1 text-link")}>{title}</HeadingTag>
             <div className={cn("flex items-center gap-2 text-sm text-muted-foreground")}>
               <div className={cn("flex items-center gap-1 text-xs")}>
                 <IGRPIcon iconName="User" className={cn("text-link")} />

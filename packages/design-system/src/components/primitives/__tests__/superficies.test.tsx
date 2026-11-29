@@ -64,12 +64,10 @@ describe("superfícies elevadas · anel, borda e hovers", () => {
     expect(src(f)).not.toMatch(/ring-foreground\/10/)
   })
 
-  it.each([
-    ["../horizon/input/number.tsx"],
-    ["../horizon/input/phone.tsx"],
-    ["../horizon/tabs.tsx"],
-    ["badge.tsx"],
-  ])("%s: o hover é o muted, não a cor de seleção", (f) => {
-    expect(src(f)).not.toMatch(/hover:bg-accent/)
-  })
+  it.each([["../horizon/input/number.tsx"], ["../horizon/input/phone.tsx"], ["../horizon/tabs.tsx"], ["badge.tsx"]])(
+    "%s: o hover é o muted, não a cor de seleção",
+    (f) => {
+      expect(src(f)).not.toMatch(/hover:bg-accent/)
+    }
+  )
 })

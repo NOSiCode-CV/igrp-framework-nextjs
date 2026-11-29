@@ -27,7 +27,14 @@ describe("canvas Identidades v3 · surfaces (area 4)", () => {
   it("Card: 1px --border edge, radius 12, padding 16 18, gap 10, no shadow", () => {
     render(<Card data-testid="card">x</Card>)
     const card = screen.getByTestId("card")
-    expect(card).toHaveClass("border", "border-border", "rounded-surface", "py-4", "gap-2.5", "[--card-spacing:--spacing(4.5)]")
+    expect(card).toHaveClass(
+      "border",
+      "border-border",
+      "rounded-surface",
+      "py-4",
+      "gap-2.5",
+      "[--card-spacing:--spacing(4.5)]"
+    )
     expect(card.className).not.toMatch(/ring-1|ring-foreground|shadow-xs|(^|\s)rounded-xl(\s|$)/)
   })
 
@@ -81,7 +88,12 @@ describe("canvas Identidades v3 · surfaces (area 4)", () => {
         </SelectContent>
       </Select>
     )
-    expect(screen.getByRole("option", { name: "Recursos Humanos" })).toHaveClass("py-2", "pl-2.5", "gap-2.5", ...SELECTED)
+    expect(screen.getByRole("option", { name: "Recursos Humanos" })).toHaveClass(
+      "py-2",
+      "pl-2.5",
+      "gap-2.5",
+      ...SELECTED
+    )
   })
 
   it("IGRPToaster: no rich colours; card surface, overlay shadow, padding 12 14, status edge at 35%", async () => {

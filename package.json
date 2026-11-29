@@ -19,6 +19,7 @@
     "typecheck": "pnpm -r run typecheck",
     "clean": "pnpm -r run clean",
     "format": "pnpm -r run format",
+    "format:check": "pnpm -r run format:check",
     "build:next": "pnpm --filter @igrp/framework-next build",
     "build:i18n-tools": "pnpm --filter @igrp/framework-next-i18n build",
     "lint:i18n:framework": "node packages/framework/next-i18n/dist/cli.js check-literals packages/design-system/src/components packages/framework/next-ui/src packages/framework/next/src",
@@ -45,13 +46,16 @@
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@vitest/coverage-v8": "5.1.0",
     "dotenv-cli": "11.0.0",
     "eslint": "10.12.0",
+    "prettier": "3.10.1",
     "typescript": "~6.0.3"
   },
   "engines": {
     "node": ">=24.22.2"
   },
-  "packageManager": "pnpm@12.3.4+sha512.961aa41fb077da3a04a441d9f8e15ebc0c96da8ef710b2eb67bf9ee7cb0610eabd48f1fd85f51cffe73846785fa0f87c56a3a872a1d893f8446741b5cce45457"
+  "packageManager": "pnpm@12.23.0"
 }

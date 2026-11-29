@@ -72,7 +72,9 @@ export const createChartConfig = (series: IGRPSeriesConfig[]): ShadCNChartConfig
     config[item.dataKey] = {
       label: item.name || item.dataKey,
       // One series is a quantity, not a category: it takes --chart-single instead of the first categorical colour.
-      color: item.color || (series.length === 1 ? "var(--chart-single)" : IGRP_CHART_COLORS[index % IGRP_CHART_COLORS.length]),
+      color:
+        item.color ||
+        (series.length === 1 ? "var(--chart-single)" : IGRP_CHART_COLORS[index % IGRP_CHART_COLORS.length]),
     }
   })
 
@@ -90,7 +92,10 @@ export const chartPeakIndex = (
 ): number => {
   const only = series.length === 1 ? series[0] : undefined
   if (!enabled || !only || only.color || only.render || data.length === 0) return -1
-  return data.reduce<number>((best, row, i) => (Number(row[only.dataKey]) > Number(data[best]?.[only.dataKey]) ? i : best), 0)
+  return data.reduce<number>(
+    (best, row, i) => (Number(row[only.dataKey]) > Number(data[best]?.[only.dataKey]) ? i : best),
+    0
+  )
 }
 
 export const IGRP_CHART_COLORS = [

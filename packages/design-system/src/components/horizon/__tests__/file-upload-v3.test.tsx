@@ -23,6 +23,7 @@ function renderZone(props: Partial<React.ComponentProps<typeof IGRPInputFile>> =
 }
 
 const rowOf = (name: string) => screen.getByText(name).closest("li")!
+const findRow = async (name: string) => (await screen.findByText(name)).closest("li")!
 
 describe("IGRPInputFile v3: arrastar", () => {
   it("diz «Largue para enviar» enquanto se arrasta um ficheiro", async () => {
@@ -120,16 +121,33 @@ describe("IGRPInputFile v3: envio", () => {
     expect(screen.queryByText("foto.png")).toBeNull()
   })
 
-  it("remover um ficheiro a meio do envio cancela-o", async () => {
+  it("durante o envio o X «Cancelar envio» aborta-o e tira a linha; depois, o X remove", async () => {
     let signal: AbortSignal | undefined
-    const upload: Upload = (_file, options) => {
-      signal = options.signal
-      return new Promise(() => {})
+    let finish: () => void = () => {}
+    const upload: Upload = (file, options) => {
+      if (file.name === "foto.png") signal = options.signal
+      return new Promise<void>((resolve) => file.name === "b.png" && (finish = resolve))
     }
     const { input } = renderZone({ upload })
-    await userEvent.upload(input, png())
-    await userEvent.click(screen.getByRole("button", { name: "Remover foto.png" }))
+    await userEvent.upload(input, [png(), png("b.png")])
+    expect(within(rowOf("foto.png")).queryByRole("button", { name: "Remover foto.png" })).toBeNull()
+    const cancel = within(rowOf("foto.png")).getByRole("button", { name: "Cancelar envio de foto.png" })
+    expect(cancel.className).toMatch(/\bmax-md:size-11\b/)
+    expect(cancel.className).toMatch(/focus-visible:focus-ring/)
+    await userEvent.click(cancel)
     await waitFor(() => expect(signal?.aborted).toBe(true))
+    expect(screen.queryByText("foto.png")).toBeNull()
+
+    await act(async () => finish())
+    expect(within(rowOf("b.png")).getByRole("button", { name: "Remover b.png" })).toBeInTheDocument()
+    expect(within(rowOf("b.png")).queryByRole("button", { name: /Cancelar envio/ })).toBeNull()
+  })
+
+  it("a falha do envio é anunciada num role=alert da linha", async () => {
+    const { input } = renderZone({ upload: () => Promise.reject(new Error("500")) })
+    await userEvent.upload(input, png())
+    const alert = within(rowOf("foto.png")).getByRole("alert")
+    await waitFor(() => expect(alert).toHaveTextContent("O envio falhou. Tente novamente."))
   })
 })
 
@@ -151,7 +169,7 @@ describe("IGRPInputFile v3: prancheta, revisão", () => {
   it("um ficheiro grande diz o tamanho que tem e o máximo, com o locale", async () => {
     const { input } = renderZone({ maxSize: 5 * 1024 * 1024 })
     pick(input, [big("fotografia.png", 12)])
-    expect(await screen.findByText("fotografia.png — Tem 12 MB; o máximo é 5 MB.")).toBeInTheDocument()
+    expect(within(await findRow("fotografia.png")).getByText("Tem 12 MB; o máximo é 5 MB.")).toBeInTheDocument()
   })
 
   it("os tamanhos do erro seguem o locale do provider, não o do runtime", async () => {
@@ -163,15 +181,15 @@ describe("IGRPInputFile v3: prancheta, revisão", () => {
     pick(container.querySelector<HTMLInputElement>('input[type="file"]')!, [
       new File([new Uint8Array(2621440)], "a.png", { type: "image/png" }),
     ])
-    expect(await screen.findByText("a.png — Tem 2,5 MB; o máximo é 1,5 MB.")).toBeInTheDocument()
+    expect(await screen.findByText("Tem 2,5 MB; o máximo é 1,5 MB.")).toBeInTheDocument()
   })
 
   it("um tipo errado e ficheiros a mais têm mensagens do catálogo", async () => {
     const { input } = renderZone({ acceptTypes: { "application/pdf": [".pdf"] }, maxFiles: 1 })
     pick(input, [png("foto.png")])
-    expect(await screen.findByText("foto.png — É PNG; aceita-se .pdf.")).toBeInTheDocument()
+    expect(within(await findRow("foto.png")).getByText("É PNG; aceita-se .pdf.")).toBeInTheDocument()
     pick(input, [pdf("a.pdf"), pdf("b.pdf")])
-    expect(await screen.findByText("b.pdf — O máximo é 1 ficheiros.")).toBeInTheDocument()
+    expect(within(await findRow("b.pdf")).getByText("O máximo é 1 ficheiros.")).toBeInTheDocument()
   })
 
   it("a arrastar, a borda usa o token de controlo marcado", async () => {
@@ -199,7 +217,7 @@ describe("IGRPInputFile v3: prancheta, revisão", () => {
     const second = renderZone({ maxSize: 10 })
     expect(second.zone.className).not.toMatch(/\bborder-destructive\b/)
     pick(second.input, [png()])
-    await screen.findByText(/foto\.png — Tem/)
+    await screen.findByText(/^Tem /)
     expect(second.zone.className).toMatch(/\bborder-destructive\b/)
     expect(second.zone).toHaveAttribute("aria-invalid", "true")
   })
@@ -246,5 +264,33 @@ describe("IGRPInputFile v3: prancheta, revisão", () => {
     await waitFor(() => expect(screen.queryByText("Aguarde que os ficheiros acabem de carregar.")).toBeNull())
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+  })
+})
+
+describe("IGRPInputFile v3: rejeitados e hover, como no quadro", () => {
+  const pick = (input: HTMLInputElement, files: File[]) => fireEvent.change(input, { target: { files } })
+
+  it("um rejeitado é uma linha da lista, com nome, tamanho, a mensagem e o X, e não um aviso por cima", async () => {
+    const { input } = renderZone({ maxSize: 5 * 1024 * 1024 })
+    await userEvent.upload(input, png("ok.png"))
+    pick(input, [new File([new Uint8Array(12 * 1024 * 1024)], "fotografia.png", { type: "image/png" })])
+    const row = await waitFor(() => rowOf("fotografia.png"))
+    expect(row.parentElement).toBe(rowOf("ok.png").parentElement)
+    expect(within(row).getByText(/^PNG · 12 MB$/)).toBeInTheDocument()
+    expect(within(row).getByText("Tem 12 MB; o máximo é 5 MB.")).toBeInTheDocument()
+    expect(screen.queryByText("Erro no upload")).toBeNull()
+    const remove = within(row).getByRole("button", { name: "Remover fotografia.png" })
+    expect(remove.className).toMatch(/\bmax-md:size-11\b/)
+    await userEvent.click(remove)
+    expect(screen.queryByText("fotografia.png")).toBeNull()
+    expect(screen.getByText("ok.png")).toBeInTheDocument()
+  })
+
+  it("no hover a borda da zona passa a --foreground, sem sombra", () => {
+    const { zone } = renderZone()
+    const classes = zone.className.split(" ")
+    expect(classes).toContain("hover:border-foreground")
+    expect(classes).not.toContain("hover:border-primary")
+    expect(classes).not.toContain("hover:shadow-md")
   })
 })

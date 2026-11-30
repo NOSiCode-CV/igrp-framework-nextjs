@@ -108,6 +108,7 @@ const DESIGN_HEX = {
     "card-foreground": "#0F2236",
     "muted-foreground": "#4B5D72",
     muted: "#EEF3F8",
+    "muted-active": "#CBD4DE",
     accent: "#E8EDF7",
     border: "#DCE4EE",
     input: "#7E8FA4",
@@ -143,6 +144,7 @@ const DESIGN_HEX = {
     "card-foreground": "#E8EDF7",
     "muted-foreground": "#A3B1C2",
     muted: "#13315C",
+    "muted-active": "#2E4B77",
     accent: "#1D3E85",
     border: "#2A4A78",
     input: "#6F8DB8",
@@ -406,6 +408,12 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
   describe("primary pressed (--primary-active)", () => {
     it("--primary-foreground on --primary-active (4.5:1)", () => {
       expectRatio(tok("primary-foreground").rgb, tok("primary-active").rgb, AA_TEXT, "button text when pressed")
+    })
+  })
+
+  describe("outline and ghost pressed (--muted-active)", () => {
+    it("--foreground on --muted-active (4.5:1)", () => {
+      expectRatio(tok("foreground").rgb, tok("muted-active").rgb, AA_TEXT, "outline and ghost text when pressed")
     })
   })
 

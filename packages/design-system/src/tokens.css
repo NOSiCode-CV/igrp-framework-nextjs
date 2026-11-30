@@ -38,6 +38,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  --color-muted-active: var(--muted-active);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -142,6 +143,7 @@
   --secondary: oklch(0.9618 0.0086 247.915);
   --secondary-foreground: oklch(0.2469 0.0458 251.254);
   --muted: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
+  --muted-active: oklch(0.8664 0.0172 249.683); /* #CBD4DE, outline and ghost pressed: --muted 70% + --input */
   --muted-foreground: oklch(0.4717 0.0407 252.561); /* #4B5D72 */
   --accent: oklch(0.9452 0.0145 264.498); /* Névoa #E8EDF7: selection */
   --accent-foreground: oklch(0.2469 0.0458 251.254);
@@ -230,6 +232,7 @@
   --secondary: oklch(0.3161 0.0848 257.815);
   --secondary-foreground: oklch(0.9452 0.0145 264.498);
   --muted: oklch(0.3161 0.0848 257.815); /* #13315C */
+  --muted-active: oklch(0.4124 0.0814 257.679); /* #2E4B77, outline and ghost pressed: --muted 70% + --input */
   --muted-foreground: oklch(0.7549 0.029 253.286); /* #A3B1C2 */
   --accent: oklch(0.3832 0.1256 263.054); /* Marian #1D3E85: selection */
   --accent-foreground: oklch(0.9452 0.0145 264.498);

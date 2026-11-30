@@ -13,18 +13,20 @@ const buttonVariants = cva(
         // IGRP: pressed fill --primary-active (canvas «Botão»).
         default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active disabled:bg-muted",
         outline:
-          // IGRP: disabled drops the --input edge (canvas «Botão»).
-          "border-input bg-card hover:bg-muted hover:text-foreground disabled:border-transparent disabled:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
+          // IGRP: pressed fill --muted-active; disabled drops the --input edge (canvas «Botão»).
+          "border-input bg-card hover:bg-muted hover:text-foreground active:bg-muted-active disabled:border-transparent disabled:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] disabled:bg-muted aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        // IGRP: pressed fill --muted-active (canvas «Botão»).
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-muted hover:text-foreground active:bg-muted-active aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        // IGRP: pressed keeps the hover fill (canvas «Botão»); touch has no hover.
         destructive:
-          "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid-hover disabled:bg-muted",
-        link: "rounded-[3px] font-normal text-link link-underline hover:decoration-current",
+          "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid-hover active:bg-destructive-solid-hover disabled:bg-muted",
+        link: "rounded-[3px] font-normal text-link link-underline hover:decoration-current active:decoration-current",
       },
       size: {
-        default: "h-9 gap-2 px-3.5 max-md:h-11",
+        default: "h-9 gap-2 px-4 max-md:h-11",
         xs: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:h-11 [&_svg:not([class*='size-'])]:size-3",
         // IGRP: canvas «Botão» sizes: sm 32 px with padding 12, lg 44 px with padding 20 and 16 px text; gap 8.
         sm: "h-8 gap-2 px-3 max-md:h-11",

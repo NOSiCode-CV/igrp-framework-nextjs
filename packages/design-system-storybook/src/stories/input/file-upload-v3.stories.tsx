@@ -70,15 +70,35 @@ export const EcraEstreito: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 };
 
-/** A file over the limit says its size and the limit, in the catalog's words. */
+/**
+ * A file over the limit is a row of the list, with its size, the catalog's message and an X that removes it.
+ * Hover the zone to see the edge darken to the text colour (canvas «Hover»).
+ */
 export const FicheiroRejeitado: Story = {
   render: () => <Zone />,
   play: async ({ canvasElement }) => {
     const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
     await userEvent.upload(input, file('fotografia.png', 'image/png', 12 * 1024 * 1024));
+    const row = (await within(canvasElement).findByText('fotografia.png')).closest('li')!;
+    await expect(within(row).getByText('Tem 12 MB; o máximo é 5 MB.')).toBeInTheDocument();
     await expect(
-      await within(canvasElement).findByText('fotografia.png — Tem 12 MB; o máximo é 5 MB.'),
+      within(row).getByRole('button', { name: 'Remover fotografia.png' }),
     ).toBeInTheDocument();
+  },
+};
+
+/** While a file uploads, its X is «Cancelar envio»: it stops the upload and drops the row. */
+export const CancelarEnvio: Story = {
+  render: () => <Zone />,
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(input, [
+      file('requerimento.pdf', 'application/pdf', 3_000_000),
+      file('anexo.pdf', 'application/pdf', 3_000_000),
+    ]);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancelar envio de anexo.pdf' }));
+    await expect(canvas.queryByText('anexo.pdf')).toBeNull();
   },
 };
 
@@ -102,6 +122,11 @@ export const EnvioComFalha: Story = {
         { timeout: 5000 },
       ),
     ).toBeInTheDocument();
+    // The failure is announced from the row's role="alert".
+    const failed = canvas.getByText('comprovativo-falha.pdf').closest('li')!;
+    await expect(within(failed).getByRole('alert')).toHaveTextContent(
+      'O envio falhou. Tente novamente.',
+    );
   },
 };
 

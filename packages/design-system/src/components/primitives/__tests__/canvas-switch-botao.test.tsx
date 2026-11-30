@@ -63,14 +63,36 @@ describe("canvas · Botão", () => {
     expect(button.className).not.toMatch(/\bh-10\b|px-2\.5|\btext-sm\b/)
   })
 
-  it("default size keeps padding 14 (open decision)", () => {
+  it("default size has padding 16 (decision of 30/11/2026)", () => {
     render(<Button>Guardar</Button>)
-    expect(screen.getByRole("button")).toHaveClass("px-3.5")
+    expect(screen.getByRole("button")).toHaveClass("px-4")
   })
 
   it("primary pressed: --primary-active fill", () => {
     render(<Button>Guardar</Button>)
     expect(screen.getByRole("button")).toHaveClass("active:bg-primary-active")
+  })
+
+  it("outline and ghost pressed: --muted-active fill", () => {
+    render(
+      <>
+        <Button variant="outline">Exportar</Button>
+        <Button variant="ghost">Limpar</Button>
+      </>
+    )
+    for (const button of screen.getAllByRole("button")) expect(button).toHaveClass("active:bg-muted-active")
+  })
+
+  it("destructive pressed: the --destructive-solid-hover fill, never bg-destructive", () => {
+    render(<Button variant="destructive">Eliminar</Button>)
+    const button = screen.getByRole("button")
+    expect(button).toHaveClass("active:bg-destructive-solid-hover")
+    expect(button.className).not.toMatch(/active:bg-destructive(?!-solid)/)
+  })
+
+  it("link pressed: the hover underline", () => {
+    render(<Button variant="link">Ver aplicações</Button>)
+    expect(screen.getByRole("button")).toHaveClass("active:decoration-current")
   })
 
   it("outline disabled drops its --input edge", () => {

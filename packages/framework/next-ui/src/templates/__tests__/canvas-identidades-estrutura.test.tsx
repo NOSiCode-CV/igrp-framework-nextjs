@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
 
 const { IGRPHeaderRoot, IGRPHeaderStart } = await import('../header-parts.js');
 const { IGRPTemplateBreadcrumbs } = await import('../breadcrumbs.js');
-const { ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS } = await import('../menus/utils.js');
+const { ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS, ACTIVE_SUB_ITEM_RAIL_CLASS } = await import('../menus/utils.js');
 const { IGRPRootProvidersFull } = await import('../../providers/root-full.js');
 
 // Canvas «Horizon · Identidades v3», boards «IGRPListPage» and «IGRPDashboardPage»: the top bar,
@@ -44,10 +44,12 @@ describe('canvas Identidades v3 · app shell (area 2)', () => {
     expect(classes(page)).toEqual(expect.arrayContaining(['text-sm', 'font-medium']));
   });
 
-  it('active nav item: 600 and a full-height bar', () => {
+  it('active nav item: 600 and a full-height 3px bar', () => {
     expect(ACTIVE_MENU_ITEM_CLASS).toContain('data-[active=true]:font-semibold');
     expect(ACTIVE_MENU_ITEM_CLASS).not.toContain('font-medium');
     expect(ACTIVE_MENU_BAR_CLASS).toContain('data-[active=true]:before:inset-y-0');
+    expect(ACTIVE_MENU_BAR_CLASS).toContain('data-[active=true]:before:w-[3px]');
+    expect(ACTIVE_SUB_ITEM_RAIL_CLASS).toContain('before:w-[3px]');
   });
 
   it('content area: padding 20 24 24 and 16 between blocks', () => {

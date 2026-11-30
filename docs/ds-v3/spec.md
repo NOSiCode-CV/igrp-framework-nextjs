@@ -181,7 +181,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
   - ao submeter com erros, mostra o resumo de erros, foca-o e liga cada item ao campo;
   - a barra de ações fixa soma a área segura e reserva a sua altura no fim do conteúdo.
 - **Tabela de dados:** linha selecionada com `--accent` e a barra `--active-bar` em `inset`; virtualização opcional para listas longas, com `aria-rowcount` e `aria-rowindex`.
-- **Navegação lateral:** item ativo com a barra de 2–3 px, o fundo de seleção e `aria-current="page"`.
+- **Navegação lateral:** item ativo com a barra de 3 px, peso 600, o fundo de seleção e `aria-current="page"`.
 
 ### Componentes novos (prefixo `IGRP`)
 - **`IGRPAssignmentList`**

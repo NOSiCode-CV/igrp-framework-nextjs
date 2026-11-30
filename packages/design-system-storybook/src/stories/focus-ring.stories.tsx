@@ -165,9 +165,9 @@ export const OneRingAroundACompositeControl: StoryObj = {
 
     const phone = canvas.getByRole('textbox', { name: 'Telefone' });
     await tabTo(phone);
-    // The phone field is a country select and a text box side by side; the ring wraps both.
-    expectRing(phone.parentElement!, colour);
-    expectNoRing(phone);
+    // The calling-code picker and the number are separate boxes (canvas «Morada e telefone»), each with its own ring.
+    expectRing(phone, colour);
+    expectNoRing(phone.parentElement!);
 
     const menu = canvas.getByRole('menuitem', { name: 'Ficheiro' });
     await tabTo(menu);

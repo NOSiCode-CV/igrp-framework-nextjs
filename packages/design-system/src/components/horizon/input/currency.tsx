@@ -94,7 +94,7 @@ function CurrencyInput({ cents, onCommit, onBlur, onFocus, onKeyDown, className,
         type="text"
         inputMode="decimal"
         autoComplete="off"
-        className={cn("pe-13 text-right tabular-nums", className)}
+        className={cn("pe-13 text-right font-mono tabular-nums", className)}
         {...props}
         value={draft ?? (cents == null || Number.isNaN(cents) ? "" : igrpFormatEscudos(cents))}
         onFocus={(event) => {

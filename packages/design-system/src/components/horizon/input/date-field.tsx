@@ -208,7 +208,7 @@ function DateInput({
         aria-required={required}
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className={cn("tabular-nums", !plainReadOnly && "pe-10")}
+        className={cn("font-mono tabular-nums", !plainReadOnly && "pe-10")}
         value={text}
         readOnly={plainReadOnly}
         onChange={(event) => {

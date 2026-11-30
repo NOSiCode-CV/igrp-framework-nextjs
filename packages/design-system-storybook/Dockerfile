@@ -39,6 +39,11 @@ RUN npm install -g serve
 
 COPY --from=builder /igrp-framework-nextjs/packages/design-system-storybook/storybook-static ./storybook-static
 
+# cleanUrls would redirect iframe.html → /iframe (dropping ?id=) and -s would
+# then rewrite it to index.html, so the story preview never loads. Without
+# cleanUrls, serve no longer maps "/" to index.html, hence the rewrite.
+RUN echo '{"cleanUrls": false, "rewrites": [{"source": "/", "destination": "/index.html"}]}' > storybook-static/serve.json
+
 EXPOSE 6006
 
-CMD ["serve", "-s", "storybook-static", "-l", "6006"]
+CMD ["serve", "storybook-static", "-l", "6006"]

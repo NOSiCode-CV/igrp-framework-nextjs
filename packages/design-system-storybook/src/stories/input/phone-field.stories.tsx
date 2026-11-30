@@ -61,3 +61,26 @@ export const NumeroCurto: Story = {
     await expect(field).toHaveAttribute('aria-invalid', 'true');
   },
 };
+
+// The calling code is a searchable list: by name ("Portugal") or by code ("351", "+351").
+export const PesquisarIndicativo: Story = {
+  render: () => (
+    <div className='max-w-sm'>
+      <IGRPPhoneField
+        name='telemovel'
+        label='Telemóvel'
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('combobox', { name: /^Indicativo:/ }));
+    // The list opens in a portal, outside the story's canvas.
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.type(page.getByRole('combobox', { name: 'Pesquisar país ou indicativo' }), '351');
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('combobox', { name: /^Indicativo:/ })).toHaveAccessibleName(
+      'Indicativo: Portugal +351',
+    );
+  },
+};

@@ -98,6 +98,10 @@ export interface IGRPI18nStrings {
     selectCountry: string
     /** aria-label for the country selector. */
     countrySelectorLabel: string
+    /** aria-label for the country selector once a country is chosen. Placeholders: `{country}`, `{code}` (digits only). */
+    countrySelectorValue: string
+    /** Placeholder and accessible name of the search box in the country list. */
+    searchCountry: string
   }
   inputPassword: {
     /** aria-label for the toggle when the password is hidden. */
@@ -634,6 +638,8 @@ export interface IGRPI18nStrings {
     maxFiles: string
     /** Title of the rejected-files alert. */
     rejectedTitle: string
+    /** Accessible name of the X that cancels a file's upload while it runs. `{name}` is the file name. */
+    cancelUpload: string
   }
   copyTo: {
     /** Message shown when there is nothing to copy. */
@@ -1279,6 +1285,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     placeholder: "Introduza o número de telefone",
     selectCountry: "Selecionar país",
     countrySelectorLabel: "Selecionar país",
+    countrySelectorValue: "Indicativo: {country} +{code}",
+    searchCountry: "Pesquisar país ou indicativo",
   },
   inputPassword: {
     showPasswordLabel: "Mostrar palavra-passe",
@@ -1598,6 +1606,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     maxSize: "Tamanho máx:",
     maxFiles: "Máx de ficheiros:",
     rejectedTitle: "Erro no upload",
+    cancelUpload: "Cancelar envio de {name}",
   },
   copyTo: {
     nothingToCopy: "Nenhum conteúdo para copiar",

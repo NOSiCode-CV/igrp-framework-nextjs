@@ -13,7 +13,6 @@ import type { IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { Card } from "../../primitives/card.js"
 import { Button } from "../../primitives/button.js"
-import { Alert, AlertDescription, AlertTitle } from "../../primitives/alert.js"
 import { Progress } from "../../primitives/progress.js"
 import { IGRPLabel } from "../label.js"
 import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
@@ -87,7 +86,7 @@ interface IGRPInputFileProps extends IGRPInputProps {
   maxSizeLabel?: string
   /** Prefix for the max file count constraint. Default: "Máx de arquivos:". */
   maxFilesLabel?: string
-  /** Title of the rejected-files alert. Default: "Erro no upload". */
+  /** @deprecated Rejected files are now rows of the file list, each with its own message; this title is no longer shown. */
   rejectedAlertTitle?: string
   /**
    * Sends each file as soon as it is picked (dropzone only). Each file then shows its progress with the time
@@ -131,7 +130,6 @@ interface IGRPDropzoneInternalProps {
   dragRejectLabel: string
   maxSizeLabel: string
   maxFilesLabel: string
-  rejectedAlertTitle: string
   onFilesChange?: (files: File[]) => void
   /** react-hook-form field onChange (when inside a form). */
   onFieldChange?: (value: File | FileList | File[] | null) => void
@@ -176,7 +174,6 @@ function IGRPDropzoneInternal({
   dragRejectLabel,
   maxSizeLabel,
   maxFilesLabel,
-  rejectedAlertTitle,
   onFilesChange,
   onFieldChange,
   fieldValue,
@@ -362,6 +359,7 @@ function IGRPDropzoneInternal({
   const removeAllFiles = useCallback(() => {
     files.forEach(forget)
     updateFiles([])
+    setRejectedFiles([])
   }, [files, updateFiles, forget])
 
   const removeRejectedFile = useCallback((index: number) => {
@@ -454,7 +452,8 @@ function IGRPDropzoneInternal({
         })}
         className={cn(
           "cursor-pointer border-dashed transition-[color,background-color,border-color,box-shadow] duration-200",
-          "hover:border-primary hover:shadow-md",
+          // Canvas «Hover»: the dashed edge darkens to the text colour, no shadow.
+          "hover:border-foreground",
           "flex flex-col items-center gap-2 p-6 text-center max-sm:hidden",
           invalid && "border-solid border-destructive",
           // Three signals while a file is over the zone: a continuous border, the selection tint and the prompt.
@@ -499,34 +498,7 @@ function IGRPDropzoneInternal({
         </p>
       </div>
 
-      {rejectedFiles.length > 0 && (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertTitle>{rejectedAlertTitle}</AlertTitle>
-          <AlertDescription>
-            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm">
-              {rejectedFiles.map((item, index) => (
-                <li key={fileKey(item.file)} className="flex items-center justify-between">
-                  <span>
-                    {item.file.name} — {item.errors.map((e) => rejectionText(item.file, e.code)).join(" ")}
-                  </span>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    type="button"
-                    onClick={() => removeRejectedFile(index)}
-                    aria-label={igrpFormatMessage(removeLabel, { name: item.file.name })}
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {files.length > 0 && (
+      {files.length + rejectedFiles.length > 0 && (
         <div className="flex flex-col gap-2">
           <ul className="flex flex-col gap-2">
             {files.map((item) => {
@@ -551,9 +523,14 @@ function IGRPDropzoneInternal({
                         size: formatFileSize(item.file.size),
                       })}
                     </p>
+                    {/* Always mounted, so a screen reader announces the failure when it appears. */}
+                    {upload && (
+                      <p role="alert" className="mt-1 text-xs text-destructive empty:hidden">
+                        {item.error ?? null}
+                      </p>
+                    )}
                     {upload && item.error && (
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p className="text-xs text-destructive">{item.error}</p>
                         <Button
                           size="sm"
                           variant="outline"
@@ -586,18 +563,54 @@ function IGRPDropzoneInternal({
                       </div>
                     )}
                   </div>
+                  {/* While it uploads the X cancels (and drops the row); afterwards it removes. */}
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
                     type="button"
                     onClick={() => removeFile(item.file)}
-                    aria-label={igrpFormatMessage(removeLabel, { name: item.file.name })}
+                    aria-label={igrpFormatMessage(
+                      upload && !item.uploaded && !item.error ? i18n.inputFile.cancelUpload : removeLabel,
+                      { name: item.file.name }
+                    )}
                   >
                     <X className="size-4" />
                   </Button>
                 </li>
               )
             })}
+            {rejectedFiles.map((item, index) => (
+              <li
+                key={`rejected:${fileKey(item.file)}`}
+                className="flex items-start justify-between gap-3 rounded-md border border-destructive/45 p-2"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-muted">
+                  <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{item.file.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {igrpFormatMessage(i18n.fileUpload.meta, {
+                      type: fileType(item.file),
+                      size: formatFileSize(item.file.size),
+                    })}
+                  </p>
+                  <p role="alert" className="mt-1 flex items-start gap-1.5 text-xs text-destructive">
+                    <AlertCircle aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+                    <span>{item.errors.map((e) => rejectionText(item.file, e.code)).join(" ")}</span>
+                  </p>
+                </div>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  type="button"
+                  onClick={() => removeRejectedFile(index)}
+                  aria-label={igrpFormatMessage(removeLabel, { name: item.file.name })}
+                >
+                  <X className="size-4" />
+                </Button>
+              </li>
+            ))}
           </ul>
           <Button variant="outline" size="sm" type="button" onClick={removeAllFiles} className="w-full">
             {removeAllLabel}
@@ -644,6 +657,8 @@ function IGRPInputFile({
   dragRejectLabel,
   maxSizeLabel,
   maxFilesLabel,
+  // Deprecated and unused; taken out so it never reaches the DOM input of the default variant.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   rejectedAlertTitle,
   onFilesChange,
   upload,
@@ -670,7 +685,6 @@ function IGRPInputFile({
     dragRejectLabel: dragRejectLabel ?? i18n.inputFile.dragReject,
     maxSizeLabel: maxSizeLabel ?? i18n.inputFile.maxSize,
     maxFilesLabel: maxFilesLabel ?? i18n.inputFile.maxFiles,
-    rejectedAlertTitle: rejectedAlertTitle ?? i18n.inputFile.rejectedTitle,
   }
 
   const inputRef = useRef<HTMLInputElement>(null)
@@ -701,7 +715,6 @@ function IGRPInputFile({
           dragRejectLabel={labels.dragRejectLabel}
           maxSizeLabel={labels.maxSizeLabel}
           maxFilesLabel={labels.maxFilesLabel}
-          rejectedAlertTitle={labels.rejectedAlertTitle}
           onFilesChange={onFilesChange}
           upload={upload}
           resumable={resumable}
@@ -739,7 +752,6 @@ function IGRPInputFile({
             dragRejectLabel={labels.dragRejectLabel}
             maxSizeLabel={labels.maxSizeLabel}
             maxFilesLabel={labels.maxFilesLabel}
-            rejectedAlertTitle={labels.rejectedAlertTitle}
             onFilesChange={onFilesChange}
             upload={upload}
             resumable={resumable}

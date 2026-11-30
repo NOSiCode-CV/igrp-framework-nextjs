@@ -1,13 +1,23 @@
 "use client"
 
-import { lazy, Suspense, useId, useState, useSyncExternalStore } from "react"
+import { Fragment, useId, useRef, useState, useSyncExternalStore } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 import * as RPNInput from "react-phone-number-input"
 
 import { cn } from "../cn.js"
-import { useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import type { IGRPDisabledReasonProps, IGRPInputProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "../../primitives/command.js"
+import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
 import { IGRPIcon } from "../icon/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpChainHandlers } from "../../../lib/form-binding.js"
@@ -85,16 +95,24 @@ function countryLabels(locale: string) {
   return labels
 }
 
-/** @internal Wrapper for phone input styling. */
+/** @internal The number, in a box of its own next to the calling code (canvas «Morada e telefone»). */
 function PhoneInput({ className, ...props }: React.ComponentProps<"input">) {
-  return (
-    <Input
-      data-slot="phone-input"
-      autoComplete="tel"
-      className={cn("-ms-px rounded-s-none shadow-none focus-visible:z-10 focus-visible:outline-none", className)}
-      {...props}
-    />
-  )
+  return <Input data-slot="phone-input" autoComplete="tel" className={cn("min-w-0 flex-1", className)} {...props} />
+}
+
+/** Accents and case do not count: "franca" finds França. */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+
+/** @internal cmdk filter: digits (with or without "+") match the start of the calling code, anything else the name. */
+function filterCountry(_value: string, search: string, keywords?: string[]) {
+  const [name = "", code = ""] = keywords ?? []
+  const digits = search.trim().replace(/^\+/, "")
+  if (/^\d+$/.test(digits)) return code.startsWith(digits) ? 1 : 0
+  return fold(name).includes(fold(search.trim())) ? 1 : 0
 }
 
 /** @internal Country selector for phone input. */
@@ -104,87 +122,111 @@ type CountrySelectProps = {
   readOnly?: boolean
   value: RPNInput.Country
   onChange: (value: RPNInput.Country) => void
-  options: { label: string; value: RPNInput.Country | undefined }[]
+  options: { label: string; value: RPNInput.Country | undefined; divider?: boolean }[]
+  "aria-invalid"?: boolean
 }
 
-function CountrySelect({ disabled, readOnly, value, onChange, options }: CountrySelectProps) {
+/** @internal Searchable calling-code picker: the priority countries, a separator, then every other country. */
+function CountrySelect({ disabled, readOnly, value, onChange, options, "aria-invalid": invalid }: CountrySelectProps) {
   const i18n = useIGRPi18n()
-  const handleSelect = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    onChange(event.target.value as RPNInput.Country)
-  }
-
-  return (
-    <div
-      className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-control border border-input bg-card py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive",
-        // Read-only takes the number's read-only fill (canvas «Campo»); only an editable selector reacts to hover.
-        readOnly ? "bg-muted" : "hover:bg-muted hover:text-foreground"
-      )}
-    >
-      <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
-        <FlagComponent country={value} countryName={value} aria-hidden="true" />
-        {/* The calling code shows apart from the number (DS v3, R44); the select carries the accessible name. */}
-        {value && (
-          <span className={cn("text-sm text-foreground tabular-nums")}>+{RPNInput.getCountryCallingCode(value)}</span>
-        )}
-        <span className={cn("text-muted-foreground/80")}>
-          <IGRPIcon iconName="ChevronDown" size={16} aria-hidden="true" />
-        </span>
-      </div>
-      {/* Read-only (disabled with a reason) stays legible at full contrast (R01): aria-disabled, not disabled. */}
-      <select
-        disabled={disabled}
-        aria-disabled={readOnly || undefined}
-        // One tab stop for a read-only field: the number, which carries the reason.
-        tabIndex={readOnly ? -1 : undefined}
-        value={value}
-        onChange={(event) => {
-          if (!readOnly) handleSelect(event)
-        }}
-        className={cn("absolute inset-0 text-sm opacity-0")}
-        aria-label={i18n.inputPhone.countrySelectorLabel}
-      >
-        <option key="default" value="">
-          {i18n.inputPhone.selectCountry}
-        </option>
-        {options
-          .filter((x) => x.value)
-          .map((option, i) => (
-            <option key={option.value ?? `empty-${i}`} value={option.value}>
-              {option.label} {option.value && `+${RPNInput.getCountryCallingCode(option.value)}`}
-            </option>
-          ))}
-      </select>
-    </div>
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const listId = useId()
+  // After a pick the library has already focused the number; the popover must not take focus back.
+  const picked = useRef(false)
+  const divider = options.findIndex((option) => option.divider)
+  const groups = (divider < 0 ? [options] : [options.slice(0, divider), options.slice(divider + 1)]).map((group) =>
+    group.filter((option): option is { label: string; value: RPNInput.Country } => !!option.value)
   )
-}
+  const name = options.find((option) => option.value === value)?.label
+  const code = value ? RPNInput.getCountryCallingCode(value) : undefined
 
-// Every country's flag is ~58 KB gzipped: load the set when a phone input first renders, not with the bundle.
-const LazyFlag = lazy(() =>
-  import("react-phone-number-input/flags").then(({ default: flags }) => ({
-    default: function Flag({ country, countryName }: RPNInput.FlagProps) {
-      const CountryFlag = flags[country]
-      return CountryFlag ? (
-        <CountryFlag title={countryName} />
-      ) : (
-        <IGRPIcon iconName="Phone" size={16} aria-hidden="true" />
-      )
-    },
-  }))
-)
-
-function FlagComponent({ country, countryName }: RPNInput.FlagProps) {
   return (
-    <span className={cn("w-5 overflow-hidden rounded-sm")}>
-      {country ? (
-        // Same 3:2 box as a flag, so the selector does not shift when the set arrives.
-        <Suspense fallback={<span className={cn("block aspect-[3/2] w-5")} />}>
-          <LazyFlag country={country} countryName={countryName} />
-        </Suspense>
-      ) : (
-        <IGRPIcon iconName="Phone" size={16} aria-hidden="true" />
-      )}
-    </span>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next && !readOnly)
+        if (!next) setQuery("")
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          disabled={disabled}
+          // Read-only (disabled with a reason) stays legible at full contrast (R01): aria-disabled, not disabled.
+          aria-disabled={readOnly || undefined}
+          // One tab stop for a read-only field: the number, which carries the reason.
+          tabIndex={readOnly ? -1 : undefined}
+          aria-invalid={invalid || undefined}
+          aria-label={
+            value && name
+              ? igrpFormatMessage(i18n.inputPhone.countrySelectorValue, { country: name, code: code ?? "" })
+              : i18n.inputPhone.countrySelectorLabel
+          }
+          className={cn(
+            "inline-flex h-9 w-[104px] shrink-0 items-center justify-between gap-2 rounded-control border border-input bg-card px-3 text-sm text-foreground transition-[color,box-shadow] outline-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive max-md:h-11",
+            // Read-only takes the number's read-only fill (canvas «Campo»); only an editable selector reacts to hover.
+            readOnly ? "cursor-not-allowed bg-muted" : "hover:bg-muted"
+          )}
+        >
+          {code ? (
+            <span className={cn("tabular-nums")}>+{code}</span>
+          ) : (
+            <IGRPIcon iconName="Phone" size={16} aria-hidden="true" />
+          )}
+          <IGRPIcon iconName="ChevronDown" size={16} className={cn("text-muted-foreground")} aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        className={cn("w-72 max-w-[calc(100vw-2rem)] p-0")}
+        align="start"
+        onCloseAutoFocus={(event) => {
+          if (picked.current) event.preventDefault()
+          picked.current = false
+        }}
+      >
+        {/* cmdk names its search box from the Command label (aria-labelledby). */}
+        <Command filter={filterCountry} label={i18n.inputPhone.searchCountry}>
+          <CommandInput placeholder={i18n.inputPhone.searchCountry} value={query} onValueChange={setQuery} />
+          {/* Keep native wheel scrolling in this portaled list from reaching a parent dialog's document scroll lock. */}
+          <CommandList id={listId} onWheel={(event) => event.stopPropagation()}>
+            <CommandEmpty>{igrpFormatMessage(i18n.combobox.noResultsFor, { query })}</CommandEmpty>
+            {groups.map((group, index) => (
+              <Fragment key={index}>
+                {index > 0 && <CommandSeparator />}
+                <CommandGroup>
+                  {group.map((option) => {
+                    const optionCode = RPNInput.getCountryCallingCode(option.value)
+                    return (
+                      <CommandItem
+                        key={option.value}
+                        value={option.value}
+                        keywords={[option.label, optionCode]}
+                        data-checked={option.value === value}
+                        // cmdk uses aria-selected for the highlighted option, so the chosen one is exposed as checked.
+                        aria-checked={option.value === value}
+                        onSelect={() => {
+                          picked.current = true
+                          onChange(option.value)
+                          setOpen(false)
+                          setQuery("")
+                        }}
+                      >
+                        <span className={cn("min-w-0 flex-1 truncate")}>{option.label}</span>
+                        <span className={cn("text-muted-foreground tabular-nums")}>+{optionCode}</span>
+                      </CommandItem>
+                    )
+                  })}
+                </CommandGroup>
+              </Fragment>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -247,11 +289,11 @@ function IGRPInputPhone({
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <RPNInput.default
-          className={cn("flex rounded-control has-[:focus-visible]:focus-ring")}
+          className={cn("flex gap-2")}
           international={international}
-          flagComponent={FlagComponent}
           labels={labels}
           countrySelectComponent={CountrySelect}
+          countrySelectProps={{ "aria-invalid": !!error }}
           countryOptionsOrder={countryOrder(priorityCountries, countries)}
           limitMaxLength
           inputComponent={PhoneInput}
@@ -288,11 +330,11 @@ function IGRPInputPhone({
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <RPNInput.default
-            className={cn("flex rounded-control has-[:focus-visible]:focus-ring")}
+            className={cn("flex gap-2")}
             international={international}
-            flagComponent={FlagComponent}
             labels={labels}
             countrySelectComponent={CountrySelect}
+            countrySelectProps={{ "aria-invalid": !!fieldState.error || !!error }}
             countryOptionsOrder={countryOrder(priorityCountries, countries)}
             limitMaxLength
             inputComponent={PhoneInput}

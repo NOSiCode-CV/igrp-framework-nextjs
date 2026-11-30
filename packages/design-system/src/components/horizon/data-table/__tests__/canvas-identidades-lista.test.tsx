@@ -32,10 +32,11 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     expect(box).toHaveClass("bg-card")
   })
 
-  it("header cell: 38px, 13px/600 in muted-fg", () => {
+  it("header cell: 40px, padding 14, 13px/600 in muted-fg", () => {
     render(<IGRPDataTable columns={columns} data={rows(1)} />)
     expect(screen.getByRole("columnheader", { name: "Nome" })).toHaveClass(
-      "h-[38px]",
+      "h-10",
+      "px-3.5",
       "text-[13px]",
       "font-semibold",
       "text-muted-foreground"

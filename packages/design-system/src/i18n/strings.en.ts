@@ -49,6 +49,8 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     placeholder: "Enter the phone number",
     selectCountry: "Select country",
     countrySelectorLabel: "Select country",
+    countrySelectorValue: "Calling code: {country} +{code}",
+    searchCountry: "Search country or calling code",
   },
   inputPassword: {
     showPasswordLabel: "Show password",
@@ -367,6 +369,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     maxSize: "Max size:",
     maxFiles: "Max files:",
     rejectedTitle: "Upload error",
+    cancelUpload: "Cancel upload of {name}",
   },
   copyTo: {
     nothingToCopy: "Nothing to copy",

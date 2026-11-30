@@ -16,10 +16,10 @@ const DARK_TINT = /dark:bg-input\/30|dark:hover:bg-input\/50/
 const HALO = /ring-destructive\/|aria-invalid:ring-3/
 
 describe("canvas Identidades v3 · controls (area 1)", () => {
-  it("Button: radius 6, padding 0 14, gap 8 at the default size", () => {
+  it("Button: radius 6, padding 0 16, gap 8 at the default size", () => {
     render(<Button>Guardar</Button>)
     const button = screen.getByRole("button", { name: "Guardar" })
-    expect(button).toHaveClass("rounded-control", "px-3.5", "gap-2")
+    expect(button).toHaveClass("rounded-control", "px-4", "gap-2")
     expect(button.className).not.toMatch(/\brounded-md\b|has-data-\[icon=inline-(start|end)\]:p[lr]-2\b/)
   })
 

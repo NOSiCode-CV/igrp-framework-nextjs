@@ -55,7 +55,7 @@ function IGRPDataTableHeaderRows<TData extends RowData>({
                 colSpan={header.colSpan}
                 style={igrpDataTableHeadStyle(header.column, layout)}
                 className={cn(
-                  "h-[38px] px-3 text-[13px] font-semibold text-muted-foreground",
+                  "h-10 px-3.5 text-[13px] font-semibold text-muted-foreground",
                   igrpDataTableHeadClassName(header.column.columnDef.meta, layout),
                   priority && igrpDataTablePriorityClassName(header.column.columnDef.meta)
                 )}

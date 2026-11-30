@@ -49,6 +49,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     placeholder: "Saisissez le numéro de téléphone",
     selectCountry: "Sélectionner le pays",
     countrySelectorLabel: "Sélectionner le pays",
+    countrySelectorValue: "Indicatif : {country} +{code}",
+    searchCountry: "Rechercher un pays ou un indicatif",
   },
   inputPassword: {
     showPasswordLabel: "Afficher le mot de passe",
@@ -369,6 +371,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     maxSize: "Taille max. :",
     maxFiles: "Nombre max. de fichiers :",
     rejectedTitle: "Erreur de téléversement",
+    cancelUpload: "Annuler l’envoi de {name}",
   },
   copyTo: {
     nothingToCopy: "Rien à copier",

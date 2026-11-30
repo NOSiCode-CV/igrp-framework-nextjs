@@ -221,7 +221,7 @@ build_storybook_image:
     # production only: every push pushes :latest and redeploys the shared Storybook.
     - if: $CI_COMMIT_BRANCH == "production"
   script:
-    - docker login -u "$DOCKER_REGISTRY_USERNAME" -p "$DOCKER_REGISTRY_PASSWORD" "$DOCKER_REGISTRY"
+    - docker login -u "$REGISTRY_USERNAME" -p "$REGISTRY_PASSWORD" "$DOCKER_REGISTRY"
     - docker build -t $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME -f packages/design-system-storybook/Dockerfile .
     - docker tag $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME:$CI_PIPELINE_ID
     - docker push $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME

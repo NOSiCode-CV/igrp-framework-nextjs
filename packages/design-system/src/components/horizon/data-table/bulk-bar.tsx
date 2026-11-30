@@ -5,7 +5,7 @@
 import { type ReactElement, useState } from "react"
 import type { Table, RowData } from "./tanstack.js"
 
-import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { IGRPButton } from "../button.js"
 import type { IGRPDataTableBulkAction } from "./types.js"
@@ -40,6 +40,7 @@ function IGRPDataTableBulkBar<TData extends RowData>({
   onFailed,
 }: IGRPDataTableBulkBarProps<TData>): ReactElement {
   const i18n = useIGRPi18n()
+  const locale = useIGRPLocale()
   const t = i18n.dataTableBulk
   const [busy, setBusy] = useState<string | null>(null)
   const [errored, setErrored] = useState(false)
@@ -48,12 +49,12 @@ function IGRPDataTableBulkBar<TData extends RowData>({
   const countText = !shown
     ? ""
     : allMatching && total !== undefined
-      ? igrpFormatMessage(t.allSelected, { total })
+      ? igrpFormatMessage(t.allSelected, { total }, locale)
       : selectedCount === 1
         ? t.selectedOne
         : total !== undefined
-          ? igrpFormatMessage(t.selectedOf, { count: selectedCount, total })
-          : igrpFormatMessage(t.selected, { count: selectedCount })
+          ? igrpFormatMessage(t.selectedOf, { count: selectedCount, total }, locale)
+          : igrpFormatMessage(t.selected, { count: selectedCount }, locale)
 
   // Promise handlers, not try/catch/finally: the React Compiler can lower neither `finally` nor `?.` in a try.
   const run = (action: IGRPDataTableBulkAction<TData>) => {
@@ -96,7 +97,7 @@ function IGRPDataTableBulkBar<TData extends RowData>({
         {shown && errored && <span className="font-normal text-destructive">{i18n.alertDialog.error}</span>}
         {shown && failedCount > 0 && (
           <span className="font-normal text-destructive">
-            {failedCount === 1 ? t.failedOne : igrpFormatMessage(t.failed, { count: failedCount })}
+            {failedCount === 1 ? t.failedOne : igrpFormatMessage(t.failed, { count: failedCount }, locale)}
           </span>
         )}
       </p>
@@ -104,7 +105,7 @@ function IGRPDataTableBulkBar<TData extends RowData>({
         <>
           {onSelectAllMatching && total !== undefined && (
             <IGRPButton variant="link" size="sm" onClick={onSelectAllMatching}>
-              {igrpFormatMessage(t.selectAll, { total })}
+              {igrpFormatMessage(t.selectAll, { total }, locale)}
             </IGRPButton>
           )}
           <div className="flex flex-wrap items-center gap-2.5 sm:ml-auto">

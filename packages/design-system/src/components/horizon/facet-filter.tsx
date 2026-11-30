@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 
 import { cn } from "./cn.js"
-import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../i18n/index.js"
 import { useIGRPCoarsePointer } from "../../hooks/use-coarse-pointer.js"
 import { Button } from "../primitives/button.js"
 import { Input } from "../primitives/input.js"
@@ -65,6 +65,7 @@ function IGRPFacetFilter({
   className,
 }: IGRPFacetFilterProps) {
   const i18n = useIGRPi18n()
+  const locale = useIGRPLocale()
   // The pointer, not the width: a narrow desktop window still has a mouse (same as IGRPRowActions).
   const coarse = useIGRPCoarsePointer()
   const [open, setOpen] = useState(false)
@@ -90,7 +91,7 @@ function IGRPFacetFilter({
         {value.length}
       </IGRPBadge>
     ) : value.length >= 3 ? (
-      igrpFormatMessage(i18n.facetFilter.selectedCount, { count: value.length })
+      igrpFormatMessage(i18n.facetFilter.selectedCount, { count: value.length }, locale)
     ) : (
       // igrp-i18n-ignore: list punctuation
       chosenLabels.join(", ")
@@ -230,7 +231,7 @@ function IGRPFacetFilter({
             <Button type="button" className="flex-1" onClick={() => setOpen(false)}>
               {resultCount === undefined
                 ? i18n.responsivePanel.close
-                : igrpFormatMessage(i18n.facetFilter.show, { count: resultCount })}
+                : igrpFormatMessage(i18n.facetFilter.show, { count: resultCount }, locale)}
             </Button>
           </DrawerFooter>
         </DrawerContent>

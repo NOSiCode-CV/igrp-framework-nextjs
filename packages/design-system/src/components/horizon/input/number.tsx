@@ -259,7 +259,7 @@ function NumberInputField({
           onFieldTouched?.()
           onBlur?.(e)
         }}
-        className={cn("bg-background text-sm tabular-nums", inputClassName)}
+        className={cn("text-sm tabular-nums", inputClassName)}
         disabled={disabled}
         readOnly={readOnly}
         aria-invalid={!!(error || validationError || fieldError)}

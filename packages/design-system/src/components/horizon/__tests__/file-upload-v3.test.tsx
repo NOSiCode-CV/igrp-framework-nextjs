@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createRef } from "react"
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { z } from "zod"
 
 import { IGRPForm, type IGRPFormHandle } from "../form/index.js"
 
 import { IGRPInputFile } from "../input/file.js"
+import { IGRPI18nProvider } from "../../../i18n/index.js"
 
 type Upload = NonNullable<React.ComponentProps<typeof IGRPInputFile>["upload"]>
 
@@ -63,7 +64,7 @@ describe("IGRPInputFile v3: envio", () => {
     now.mockReturnValue(21_334)
     act(() => report(64, 100))
 
-    const bar = within(rowOf("foto.png")).getByRole("progressbar")
+    const bar = within(rowOf("foto.png")).getByRole("progressbar", { name: "Progresso do envio de foto.png" })
     expect(bar).toHaveAttribute("aria-valuetext", "64 % · faltam 12 s")
     expect(within(rowOf("foto.png")).getByText("64 % · faltam 12 s")).toBeInTheDocument()
   })
@@ -77,13 +78,13 @@ describe("IGRPInputFile v3: envio", () => {
 
     const failed = rowOf("a.png")
     expect(await within(failed).findByText("O envio falhou. Tente novamente.")).toBeInTheDocument()
-    expect(await within(rowOf("b.png")).findByText("Enviado")).toBeInTheDocument()
+    expect(await within(rowOf("b.png")).findByText("Carregado")).toBeInTheDocument()
     expect(within(failed).queryByRole("button", { name: /Retomar/ })).toBeNull()
 
     upload.mockImplementation(() => Promise.resolve())
     await userEvent.click(within(failed).getByRole("button", { name: "Tentar novamente a.png" }))
     expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ name: "a.png" }), expect.anything())
-    expect(await within(rowOf("a.png")).findByText("Enviado")).toBeInTheDocument()
+    expect(await within(rowOf("a.png")).findByText("Carregado")).toBeInTheDocument()
   })
 
   it("«Retomar» só aparece com envios por partes, e continua de onde parou", async () => {
@@ -139,5 +140,111 @@ describe("IGRPInputFile v3: o id explícito ganha ao name (A1)", () => {
     expect(zone.getAttribute("aria-labelledby")).toBe("docs-label docs-prompt docs-hint")
     expect(zone).toHaveAttribute("aria-describedby", "docs-helper")
     expect(zone).toHaveAccessibleDescription("Até 10 MB.")
+  })
+})
+
+describe("IGRPInputFile v3: prancheta, revisão", () => {
+  const big = (name: string, mb: number, type = "image/png") =>
+    new File([new Uint8Array(mb * 1024 * 1024)], name, { type })
+  const pick = (input: HTMLInputElement, files: File[]) => fireEvent.change(input, { target: { files } })
+
+  it("um ficheiro grande diz o tamanho que tem e o máximo, com o locale", async () => {
+    const { input } = renderZone({ maxSize: 5 * 1024 * 1024 })
+    pick(input, [big("fotografia.png", 12)])
+    expect(await screen.findByText("fotografia.png — Tem 12 MB; o máximo é 5 MB.")).toBeInTheDocument()
+  })
+
+  it("os tamanhos do erro seguem o locale do provider, não o do runtime", async () => {
+    const { container } = render(
+      <IGRPI18nProvider locale="pt-PT">
+        <IGRPInputFile variant="dropzone" name="f" label="F" maxSize={1572864} />
+      </IGRPI18nProvider>
+    )
+    pick(container.querySelector<HTMLInputElement>('input[type="file"]')!, [
+      new File([new Uint8Array(2621440)], "a.png", { type: "image/png" }),
+    ])
+    expect(await screen.findByText("a.png — Tem 2,5 MB; o máximo é 1,5 MB.")).toBeInTheDocument()
+  })
+
+  it("um tipo errado e ficheiros a mais têm mensagens do catálogo", async () => {
+    const { input } = renderZone({ acceptTypes: { "application/pdf": [".pdf"] }, maxFiles: 1 })
+    pick(input, [png("foto.png")])
+    expect(await screen.findByText("foto.png — É PNG; aceita-se .pdf.")).toBeInTheDocument()
+    pick(input, [pdf("a.pdf"), pdf("b.pdf")])
+    expect(await screen.findByText("b.pdf — O máximo é 1 ficheiros.")).toBeInTheDocument()
+  })
+
+  it("a arrastar, a borda usa o token de controlo marcado", async () => {
+    const { zone } = renderZone()
+    fireEvent.dragEnter(zone, {
+      dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "image/png" }], files: [png()] },
+    })
+    await within(zone).findByText("Largue para enviar")
+    expect(zone.className).toMatch(/\bborder-control-checked-border\b/)
+    expect(zone.className.split(" ")).not.toContain("border-primary")
+  })
+
+  it("desativada, a zona usa o fundo muted e não a opacidade", () => {
+    const { zone } = renderZone({ disabled: true })
+    expect(zone.className).toMatch(/\bbg-muted\b/)
+    expect(zone.className).toMatch(/\btext-muted-foreground\b/)
+    expect(zone.className).not.toMatch(/opacity-50/)
+  })
+
+  it("com erro do campo ou ficheiro rejeitado, a borda é contínua e destrutiva", async () => {
+    const { zone } = renderZone({ error: "Junte o documento." })
+    expect(zone.className).toMatch(/\bborder-solid\b/)
+    expect(zone.className).toMatch(/\bborder-destructive\b/)
+    cleanup()
+    const second = renderZone({ maxSize: 10 })
+    expect(second.zone.className).not.toMatch(/\bborder-destructive\b/)
+    pick(second.input, [png()])
+    await screen.findByText(/foto\.png — Tem/)
+    expect(second.zone.className).toMatch(/\bborder-destructive\b/)
+    expect(second.zone).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("«Carregado» é anunciado num role=status da linha", async () => {
+    const { input } = renderZone({ upload: () => Promise.resolve() })
+    await userEvent.upload(input, png())
+    const status = within(rowOf("foto.png")).getByRole("status")
+    await waitFor(() => expect(status).toHaveTextContent("Carregado"))
+  })
+
+  it("em ecrã estreito fica só o botão «Escolher ficheiro», que abre o seletor", async () => {
+    const { input, zone } = renderZone()
+    expect(zone.className).toMatch(/\bmax-sm:hidden\b/)
+    const choose = screen.getByRole("button", { name: "Escolher ficheiro" })
+    expect(choose.parentElement!.className.split(" ")).toContain("sm:hidden")
+    const click = vi.spyOn(input, "click")
+    await userEvent.click(choose)
+    expect(click).toHaveBeenCalled()
+  })
+
+  it("o formulário não se submete enquanto há envios, e o campo diz porquê", async () => {
+    let finish: () => void = () => {}
+    const upload: Upload = () => new Promise<void>((resolve) => (finish = resolve))
+    const onSubmit = vi.fn()
+    const schema = z.object({ anexos: z.array(z.instanceof(File)) })
+    const { container } = render(
+      <IGRPForm
+        schema={schema}
+        formRef={createRef<IGRPFormHandle<typeof schema>>()}
+        onSubmit={onSubmit}
+        defaultValues={{ anexos: [] }}
+      >
+        <IGRPInputFile variant="dropzone" name="anexos" label="Anexos" multiple upload={upload} />
+        <button type="submit">Guardar</button>
+      </IGRPForm>
+    )
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, png())
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(await screen.findByText("Aguarde que os ficheiros acabem de carregar.")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await act(async () => finish())
+    await waitFor(() => expect(screen.queryByText("Aguarde que os ficheiros acabem de carregar.")).toBeNull())
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
   })
 })

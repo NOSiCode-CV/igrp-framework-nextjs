@@ -27,7 +27,8 @@ describe("IGRPInputColor contrastWith", () => {
       <IGRPInputColor label="Cor" defaultValue="#000000" contrastWith="#ffffff" onContrastChange={onContrastChange} />
     )
     expect(screen.getByText("Contraste 21,0:1. Legível.")).toBeInTheDocument()
-    expect(screen.getByText("Botão de exemplo")).toBeInTheDocument()
+    // The sample is drawn by a pseudo-element, so contrast checkers do not report it as page text.
+    expect(document.querySelector('[data-sample="Botão de exemplo"]')).toHaveAttribute("aria-hidden", "true")
     expect(screen.getByLabelText("Cor")).not.toHaveAttribute("aria-invalid")
     expect(onContrastChange).toHaveBeenLastCalledWith(21, "pass")
   })

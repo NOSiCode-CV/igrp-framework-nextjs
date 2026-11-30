@@ -10,9 +10,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted",
+        // IGRP: pressed fill --primary-active (canvas «Botão»).
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active disabled:bg-muted",
         outline:
-          "border-input bg-card hover:bg-muted hover:text-foreground disabled:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
+          // IGRP: disabled drops the --input edge (canvas «Botão»).
+          "border-input bg-card hover:bg-muted hover:text-foreground disabled:border-transparent disabled:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] disabled:bg-muted aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
@@ -24,8 +26,9 @@ const buttonVariants = cva(
       size: {
         default: "h-9 gap-2 px-3.5 max-md:h-11",
         xs: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:h-11 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:h-11",
-        lg: "h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:h-11",
+        // IGRP: canvas «Botão» sizes: sm 32 px with padding 12, lg 44 px with padding 20 and 16 px text; gap 8.
+        sm: "h-8 gap-2 px-3 max-md:h-11",
+        lg: "h-11 gap-2 px-5 text-base max-md:h-11",
         icon: "size-9 max-md:size-11",
         "icon-xs": "size-6 max-md:size-11 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8 max-md:size-11",

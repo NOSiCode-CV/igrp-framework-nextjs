@@ -76,7 +76,9 @@ describe('sidebar entity switcher', () => {
   it('renders the switcher at the top of the sidebar with entities', () => {
     const html = sidebar({ entities: [NOSI, DNE], currentEntityId: 'nosi' });
     expect(html).toContain('NOSi');
-    expect(html).toContain('aria-label="Trocar de entidade"');
+    // The name is the visible text plus a hidden «Trocar de entidade» (WCAG 2.5.3).
+    expect(html).toContain('aria-haspopup="menu"');
+    expect(html).toContain('Trocar de entidade');
   });
 
   it('shows only the name, without a button, for one entity', () => {
@@ -100,7 +102,7 @@ describe('sidebar entity switcher', () => {
 
   /** Opens the menu and picks the entity named `name`. */
   async function choose(el: HTMLElement, name: string) {
-    const trigger = el.querySelector('button[aria-label="Trocar de entidade"]') as HTMLElement;
+    const trigger = el.querySelector('button[aria-haspopup="menu"]') as HTMLElement;
     await act(async () => {
       trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });

@@ -47,7 +47,11 @@ describe("ticket 01 · A6/A12: IGRPInputNumber", () => {
     const input = screen.getByRole("spinbutton")
     expect(input).toHaveAttribute("aria-invalid", "true")
     expect(input.className).not.toMatch(/ring-ring-invalid/)
-    expect(input).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-destructive", "focus-visible:focus-ring")
+    expect(input).toHaveClass(
+      "aria-invalid:border-destructive",
+      "aria-invalid:outline-destructive",
+      "focus-visible:focus-ring"
+    )
   })
 })
 

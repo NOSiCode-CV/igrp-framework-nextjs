@@ -5,6 +5,7 @@
 
 import { createContext, use, useMemo, type ReactNode } from "react"
 
+import { igrpNumberFormat } from "../lib/intl.js"
 import { igrpMergeI18nStrings } from "./merge.js"
 import {
   IGRP_DEFAULT_LOCALE,
@@ -85,11 +86,15 @@ function useIGRPTimeZone(): string | undefined {
   return use(IGRPTimeZoneContext)
 }
 
-/** Substitutes `{token}` placeholders in a catalog string. */
-function igrpFormatMessage(template: string, values: Record<string, string | number>): string {
+/**
+ * Substitutes `{token}` placeholders in a catalog string. With `locale`, number values are formatted
+ * like every number of the package (1.284 in Portuguese); pass it for counts, not for codes or references.
+ */
+function igrpFormatMessage(template: string, values: Record<string, string | number>, locale?: string): string {
   return template.replace(/\{(\w+)\}/g, (match, key) => {
     const value = values[key]
-    return value === undefined ? match : String(value)
+    if (value === undefined) return match
+    return locale && typeof value === "number" ? igrpNumberFormat(locale).format(value) : String(value)
   })
 }
 

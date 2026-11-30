@@ -33,7 +33,7 @@ interface IGRPMultiStepFormHeaderProps extends React.ComponentProps<"div"> {
 }
 
 const ERROR_INDICATOR =
-  "border-destructive bg-destructive font-semibold text-destructive-foreground data-[state=active]:border-destructive data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground data-[state=completed]:border-destructive data-[state=completed]:bg-destructive data-[state=completed]:text-destructive-foreground"
+  "border-destructive-solid bg-destructive-solid font-semibold text-destructive-foreground data-[state=active]:border-destructive-solid data-[state=active]:bg-destructive-solid data-[state=active]:text-destructive-foreground data-[state=completed]:border-destructive-solid data-[state=completed]:bg-destructive-solid data-[state=completed]:text-destructive-foreground"
 
 /**
  * Stepper header for IGRPMultiStepForm. Below `md` it collapses to «Etapa n de m», the current title

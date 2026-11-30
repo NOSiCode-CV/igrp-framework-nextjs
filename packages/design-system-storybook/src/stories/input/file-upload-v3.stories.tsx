@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import {
-  type IGRPFileUpload,
-  IGRPInputFile,
-} from '@igrp/igrp-framework-react-design-system';
+import { type IGRPFileUpload, IGRPInputFile } from '@igrp/igrp-framework-react-design-system';
 
 // DS v3, ticket 20: progress with time left, retry per file, resume for chunked uploads.
 export default {
@@ -34,7 +31,15 @@ const fakeUpload: IGRPFileUpload = (file, { onProgress, signal, offset }) =>
 const file = (name: string, type: string, size: number) =>
   new File([new Uint8Array(size)], name, { type });
 
-function Zone({ resumable = false }: { resumable?: boolean }) {
+function Zone({
+  resumable = false,
+  disabled,
+  error,
+}: {
+  resumable?: boolean;
+  disabled?: boolean;
+  error?: string;
+}) {
   return (
     <div className='max-w-xl'>
       <IGRPInputFile
@@ -46,12 +51,36 @@ function Zone({ resumable = false }: { resumable?: boolean }) {
         acceptTypes={{ 'application/pdf': ['.pdf'], 'image/*': ['.png', '.jpg'] }}
         upload={fakeUpload}
         resumable={resumable}
+        disabled={disabled}
+        error={error}
       />
     </div>
   );
 }
 
 export const Repouso: Story = { render: () => <Zone /> };
+
+export const Erro: Story = { render: () => <Zone error='Junte o documento de identificação.' /> };
+
+export const Desativada: Story = { render: () => <Zone disabled /> };
+
+/** At 375 px there is no drop zone: only the «Escolher ficheiro» button, full width. */
+export const EcraEstreito: Story = {
+  render: () => <Zone />,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+};
+
+/** A file over the limit says its size and the limit, in the catalog's words. */
+export const FicheiroRejeitado: Story = {
+  render: () => <Zone />,
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(input, file('fotografia.png', 'image/png', 12 * 1024 * 1024));
+    await expect(
+      await within(canvasElement).findByText('fotografia.png — Tem 12 MB; o máximo é 5 MB.'),
+    ).toBeInTheDocument();
+  },
+};
 
 const pick = async (canvasElement: HTMLElement) => {
   const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -67,7 +96,11 @@ export const EnvioComFalha: Story = {
     await pick(canvasElement);
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('button', { name: 'Tentar novamente comprovativo-falha.pdf' }, { timeout: 5000 })
+      await canvas.findByRole(
+        'button',
+        { name: 'Tentar novamente comprovativo-falha.pdf' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
   },
 };
@@ -78,7 +111,11 @@ export const EnvioPorPartes: Story = {
     await pick(canvasElement);
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('button', { name: 'Retomar comprovativo-falha.pdf' }, { timeout: 5000 })
+      await canvas.findByRole(
+        'button',
+        { name: 'Retomar comprovativo-falha.pdf' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
   },
 };

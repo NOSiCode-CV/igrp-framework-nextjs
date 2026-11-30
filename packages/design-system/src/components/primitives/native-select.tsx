@@ -10,14 +10,15 @@ type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
 function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
   return (
     <div
-      className={cn("group/native-select relative w-fit has-[select:disabled]:opacity-50", className)}
+      className={cn("group/native-select relative w-fit", className)}
       data-slot="native-select-wrapper"
       data-size={size}
     >
+      {/* IGRP: disabled and aria-disabled (a blocked level with its reason) look muted, as in the canvas; no opacity. */}
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-9 w-full min-w-0 appearance-none rounded-control border border-input bg-card py-1 pr-8 pl-3 text-sm transition-[color,box-shadow] outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-8 max-md:h-11"
+        className="h-9 w-full min-w-0 appearance-none rounded-control border border-input bg-card py-1 pr-8 pl-3 text-sm transition-[color,box-shadow] outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-invalid:border-destructive data-[size=sm]:h-8 max-md:h-11"
         {...props}
       />
       <ChevronDownIcon

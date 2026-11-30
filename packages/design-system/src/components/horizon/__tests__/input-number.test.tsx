@@ -291,3 +291,18 @@ describe("IGRPInputNumber", () => {
     expect(input).toHaveAttribute("aria-invalid", "true")
   })
 })
+
+describe("IGRPInputNumber, quadro «Campo»", () => {
+  it("o campo tem o fundo dos outros campos (card), não o da página", () => {
+    render(<IGRPInputNumber name="qty" label="Quantidade" />)
+    expect(screen.getByRole("spinbutton", { name: "Quantidade" })).not.toHaveClass("bg-background")
+  })
+
+  it("só de leitura: legível e distinto de desativado", () => {
+    render(<IGRPInputNumber name="qty" label="Quantidade" value={3} readOnly />)
+    const input = screen.getByRole("spinbutton", { name: "Quantidade" })
+    expect(input).toHaveAttribute("readonly")
+    expect(input).not.toBeDisabled()
+    expect(input).toHaveClass("read-only:bg-muted")
+  })
+})

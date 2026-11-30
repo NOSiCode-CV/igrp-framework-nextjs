@@ -34,6 +34,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -136,6 +137,7 @@
   --popover-foreground: oklch(0.2469 0.0458 251.254);
   --primary: oklch(0.3803 0.1386 258.028); /* Atlântico #023E8A */
   --primary-hover: oklch(0.3213 0.115 257.523); /* #01306C, darker */
+  --primary-active: oklch(0.2721 0.0991 258.135); /* #012456, pressed */
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.9618 0.0086 247.915);
   --secondary-foreground: oklch(0.2469 0.0458 251.254);
@@ -159,7 +161,7 @@
   --step-complete-foreground: var(--success-foreground);
   --info: oklch(0.4843 0.1243 245.932); /* #0063A0 */
   --info-foreground: oklch(0.984 0.003 247.858);
-  --indigo: oklch(0.56 0.25 292.717); /* darkened (hue kept) for 4.5:1 on its tint over Papel */
+  --indigo: oklch(0.54 0.25 292.717); /* darkened (hue kept) for 4.5:1 on its tint over Papel and --accent */
   --indigo-foreground: oklch(0.984 0.003 247.858);
   --highlight: oklch(0.905 0.182 98.111);
   --highlight-foreground: oklch(0.279 0.041 260.031);
@@ -223,6 +225,7 @@
   /* Same Atlântico button with white text as in light (The Same Button Rule). */
   --primary: oklch(0.3803 0.1386 258.028);
   --primary-hover: oklch(0.4512 0.1673 259.263); /* #0B4FB0, lighter */
+  --primary-active: oklch(0.3213 0.115 257.523); /* #01306C, pressed */
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.3161 0.0848 257.815);
   --secondary-foreground: oklch(0.9452 0.0145 264.498);
@@ -230,8 +233,8 @@
   --muted-foreground: oklch(0.7549 0.029 253.286); /* #A3B1C2 */
   --accent: oklch(0.3832 0.1256 263.054); /* Marian #1D3E85: selection */
   --accent-foreground: oklch(0.9452 0.0145 264.498);
-  /* #FF9585 is only for error text, icons and borders; the solid button stays #B42318. */
-  --destructive: oklch(0.7777 0.1306 29.474);
+  /* #FF9787 is only for error text, icons and borders; the solid button stays #B42318. Was #FF9585: lightened for 4.5:1 on its tint over --accent. */
+  --destructive: oklch(0.7827 0.1306 29.474);
   --destructive-foreground: oklch(0.984 0.003 247.858); /* white text on --destructive-solid */
   --destructive-solid: oklch(0.5003 0.1821 29.513);
   --destructive-solid-hover: oklch(0.4388 0.1578 29.387);
@@ -246,7 +249,7 @@
   --step-complete-foreground: var(--success-foreground);
   --info: oklch(0.7894 0.0957 236.581); /* #7CC4F0 */
   --info-foreground: oklch(0.24 0.05 264.376);
-  --indigo: oklch(0.702 0.183 293.541);
+  --indigo: oklch(0.807 0.183 293.541); /* lightened for 4.5:1 on its tint over --accent (Marian) */
   --indigo-foreground: oklch(0.28 0.046 293.541);
   --highlight: oklch(0.476 0.114 95.62);
   --highlight-foreground: oklch(0.984 0.003 247.858);

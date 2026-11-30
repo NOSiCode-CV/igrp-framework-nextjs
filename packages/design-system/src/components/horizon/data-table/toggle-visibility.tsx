@@ -31,7 +31,11 @@ type IGRPDataTableVisibilityProps<TData extends RowData> = {
  * Dropdown to toggle column visibility in a data table.
  * Renders a button that opens a list of hideable columns.
  */
-function IGRPDataTableToggleVisibility<TData extends RowData>({ table, label, optionsLabel }: IGRPDataTableVisibilityProps<TData>) {
+function IGRPDataTableToggleVisibility<TData extends RowData>({
+  table,
+  label,
+  optionsLabel,
+}: IGRPDataTableVisibilityProps<TData>) {
   const i18n = useIGRPi18n()
   const resolvedOptionsLabel = optionsLabel ?? i18n.dataTable.toggleColumns
   const resolvedLabel = label ?? i18n.dataTable.view

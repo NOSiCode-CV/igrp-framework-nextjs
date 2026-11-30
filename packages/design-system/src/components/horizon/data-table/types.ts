@@ -163,9 +163,13 @@ export interface IGRPDataTableSelectAllMatching {
 
 declare module "@tanstack/react-table" {
   // TanStack v9 signature: the feature set comes first.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TanStack's signature
-  interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData = CellData>
-    extends IGRPDataTableColumnMeta {
+  /* eslint-disable @typescript-eslint/no-unused-vars -- TanStack's signature */
+  interface ColumnMeta<
+    TFeatures extends TableFeatures,
+    TData extends RowData,
+    TValue extends CellData = CellData,
+  > extends IGRPDataTableColumnMeta {
+    /* eslint-enable @typescript-eslint/no-unused-vars */
     // Without it the all-optional interface is a weak type, and a consumer's own
     // meta keys (`meta: { align: "right" }`) fail with TS2353.
     [key: string]: unknown

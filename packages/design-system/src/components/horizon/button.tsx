@@ -28,6 +28,11 @@ interface IGRPButtonBaseProps
   /** Accessible text shown during loading state. */
   loadingText?: string
   /**
+   * Why the button is disabled. With `disabled`, the button stays focusable (`aria-disabled`), ignores
+   * clicks and links this text as its description (`aria-describedby`) and tooltip (`title`).
+   */
+  disabledReason?: string
+  /**
    * @deprecated No longer has any effect — the icon is sized by `size`. Will be removed in the next release.
    */
   iconSize?: string | number
@@ -62,6 +67,7 @@ function IGRPButton({
   loading = false,
   loadingText,
   disabled,
+  disabledReason,
   type = "button",
   name,
   id,
@@ -76,12 +82,31 @@ function IGRPButton({
 
   const spinnerSizeClassName = igrpSpinnerSizeClassName(size)
 
-  // Loading keeps the button focusable (aria-disabled, not native `disabled`, which
-  // drops focus to <body>); cancelling the click also blocks implicit form submit.
-  const loadingProps = loading && {
+  const reason = disabled ? disabledReason : undefined
+  const reasonId = `${ref}-reason`
+
+  // Loading and a disabled button that says why stay focusable (aria-disabled, not native
+  // `disabled`, which drops focus to <body>); cancelling the click also blocks implicit form submit.
+  // Loading keeps its fill (canvas «Botão», «A processar»); the reason gets the disabled look.
+  const inertProps = (loading || reason) && {
     "aria-disabled": true as const,
+    "aria-busy": loading || undefined,
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
+    ...(reason && {
+      title: reason,
+      "aria-describedby": [props["aria-describedby"], reasonId].filter(Boolean).join(" "),
+    }),
   }
+  const inertClassName = cn(
+    loading && "cursor-wait",
+    reason &&
+      "cursor-not-allowed border-transparent bg-muted text-muted-foreground no-underline hover:bg-muted hover:text-muted-foreground active:bg-muted"
+  )
+  const reasonText = reason && (
+    <span id={reasonId} hidden>
+      {reason}
+    </span>
+  )
 
   if (isIconOnlySize(size)) {
     const hasAccessibleName = Boolean(props["aria-label"] || props["aria-labelledby"])
@@ -95,12 +120,13 @@ function IGRPButton({
       <Button
         aria-label={!hasAccessibleName ? iconName : undefined}
         {...igrpOmitNonDomProps(props)}
-        {...loadingProps}
-        className={cn(loading && "cursor-wait opacity-50", className)}
-        disabled={disabled}
+        {...inertProps}
+        className={cn(inertClassName, className)}
+        disabled={reason ? undefined : disabled}
         type={type}
         id={ref}
       >
+        {reasonText}
         {loading ? (
           <>
             <Spinner className={cn(spinnerSizeClassName, iconClassName)} aria-hidden="true" />
@@ -122,6 +148,7 @@ function IGRPButton({
         className={cn("relative", loading && "pointer-events-none cursor-wait", className)}
         disabled={disabled || loading}
         aria-disabled={disabled || loading || undefined}
+        aria-busy={loading || undefined}
         id={ref}
       >
         {children}
@@ -132,12 +159,13 @@ function IGRPButton({
   return (
     <Button
       {...igrpOmitNonDomProps(props)}
-      {...loadingProps}
-      className={cn("relative", loading && "cursor-wait opacity-50", className)}
-      disabled={disabled}
+      {...inertProps}
+      className={cn("relative", inertClassName, className)}
+      disabled={reason ? undefined : disabled}
       type={type}
       id={ref}
     >
+      {reasonText}
       {loading && iconPlacement === "start" ? (
         <Spinner data-icon="inline-start" className={cn(spinnerSizeClassName, iconClassName)} aria-hidden="true" />
       ) : (

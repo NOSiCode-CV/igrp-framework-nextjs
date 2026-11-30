@@ -25,6 +25,16 @@ const rowBoxes = () => screen.getAllByRole("checkbox").slice(1)
 const selectAll = () => screen.getAllByRole("checkbox")[0]!
 
 describe("IGRPDataTable row selection", () => {
+  // Ticket 04: the selection tint and bar hang on this attribute.
+  it("marks a selected row with data-state=selected, and only that row", async () => {
+    render(<IGRPDataTable columns={columns} data={data} getRowId={getRowId} />)
+    await userEvent.click(rowBoxes()[1]!)
+    expect(screen.getByText("Pessoa 1").closest("tr")).toHaveAttribute("data-state", "selected")
+    expect(screen.getByText("Pessoa 0").closest("tr")).not.toHaveAttribute("data-state")
+    await userEvent.click(rowBoxes()[1]!)
+    expect(screen.getByText("Pessoa 1").closest("tr")).not.toHaveAttribute("data-state")
+  })
+
   it("reports the selected rows' data, not on mount", async () => {
     const onSelectionChange = vi.fn()
     render(<IGRPDataTable columns={columns} data={data} getRowId={getRowId} onSelectionChange={onSelectionChange} />)

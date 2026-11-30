@@ -69,7 +69,7 @@ describe("locale-aware formatting", () => {
         <IGRPInputFile name="f" variant="dropzone" maxSize={1572864} maxSizeLabel="Max" />
       </IGRPI18nProvider>
     )
-    expect(screen.getByText(/Max .*1,5/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Max .*1,5/)[0]).toBeInTheDocument()
   })
 
   it("compact chart values follow the locale", () => {

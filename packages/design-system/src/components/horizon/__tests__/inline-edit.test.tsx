@@ -1,8 +1,16 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { IGRPInlineEdit } from "../inline-edit.js"
+
+// A rejected action goes to reportError, which jsdom turns into an uncaught error that fails the run.
+beforeEach(() => {
+  vi.stubGlobal("reportError", vi.fn())
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe("IGRPInlineEdit", () => {
   it("shows the value with a pencil named «Editar {label}»", () => {

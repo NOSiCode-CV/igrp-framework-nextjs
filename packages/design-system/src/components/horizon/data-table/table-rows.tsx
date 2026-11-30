@@ -173,7 +173,7 @@ function IGRPDataTableBodyRows<TData extends RowData>({
               }
               data-index={virtual ? at : undefined}
               aria-rowindex={rowIndex}
-              data-state={row.getIsSelected() && "selected"}
+              data-state={row.getIsSelected() ? "selected" : undefined}
               // Selection tint plus the 2px bar on the first cell: a box-shadow on <tr> is unreliable.
               className={cn(
                 "data-[state=selected]:bg-accent data-[state=selected]:*:first:shadow-[inset_2px_0_0_var(--active-bar)]",

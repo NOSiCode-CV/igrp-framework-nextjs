@@ -13,7 +13,10 @@ type Story = StoryObj;
 export const Estados: Story = {
   render: () => (
     <div className='grid max-w-3xl grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2'>
-      <IGRPPhoneField name='vazio' label='Telemóvel' />
+      <IGRPPhoneField
+        name='vazio'
+        label='Telemóvel'
+      />
       <IGRPPhoneField
         name='preenchido'
         label='Telefone do serviço'
@@ -31,6 +34,12 @@ export const Estados: Story = {
         disabled
         disabledReason='Confirmado por SMS a 10/11/2026'
       />
+      <IGRPPhoneField
+        name='leitura'
+        label='Telemóvel'
+        defaultValue='+2389912345'
+        readOnly
+      />
     </div>
   ),
 };
@@ -38,7 +47,10 @@ export const Estados: Story = {
 export const NumeroCurto: Story = {
   render: () => (
     <div className='max-w-sm'>
-      <IGRPPhoneField name='telemovel' label='Telemóvel' />
+      <IGRPPhoneField
+        name='telemovel'
+        label='Telemóvel'
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {

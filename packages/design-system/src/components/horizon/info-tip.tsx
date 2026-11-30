@@ -91,9 +91,11 @@ function IGRPInfoTip({ label, content, side = "top", className }: IGRPInfoTipPro
           }}
           onBlur={close}
           className={cn(
-            // The invisible ::after grows the touch target to 44px without moving the label.
-            "relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
-            "pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']",
+            // The invisible ::after grows the 24px button to a 44px target (below 768px, record 46,
+            // and with any coarse pointer) without moving the label.
+            "relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
+            "max-md:after:absolute max-md:after:-inset-2.5 max-md:after:content-['']",
+            "pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
             className
           )}
         >

@@ -122,6 +122,7 @@ const DESIGN_HEX = {
     "control-checked": "#023E8A",
     "control-checked-border": "#023E8A",
     "primary-hover": "#01306C",
+    "primary-active": "#012456",
     "chart-single": "#5F86C6",
     "chart-peak": "#023E8A",
     "destructive-solid": "#B42318",
@@ -147,7 +148,7 @@ const DESIGN_HEX = {
     input: "#6F8DB8",
     primary: "#023E8A",
     "primary-foreground": "#FFFFFF",
-    destructive: "#FF9585",
+    destructive: "#FF9787",
     success: "#4ACB8A",
     warning: "#FDB022",
     info: "#7CC4F0",
@@ -156,6 +157,7 @@ const DESIGN_HEX = {
     "control-checked": "#023E8A",
     "control-checked-border": "#5F86C6",
     "primary-hover": "#0B4FB0",
+    "primary-active": "#01306C",
     "chart-single": "#5F86C6",
     "chart-peak": "#BCD3F5",
     "destructive-solid": "#B42318",
@@ -398,6 +400,12 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
   describe("primary hover (--primary-hover)", () => {
     it("--primary-foreground on --primary-hover (4.5:1)", () => {
       expectRatio(tok("primary-foreground").rgb, tok("primary-hover").rgb, AA_TEXT, "button text on hover")
+    })
+  })
+
+  describe("primary pressed (--primary-active)", () => {
+    it("--primary-foreground on --primary-active (4.5:1)", () => {
+      expectRatio(tok("primary-foreground").rgb, tok("primary-active").rgb, AA_TEXT, "button text when pressed")
     })
   })
 

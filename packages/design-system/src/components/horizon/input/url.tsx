@@ -136,7 +136,12 @@ function IGRPInputUrl({
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         {/* The visible input holds only the address; native forms submit the full URL from here. */}
-        <input type="hidden" name={fieldName} disabled={disabled} value={value ?? resolveUrl(displayProtocol, displayAddress).url} />
+        <input
+          type="hidden"
+          name={fieldName}
+          disabled={disabled}
+          value={value ?? resolveUrl(displayProtocol, displayAddress).url}
+        />
         <InputGroup className={cn("has-[[data-slot=select-trigger]:focus-visible]:focus-ring")}>
           <InputGroupAddon align="inline-start" className={cn("p-0")}>
             <Select value={displayProtocol} onValueChange={handleStandaloneProtocolChange} disabled={disabled}>

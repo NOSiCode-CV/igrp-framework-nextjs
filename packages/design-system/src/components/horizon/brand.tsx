@@ -1,6 +1,5 @@
 "use client"
 
-import { useId } from "react"
 import Link from "next/link"
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 
@@ -143,7 +142,6 @@ function IGRPEntitySwitcher({
   className,
 }: IGRPEntitySwitcherProps) {
   const i18n = useIGRPi18n()
-  const nameId = useId()
   const current = entities.find((entity) => entity.id === currentId) ?? entities[0]
   if (!current) return null
 
@@ -151,9 +149,9 @@ function IGRPEntitySwitcher({
     <>
       <EntityBadge entity={current} />
       <span className={cn("flex min-w-0 flex-1 flex-col text-left leading-tight", collapsed && "sr-only")}>
-        <span id={nameId} className={cn("truncate text-sm font-medium", collapsed && "sr-only")}>
-          {current.name}
-        </span>
+        <span className={cn("truncate text-sm font-medium", collapsed && "sr-only")}>{current.name}</span>
+        {/* A text space, so the accessible name reads «NOSi Entidade» and not «NOSiEntidade». */}
+        {!collapsed && " "}
         {!collapsed && <span className="text-xs text-muted-foreground">{i18n.entitySwitcher.caption}</span>}
       </span>
     </>
@@ -169,8 +167,6 @@ function IGRPEntitySwitcher({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={label ?? i18n.entitySwitcher.label}
-          aria-describedby={nameId}
           className={cn(
             "flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-md p-2 text-foreground hover:bg-muted focus-visible:focus-ring",
             collapsed && "w-auto justify-center",
@@ -178,6 +174,8 @@ function IGRPEntitySwitcher({
           )}
         >
           {body}
+          {/* The name comes from the visible text, then says what the button does (WCAG 2.5.3). */}
+          <span className="sr-only">, {label ?? i18n.entitySwitcher.label}</span>
           {!collapsed && <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
         </button>
       </DropdownMenuTrigger>

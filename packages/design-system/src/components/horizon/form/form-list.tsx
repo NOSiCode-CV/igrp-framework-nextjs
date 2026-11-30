@@ -430,7 +430,8 @@ function FormListLayout<TItem>({
       computeLabel,
       renderItem,
       renderRemoveAction,
-      onRemove: canRemove ? (opener?: unknown) => {
+      onRemove: canRemove
+        ? (opener?: unknown) => {
             if (removeBehavior !== "confirm") return void removeAt(index)
             // A custom remove action may call it with nothing or an event: then the focused element is the one pressed.
             const focused = opener instanceof HTMLElement ? opener : document.activeElement

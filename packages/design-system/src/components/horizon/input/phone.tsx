@@ -34,6 +34,8 @@ interface IGRPInputPhoneProps extends Omit<IGRPInputProps, "onChange" | "ref">, 
   defaultCountry?: RPNInput.Country
   /** Allowed countries. */
   countries?: RPNInput.Country[]
+  /** Countries listed first, in this order; the rest follow by name. Defaults to Cabo Verde and its diaspora. */
+  priorityCountries?: RPNInput.Country[]
   /** Called when phone value changes. */
   onChange?: (value: string | undefined) => void
   /** Text direction. */
@@ -59,8 +61,15 @@ function pasteInto(change: (value: string | undefined) => void) {
   }
 }
 
-/** Cabo Verde first (+238), then every country by name. */
-const COUNTRY_ORDER: RPNInput.Props<typeof RPNInput.default>["countryOptionsOrder"] = ["CV", "|", "..."]
+/** Cabo Verde, then the countries where most of its diaspora lives (canvas «Morada e telefone»). */
+const PRIORITY_COUNTRIES: RPNInput.Country[] = ["CV", "PT", "US", "FR", "NL", "SN"]
+
+/** The priority countries on top, then every other country by name. */
+function countryOrder(priority: RPNInput.Country[], countries?: RPNInput.Country[]) {
+  // The library removes the last option for a code it does not list, so keep only the allowed ones.
+  const top = countries ? priority.filter((code) => countries.includes(code)) : priority
+  return [...top, "|", "..."] as RPNInput.Props<typeof RPNInput.default>["countryOptionsOrder"]
+}
 // ~250 lookups per locale: built once per module, not once per mounted input.
 const countryLabelsByLocale = new Map<string, Record<string, string>>()
 
@@ -107,7 +116,9 @@ function CountrySelect({ disabled, readOnly, value, onChange, options }: Country
   return (
     <div
       className={cn(
-        "relative inline-flex items-center self-stretch rounded-s-md border border-input bg-background py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 hover:bg-muted hover:text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-ring-invalid"
+        "relative inline-flex items-center self-stretch rounded-s-control border border-input bg-card py-2 ps-3 pe-2 text-muted-foreground transition-[color,box-shadow] outline-none focus-within:z-10 has-disabled:pointer-events-none has-disabled:opacity-50 has-aria-invalid:border-destructive",
+        // Read-only takes the number's read-only fill (canvas «Campo»); only an editable selector reacts to hover.
+        readOnly ? "bg-muted" : "hover:bg-muted hover:text-foreground"
       )}
     >
       <div className={cn("inline-flex items-center gap-1")} aria-hidden="true">
@@ -194,6 +205,7 @@ function IGRPInputPhone({
   international = true,
   defaultCountry,
   countries,
+  priorityCountries = PRIORITY_COUNTRIES,
   onChange,
   className,
   labelClassName,
@@ -235,12 +247,12 @@ function IGRPInputPhone({
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <RPNInput.default
-          className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
+          className={cn("flex rounded-control has-[:focus-visible]:focus-ring")}
           international={international}
           flagComponent={FlagComponent}
           labels={labels}
           countrySelectComponent={CountrySelect}
-          countryOptionsOrder={COUNTRY_ORDER}
+          countryOptionsOrder={countryOrder(priorityCountries, countries)}
           limitMaxLength
           inputComponent={PhoneInput}
           numberInputProps={{ className: inputClassName, onPaste: pasteInto(handleStandaloneChange) }}
@@ -276,12 +288,12 @@ function IGRPInputPhone({
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <RPNInput.default
-            className={cn("flex rounded-md shadow-xs has-[:focus-visible]:focus-ring")}
+            className={cn("flex rounded-control has-[:focus-visible]:focus-ring")}
             international={international}
             flagComponent={FlagComponent}
             labels={labels}
             countrySelectComponent={CountrySelect}
-            countryOptionsOrder={COUNTRY_ORDER}
+            countryOptionsOrder={countryOrder(priorityCountries, countries)}
             limitMaxLength
             inputComponent={PhoneInput}
             numberInputProps={{

@@ -32,7 +32,12 @@ interface IGRPDataTableCellCheckboxProps<TData extends RowData> extends React.Co
 }
 
 /** Checkbox for row selection. */
-function IGRPDataTableCellCheckbox<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellCheckboxProps<TData>) {
+function IGRPDataTableCellCheckbox<TData extends RowData>({
+  row,
+  label,
+  className,
+  ...props
+}: IGRPDataTableCellCheckboxProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (
@@ -58,7 +63,12 @@ interface IGRPDataTableCellSwitchProps<TData extends RowData> extends React.Comp
 }
 
 /** Switch for row selection. */
-function IGRPDataTableCellSwitch<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellSwitchProps<TData>) {
+function IGRPDataTableCellSwitch<TData extends RowData>({
+  row,
+  label,
+  className,
+  ...props
+}: IGRPDataTableCellSwitchProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (

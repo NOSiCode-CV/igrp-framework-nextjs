@@ -1,8 +1,16 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { IGRPAlertDialog } from "../alert-dialog.js"
+
+// A rejected action goes to reportError, which jsdom turns into an uncaught error that fails the run.
+beforeEach(() => {
+  vi.stubGlobal("reportError", vi.fn())
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 function deferred() {
   let resolve!: () => void

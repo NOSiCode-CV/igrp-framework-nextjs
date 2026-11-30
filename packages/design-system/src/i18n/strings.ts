@@ -434,6 +434,10 @@ export interface IGRPI18nStrings {
     unit: string
     /** Error when the text in a field of escudos is not an amount. */
     invalid: string
+    /** Currency code shown inside a field of escudos, hidden from screen readers (the name says "escudos"). */
+    code: string
+    /** Error when an amount is above the field's maximum. `{max}` is the maximum, formatted (500.000$00). */
+    max: string
   }
   dateTime: {
     /** Placeholder of the date and time field; matches its mask (`dd/mm/aaaa, hh:mm`). */
@@ -488,6 +492,18 @@ export interface IGRPI18nStrings {
     resume: string
     /** Accessible name of the resume button. `{name}` is the file name. */
     resumeFile: string
+    /** A rejected file that is too large. `{size}` is its size and `{max}` the limit, both formatted. */
+    tooLarge: string
+    /** A rejected file of a type not accepted. `{type}` is its type (PNG) and `{types}` the accepted ones. */
+    wrongType: string
+    /** A file rejected because the zone already holds the most files. `{n}` is the limit. */
+    tooMany: string
+    /** A file rejected for any other reason. */
+    rejected: string
+    /** Field error when the form is submitted while files are still uploading. */
+    busy: string
+    /** Button that opens the file picker on a narrow screen, where there is no drop zone. */
+    chooseFile: string
   }
   identifierField: {
     /** Button that looks the number up in the registry. */
@@ -1476,6 +1492,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   currencyField: {
     unit: "em escudos",
     invalid: "Indique um montante, p. ex. 12.500$50.",
+    code: "CVE",
+    max: "O máximo é {max}.",
   },
   dateTime: {
     placeholder: "dd/mm/aaaa, hh:mm",
@@ -1501,12 +1519,18 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     progressNoTime: "{percent} %",
     seconds: "{n} s",
     minutes: "{n} min",
-    uploaded: "Enviado",
+    uploaded: "Carregado",
     failed: "O envio falhou. Tente novamente.",
     retry: "Tentar novamente",
     retryFile: "Tentar novamente {name}",
     resume: "Retomar",
     resumeFile: "Retomar {name}",
+    tooLarge: "Tem {size}; o máximo é {max}.",
+    wrongType: "É {type}; aceita-se {types}.",
+    tooMany: "O máximo é {n} ficheiros.",
+    rejected: "Este ficheiro não pode ser enviado.",
+    busy: "Aguarde que os ficheiros acabem de carregar.",
+    chooseFile: "Escolher ficheiro",
   },
   identifierField: {
     search: "Pesquisar",

@@ -147,13 +147,13 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 - Tokens novos:
   - `--focus-ring`: Atlântico no claro, Névoa no escuro.
   - `--active-bar`: igual ao `--primary` no claro, Névoa no escuro.
-  - `--control-checked`: Atlântico no claro, Névoa no escuro. Pinta a checkbox marcada ou parcial, o rádio escolhido e o switch ligado (decisão de 22/11/2026).
-  - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco no claro, #040F20 no escuro.
+  - `--control-checked`: Atlântico nos dois temas. Pinta a checkbox marcada ou parcial, o rádio escolhido e o switch ligado (decisão de 22/11/2026, revista a 23/11/2026 como no canvas «Identidades v3»).
+  - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco nos dois temas.
   - `--control-checked-border`: #5F86C6 na checkbox marcada do escuro.
   - `--destructive-solid`: #B42318 com texto branco nos dois temas.
   - `--link`: Atlântico no claro, Névoa sublinhada no escuro. O sublinhado vem do utilitário `link-underline`, como no canvas «Identidades v3»: sempre, nos dois temas, com 1 px, afastado 3 px, a 45% da cor da ligação, e peso normal.
   - `--shadow-raised` e `--shadow-overlay`.
-- No escuro, `--destructive` passa a #FF9585 e serve só para texto, ícones e bordas.
+- No escuro, `--destructive` passa a #FF9787 e serve só para texto, ícones e bordas (era #FF9585; clareado a 30/11/2026 para 4,5:1 sobre a linha selecionada).
 - Os valores escrevem-se no formato que o teste de contraste já lê (OKLCH), equivalentes aos hex do DESIGN.md. O hex documentado é a referência.
 - O `--ring` antigo passa a ser alias de `--focus-ring` (expand). O utilitário de foco dos primitivos passa a usar `--focus-ring`, sempre com o contorno transparente que garante o foco em cores forçadas.
 - Raios: controlo 6 px, superfície 12 px, interior 10 px, checkbox 4 px fixos.

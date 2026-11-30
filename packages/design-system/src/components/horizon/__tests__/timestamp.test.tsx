@@ -33,7 +33,7 @@ describe("IGRPTimestamp", () => {
 
   it("after 24 hours, shows the date and time instead", () => {
     render(<IGRPTimestamp value={minutesAgo(25 * 60)} />)
-    expect(screen.getByText("19/11/2026, 13:30")).toBeInTheDocument()
+    expect(screen.getByText("19/11/2026, 13h30")).toBeInTheDocument()
   })
 
   it("shows the full date in a tooltip that also opens on focus", async () => {
@@ -45,7 +45,7 @@ describe("IGRPTimestamp", () => {
 
   it("renders the same Cabo Verde date and time on the server, before the clock is read", () => {
     const html = renderToString(<IGRPTimestamp value={minutesAgo(12)} />)
-    expect(html).toContain("20/11/2026, 14:18")
+    expect(html).toContain("20/11/2026, 14h18")
     expect(html).not.toContain("há 12 min")
   })
 
@@ -69,7 +69,7 @@ describe("IGRPTimestamp", () => {
 
   it("can always show the absolute date", () => {
     render(<IGRPTimestamp value={minutesAgo(12)} format="absolute" />)
-    expect(screen.getByText("20/11/2026, 14:18")).toBeInTheDocument()
+    expect(screen.getByText("20/11/2026, 14h18")).toBeInTheDocument()
   })
 
   it("keeps the relative text current as time passes", () => {

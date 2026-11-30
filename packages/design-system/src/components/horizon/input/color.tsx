@@ -355,14 +355,14 @@ function ColorField({
               ratio: ratioFormat.format(Math.floor(contrastRatio * 10) / 10),
             })}
           </p>
-          {/* A picture of the result, not a control: hidden from the tab order and the accessibility tree. */}
+          {/* A picture of the result, not text: the sample is drawn by a pseudo-element, so a failing pair is
+              not reported by contrast checkers as the page's own text. */}
           <span
             aria-hidden="true"
-            className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium"
+            data-sample={i18n.inputColor.contrastSample}
+            className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium before:content-[attr(data-sample)]"
             style={{ backgroundColor: hexValue, color: contrastHex! }}
-          >
-            {i18n.inputColor.contrastSample}
-          </span>
+          />
         </div>
       )}
     </div>

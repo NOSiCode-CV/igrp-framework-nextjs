@@ -261,6 +261,8 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
   currencyField: {
     unit: "in escudos",
     invalid: "Enter an amount, e.g. 12.500$50.",
+    code: "CVE",
+    max: "The maximum is {max}.",
   },
   dateTime: {
     placeholder: "dd/mm/yyyy, hh:mm",
@@ -292,6 +294,12 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     retryFile: "Try again {name}",
     resume: "Resume",
     resumeFile: "Resume {name}",
+    tooLarge: "It is {size}; the maximum is {max}.",
+    wrongType: "It is {type}; {types} is accepted.",
+    tooMany: "The maximum is {n} files.",
+    rejected: "This file cannot be uploaded.",
+    busy: "Wait for the files to finish uploading.",
+    chooseFile: "Choose file",
   },
   identifierField: {
     search: "Search",

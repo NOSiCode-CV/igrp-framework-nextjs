@@ -28,6 +28,18 @@ describe("IGRPInfoTip", () => {
     expect(button).toHaveAttribute("aria-expanded", "false")
   })
 
+  // Canvas «Campo»: a 24 px button; the invisible ::after makes it a 44 px target below
+  // 768 px (record 46), not only with a coarse pointer.
+  it("is 24 px, with a 44 px target below 768 px", () => {
+    const { button } = setup()
+    expect(button).toHaveClass(
+      "size-6",
+      "max-md:after:absolute",
+      "max-md:after:-inset-2.5",
+      "max-md:after:content-['']"
+    )
+  })
+
   it("opens on focus and announces the help as the button's description", async () => {
     const { user, button } = setup()
     await user.tab()

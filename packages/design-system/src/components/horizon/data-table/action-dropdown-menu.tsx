@@ -318,7 +318,8 @@ function IGRPDataTableDropdownMenu({ items, iconName = "Ellipsis", label }: IGRP
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn("flex items-center justify-center text-muted-foreground")}
+        // Canvas «Ações por linha»: 32 px (44 px below 768 px) and the standard focus ring.
+        className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "text-muted-foreground")}
         aria-label={label ?? i18n.dataTable.openActions}
       >
         <IGRPIcon iconName={iconName} className={cn("shadow-none")} />

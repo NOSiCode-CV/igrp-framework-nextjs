@@ -263,6 +263,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   currencyField: {
     unit: "en escudos",
     invalid: "Indiquez un montant, p. ex. 12.500$50.",
+    code: "CVE",
+    max: "Le maximum est de {max}.",
   },
   dateTime: {
     placeholder: "jj/mm/aaaa, hh:mm",
@@ -294,6 +296,12 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     retryFile: "Réessayer {name}",
     resume: "Reprendre",
     resumeFile: "Reprendre {name}",
+    tooLarge: "Il fait {size} ; le maximum est {max}.",
+    wrongType: "C'est un {type} ; {types} est accepté.",
+    tooMany: "Le maximum est de {n} fichiers.",
+    rejected: "Ce fichier ne peut pas être envoyé.",
+    busy: "Attendez la fin de l'envoi des fichiers.",
+    chooseFile: "Choisir un fichier",
   },
   identifierField: {
     search: "Rechercher",

@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 import { useFormContext } from "react-hook-form"
 
 import { cn } from "../cn.js"
-import { useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { igrpFormatEscudos, igrpParseEscudos } from "../../../lib/escudos.js"
 import { igrpNumberFormat } from "../../../lib/intl.js"
 import type { IGRPDisabledReasonProps } from "../../../types.js"
@@ -40,6 +40,10 @@ interface IGRPCurrencyFieldProps extends IGRPDisabledReasonProps {
   required?: boolean
   /** Whether the field is disabled. */
   disabled?: boolean
+  /** Shows the amount at full contrast, without editing it. */
+  readOnly?: boolean
+  /** Largest amount allowed, in centavos; above it the field says the limit. */
+  max?: number
   /** Controlled value in centavos (outside a form). */
   value?: number | null
   /** Initial value in centavos (outside a form). */
@@ -56,14 +60,17 @@ interface IGRPCurrencyFieldProps extends IGRPDisabledReasonProps {
 
 /** The plain number someone edits: no groups, a decimal comma (12500,50). */
 function toEditable(cents: number | null | undefined, locale: string) {
-  if (cents == null) return ""
+  if (cents == null || Number.isNaN(cents)) return ""
   return igrpNumberFormat(locale, { useGrouping: false, minimumFractionDigits: 2 }).format(cents / 100)
 }
 
 type CurrencyInputProps = Omit<React.ComponentProps<typeof Input>, "value" | "defaultValue" | "onBlur"> & {
   cents: number | null | undefined
-  /** Called on leaving the field: the amount, `null` when empty, `undefined` when the text is not an amount. */
-  onCommit: (cents: number | null | undefined) => void
+  /**
+   * Called on leaving the field: the amount, `null` when empty, `undefined` when the text is not an amount.
+   * Returns whether the amount was taken; when not, the text stays to be corrected.
+   */
+  onCommit: (cents: number | null | undefined) => boolean
   onBlur?: () => void
 }
 
@@ -75,35 +82,48 @@ function CurrencyInput({ cents, onCommit, onBlur, onFocus, onKeyDown, className,
 
   /** Hands the draft to the caller: the amount, `null` when empty, `undefined` when not an amount. */
   const commitDraft = () => {
-    const parsed = draft === null ? cents : igrpParseEscudos(draft)
-    if (draft !== null) onCommit(parsed)
-    return parsed
+    if (draft === null) return cents
+    const parsed = igrpParseEscudos(draft)
+    return onCommit(parsed) ? parsed : undefined
   }
+  const i18n = useIGRPi18n()
 
   return (
-    <Input
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      className={cn("text-right tabular-nums", className)}
-      {...props}
-      value={draft ?? (cents == null ? "" : igrpFormatEscudos(cents))}
-      onFocus={(event) => {
-        if (!props.readOnly) setDraft(toEditable(cents, locale))
-        onFocus?.(event)
-      }}
-      onChange={(event) => setDraft(event.target.value)}
-      onKeyDown={(event) => {
-        // Enter submits the form without a blur: commit first, and hold the submit while the text is not an amount.
-        if (event.key === "Enter" && commitDraft() === undefined) event.preventDefault()
-        onKeyDown?.(event)
-      }}
-      onBlur={() => {
-        // An invalid text stays, so it can be corrected.
-        if (commitDraft() !== undefined) setDraft(null)
-        onBlur?.()
-      }}
-    />
+    <div className={cn("relative")}>
+      <Input
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        className={cn("pe-13 text-right tabular-nums", className)}
+        {...props}
+        value={draft ?? (cents == null || Number.isNaN(cents) ? "" : igrpFormatEscudos(cents))}
+        onFocus={(event) => {
+          // A text that was not an amount stays as typed, to be corrected.
+          if (!props.readOnly && draft === null) setDraft(toEditable(cents, locale))
+          onFocus?.(event)
+        }}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          // Enter submits the form without a blur: commit first, and hold the submit while the text is not an amount.
+          if (event.key === "Enter" && commitDraft() === undefined) event.preventDefault()
+          onKeyDown?.(event)
+        }}
+        onBlur={() => {
+          // An invalid text stays, so it can be corrected.
+          if (commitDraft() !== undefined) setDraft(null)
+          onBlur?.()
+        }}
+      />
+      {/* The unit is seen, not read: the accessible name already says "escudos". */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground"
+        )}
+      >
+        {i18n.currencyField.code}
+      </span>
+    </div>
   )
 }
 
@@ -120,6 +140,8 @@ function IGRPCurrencyField({
   error,
   required,
   disabled,
+  readOnly,
+  max,
   disabledReason,
   value,
   defaultValue = null,
@@ -136,8 +158,8 @@ function IGRPCurrencyField({
   const formContext = useFormContext()
 
   const [local, setLocal] = useState<number | null>(defaultValue)
-  const [invalid, setInvalid] = useState(false)
-  const shownError = error || (invalid ? i18n.currencyField.invalid : undefined)
+  const [ownError, setOwnError] = useState<string | undefined>()
+  const shownError = error || ownError
 
   const labelContent = label && (
     <>
@@ -148,10 +170,17 @@ function IGRPCurrencyField({
   )
 
   const commit = (cents: number | null | undefined, write: (cents: number | null) => void) => {
-    setInvalid(cents === undefined)
-    if (cents === undefined) return
-    write(cents)
-    onValueChange?.(cents)
+    const problem =
+      cents === undefined
+        ? i18n.currencyField.invalid
+        : max != null && cents != null && cents > max
+          ? igrpFormatMessage(i18n.currencyField.max, { max: igrpFormatEscudos(max) })
+          : undefined
+    setOwnError(problem)
+    if (problem) return false
+    write(cents!)
+    onValueChange?.(cents!)
+    return true
   }
 
   if (formContext) {
@@ -171,7 +200,14 @@ function IGRPCurrencyField({
                 aria-required={required}
                 className={inputClassName}
                 cents={field.value}
-                onCommit={(cents) => commit(cents, field.onChange)}
+                readOnly={readOnly}
+                // A text that is not an amount (or is above the maximum) writes NaN, so the schema fails and the old
+                // amount is never submitted.
+                onCommit={(cents) => {
+                  if (commit(cents, field.onChange)) return true
+                  field.onChange(Number.NaN)
+                  return false
+                }}
                 onBlur={field.onBlur}
                 {...igrpDisabledProps(disabled, reason)}
               />
@@ -204,6 +240,7 @@ function IGRPCurrencyField({
         aria-invalid={!!shownError}
         aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, disabledReason: reason, helperText })}
         className={inputClassName}
+        readOnly={readOnly}
         cents={value !== undefined ? value : local}
         onCommit={(cents) => commit(cents, setLocal)}
         {...igrpDisabledProps(disabled, reason)}

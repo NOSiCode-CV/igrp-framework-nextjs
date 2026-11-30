@@ -62,6 +62,8 @@ describe("env.add / env.remove round-trip", () => {
 describe("unwind stays inside the app root", () => {
   it("refuses a stored undo payload whose path escapes", () => {
     const outside = join(appRoot, "..", "tm-escaped.txt");
+    // A mutation run (Stryker) can leave this file behind when a mutant drops the guard.
+    rmSync(outside, { force: true });
     const result = unwindSteps(
       [{ type: "file.write", mode: "replace", path: "../tm-escaped.txt", from: "__undo__" }],
       { "../tm-escaped.txt": "pwned" },

@@ -65,8 +65,7 @@ describe("IGRPEntitySwitcher", () => {
     const user = userEvent.setup()
     const onEntityChange = vi.fn()
     render(<IGRPEntitySwitcher entities={ENTITIES} currentId="nosi" onEntityChange={onEntityChange} />)
-    const trigger = screen.getByRole("button", { name: "Trocar de entidade" })
-    expect(trigger).toHaveAccessibleDescription("NOSi")
+    const trigger = screen.getByRole("button", { name: "NOSi Entidade, Trocar de entidade" })
     await user.click(trigger)
     const items = screen.getAllByRole("menuitem")
     expect(items).toHaveLength(3)
@@ -85,8 +84,7 @@ describe("IGRPEntitySwitcher", () => {
 
   it("collapsed shows only the badge and keeps the name for screen readers", () => {
     render(<IGRPEntitySwitcher entities={ENTITIES} currentId="nosi" collapsed label="Mudar" />)
-    const trigger = screen.getByRole("button", { name: "Mudar" })
-    expect(trigger).toHaveAccessibleDescription("NOSi")
+    screen.getByRole("button", { name: "NOSi, Mudar" })
     expect(screen.getByText("NOSi")).toHaveClass("sr-only")
     expect(screen.queryByText("Entidade")).toBeNull()
   })

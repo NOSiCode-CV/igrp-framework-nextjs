@@ -283,8 +283,12 @@ function ScopedPickerCore<T>({
   const counter = assignment
     ? // igrp-i18n-ignore: list separator
       [
-        count === 0 ? "" : count === 1 ? t.newOne : igrpFormatMessage(t.newMany, { count }),
-        existing === 0 ? "" : existing === 1 ? t.existingOne : igrpFormatMessage(t.existingMany, { count: existing }),
+        count === 0 ? "" : count === 1 ? t.newOne : igrpFormatMessage(t.newMany, { count }, locale),
+        existing === 0
+          ? ""
+          : existing === 1
+            ? t.existingOne
+            : igrpFormatMessage(t.existingMany, { count: existing }, locale),
       ]
         .filter(Boolean)
         .join(" · ")
@@ -292,7 +296,7 @@ function ScopedPickerCore<T>({
       ? ""
       : count === 1
         ? t.selectedOne
-        : igrpFormatMessage(t.selected, { count })
+        : igrpFormatMessage(t.selected, { count }, locale)
 
   const label = typeof confirmLabel === "function" ? confirmLabel(count) : confirmLabel
 

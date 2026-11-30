@@ -219,3 +219,13 @@ describe("IGRPPhoneField, seletor de indicativo com pesquisa", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ telemovel: "+351912345678" }))
   })
 })
+
+describe("IGRPPhoneField: lista do indicativo (registo 52)", () => {
+  it("a lista tem 300 px, como no quadro, sem passar da largura do ecrã", async () => {
+    render(<IGRPPhoneField name="tel" label="Telemóvel" defaultCountry="CV" />)
+    await userEvent.click(country())
+    const list = search().closest("[data-slot='popover-content']")!
+    expect(list.className.split(" ")).toContain("w-[300px]")
+    expect(list.className).toMatch(/max-w-\[calc\(100vw-2rem\)\]/)
+  })
+})

@@ -92,7 +92,11 @@ describe("canvas · Botão", () => {
 
   it("link pressed: the hover underline", () => {
     render(<Button variant="link">Ver aplicações</Button>)
-    expect(screen.getByRole("button")).toHaveClass("active:decoration-current")
+    expect(screen.getByRole("button")).toHaveClass(
+      "active:decoration-current",
+      "hover:decoration-2",
+      "active:decoration-2"
+    )
   })
 
   it("outline disabled drops its --input edge", () => {

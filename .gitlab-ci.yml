@@ -43,9 +43,14 @@ check_template_drift:
       when: always
   before_script:
     # corepack alone is enough — the root package.json `packageManager` field
-    # pins the exact pnpm version (with hash), so an explicit `corepack prepare`
+    # pins the exact pnpm version, so an explicit `corepack prepare <version>`
     # would only risk disagreeing with it.
     - corepack enable
+    # corepack downloads pnpm from registry.npmjs.org once, with no retry, and the
+    # runner sometimes cannot reach it (ETIMEDOUT, job dead in 10 s). `corepack
+    # install` fetches the `packageManager` version up front, up to 3 times.
+    # Reused below as *corepack_install.
+    - &corepack_install 'for i in 1 2 3; do corepack install && break; [ "$i" = 3 ] && exit 1; echo "corepack install failed, retry $i in 15 s"; sleep 15; done'
     - pnpm install --filter @igrp/template-migrator --frozen-lockfile --ignore-scripts
   script:
     - pnpm --filter @igrp/template-migrator typecheck
@@ -91,6 +96,7 @@ check_i18n:
       when: always
   before_script:
     - corepack enable
+    - *corepack_install
     - pnpm install --frozen-lockfile --ignore-scripts --filter @igrp/framework-next-i18n --filter @igrp/framework-next-template
   script:
     - pnpm --filter @igrp/framework-next-i18n test
@@ -130,6 +136,7 @@ verify_framework:
       when: always
   before_script:
     - corepack enable
+    - *corepack_install
     - pnpm install --frozen-lockfile
   script:
     - pnpm --filter "@igrp/framework-next..." --filter @igrp/framework-next-i18n run format:check
@@ -164,6 +171,7 @@ test_e2e:
     # This image's Node ships without corepack; --force lets it replace the image's yarn shim.
     - command -v corepack || npm install -g --force corepack
     - corepack enable
+    - *corepack_install
     - pnpm install --frozen-lockfile
     - pnpm build:framework
   script:
@@ -199,6 +207,7 @@ test_storybook:
   before_script:
     - command -v corepack || npm install -g --force corepack
     - corepack enable
+    - *corepack_install
     - pnpm install --frozen-lockfile
     # Storybook resolves @igrp/igrp-framework-react-design-system through its
     # package "exports", which point at dist/ — gitignored, so absent on a clean

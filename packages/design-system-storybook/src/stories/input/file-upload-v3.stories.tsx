@@ -125,7 +125,7 @@ export const EnvioComFalha: Story = {
     // The failure is announced from the row's role="alert".
     const failed = canvas.getByText('comprovativo-falha.pdf').closest('li')!;
     await expect(within(failed).getByRole('alert')).toHaveTextContent(
-      'O envio falhou. Tente novamente.',
+      /^Falhou a \d+ %\. O ficheiro continua aqui\.$/,
     );
   },
 };

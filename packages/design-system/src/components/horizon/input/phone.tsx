@@ -97,7 +97,14 @@ function countryLabels(locale: string) {
 
 /** @internal The number, in a box of its own next to the calling code (canvas «Morada e telefone»). */
 function PhoneInput({ className, ...props }: React.ComponentProps<"input">) {
-  return <Input data-slot="phone-input" autoComplete="tel" className={cn("min-w-0 flex-1", className)} {...props} />
+  return (
+    <Input
+      data-slot="phone-input"
+      autoComplete="tel"
+      className={cn("min-w-0 flex-1 font-mono tabular-nums", className)}
+      {...props}
+    />
+  )
 }
 
 /** Accents and case do not count: "franca" finds França. */
@@ -173,7 +180,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options, "aria-inv
           )}
         >
           {code ? (
-            <span className={cn("tabular-nums")}>+{code}</span>
+            <span className="font-mono tabular-nums">+{code}</span>
           ) : (
             <IGRPIcon iconName="Phone" size={16} aria-hidden="true" />
           )}
@@ -216,7 +223,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options, "aria-inv
                         }}
                       >
                         <span className={cn("min-w-0 flex-1 truncate")}>{option.label}</span>
-                        <span className={cn("text-muted-foreground tabular-nums")}>+{optionCode}</span>
+                        <span className="font-mono text-muted-foreground tabular-nums">+{optionCode}</span>
                       </CommandItem>
                     )
                   })}

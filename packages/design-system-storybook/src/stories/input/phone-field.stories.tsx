@@ -78,7 +78,8 @@ export const PesquisarIndicativo: Story = {
     // The list opens in a portal, outside the story's canvas.
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.type(page.getByRole('combobox', { name: 'Pesquisar país ou indicativo' }), '351');
-    await userEvent.keyboard('{Enter}');
+    // Wait for the filtered option: Enter right after typing can still pick the first country.
+    await userEvent.click(await page.findByRole('option', { name: /Portugal/ }));
     await expect(canvas.getByRole('combobox', { name: /^Indicativo:/ })).toHaveAccessibleName(
       'Indicativo: Portugal +351',
     );

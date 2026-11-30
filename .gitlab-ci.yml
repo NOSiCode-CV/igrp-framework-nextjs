@@ -12,7 +12,7 @@ variables:
 stages:
   - verify
   - build
-  - deploy
+#  - deploy
 
 # The migration payloads under packages/framework/template-migrator/migrations/
 # are a hand-maintained copy of templates/demo-v1. Edit the template without
@@ -227,17 +227,17 @@ build_storybook_image:
     - docker push $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME
     - docker push $DOCKER_REGISTRY/$DOCKER_PROJECT/$IMAGE_NAME:$CI_PIPELINE_ID
 
-deploy_storybook:
-  image: gcc:latest
-  stage: deploy
-  rules:
-    # production only: every push pushes :latest and redeploys the shared Storybook.
-    - if: $CI_COMMIT_BRANCH == "production"
-  script:
-    - |
-      curl -f -u "$DEPLOY_USER:$DEPLOY_PASSWORD" \
-        -X POST \
-        -H 'Accept: application/json' \
-        -H 'Content-Type: application/json' \
-        "https://manager.nosi.cv/v3/project/c-kthdc:p-tn7qs/workloads/deployment:integration-hub:$IMAGE_NAME?action=redeploy"
+#deploy_storybook:
+#  image: gcc:latest
+#  stage: deploy
+#  rules:
+#    # production only: every push pushes :latest and redeploys the shared Storybook.
+#    - if: $CI_COMMIT_BRANCH == "production"
+#  script:
+#    - |
+#      curl -f -u "$DEPLOY_USER:$DEPLOY_PASSWORD" \
+#        -X POST \
+#        -H 'Accept: application/json' \
+#        -H 'Content-Type: application/json' \
+#        "https://manager.nosi.cv/v3/project/c-kthdc:p-tn7qs/workloads/deployment:integration-hub:$IMAGE_NAME?action=redeploy"
 

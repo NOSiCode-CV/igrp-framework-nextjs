@@ -41,12 +41,14 @@ Os registos 24 a 28 foram reconstruídos do histórico do git: [24](24-checkbox-
 
 ## Verificação
 
-- **Design system:**
-  - Os testes das áreas mudadas passam: primitivos e `lib` (592), envio de ficheiros (21), telefone (17) e os 3 testes de locale do telefone.
-  - `typecheck` passa. `lint` tem 0 erros. O `format:check` passa depois de formatar 2 ficheiros do telefone.
-- **next-ui:** 402 testes passam.
+- **Testes dos pacotes:** design system 2 227, next-ui 402, next 451, next-auth 522 (1 ignorado), next-i18n 33, template-migrator 205 e template 150. Todos passam.
+- **Design system:** `typecheck` passa. `lint` tem 0 erros e 4 avisos já existentes. O `format:check` passa depois de formatar 2 ficheiros do telefone.
 - **`lint:i18n:framework`:** passa.
-- **`ci:local`:** ver a secção seguinte.
+- **`ci:local`:**
+  - `drift`, `skills`, `i18n` e `storybook` passam: 103 suites e 612 stories, sem violações do axe.
+  - `e2e`: na corrida do `ci:local` falhou 1 teste («sidebar navigates to a page»), à espera do URL durante a primeira compilação do `next dev`. Corrido sozinho logo a seguir, passam os 10 testes.
+  - `verify` falha só no `format:check` do `next-auth` (`src/_interop.ts`, `vitest.config.ts`), pelos fins de linha CRLF desta cópia, como no registo 50. Os testes dos pacotes do `verify` correram à mão (acima).
+- **Não verificado:** os estados pressionado e hover no browser, e o combobox do telefone a 375 px fora das stories.
 
 ## Fica para depois
 

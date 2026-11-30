@@ -24,4 +24,8 @@ Em `.gitlab-ci.yml`, depois do `corepack enable`, um passo novo corre `corepack 
 
 ## Fica para a infraestrutura
 
-A causa real é a rede do runner. Ver a nota para a infraestrutura no fim da sessão de 30/11/2026: acesso estável ao npmjs, ou o `npm-group` a servir o binário do pnpm 12.
+A repetição só esconde o sintoma. A causa real é a rede do runner do GitLab. Nota para a equipa de infraestrutura:
+
+- **Problema:** os jobs do projeto `igrp-framework-nextjs` falham de vez em quando ao descarregar o pnpm de `registry.npmjs.org`. O erro é `connect ETIMEDOUT 104.16.x.34:443` em IPv4 e `ENETUNREACH 2606:4700::6810:x22:443` em IPv6. Exemplos: o job `verify_framework` dos pipelines #47897 e #47081. Os outros jobs dos mesmos pipelines chegaram ao npmjs sem problemas.
+- **Pedido 1:** garantir que os runners chegam sempre a `registry.npmjs.org` na porta 443.
+- **Pedido 2, em alternativa:** o proxy `https://sonatype.nosi.cv/repository/npm-group` serve os metadados e os tarballs do pnpm, mas o corepack falha a descarregar o binário do pnpm 12 através dele, com «Cannot read properties of undefined (reading integrity)». Pelo npmjs, o mesmo comando funciona. Para reproduzir: `COREPACK_NPM_REGISTRY=https://sonatype.nosi.cv/repository/npm-group corepack pnpm@12.23.0 --version`. Com este proxy a funcionar, o CI deixa de depender da internet.

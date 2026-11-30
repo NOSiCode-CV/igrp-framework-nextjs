@@ -78,7 +78,7 @@ describe("IGRPInputFile v3: envio", () => {
     await userEvent.upload(input, [png("a.png"), png("b.png")])
 
     const failed = rowOf("a.png")
-    expect(await within(failed).findByText("O envio falhou. Tente novamente.")).toBeInTheDocument()
+    expect(await within(failed).findByText("Falhou a 0 %. O ficheiro continua aqui.")).toBeInTheDocument()
     expect(await within(rowOf("b.png")).findByText("Carregado")).toBeInTheDocument()
     expect(within(failed).queryByRole("button", { name: /Retomar/ })).toBeNull()
 
@@ -147,7 +147,7 @@ describe("IGRPInputFile v3: envio", () => {
     const { input } = renderZone({ upload: () => Promise.reject(new Error("500")) })
     await userEvent.upload(input, png())
     const alert = within(rowOf("foto.png")).getByRole("alert")
-    await waitFor(() => expect(alert).toHaveTextContent("O envio falhou. Tente novamente."))
+    await waitFor(() => expect(alert).toHaveTextContent("Falhou a 0 %. O ficheiro continua aqui."))
   })
 })
 
@@ -292,5 +292,49 @@ describe("IGRPInputFile v3: rejeitados e hover, como no quadro", () => {
     expect(classes).toContain("hover:border-foreground")
     expect(classes).not.toContain("hover:border-primary")
     expect(classes).not.toContain("hover:shadow-md")
+  })
+})
+
+describe("IGRPInputFile v3: acertos ao quadro (registo 52)", () => {
+  const pick = (input: HTMLInputElement, files: File[]) => fireEvent.change(input, { target: { files } })
+
+  it("as linhas usam a borda --border; o rejeitado, a destrutiva", async () => {
+    const { input } = renderZone({ maxSize: 5 * 1024 * 1024 })
+    await userEvent.upload(input, png("ok.png"))
+    pick(input, [new File([new Uint8Array(12 * 1024 * 1024)], "grande.png", { type: "image/png" })])
+    expect(rowOf("ok.png").className.split(" ")).toContain("border-border")
+    expect(rowOf("ok.png").className.split(" ")).not.toContain("border-input")
+    expect((await findRow("grande.png")).className).toMatch(/\bborder-destructive\/45\b/)
+  })
+
+  it("um rejeitado que é imagem mostra o ícone de imagem; os outros, o de documento", async () => {
+    const { input } = renderZone({ acceptTypes: { "text/plain": [".txt"] } })
+    pick(input, [png("foto.png"), pdf("pedido.pdf")])
+    expect((await findRow("foto.png")).querySelector("svg.lucide-image")).not.toBeNull()
+    expect(rowOf("pedido.pdf").querySelector("svg.lucide-file-text")).not.toBeNull()
+  })
+
+  it("a falha diz a que percentagem parou e que o ficheiro continua", async () => {
+    let report: (loaded: number, total: number) => void = () => {}
+    let fail: (e: Error) => void = () => {}
+    const upload: Upload = (_file, { onProgress }) => {
+      report = onProgress
+      return new Promise((_, reject) => (fail = reject))
+    }
+    const { input } = renderZone({ upload })
+    await userEvent.upload(input, png())
+    act(() => report(90, 100))
+    await act(async () => fail(new Error("500")))
+    expect(within(rowOf("foto.png")).getByRole("alert")).toHaveTextContent("Falhou a 90 %. O ficheiro continua aqui.")
+  })
+
+  it("«Carregado» é um badge de sucesso com ponto", async () => {
+    const { input } = renderZone({ upload: () => Promise.resolve() })
+    await userEvent.upload(input, png())
+    const badge = await within(rowOf("foto.png")).findByText("Carregado")
+    expect(badge.className).toMatch(/\brounded-full\b/)
+    expect(badge.className).toMatch(/\btext-success\b/)
+    expect(badge.className).toMatch(/\bbg-success\/10\b/)
+    expect(badge.querySelector("[aria-hidden='true']")).not.toBeNull()
   })
 })

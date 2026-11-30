@@ -294,6 +294,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     minutes: "{n} min",
     uploaded: "Envoyé",
     failed: "L'envoi a échoué. Réessayez.",
+    failedAt: "Échec à {percent} %. Le fichier est toujours là.",
     retry: "Réessayer",
     retryFile: "Réessayer {name}",
     resume: "Reprendre",

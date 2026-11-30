@@ -181,7 +181,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options, "aria-inv
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className={cn("w-72 max-w-[calc(100vw-2rem)] p-0")}
+        className="w-[300px] max-w-[calc(100vw-2rem)] p-0"
         align="start"
         onCloseAutoFocus={(event) => {
           if (picked.current) event.preventDefault()

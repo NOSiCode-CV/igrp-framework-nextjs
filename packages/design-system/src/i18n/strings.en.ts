@@ -292,6 +292,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     minutes: "{n} min",
     uploaded: "Uploaded",
     failed: "The upload failed. Try again.",
+    failedAt: "Failed at {percent} %. The file is still here.",
     retry: "Try again",
     retryFile: "Try again {name}",
     resume: "Resume",

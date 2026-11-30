@@ -488,6 +488,8 @@ export interface IGRPI18nStrings {
     uploaded: string
     /** Error of a file whose upload failed. */
     failed: string
+    /** Upload error that says where it stopped: «Falhou a {percent} %. O ficheiro continua aqui.» */
+    failedAt: string
     /** Button that sends a failed file again. */
     retry: string
     /** Accessible name of the retry button. `{name}` is the file name. */
@@ -1529,6 +1531,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     minutes: "{n} min",
     uploaded: "Carregado",
     failed: "O envio falhou. Tente novamente.",
+    failedAt: "Falhou a {percent} %. O ficheiro continua aqui.",
     retry: "Tentar novamente",
     retryFile: "Tentar novamente {name}",
     resume: "Retomar",

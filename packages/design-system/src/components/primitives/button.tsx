@@ -23,7 +23,7 @@ const buttonVariants = cva(
         // IGRP: pressed keeps the hover fill (canvas «Botão»); touch has no hover.
         destructive:
           "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid-hover active:bg-destructive-solid-hover disabled:bg-muted",
-        link: "rounded-[3px] font-normal text-link link-underline hover:decoration-current active:decoration-current",
+        link: "rounded-[3px] font-normal text-link link-underline hover:decoration-current hover:decoration-2 active:decoration-current active:decoration-2",
       },
       size: {
         default: "h-9 gap-2 px-4 max-md:h-11",

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 import { useDropzone, type FileRejection } from "react-dropzone"
-import { AlertCircle, FileText, UploadCloud, X } from "lucide-react"
+import { AlertCircle, FileText, ImageIcon, UploadCloud, X } from "lucide-react"
 
 import { cn } from "../cn.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
@@ -506,7 +506,7 @@ function IGRPDropzoneInternal({
               return (
                 <li
                   key={fileKey(item.file)}
-                  className="flex items-start justify-between gap-3 rounded-md border border-input p-2"
+                  className="flex items-start justify-between gap-3 rounded-md border border-border p-2"
                 >
                   {item.preview ? (
                     <img src={item.preview} alt="" className="size-10 shrink-0 rounded-sm object-cover" />
@@ -526,7 +526,9 @@ function IGRPDropzoneInternal({
                     {/* Always mounted, so a screen reader announces the failure when it appears. */}
                     {upload && (
                       <p role="alert" className="mt-1 text-xs text-destructive empty:hidden">
-                        {item.error ?? null}
+                        {item.error === i18n.fileUpload.failed
+                          ? igrpFormatMessage(i18n.fileUpload.failedAt, { percent: item.progress }, locale)
+                          : (item.error ?? null)}
                       </p>
                     )}
                     {upload && item.error && (
@@ -547,8 +549,13 @@ function IGRPDropzoneInternal({
                     )}
                     {/* Always mounted, so a screen reader announces «Carregado» when it appears (WCAG 4.1.3). */}
                     {upload && (
-                      <p role="status" className="text-xs text-success empty:hidden">
-                        {item.uploaded ? i18n.fileUpload.uploaded : null}
+                      <p role="status" className="mt-1 empty:hidden">
+                        {item.uploaded ? (
+                          <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-success/10 px-2 text-xs font-medium whitespace-nowrap text-success">
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                            {i18n.fileUpload.uploaded}
+                          </span>
+                        ) : null}
                       </p>
                     )}
                     {upload && !item.uploaded && !item.error && (
@@ -585,7 +592,11 @@ function IGRPDropzoneInternal({
                 className="flex items-start justify-between gap-3 rounded-md border border-destructive/45 p-2"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-muted">
-                  <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
+                  {item.file.type.startsWith("image/") ? (
+                    <ImageIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+                  ) : (
+                    <FileText aria-hidden="true" className="size-5 text-muted-foreground" />
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{item.file.name}</p>

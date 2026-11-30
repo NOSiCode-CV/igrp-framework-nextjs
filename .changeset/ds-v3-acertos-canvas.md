@@ -2,9 +2,8 @@
 "@igrp/igrp-framework-react-design-system": patch
 ---
 
-Row click, rich-text editor and chat, after the canvas «Identidades v3» review.
+Small fixes to match the DS v3 canvas.
 
-- `IGRPDataTable` takes `onRowClick(row)`. Rows become focusable with the focus ring drawn inside the row; a click or Enter/Space on the row calls it, while clicks on links, buttons, checkboxes and menus inside the row stay theirs.
-- `IGRPRichTextEditor`: the editor box looks like the other fields (6px radius, `--input` edge, card background, no shadow). With an error, the focus ring is the destructive colour; disabled, it is muted instead of half transparent.
-- Rich-text content: links use the DS link look (`link-underline`: 1px underline, 3px away, at 45% of the link colour), weight 400.
-- `IGRPChat`, `IGRPChatProps` and `IGRPChatMessage` are deprecated. Build chat UIs in the app; the component will be removed in a later release.
+- `IGRPInputFile` (dropzone): file rows use the `--border` border; a rejected image shows an image icon; «Carregado» is a success badge with a dot; an upload failure says where it stopped, «Falhou a {percent} %. O ficheiro continua aqui.» (new key `fileUpload.failedAt`).
+- `IGRPInputPhone`: the country list is 300 px wide, never wider than the screen.
+- `Button` `link` variant: the underline is 2 px on hover and when pressed.

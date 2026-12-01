@@ -1,6 +1,7 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/nextjs-vite';
 import {
   IGRPAlert,
+  IGRPButton,
   IGRPColorObjectVariants,
   IGRPColorObjectRole,
   IGRPIconObject,
@@ -11,7 +12,17 @@ const meta: Meta<typeof IGRPAlert> = {
   // Known WCAG backlog, tracked in the design-system accessibility audit:
   // color-contrast / button-name backlog.
   // Only the backlog rule is off; every other rule still fails CI. Delete once fixed.
-  parameters: { a11y: { test: 'error', config: { rules: [{ id: 'color-contrast', enabled: false }, { id: 'button-name', enabled: false }] } } },
+  parameters: {
+    a11y: {
+      test: 'error',
+      config: {
+        rules: [
+          { id: 'color-contrast', enabled: false },
+          { id: 'button-name', enabled: false },
+        ],
+      },
+    },
+  },
   component: IGRPAlert,
   argTypes: {
     showIcon: {
@@ -24,7 +35,7 @@ const meta: Meta<typeof IGRPAlert> = {
     iconClassName: { control: 'text' },
     variant: {
       control: 'select',
-      options: IGRPColorObjectRole,
+      options: ['tint', ...IGRPColorObjectRole],
     },
     color: {
       control: 'select',
@@ -106,3 +117,27 @@ export const NoColors: Story = {
     borderColored: false,
   },
 };
+
+// Canvas «Alerta e banner»: the default style. The tone at 8 % with a 35 % border, the title in
+// the foreground at 600, the text in muted-foreground, only the icon coloured; one action.
+export const Tint: StoryFn = () => (
+  <div className='flex max-w-2xl flex-col gap-3 p-4'>
+    {(['info', 'success', 'warning', 'destructive'] as const).map((color) => (
+      <IGRPAlert
+        key={color}
+        color={color}
+        title='Pedido enviado para aprovação'
+        action={
+          <IGRPButton
+            variant='outline'
+            size='sm'
+          >
+            Ver pedido
+          </IGRPButton>
+        }
+      >
+        A direção responde em 2 dias úteis. Recebe um email quando houver resposta.
+      </IGRPAlert>
+    ))}
+  </div>
+);

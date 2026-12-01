@@ -659,7 +659,7 @@ function IGRPDataTable<TData extends RowData, TValue>({
           // Opaque while it sticks: the page's background, or the card's inside a card. Static
           // below 480 px of height, where a sticky header would take too much of the box.
           virtualConfig &&
-            "sticky top-0 z-10 bg-background in-data-[slot=card]:bg-card [@media(max-height:479px)]:static",
+            "sticky top-0 z-(--z-sticky) bg-background in-data-[slot=card]:bg-card [@media(max-height:479px)]:static",
           tableHeaderClassName
         )}
       >

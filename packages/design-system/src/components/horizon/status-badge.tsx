@@ -39,8 +39,8 @@ type IGRPStatusBadgeProps = {
 const PLATFORM: Record<string, { tone: IGRPStatusTone; key: keyof IGRPI18nStrings["status"] }> = {
   active: { tone: "success", key: "active" },
   inactive: { tone: "neutral", key: "inactive" },
-  pending: { tone: "info", key: "pending" },
-  expired: { tone: "warning", key: "expired" },
+  pending: { tone: "warning", key: "pending" },
+  expired: { tone: "destructive", key: "expired" },
   // Canvas «Badge e tag»: «Suspenso» and «Em análise» close the vocabulary.
   suspended: { tone: "warning", key: "suspended" },
   review: { tone: "info", key: "review" },

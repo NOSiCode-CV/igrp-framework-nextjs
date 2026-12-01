@@ -43,7 +43,7 @@ function IGRPUnsavedChangesBar({
       ref={ref}
       data-slot="unsaved-changes-bar"
       className={cn(
-        "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-background pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-height:479px)]:static",
+        "sticky bottom-0 z-(--z-sticky) flex flex-wrap items-center gap-2 border-t border-border bg-background pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-height:479px)]:static",
         className
       )}
     >

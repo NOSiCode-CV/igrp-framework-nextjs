@@ -201,7 +201,7 @@ function IGRPPageHeader({
       className={cn(
         // Canvas «Horizonte»: the header sits on a 1px --border line, the horizon.
         "relative flex flex-col items-start justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-end",
-        isSticky && "sticky top-0 z-10 bg-background pt-6 pb-4 [@media(max-height:479px)]:static",
+        isSticky && "sticky top-0 z-(--z-sticky) bg-background pt-6 pb-4 [@media(max-height:479px)]:static",
         className
       )}
       id={ref}

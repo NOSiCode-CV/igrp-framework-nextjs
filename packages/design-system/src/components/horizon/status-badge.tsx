@@ -10,7 +10,17 @@ import type { IGRPColorVariants } from "../../lib/colors.js"
 type IGRPStatusTone = "success" | "warning" | "destructive" | "info" | "neutral"
 
 type IGRPStatus =
-  "active" | "inactive" | "pending" | "expired" | "deleted" | "error" | "success" | "warning" | (string & {})
+  | "active"
+  | "inactive"
+  | "pending"
+  | "expired"
+  | "suspended"
+  | "review"
+  | "deleted"
+  | "error"
+  | "success"
+  | "warning"
+  | (string & {})
 
 type IGRPStatusBadgeProps = {
   status: IGRPStatus
@@ -31,6 +41,9 @@ const PLATFORM: Record<string, { tone: IGRPStatusTone; key: keyof IGRPI18nString
   inactive: { tone: "neutral", key: "inactive" },
   pending: { tone: "info", key: "pending" },
   expired: { tone: "warning", key: "expired" },
+  // Canvas «Badge e tag»: «Suspenso» and «Em análise» close the vocabulary.
+  suspended: { tone: "warning", key: "suspended" },
+  review: { tone: "info", key: "review" },
   deleted: { tone: "destructive", key: "deleted" },
   error: { tone: "destructive", key: "error" },
   success: { tone: "success", key: "success" },

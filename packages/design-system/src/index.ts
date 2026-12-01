@@ -1175,7 +1175,7 @@ export {
   igrpIsDateOnly,
 } from "./lib/utilities.js"
 export { cn } from "cn"
-export { colorToOklch, detectFormat, type ColorFormat } from "./lib/color-utils.js"
+export { colorToOklch, detectFormat, formatToHex, type ColorFormat } from "./lib/color-utils.js"
 
 // i18n
 

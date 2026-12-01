@@ -17,9 +17,20 @@ const columnsWithOps = [
 col.accessor("name", { meta: { align: "right", cellClassName: "x" } })
 
 describe("IGRPDataTable column layout", () => {
-  it("truncates ordinary cells below lg and wraps them from lg", () => {
+  // Canvas «Densidade»: long text wraps at every width and is never cut; numbers never break.
+  it("wraps ordinary cells at every width, without truncating", () => {
     render(<IGRPDataTable columns={columns} data={data} />)
-    expect(screen.getByText("Ana").closest("td")).toHaveClass("truncate", "lg:whitespace-normal", "lg:wrap-anywhere")
+    const td = screen.getByText("Ana").closest("td")!
+    expect(td).toHaveClass("whitespace-normal", "wrap-anywhere")
+    expect(td).not.toHaveClass("truncate")
+  })
+
+  it("keeps a numeric cell on one line, right aligned, never cut", () => {
+    const cols = [col.accessor("name", { header: "Nome", meta: { numeric: true } })]
+    render(<IGRPDataTable columns={cols} data={data} />)
+    const td = screen.getByText("Ana").closest("td")!
+    expect(td).toHaveClass("whitespace-nowrap", "text-right", "tabular-nums")
+    expect(td).not.toHaveClass("truncate")
   })
 
   it("makes a meta.isActionsColumn column nowrap and shrink-to-fit under layout auto", () => {

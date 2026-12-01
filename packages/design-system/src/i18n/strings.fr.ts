@@ -153,7 +153,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
   },
   banner: {
     cookieLabel: "Avis sur les cookies",
-    dismiss: "Ignorer",
+    dismiss: "Fermer",
     learnMore: "En savoir plus",
     accept: "Accepter",
     decline: "Refuser",
@@ -511,6 +511,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     expiredF: "Expirée",
     deleted: "Supprimé",
     deletedF: "Supprimée",
+    suspended: "Suspendu",
+    suspendedF: "Suspendue",
+    review: "En cours d’examen",
     error: "En erreur",
     success: "Terminé",
     successF: "Terminée",

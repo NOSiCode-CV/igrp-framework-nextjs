@@ -184,9 +184,9 @@ function IGRPPageHeader({
     <IGRPHeadline
       title={title}
       description={description}
-      // Canvas «Identidades v3»: the page title is fg at 22px, the description muted, 2px below.
+      // Canvas «Horizonte»: the page title is fg at 24px; the description muted, 2px below.
       className={cn(
-        "text-foreground [&_:is(h1,h2,h3,h4,h5,h6)]:text-[22px] [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em] [&_p]:text-muted-foreground",
+        "text-foreground [&_:is(h1,h2,h3,h4,h5,h6)]:text-2xl [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em] [&_p]:text-muted-foreground",
         headlineClassName
       )}
       variant={variant}
@@ -199,7 +199,8 @@ function IGRPPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end",
+        // Canvas «Horizonte»: the header sits on a 1px --border line, the horizon.
+        "relative flex flex-col items-start justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-end",
         isSticky && "sticky top-0 z-10 bg-background pt-6 pb-4 [@media(max-height:479px)]:static",
         className
       )}
@@ -233,6 +234,12 @@ function IGRPPageHeader({
       </div>
 
       {children}
+      {/* The 2 × 64 px stroke under the start of the title: --active-bar, one per page. */}
+      <span
+        aria-hidden="true"
+        data-slot="page-header-horizon"
+        className="absolute -bottom-px left-0 h-0.5 w-16 rounded-[2px] bg-active-bar"
+      />
     </div>
   )
 }

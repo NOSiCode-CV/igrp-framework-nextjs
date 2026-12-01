@@ -62,7 +62,7 @@ describe("canvas Identidades v3 · sidebar and page header (area 2)", () => {
     expect(badge.className).not.toMatch(/(^|\s)rounded-md(\s|$)|font-medium/)
   })
 
-  it("page header: 22px fg title at -0.01em, muted description 2px below, action at the bottom", () => {
+  it("page header: 24px fg title (canvas «Horizonte») at -0.01em, muted description 2px below, action at the bottom", () => {
     const { container } = render(
       <IGRPPageHeader title="Utilizadores" description="42 utilizadores na NOSi">
         <button type="button">Convidar utilizador</button>
@@ -73,7 +73,7 @@ describe("canvas Identidades v3 · sidebar and page header (area 2)", () => {
     const headline = screen.getByText("Utilizadores").closest("[id]")?.parentElement?.querySelector(".text-foreground")
     expect(headline).toHaveClass(
       "text-foreground",
-      "[&_:is(h1,h2,h3,h4,h5,h6)]:text-[22px]",
+      "[&_:is(h1,h2,h3,h4,h5,h6)]:text-2xl",
       "[&_:is(h1,h2,h3,h4,h5,h6)]:tracking-[-0.01em]",
       "[&_p]:text-muted-foreground"
     )

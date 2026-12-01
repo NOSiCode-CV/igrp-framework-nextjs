@@ -67,7 +67,7 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     expect(trigger).toHaveClass("text-muted-foreground")
   })
 
-  it("soft status badge: padding 0 8, 12/600, 14% tint on the card, no edge", () => {
+  it("soft status badge: padding 0 8, 12/500 (board «Badge e tag»), 14% tint on the card, no edge", () => {
     render(
       <>
         <IGRPBadge variant="soft" color="success" dot>
@@ -80,10 +80,10 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     )
     const badgeOf = (text: string) => {
       let el: HTMLElement | null = screen.getByText(text)
-      while (el && !el.className.includes("rounded-full")) el = el.parentElement
+      while (el && !el.className.includes("rounded-pill")) el = el.parentElement
       return el!
     }
-    expect(badgeOf("Ativo")).toHaveClass("px-2", "font-semibold", "border-transparent")
+    expect(badgeOf("Ativo")).toHaveClass("px-2", "font-medium", "border-transparent")
     expect(badgeOf("Ativo").className).toContain("bg-[color-mix(in_oklch,var(--success)_14%,var(--card))]")
     expect(badgeOf("Inativo").className).toContain("bg-[color-mix(in_oklch,var(--muted-foreground)_14%,var(--card))]")
     expect(badgeOf("Inativo").className).not.toMatch(/border-border|(^|\s)bg-muted(\s|$)/)

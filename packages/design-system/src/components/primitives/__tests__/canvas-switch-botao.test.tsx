@@ -52,14 +52,14 @@ describe("canvas · Botão", () => {
   it("sm: padding 12, gap 8, no tighter icon side", () => {
     render(<Button size="sm">Convidar</Button>)
     const button = screen.getByRole("button")
-    expect(button).toHaveClass("h-8", "px-3", "gap-2")
+    expect(button).toHaveClass("min-h-8", "px-3", "gap-2")
     expect(button.className).not.toMatch(/px-2\.5|has-data-\[icon=inline-(start|end)\]:p[lr]-/)
   })
 
   it("lg: 44 px, padding 20, 16 px text", () => {
     render(<Button size="lg">Convidar</Button>)
     const button = screen.getByRole("button")
-    expect(button).toHaveClass("h-11", "px-5", "gap-2", "text-base")
+    expect(button).toHaveClass("min-h-11", "px-5", "gap-2", "text-base")
     expect(button.className).not.toMatch(/\bh-10\b|px-2\.5|\btext-sm\b/)
   })
 

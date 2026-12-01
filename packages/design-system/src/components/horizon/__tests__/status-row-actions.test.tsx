@@ -17,7 +17,7 @@ beforeAll(() => {
 
 const badgeOf = (text: string) => {
   let el: HTMLElement | null = screen.getByText(text)
-  while (el && !el.className.includes("rounded-full")) el = el.parentElement
+  while (el && !el.className.includes("rounded-pill")) el = el.parentElement
   return el!
 }
 

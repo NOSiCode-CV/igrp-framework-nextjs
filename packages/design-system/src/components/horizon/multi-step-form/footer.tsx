@@ -7,7 +7,6 @@ import { useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { IGRPButton, type IGRPButtonProps } from "../button.js"
 import { IGRPFormContext } from "../form/form-context.js"
-import { IGRPTooltip } from "../tooltip.js"
 import { IGRPMultiStepFormBlockingContext, useIGRPMultiStepForm } from "./context.js"
 
 /** Right-aligned row for the wizard's navigation buttons. */
@@ -76,9 +75,11 @@ function BlockedNext({
     return () => report?.(null)
   }, [message, report])
   return (
-    <IGRPTooltip label={message ?? undefined} disabled={Boolean(message)}>
-      <IGRPButton {...buttonProps} disabled={Boolean(message) || buttonProps.disabled} />
-    </IGRPTooltip>
+    <IGRPButton
+      {...buttonProps}
+      disabled={Boolean(message) || buttonProps.disabled}
+      disabledReason={message ?? buttonProps.disabledReason}
+    />
   )
 }
 

@@ -68,7 +68,7 @@ describe("IGRPCodeField", () => {
     const onResend = vi.fn()
     render(<Controlled resendSeconds={3} onResend={onResend} />)
     const button = screen.getByRole("button", { name: "Reenviar código" })
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute("aria-disabled", "true")
     const ticking = screen.getByText("Pode pedir outro código daqui a 3 segundos.")
     expect(ticking.closest("[role=status],[aria-live]")).toBeNull()
     expect(screen.getByRole("status")).toHaveTextContent("")
@@ -80,11 +80,11 @@ describe("IGRPCodeField", () => {
     act(() => vi.advanceTimersByTime(2000))
     expect(screen.getByRole("status")).toHaveTextContent("Já pode pedir outro código.")
     expect(screen.queryByText(/daqui a/)).toBeNull()
-    expect(button).toBeEnabled()
+    expect(button).not.toHaveAttribute("aria-disabled")
 
     fireEvent.click(button)
     expect(onResend).toHaveBeenCalledTimes(1)
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute("aria-disabled", "true")
     expect(screen.getByText("Pode pedir outro código daqui a 3 segundos.")).toBeInTheDocument()
   })
 

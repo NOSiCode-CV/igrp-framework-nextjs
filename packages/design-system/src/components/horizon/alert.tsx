@@ -11,6 +11,20 @@ import { IGRPLink } from "./typography/link.js"
 import { useIGRPi18n } from "../../i18n/index.js"
 
 /**
+ * Default look (canvas «Alerta e banner»): the tone at 8 % over the surface, its border at 35 %,
+ * foreground title, muted body; only the icon takes the tone.
+ */
+const TINT: Record<IGRPColorVariants, { box: string; icon: string }> = {
+  primary: { box: "border-primary/35 bg-primary/8", icon: "text-link" },
+  secondary: { box: "border-border bg-muted", icon: "text-muted-foreground" },
+  success: { box: "border-success/35 bg-success/8", icon: "text-success" },
+  destructive: { box: "border-destructive/35 bg-destructive/8", icon: "text-destructive" },
+  warning: { box: "border-warning/35 bg-warning/8", icon: "text-warning" },
+  info: { box: "border-info/35 bg-info/8", icon: "text-info" },
+  indigo: { box: "border-indigo/35 bg-indigo/8", icon: "text-indigo" },
+}
+
+/**
  * Props for the IGRPAlert component.
  * @see IGRPAlert
  */
@@ -18,10 +32,17 @@ interface IGRPAlertProps extends Pick<
   IGRPBaseAttributes,
   "showIcon" | "iconName" | "iconClassName" | "iconPlacement" | "label" | "name"
 > {
-  /** Alert style variant (e.g. 'solid', 'soft', 'outline'). */
-  variant?: IGRPColorRole
+  /**
+   * Alert style. Default `tint`: the tone at 8 % with a 35 % border, only the icon coloured.
+   * `solid`, `soft` and `outline` are the older looks.
+   */
+  variant?: IGRPColorRole | "tint"
   /** Color theme (e.g. 'primary', 'success', 'destructive'). */
   color?: IGRPColorVariants
+  /** What happened, in a line of weight 600 above the text. */
+  title?: React.ReactNode
+  /** At most one action, e.g. an outline `IGRPButton size="sm"`. Moves under the text below 768 px. */
+  action?: React.ReactNode
   /** Alert content. */
   children: React.ReactNode
   /** Label for optional link. */
@@ -48,15 +69,17 @@ interface IGRPAlertProps extends Pick<
 
 /**
  * Alert component for notifications, warnings, and informational messages.
- * Supports optional link, icon, and color variants.
+ * Supports a title, one action, an optional link, icon, and color variants.
  */
 function IGRPAlert({
-  variant = "solid",
+  variant = "tint",
   color = "primary",
   showIcon = true,
   iconName,
   iconClassName,
   iconPlacement = "end",
+  title,
+  action,
   children,
   label,
   linkUrl,
@@ -84,10 +107,13 @@ function IGRPAlert({
   )[color]
 
   const iconDefault = igrpAlertIconMappings[color]
-  const colors = IGRPColors[variant][color]
+  const tint = variant === "tint"
+  const colors = tint ? null : IGRPColors[variant][color]
+  const boxClassName = tint ? cn("text-foreground", TINT[color].box) : colors?.alert
+  const iconColorClassName = tint ? TINT[color].icon : colors?.text
   const alertIcon = iconName !== undefined ? iconName : iconDefault
-  const alignmentClass =
-    alignment === "start" ? "items-baseline" : alignment === "center" ? "items-center" : "items-end"
+  const alignmentClass = alignment === "start" ? "items-start" : alignment === "center" ? "items-center" : "items-end"
+  const trailing = showLink || action
 
   const isAssertive = color === "destructive"
 
@@ -96,42 +122,59 @@ function IGRPAlert({
       role={isAssertive ? "alert" : "status"}
       aria-live={isAssertive ? "assertive" : "polite"}
       className={cn(
-        "rounded-md border px-4 py-3",
+        "rounded-inner border px-4 py-3.5",
         // colors.alert already pairs each solid fill with its own *-foreground token;
         // overriding it with the page background breaks contrast on light fills.
-        colors.alert,
+        boxClassName,
         !borderColored && "border-transparent",
         !bgColored && "bg-transparent",
         className
       )}
       id={ref}
     >
-      <div className={cn("flex gap-3", alignmentClass)}>
+      {/* Grid 20px · text · action (canvas «Alerta e banner»); below 768 px the action stacks under the text. */}
+      <div
+        className={cn(
+          "grid gap-3",
+          alignmentClass,
+          showIcon
+            ? trailing
+              ? "grid-cols-[20px_minmax(0,1fr)_auto] max-md:grid-cols-[20px_minmax(0,1fr)]"
+              : "grid-cols-[20px_minmax(0,1fr)]"
+            : trailing
+              ? "grid-cols-[minmax(0,1fr)_auto] max-md:grid-cols-1"
+              : "grid-cols-1"
+        )}
+      >
         {showIcon && (
           <IGRPIcon
             iconName={alertIcon}
-            className={cn("size-5 shrink-0", textColored ? colors.text : undefined, iconClassName)}
+            className={cn("size-5 shrink-0", textColored ? iconColorClassName : undefined, iconClassName)}
           />
         )}
 
-        <div className="flex grow justify-between gap-3">
-          <div className="flex grow flex-col gap-1">
-            {severity && <span className="sr-only">{severity}: </span>}
-            {children}
-          </div>
-
-          {showLink && (
-            <IGRPLink
-              iconName={linkIcon}
-              iconPlacement={iconPlacement}
-              href={linkUrl}
-              showIcon
-              className={colors.alert}
-            >
-              {label ?? i18n.alert.link}
-            </IGRPLink>
-          )}
+        <div className="flex min-w-0 flex-col gap-0.5 text-sm leading-normal">
+          {severity && <span className="sr-only">{severity}: </span>}
+          {title && <p className={cn("font-semibold", tint && "text-foreground")}>{title}</p>}
+          {tint ? <div className="text-muted-foreground">{children}</div> : children}
         </div>
+
+        {trailing && (
+          <div className={cn("flex items-center gap-3", showIcon && "max-md:col-start-2")}>
+            {action}
+            {showLink && (
+              <IGRPLink
+                iconName={linkIcon}
+                iconPlacement={iconPlacement}
+                href={linkUrl}
+                showIcon
+                className={colors?.alert}
+              >
+                {label ?? i18n.alert.link}
+              </IGRPLink>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

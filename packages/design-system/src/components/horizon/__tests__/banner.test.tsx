@@ -4,9 +4,9 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { IGRPBanner } from "../banner.js"
 
 describe("IGRPBanner environment", () => {
-  it("is a named region with the badge and the catalog text, and has no close button", () => {
+  it("is a named note with the badge and the catalog text, and has no close button", () => {
     render(<IGRPBanner variant="environment" environment="test" />)
-    const region = screen.getByRole("region", { name: "Ambiente" })
+    const region = screen.getByRole("note", { name: "Ambiente" })
     expect(region).toHaveTextContent("TESTES")
     expect(region).toHaveTextContent("Ambiente de testes: os dados não são reais.")
     expect(screen.queryByRole("button")).toBeNull()
@@ -20,7 +20,7 @@ describe("IGRPBanner environment", () => {
         Dados de ensaio.
       </IGRPBanner>
     )
-    const region = screen.getByRole("region", { name: "Ambiente" })
+    const region = screen.getByRole("note", { name: "Ambiente" })
     expect(region).toHaveTextContent("PRÉ-PRODUÇÃO")
     expect(region).toHaveTextContent("Dados de ensaio.")
     expect(region).not.toHaveTextContent("confirme antes")
@@ -29,7 +29,7 @@ describe("IGRPBanner environment", () => {
   it("adds its height to scroll-padding-top while mounted", () => {
     const root = document.documentElement
     const { unmount } = render(<IGRPBanner variant="environment" environment="training" />)
-    expect(screen.getByRole("region")).toHaveTextContent("FORMAÇÃO")
+    expect(screen.getByRole("note")).toHaveTextContent("FORMAÇÃO")
     expect(root.style.getPropertyValue("--igrp-environment-banner-height")).toBe("0px")
     expect(root.style.scrollPaddingTop).toContain("--igrp-environment-banner-height")
     unmount()
@@ -43,7 +43,7 @@ describe("IGRPBanner maintenance", () => {
     const onDismiss = vi.fn()
     render(<IGRPBanner variant="maintenance" message="Manutenção no sábado." onDismiss={onDismiss} />)
     expect(screen.getByText("Manutenção no sábado.")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "Dispensar" }))
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }))
     expect(onDismiss).toHaveBeenCalled()
     expect(screen.queryByText("Manutenção no sábado.")).toBeNull()
   })
@@ -53,6 +53,6 @@ describe("IGRPBanner announcement", () => {
   it("still works", () => {
     render(<IGRPBanner variant="announcement" message="Nova versão." />)
     expect(screen.getByText("Nova versão.")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
   })
 })

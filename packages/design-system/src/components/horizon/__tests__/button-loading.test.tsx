@@ -38,12 +38,13 @@ describe("IGRPButton loading", () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("native disabled still wins", () => {
+  it("disabled and loading is aria-disabled, never native disabled", () => {
     render(
       <IGRPButton disabled loading>
         Guardar
       </IGRPButton>
     )
-    expect(screen.getByRole("button")).toBeDisabled()
+    expect(screen.getByRole("button")).not.toBeDisabled()
+    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true")
   })
 })

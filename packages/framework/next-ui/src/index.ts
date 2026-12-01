@@ -236,6 +236,7 @@ export {
   IGRP_BRANDING_CORE_TOKENS,
   igrpBrandingToCss,
   igrpParseBranding,
+  igrpCheckEntityAccent,
   BRANDING_MAX_BYTES,
   isSafeCssValue,
   isSafeLogoUrl,

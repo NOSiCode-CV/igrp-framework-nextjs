@@ -13,6 +13,9 @@ const IGRP_TOOLTIP_DELAY = 300
 /** True inside an `IGRPTooltipProvider`. */
 const IGRPTooltipContext = createContext(false)
 
+/** True under an `IGRPTooltip` with a label: an `IGRPButton` there skips its own tooltip. */
+const IGRPTooltipTriggerContext = createContext(false)
+
 /** Shares one tooltip delay across many `IGRPTooltip`s (e.g. a row of actions). */
 function IGRPTooltipProvider({
   children,
@@ -99,9 +102,18 @@ function IGRPTooltip({
     </Tooltip>
   )
 
-  if (hasProvider) return tooltipNode
+  const node = <IGRPTooltipTriggerContext value>{tooltipNode}</IGRPTooltipTriggerContext>
 
-  return <IGRPTooltipProvider delayDuration={delayDuration ?? IGRP_TOOLTIP_DELAY}>{tooltipNode}</IGRPTooltipProvider>
+  if (hasProvider) return node
+
+  return <IGRPTooltipProvider delayDuration={delayDuration ?? IGRP_TOOLTIP_DELAY}>{node}</IGRPTooltipProvider>
 }
 
-export { IGRP_TOOLTIP_DELAY, IGRPTooltip, IGRPTooltipContext, IGRPTooltipProvider, type IGRPTooltipProps }
+export {
+  IGRP_TOOLTIP_DELAY,
+  IGRPTooltip,
+  IGRPTooltipContext,
+  IGRPTooltipProvider,
+  IGRPTooltipTriggerContext,
+  type IGRPTooltipProps,
+}

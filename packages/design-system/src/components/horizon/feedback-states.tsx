@@ -22,6 +22,9 @@ const EMPTY_ICONS: Record<IGRPEmptyStateKind, React.ComponentType<React.SVGProps
   "no-data": InboxIcon,
 }
 
+/** Kinds that show the horizon motif; «no-results» and «done» keep the icon of the situation. */
+const HORIZON_KINDS = new Set<IGRPEmptyStateKind>(["first-time", "no-data"])
+
 type IGRPEmptyStateProps = {
   /** first-time: nothing created yet · no-results: the search or filters match nothing · done: nothing left to do · no-data: nothing recorded yet. */
   kind?: IGRPEmptyStateKind
@@ -40,16 +43,32 @@ function IGRPEmptyState({ kind = "no-data", title, description, action, level = 
   const Icon = EMPTY_ICONS[kind]
   const Heading = `h${level}` as const
   return (
-    <Empty className={cn("gap-4 p-6", className)} data-kind={kind}>
+    <Empty role="status" className={cn("gap-4 p-6", className)} data-kind={kind}>
       <EmptyHeader>
-        <div
-          data-slot="empty-icon"
-          className="mb-2 flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-        >
-          <Icon aria-hidden="true" className="size-5" />
-        </div>
+        {HORIZON_KINDS.has(kind) ? (
+          // Canvas «Marca e lockup»: the only brand drawing inside content, a sun rising on a thin horizon.
+          <svg
+            data-slot="empty-horizon"
+            viewBox="0 0 72 28"
+            width="72"
+            height="28"
+            aria-hidden="true"
+            focusable="false"
+            className="mb-2 shrink-0"
+          >
+            <path d="M24 24a12 12 0 0 1 24 0Z" className="fill-brand-sun" />
+            <rect y="24" width="72" height="2" rx="1" className="fill-border" />
+          </svg>
+        ) : (
+          <div
+            data-slot="empty-icon"
+            className="mb-2 flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+          >
+            <Icon aria-hidden="true" className="size-5" />
+          </div>
+        )}
         <Heading className="text-base font-semibold text-balance text-foreground">{title}</Heading>
-        {description && <EmptyDescription className="max-w-[36ch] sm:max-w-md">{description}</EmptyDescription>}
+        {description && <EmptyDescription className="max-w-[40ch]">{description}</EmptyDescription>}
       </EmptyHeader>
       {action && (
         <EmptyContent className="w-full sm:w-auto [&>*]:h-11 [&>*]:w-full sm:[&>*]:h-9 sm:[&>*]:w-auto">

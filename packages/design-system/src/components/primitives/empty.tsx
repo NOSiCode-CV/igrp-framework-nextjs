@@ -8,7 +8,8 @@ function Empty({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty"
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg border-dashed p-12 text-center text-balance",
+        // IGRP: dashed --border frame on the card, radius 12 (canvas «Marca e lockup», empty states).
+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-surface border border-dashed border-border bg-card p-12 text-center text-balance",
         className
       )}
       {...props}

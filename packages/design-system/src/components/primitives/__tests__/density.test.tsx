@@ -73,7 +73,7 @@ describe("components read the density tokens", () => {
       </>
     )
     expect(classes(screen.getByRole("button", { name: "Guardar" }))).toEqual(
-      expect.arrayContaining(["h-(--control-h)", "px-(--control-px)"])
+      expect.arrayContaining(["min-h-(--control-h)", "px-(--control-px)"])
     )
     expect(classes(screen.getByRole("button", { name: "Fechar" }))).toContain("size-(--icon-btn)")
   })

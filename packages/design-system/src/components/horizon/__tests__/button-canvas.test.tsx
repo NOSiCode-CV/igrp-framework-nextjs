@@ -47,8 +47,9 @@ describe("IGRPButton · canvas", () => {
     expect(button).not.toHaveAccessibleDescription("Preencha o nome")
   })
 
-  it("without a reason, native disabled is unchanged", () => {
+  it("without a reason, disabled is aria-disabled and stays focusable", () => {
     render(<IGRPButton disabled>Guardar</IGRPButton>)
-    expect(screen.getByRole("button")).toBeDisabled()
+    expect(screen.getByRole("button")).not.toBeDisabled()
+    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true")
   })
 })

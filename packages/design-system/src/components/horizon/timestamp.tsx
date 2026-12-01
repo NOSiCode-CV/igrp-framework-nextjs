@@ -94,7 +94,7 @@ function relativeFormat(locale: string): Intl.RelativeTimeFormat {
 }
 
 /** «10/11/2026, 10h42» in Portuguese, as `IGRPProcessTimeline` writes it; the locale's own form elsewhere. */
-function formatAbsolute(date: Date, locale: string, timeZone: string): string {
+function formatAbsolute(date: Date, locale: string, timeZone: string = DEFAULT_TIME_ZONE): string {
   const format = dateFormat(locale, timeZone, false)
   if (!/^pt\b/i.test(locale)) return format.format(date)
   const part = (type: string) => format.formatToParts(date).find((p) => p.type === type)?.value
@@ -162,4 +162,4 @@ function IGRPTimestamp({ value, format = "auto", timeZone: timeZoneProp, classNa
   )
 }
 
-export { IGRPTimestamp, type IGRPTimestampProps }
+export { IGRPTimestamp, type IGRPTimestampProps, formatAbsolute as igrpFormatDateTime }

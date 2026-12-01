@@ -423,13 +423,13 @@ function IGRPCombobox({
     }
 
     return (
-      <div data-slot="combobox-chips" className={cn("mt-2 flex flex-wrap gap-1")}>
+      <div data-slot="combobox-chips" className={cn("mt-2 flex flex-wrap gap-2")}>
         {currentValue.map((val) => {
           const selected = options?.find((opt) => opt.value === val)
           if (!selected) return null
 
           return (
-            <span key={val} className={cn("flex items-center gap-1 rounded-md bg-muted px-2 py-1")}>
+            <span key={val} className={cn("flex items-center gap-1 rounded-pill bg-muted px-2 py-1")}>
               {showStatus && selected.status && <IGRPCircleFull className={igrpColorText(selected.status)} />}
               {showStatus && selected.statusLabel && <span className="sr-only">{selected.statusLabel}: </span>}
 
@@ -439,6 +439,7 @@ function IGRPCombobox({
 
               <IGRPButton
                 className={cn("ml-1 rounded-full text-muted-foreground hover:text-destructive")}
+                iconClassName="size-3.5"
                 onClick={(e) => {
                   moveFocusFrom(e.currentTarget)
                   removeValue(val)
@@ -448,7 +449,7 @@ function IGRPCombobox({
                 iconName="X"
                 size="icon-xs"
                 showIcon
-                variant="outline"
+                variant="ghost"
               />
             </span>
           )

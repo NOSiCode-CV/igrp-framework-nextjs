@@ -16,9 +16,14 @@ import { IGRPTagInput } from "../../horizon/input/tag-input.js"
 const classes = (el: Element) => el.className.split(/\s+/)
 
 describe("controls are 44 px below md", () => {
-  it.each(["xs", "sm", "lg"] as const)("Button size=%s", (size) => {
+  // Text sizes are a min-height (WCAG 1.4.12, canvas «Botão»); lg is 44 px at every width.
+  it.each([
+    ["xs", "max-md:h-11"],
+    ["sm", "max-md:min-h-11"],
+    ["lg", "min-h-11"],
+  ] as const)("Button size=%s", (size, cls) => {
     render(<Button size={size}>Guardar</Button>)
-    expect(classes(screen.getByRole("button"))).toContain("max-md:h-11")
+    expect(classes(screen.getByRole("button"))).toContain(cls)
   })
 
   it.each(["icon-xs", "icon-sm", "icon-lg"] as const)("Button size=%s", (size) => {
@@ -28,7 +33,7 @@ describe("controls are 44 px below md", () => {
 
   it("a link button stays inline", () => {
     render(<Button variant="link">Ver mais</Button>)
-    expect(classes(screen.getByRole("button"))).not.toContain("max-md:h-11")
+    expect(classes(screen.getByRole("button"))).not.toContain("max-md:min-h-11")
   })
 
   it("the sm field sizes and buttons inside a field", () => {

@@ -23,10 +23,10 @@ describe("canvas Identidades v3 · controls (area 1)", () => {
     expect(button.className).not.toMatch(/\brounded-md\b|has-data-\[icon=inline-(start|end)\]:p[lr]-2\b/)
   })
 
-  it("outline button («sec»): card background and --input edge in both themes, no shadow", () => {
+  it("outline button («sec»): transparent background and --input edge in both themes, no shadow", () => {
     render(<Button variant="outline">Cancelar</Button>)
     const button = screen.getByRole("button", { name: "Cancelar" })
-    expect(button).toHaveClass("bg-card", "border-input")
+    expect(button).toHaveClass("bg-transparent", "border-input")
     expect(button.className).not.toMatch(DARK_TINT)
     expect(button.className).not.toMatch(/\bshadow-xs\b|border-border/)
   })

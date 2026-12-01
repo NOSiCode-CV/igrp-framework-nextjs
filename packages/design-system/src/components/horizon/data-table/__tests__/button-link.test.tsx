@@ -14,7 +14,7 @@ describe("IGRPDataTableButtonLink", () => {
     render(<IGRPDataTableButtonLink href="/x" labelTrigger="Ver" action={action} disabled />)
     expect(screen.queryByRole("link")).toBeNull()
     const button = screen.getByRole("button", { name: "Ver" })
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute("aria-disabled", "true")
     await userEvent.click(button)
     expect(action).not.toHaveBeenCalled()
   })

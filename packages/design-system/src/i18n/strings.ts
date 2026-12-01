@@ -832,6 +832,9 @@ export interface IGRPI18nStrings {
     expiredF: string
     deleted: string
     deletedF: string
+    suspended: string
+    suspendedF: string
+    review: string
     error: string
     success: string
     successF: string
@@ -1429,7 +1432,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   },
   banner: {
     cookieLabel: "Aviso de cookies",
-    dismiss: "Dispensar",
+    dismiss: "Fechar",
     learnMore: "Saber mais",
     accept: "Aceitar",
     decline: "Recusar",
@@ -1790,6 +1793,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     expiredF: "Expirada",
     deleted: "Eliminado",
     deletedF: "Eliminada",
+    suspended: "Suspenso",
+    suspendedF: "Suspensa",
+    review: "Em análise",
     error: "Com erro",
     success: "Concluído",
     successF: "Concluída",

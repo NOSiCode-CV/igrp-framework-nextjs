@@ -144,7 +144,8 @@ function LookupView({
               disabled={disabled || loading}
             />
           )}
-          <IGRPTooltip label={lookupButtonDisabled ? lookupDisabledReason : undefined} disabled={lookupButtonDisabled}>
+          {/* IGRPButton keeps focus when disabled (aria-disabled), so it is the tooltip trigger itself. */}
+          <IGRPTooltip label={lookupButtonDisabled ? lookupDisabledReason : undefined}>
             <IGRPButton
               size="icon-xs"
               variant="ghost"

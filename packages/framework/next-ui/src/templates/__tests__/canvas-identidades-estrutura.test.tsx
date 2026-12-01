@@ -56,7 +56,11 @@ describe('canvas Identidades v3 · app shell (area 2)', () => {
   it('content area: padding 20 24 24 and 16 between blocks', () => {
     const doc = parse(renderToString(<IGRPRootProvidersFull>page</IGRPRootProvidersFull>));
     expect(classes(doc.querySelector('main'))).toEqual(
-      expect.arrayContaining(['px-6', 'pt-5', 'pb-6', 'flex', 'flex-col', 'gap-4']),
+      expect.arrayContaining(['px-4', 'md:px-6', 'pt-5', 'pb-6', 'flex', 'flex-col', 'gap-4']),
+    );
+    // Canvas «Forma, ícones e grelha»: the page tops out at 1280 px, centred.
+    expect(classes(doc.querySelector('main'))).toEqual(
+      expect.arrayContaining(['w-full', 'max-w-[1280px]', 'mx-auto']),
     );
   });
 });

@@ -132,7 +132,7 @@ describe("canvas Identidades v3 · dashboard cards", () => {
       />
     )
     const link = screen.getByRole("link", { name: "Convidar utilizador" })
-    expect(link).toHaveClass("w-full", "justify-start", "border-input", "bg-card")
+    expect(link).toHaveClass("w-full", "justify-start", "border-input", "bg-transparent")
     expect(screen.getByRole("button", { name: "Criar departamento" })).toHaveClass("w-full", "justify-start")
   })
 })

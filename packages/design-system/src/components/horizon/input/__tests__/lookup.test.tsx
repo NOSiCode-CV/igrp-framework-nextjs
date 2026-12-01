@@ -63,7 +63,7 @@ describe("IGRPLookupField", () => {
     expect(button.closest('[data-slot="tooltip-trigger-wrapper"]')).toBeNull()
     rerender(<IGRPLookupField {...base} onLookup={vi.fn()} disabled />)
     expect(screen.getByRole("textbox")).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Pesquisar NIF" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Pesquisar NIF" })).toHaveAttribute("aria-disabled", "true")
   })
 
   it("opens lookupDisabledReason on hover over a disabled button", async () => {

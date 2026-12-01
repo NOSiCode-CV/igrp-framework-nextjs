@@ -25,6 +25,8 @@
   --radius-control: 6px;
   --radius-inner: 10px;
   --radius-surface: 12px;
+  /* Status badges, counters and chips (canvas «Forma, ícones e grelha»). */
+  --radius-pill: 9999px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -77,6 +79,8 @@
   --color-link: var(--link);
   --color-tooltip: var(--tooltip);
   --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-banner-env: var(--banner-env);
+  --color-banner-env-foreground: var(--banner-env-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -151,11 +155,14 @@
   /* Tooltip: Basalto with #EEF3F8 text in light, inverted in dark (canvas «Tooltip»). */
   --tooltip: oklch(0.2469 0.0458 251.254); /* #0F2236 */
   --tooltip-foreground: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
+  /* Environment banner: Basalto with #EEF3F8 text in both themes (canvas «Alerta e banner»). */
+  --banner-env: oklch(0.2469 0.0458 251.254); /* #0F2236 */
+  --banner-env-foreground: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
   --accent: oklch(0.9452 0.0145 264.498); /* Névoa #E8EDF7: selection */
   --accent-foreground: oklch(0.2469 0.0458 251.254);
   /* Error text, icons and borders. The solid destructive button uses --destructive-solid. */
   --destructive: oklch(0.5003 0.1821 29.513); /* #B42318 */
-  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --destructive-foreground: oklch(1 0 0); /* #FFFFFF */
   --destructive-solid: oklch(0.5003 0.1821 29.513); /* #B42318, white text in both themes */
   --destructive-solid-hover: oklch(0.4388 0.1578 29.387); /* #961D14 */
   --success: oklch(0.4987 0.1168 157.07); /* #067647 */
@@ -244,11 +251,13 @@
   --muted-foreground: oklch(0.7549 0.029 253.286); /* #A3B1C2 */
   --tooltip: oklch(0.9452 0.0145 264.498); /* #E8EDF7 */
   --tooltip-foreground: oklch(0.2525 0.0634 256.899); /* #0C2240 */
+  --banner-env: oklch(0.2469 0.0458 251.254); /* #0F2236, same as light */
+  --banner-env-foreground: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
   --accent: oklch(0.3832 0.1256 263.054); /* Marian #1D3E85: selection */
   --accent-foreground: oklch(0.9452 0.0145 264.498);
   /* #FF9787 is only for error text, icons and borders; the solid button stays #B42318. Was #FF9585: lightened for 4.5:1 on its tint over --accent. */
   --destructive: oklch(0.7827 0.1306 29.474);
-  --destructive-foreground: oklch(0.984 0.003 247.858); /* white text on --destructive-solid */
+  --destructive-foreground: oklch(1 0 0); /* #FFFFFF, white text on --destructive-solid */
   --destructive-solid: oklch(0.5003 0.1821 29.513);
   --destructive-solid-hover: oklch(0.4388 0.1578 29.387);
   --success: oklch(0.7545 0.1479 157.646); /* #4ACB8A */

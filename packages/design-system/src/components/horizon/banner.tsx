@@ -83,7 +83,7 @@ function EnvironmentBanner({
       role="region"
       aria-label={i18n.banner.environmentRegion}
       className={cn(
-        "sticky top-0 z-[60] flex items-center gap-3 border-b border-warning/40 bg-warning/15 px-6 py-2 text-sm text-foreground [@media(max-height:479px)]:static",
+        "sticky top-0 z-(--z-banner) flex items-center gap-3 border-b border-warning/40 bg-warning/15 px-6 py-2 text-sm text-foreground [@media(max-height:479px)]:static",
         className
       )}
     >
@@ -128,7 +128,7 @@ function IGRPBanner({
         role="region"
         aria-label={i18n.banner.cookieLabel}
         className={cn(
-          "fixed right-0 bottom-0 left-0 z-50 flex items-center justify-between gap-4 border-t bg-background px-6 py-4 shadow-lg",
+          "fixed right-0 bottom-0 left-0 z-(--z-banner) flex items-center justify-between gap-4 border-t bg-background px-6 py-4 shadow-lg",
           "motion-safe:animate-in motion-safe:duration-200 motion-safe:slide-in-from-bottom-2",
           className
         )}

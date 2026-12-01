@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, use } from 'react';
+import { createContext, use, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { IGRPHeaderDataArgs } from '@igrp/framework-next-types';
@@ -150,12 +150,40 @@ function urlOrUndefined(url: string | undefined): string | undefined {
 
 type DivProps = { className?: string; children?: React.ReactNode };
 
-/** The header bar: the page's banner landmark. Wraps instead of overlapping on narrow screens. */
+/** Custom property on `<html>` holding the sticky header's height. */
+const HEADER_HEIGHT_VAR = '--header-h';
+
+/**
+ * The header bar: the page's banner landmark. Wraps instead of overlapping on narrow screens.
+ * Sticky, so while mounted it writes its height to `--header-h` on `<html>` (kept current by a
+ * ResizeObserver) and adds it to `scroll-padding-top`, as `IGRPBanner` does with its own height:
+ * the focused element never lands under the header (WCAG 2.4.11). Both are restored on unmount.
+ */
 export function IGRPHeaderRoot({ className, children }: DivProps) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const previous = root.scrollPaddingTop;
+    const setHeight = () => root.setProperty(HEADER_HEIGHT_VAR, `${el.offsetHeight}px`);
+    setHeight();
+    root.scrollPaddingTop = `calc(${previous || '0px'} + var(${HEADER_HEIGHT_VAR}))`;
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(setHeight);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.removeProperty(HEADER_HEIGHT_VAR);
+      root.scrollPaddingTop = previous;
+    };
+  }, []);
+
   return (
     <header
+      ref={ref}
       className={cn(
-        'bg-card text-muted-foreground sticky top-0 inset-x-0 isolate z-40 border-b flex flex-wrap items-center justify-between gap-x-3 px-5 min-w-0',
+        'bg-card text-muted-foreground sticky top-0 inset-x-0 isolate z-(--z-sticky) border-b flex flex-wrap items-center justify-between gap-x-3 px-5 min-w-0',
         className,
       )}
     >

@@ -62,7 +62,7 @@ function IGRPTooltip({
   children,
   side = "top",
   align = "center",
-  sideOffset = 6,
+  sideOffset = 8,
   delayDuration,
   className,
   disabled: disabledProp,

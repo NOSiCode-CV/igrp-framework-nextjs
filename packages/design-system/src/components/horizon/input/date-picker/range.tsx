@@ -141,7 +141,7 @@ function DatePickerRangeField({
           aria-labelledby={labelId ? `${labelId} ${triggerId}-value` : undefined}
           aria-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
-          className={cn("group w-full justify-start border-input shadow-xs", !value?.from && "text-muted-foreground")}
+          className={cn("group w-full justify-start border-input", !value?.from && "text-muted-foreground")}
         >
           <CalendarIcon
             className="shrink-0 text-muted-foreground/80 transition-colors group-hover:text-foreground"

@@ -17,11 +17,8 @@ import { IGRPToaster } from "../../horizon/toaster.js"
 // Canvas «Horizon · Identidades v3», boards «IGRPDashboardPage» and «Superfícies elevadas»:
 // cards, menus, dialogs, toasts and the chart legend. jsdom computes no Tailwind, so the look is
 // read from the classes.
-const SELECTED = [
-  "data-[state=checked]:bg-accent",
-  "data-[state=checked]:font-semibold",
-  "data-[state=checked]:shadow-[inset_2px_0_0_var(--active-bar)]",
-]
+// Checked: ✓ and weight 500, no bar and no fill (board «Item atual e realçado», record 63).
+const SELECTED = ["data-[state=checked]:font-medium"]
 
 describe("canvas Identidades v3 · surfaces (area 4)", () => {
   it("Card: 1px --border edge, radius 12, padding 16 18, gap 10, no shadow", () => {
@@ -57,7 +54,7 @@ describe("canvas Identidades v3 · surfaces (area 4)", () => {
     expect(screen.getByText("O convite anterior deixa de funcionar.")).toHaveClass("leading-normal")
   })
 
-  it("menu: radius 10; items 36 tall, padding 0 10, gap 10; disabled muted; selected radio on accent", () => {
+  it("menu: radius 10; items 36 tall, padding 0 10, gap 10; disabled muted; selected radio at weight 500", () => {
     render(
       <DropdownMenu open>
         <DropdownMenuContent data-testid="menu">

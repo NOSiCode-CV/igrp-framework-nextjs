@@ -29,7 +29,7 @@ const igrpTextlistVariants = cva("flex flex-col", {
   },
 })
 
-const igrpTextlistItemVariants = cva("flex items-center gap-2 transition-colors duration-200", {
+const igrpTextlistItemVariants = cva("flex items-center gap-2 transition-colors duration-(--duration-fast)", {
   variants: {
     interactive: {
       true: "cursor-pointer rounded-md p-2 hover:bg-muted focus-visible:focus-ring",
@@ -263,10 +263,14 @@ function IGRPTextList({
     return (
       <li
         key={item.id || index}
-        className={cn("list-none", "transition-[opacity,transform] duration-300 motion-reduce:transition-none", {
-          "translate-x-4 opacity-0": animate && !isVisible,
-          "translate-x-0 opacity-100": !animate || isVisible,
-        })}
+        className={cn(
+          "list-none",
+          "transition-[opacity,transform] duration-(--duration-slow) motion-reduce:transition-none",
+          {
+            "translate-x-4 opacity-0": animate && !isVisible,
+            "translate-x-0 opacity-100": !animate || isVisible,
+          }
+        )}
       >
         <div
           role={isInteractive ? "button" : undefined}
@@ -317,7 +321,12 @@ function IGRPTextList({
 
               {/* Collapse indicator */}
               {collapsible && hasSubItems && (
-                <div className={cn("rotate-90 transition-transform duration-200", isCollapsed && "rotate-0")}>
+                <div
+                  className={cn(
+                    "rotate-90 transition-transform duration-(--duration-normal)",
+                    isCollapsed && "rotate-0"
+                  )}
+                >
                   <IGRPIcon iconName="ArrowRight" className={cn(IGRPColors.outline.secondary.badge)} />
                 </div>
               )}

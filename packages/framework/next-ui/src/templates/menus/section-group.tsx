@@ -76,7 +76,7 @@ export function SectionGroup({ section, activeHref, labels, badges }: SectionGro
             <ChevronRightIcon
               size={16}
               className={cn(
-                'ml-auto size-3.5 shrink-0 transition-[transform,opacity] duration-200',
+                'ml-auto size-3.5 shrink-0 transition-[transform,opacity] duration-(--duration-normal)',
                 'group-data-[state=open]/collapsible-group:rotate-90',
                 // An always-on chevron made section labels read as folders. Shown on
                 // hover/focus, and always while collapsed so the hidden items stay discoverable.

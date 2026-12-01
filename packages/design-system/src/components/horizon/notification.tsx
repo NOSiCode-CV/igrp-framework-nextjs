@@ -8,7 +8,7 @@ import { IGRPButton } from "./button.js"
 import { IGRPIcon, type IGRPIconName } from "./icon/index.js"
 import { useIGRPi18n } from "../../i18n/index.js"
 
-const IGRPNotificationVariants = cva("z-50 rounded-md bg-background p-4 shadow-lg", {
+const IGRPNotificationVariants = cva("z-(--z-banner) rounded-md bg-background p-4 shadow-(--shadow-overlay)", {
   variants: {
     variant: {
       default: "text-foreground",

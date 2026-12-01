@@ -128,7 +128,7 @@ function CommandItem({ className, children, ...props }: React.ComponentProps<typ
       // bare `data-selected:` matches the attribute's presence — so every row
       // rendered highlighted.
       className={cn(
-        "group/command-item relative flex min-h-(--option-h) cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:**:[svg]:text-foreground",
+        "group/command-item relative flex min-h-(--option-h) cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full in-data-[slot=dialog-content]:rounded-lg! aria-checked:font-medium data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:font-medium data-[selected=true]:text-foreground data-[selected=true]:before:bg-active-bar [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:**:[svg]:text-foreground",
         className
       )}
       {...props}

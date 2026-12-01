@@ -208,7 +208,7 @@ function IGRPSortableList<T>({
               className={cn(
                 "relative flex items-center gap-2 rounded-inner border border-border bg-card px-2 py-1.5 text-sm text-foreground",
                 "data-[state=dragging]:border-dashed data-[state=dragging]:bg-muted data-[state=dragging]:text-muted-foreground",
-                "data-[state=lifted]:border-primary data-[state=lifted]:bg-accent data-[state=lifted]:shadow-md"
+                "data-[state=lifted]:border-primary data-[state=lifted]:bg-accent data-[state=lifted]:shadow-(--shadow-raised)"
               )}
             >
               {renderItem ? (

@@ -84,10 +84,7 @@ function DatePickerSingleField({
             aria-labelledby={labelId ? `${labelId} ${triggerId}-value` : undefined}
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
-            className={cn(
-              "group w-full justify-between border-input font-normal shadow-xs",
-              !value && "text-muted-foreground"
-            )}
+            className={cn("group w-full justify-between border-input font-normal", !value && "text-muted-foreground")}
           >
             <span id={`${triggerId}-value`} className={cn("truncate", !value && "text-muted-foreground")}>
               {displayText}

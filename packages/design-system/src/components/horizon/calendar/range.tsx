@@ -57,7 +57,7 @@ function IGRPCalendarRange({
         onDateChange?.(selectedRange)
       }}
       disabled={disabled}
-      className={cn("rounded-lg border shadow-sm", className)}
+      className={cn("rounded-lg border", className)}
     />
   )
 }

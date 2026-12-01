@@ -182,7 +182,7 @@ function DatePickerRangeField({
               {...calendarProps}
               id={`${triggerId}-calendar`}
               mode="range"
-              defaultMonth={value?.from}
+              defaultMonth={value?.from ?? calendarProps.defaultMonth}
               month={month ?? calendarProps.month}
               onMonthChange={(next) => {
                 setMonth(next)

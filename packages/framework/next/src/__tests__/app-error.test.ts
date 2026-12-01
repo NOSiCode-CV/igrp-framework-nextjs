@@ -85,8 +85,18 @@ describe('parsePublicDigest', () => {
   });
 
   it("returns nulls for Next's own digests", () => {
-    expect(parsePublicDigest('2384712')).toEqual({ errorId: null, message: null, code: null, status: null });
-    expect(parsePublicDigest(undefined)).toEqual({ errorId: null, message: null, code: null, status: null });
+    expect(parsePublicDigest('2384712')).toEqual({
+      errorId: null,
+      message: null,
+      code: null,
+      status: null,
+    });
+    expect(parsePublicDigest(undefined)).toEqual({
+      errorId: null,
+      message: null,
+      code: null,
+      status: null,
+    });
   });
 });
 

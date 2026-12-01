@@ -102,7 +102,12 @@ export function parsePublicDigest(digest: string | undefined): {
   const publicPart = digest.slice(idx + 1).trim() || null;
   const code = publicPart && PUBLIC_CODE_PATTERN.test(publicPart) ? publicPart : null;
   const match = errorId ? STATUS_IN_ID.exec(errorId) : null;
-  return { errorId, message: code ? null : publicPart, code, status: match ? Number(match[1]) : null };
+  return {
+    errorId,
+    message: code ? null : publicPart,
+    code,
+    status: match ? Number(match[1]) : null,
+  };
 }
 
 /**

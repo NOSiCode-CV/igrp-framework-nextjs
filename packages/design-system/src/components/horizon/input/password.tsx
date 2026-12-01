@@ -79,7 +79,7 @@ function IGRPInputPassword({
 
   if (!formContext) {
     return (
-      <Field className={className} data-invalid={error ? true : undefined}>
+      <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <InputGroup>
@@ -93,7 +93,7 @@ function IGRPInputPassword({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })}
             value={value !== undefined ? value : localValue}
             defaultValue={defaultValue}
             onChange={handleStandaloneChange}
@@ -120,6 +120,7 @@ function IGRPInputPassword({
           id={fieldId}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperText}
         />
       </Field>
@@ -136,7 +137,11 @@ function IGRPInputPassword({
       control={formContext.control}
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
-        <Field className={className} data-invalid={fieldState.error || error ? true : undefined}>
+        <Field
+          data-disabled={disabled || undefined}
+          className={className}
+          data-invalid={fieldState.error || error ? true : undefined}
+        >
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <InputGroup>
@@ -152,6 +157,7 @@ function IGRPInputPassword({
               aria-describedby={igrpFieldDescribedBy(fieldId, {
                 error: error || fieldState.error?.message,
                 disabledReason: reason,
+                disabled,
                 helperText,
               })}
               ref={igrpMergeRefs(field.ref, ref)}
@@ -179,6 +185,7 @@ function IGRPInputPassword({
             id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
+            disabled={disabled}
             helperText={helperText}
           />
         </Field>

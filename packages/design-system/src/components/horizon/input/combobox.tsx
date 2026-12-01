@@ -543,7 +543,7 @@ function IGRPCombobox({
   }
 
   return (
-    <Field className={cn("w-full max-w-full min-w-0")}>
+    <Field data-disabled={disabled || undefined} className={cn("w-full max-w-full min-w-0")}>
       {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <ComboboxField
@@ -575,7 +575,7 @@ function IGRPCombobox({
         loadError={loadError}
         emptyMessage={emptyMessage}
         aria-invalid={!!errorText}
-        aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
         aria-required={required}
       />
 

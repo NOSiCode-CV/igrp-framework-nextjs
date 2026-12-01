@@ -74,7 +74,7 @@ function IGRPSecretField({ label, value, helperText, copyLabel, className, onCop
       <div
         role="group"
         aria-labelledby={`${id}-label`}
-        aria-describedby={help ? `${id}-helper` : undefined}
+        aria-describedby={help ? `${id}-description` : undefined}
         className="flex flex-wrap items-center gap-2"
       >
         <code

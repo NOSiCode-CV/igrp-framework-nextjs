@@ -68,7 +68,7 @@ function IGRPFormField({
       render={({ field, fieldState }) => (
         <div className={className}>
           <FormItem>
-            <div className={cn("flex flex-col gap-2", isToggle && "flex-row items-center")}>
+            <div className={cn("flex flex-col gap-1.5", isToggle && "flex-row items-center gap-2")}>
               {label && (
                 <FormLabel className={cn(labelPlacement === "end" && "order-last", "gap-0.5")}>
                   {label}
@@ -86,7 +86,7 @@ function IGRPFormField({
               {helperText && !fieldState.error && !errorText && <FormDescription>{helperText}</FormDescription>}
 
               {/* errorText replaces the form's message; FormControl then marks the control invalid and describes it. */}
-              <FormMessage className={cn("text-xs")} message={errorText} />
+              <FormMessage message={errorText} />
             </IGRPFieldMessageSlot>
           </FormItem>
         </div>

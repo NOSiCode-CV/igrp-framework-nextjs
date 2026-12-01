@@ -277,7 +277,7 @@ describe('IGRPFormList removeBehavior="confirm"', () => {
     )
   }
 
-  it("asks first, then removes, announces the row and moves focus to the next row", async () => {
+  it("asks first, then removes, announces the row and moves focus to the row left, which cannot be removed", async () => {
     const user = userEvent.setup()
     const onItemRemove = vi.fn()
     render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} onItemRemove={onItemRemove} />)
@@ -326,14 +326,14 @@ describe('IGRPFormList removeBehavior="confirm"', () => {
     await vi.waitFor(() => expect(remove).toHaveFocus())
   })
 
-  it("moves focus to the previous row after removing the last one, and to the add button when none is left", async () => {
+  it("moves focus to the previous row's remove button, and to the add button when none is left", async () => {
     const user = userEvent.setup()
     render(<Confirming initial={[{ label: "um" }, { label: "dois" }]} allowEmpty />)
     await settle()
 
     await user.click(screen.getByRole("button", { name: "Remover item 2" }))
     await user.click(screen.getByRole("button", { name: "Remover URI" }))
-    await vi.waitFor(() => expect(screen.getByRole("button", { name: "um" })).toHaveFocus())
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Remover item 1" })).toHaveFocus())
 
     await user.click(screen.getByRole("button", { name: "Remover item 1" }))
     await user.click(screen.getByRole("button", { name: "Remover URI" }))

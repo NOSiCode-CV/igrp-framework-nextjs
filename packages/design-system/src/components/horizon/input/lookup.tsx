@@ -103,10 +103,10 @@ function LookupView({
 }: ViewProps) {
   const i18n = useIGRPi18n()
   const lookupButtonDisabled = Boolean(disabled || lookupDisabled)
-  const describedBy = [helperText && `${name}-helper`, error && `${name}-error`].filter(Boolean).join(" ")
+  const describedBy = [helperText && `${name}-description`, error && `${name}-error`].filter(Boolean).join(" ")
 
   return (
-    <Field className={className} data-invalid={error ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
       <div className="flex items-center justify-between gap-2">
         <IGRPLabel label={label} id={name} required={required} />
         {labelTooltip && (
@@ -160,7 +160,7 @@ function LookupView({
         </InputGroupAddon>
       </InputGroup>
       {helperText && (
-        <FieldDescription id={`${name}-helper`} className={cn(disabled && "text-muted-foreground/80")}>
+        <FieldDescription id={`${name}-description`} className={cn(disabled && "text-muted-foreground/80")}>
           {helperText}
         </FieldDescription>
       )}

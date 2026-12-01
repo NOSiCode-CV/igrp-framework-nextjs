@@ -96,7 +96,7 @@ describe("IGRPForm", () => {
 
     // Once under the field and once in the error summary.
     await waitFor(() => {
-      expect(screen.getAllByText("Name is required")).toHaveLength(2)
+      expect(screen.getAllByText(/Name is required/)).toHaveLength(2)
     })
     expect(onSubmit).not.toHaveBeenCalled()
   })
@@ -117,8 +117,9 @@ describe("IGRPForm", () => {
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent("Não foi possível enviar o formulário. Tente novamente.")
     expect(screen.queryByText("Server down")).toBeNull()
-    expect(alert).toHaveAttribute("tabindex", "-1")
-    await waitFor(() => expect(alert).toHaveFocus())
+    // The IGRPAlert sits in a wrapper that takes focus (record 62).
+    expect(alert.parentElement).toHaveAttribute("tabindex", "-1")
+    await waitFor(() => expect(alert.parentElement).toHaveFocus())
   })
 
   it("shows the app's own message only when it sets it explicitly in onError", async () => {
@@ -396,13 +397,13 @@ describe("IGRPForm submission failures (code review of ticket 01)", () => {
     )
 
     await formRef.current!.submit()
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole("alert").parentElement).toHaveFocus())
     const first = screen.getByRole("alert")
 
     screen.getByRole("textbox", { name: "Name" }).focus()
     await formRef.current!.submit()
     // A new alert node, so screen readers announce it again, and it takes focus again.
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole("alert").parentElement).toHaveFocus())
     expect(screen.getByRole("alert")).not.toBe(first)
   })
 

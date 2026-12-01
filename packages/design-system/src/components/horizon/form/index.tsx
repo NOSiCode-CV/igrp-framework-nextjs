@@ -19,6 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Form } from "../../primitives/form.js"
 import { FieldSet } from "../../primitives/field.js"
 import { cn } from "../cn.js"
+import { IGRPAlert } from "../alert.js"
 import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { IGRPFormContext } from "./form-context.js"
 import { durationFor } from "../toaster.js"
@@ -148,6 +149,7 @@ function IGRPForm<TSchema extends AnyZod>({
   // Set synchronously, so a second submit in the same tick is ignored too (state would still read false).
   const submittingRef = useRef(false)
   const globalErrorRef = useRef<HTMLDivElement>(null)
+  const globalErrorId = `${ref}-error`
 
   const form = useForm<InputOf<TSchema>, unknown, OutputOf<TSchema>>({
     resolver: zodResolver(schema) as Resolver<InputOf<TSchema>, unknown, OutputOf<TSchema>>,
@@ -286,19 +288,35 @@ function IGRPForm<TSchema extends AnyZod>({
   return (
     <IGRPFormContext value={contextValue}>
       <Form {...form}>
-        <form className={className} onSubmit={handleFormSubmit} noValidate id={ref}>
-          <IGRPFormErrorSummary focusKey={invalidSubmits} />
+        <form
+          className={className}
+          onSubmit={handleFormSubmit}
+          noValidate
+          id={ref}
+          aria-describedby={formError ? globalErrorId : undefined}
+        >
+          {/* Shown by CSS only while a field is required: one legend per form, before the first field. */}
+          <p
+            data-slot="form-required-note"
+            aria-hidden="true"
+            className={cn(
+              "mb-4 hidden text-[13px] leading-[1.4] text-muted-foreground in-[form:has([aria-required=true],[required])]:block"
+            )}
+          >
+            <span className={cn("text-destructive")}>*</span> {i18n.form.required}
+          </p>
+          <IGRPFormErrorSummary focusKey={invalidSubmits} formId={ref} />
           {formError && (
+            // The wrapper takes focus after a failure, so a screen reader reads the alert at once.
             <div
               key={formErrorKey}
               ref={globalErrorRef}
-              role="alert"
               tabIndex={-1}
-              className={cn(
-                "mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive outline-none focus:focus-ring"
-              )}
+              className={cn("mb-4 rounded-md outline-none focus:focus-ring")}
             >
-              {formError}
+              <IGRPAlert variant="soft" color="destructive" id={globalErrorId}>
+                {formError}
+              </IGRPAlert>
             </div>
           )}
           <FieldSet disabled={disabled} className={cn("m-0 gap-0 border-0 p-0")}>
@@ -331,7 +349,7 @@ function collectFieldErrors(errors: FieldErrors, prefix = ""): FieldError[] {
  * The summary at the top of the form after a submit with errors: it takes focus, counts the fields to fix and
  * links each error to its field. The count follows the corrections and it closes when every field is right.
  */
-function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
+function IGRPFormErrorSummary({ focusKey, formId }: { focusKey: number; formId: string }) {
   const i18n = useIGRPi18n()
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
@@ -355,6 +373,18 @@ function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
       ? i18n.form.errorSummaryOne
       : igrpFormatMessage(i18n.form.errorSummaryOther, { count: items.length })
 
+  // react-hook-form's error `ref` is a focus wrapper, not the element, so the control is found by its name.
+  const controlOf = (name: string) =>
+    document.getElementById(formId)?.querySelector<HTMLInputElement>(`[name="${CSS.escape(name)}"]`) ?? undefined
+  /** The label's visible text, without the required mark or the screen-reader-only words. */
+  const labelOf = (control?: HTMLInputElement) => {
+    const label = control?.labels?.[0]
+    if (!label) return undefined
+    const copy = label.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('[aria-hidden="true"], .sr-only').forEach((node) => node.remove())
+    return copy.textContent?.trim() || undefined
+  }
+
   const goTo = (event: React.MouseEvent, name: string) => {
     event.preventDefault()
     setFocus(name)
@@ -374,17 +404,21 @@ function IGRPFormErrorSummary({ focusKey }: { focusKey: number }) {
         {title}
       </p>
       <ul className={cn("mt-2 flex list-disc flex-col gap-1 ps-5 text-destructive")}>
-        {items.map((item) => (
-          <li key={item.name}>
-            <a
-              href={`#${item.name}`}
-              className={cn("underline underline-offset-2")}
-              onClick={(e) => goTo(e, item.name)}
-            >
-              {item.message}
-            </a>
-          </li>
-        ))}
+        {items.map((item) => {
+          const control = controlOf(item.name)
+          const label = labelOf(control)
+          return (
+            <li key={item.name}>
+              <a
+                href={`#${control?.id || item.name}`}
+                className={cn("underline underline-offset-2")}
+                onClick={(e) => goTo(e, item.name)}
+              >
+                {label ? igrpFormatMessage(i18n.form.errorSummaryItem, { label, message: item.message }) : item.message}
+              </a>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

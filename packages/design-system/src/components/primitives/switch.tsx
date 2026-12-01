@@ -19,7 +19,7 @@ function Switch({
       className={cn(
         // IGRP: canvas «Switch»: 36×20 track; off is muted with an --input edge, disabled is muted with no
         // opacity, an error is the border only (record 31); 44 px tall touch area below 768 px (record 46).
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-input transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring in-[[data-slot=field-label]:has(>[data-slot=field])]:outline-none! aria-invalid:border-destructive aria-invalid:outline-destructive data-disabled:cursor-not-allowed data-disabled:border-transparent! data-disabled:bg-muted! data-[size=default]:h-5 data-[size=default]:w-9 data-[size=default]:px-0.5 data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] max-md:after:-inset-y-3 data-checked:border-control-checked-border data-checked:bg-control-checked data-unchecked:bg-muted data-unchecked:hover:border-foreground",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-input transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring in-[[data-slot=field-label]:has(>[data-slot=field])]:outline-none! aria-invalid:border-destructive aria-invalid:outline-focus-ring-destructive data-disabled:cursor-not-allowed data-disabled:border-transparent! data-disabled:bg-muted! data-[size=default]:h-5 data-[size=default]:w-9 data-[size=default]:px-0.5 data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] max-md:after:-inset-y-3 data-checked:border-control-checked-border data-checked:bg-control-checked data-unchecked:bg-muted data-unchecked:hover:border-foreground",
         className
       )}
       {...props}

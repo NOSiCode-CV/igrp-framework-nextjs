@@ -132,7 +132,7 @@ function IGRPInputUrl({
 
   if (!formContext) {
     return (
-      <Field className={className} data-invalid={error ? true : undefined}>
+      <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         {/* The visible input holds only the address; native forms submit the full URL from here. */}
@@ -172,7 +172,7 @@ function IGRPInputUrl({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })}
             {...domProps}
             {...igrpDisabledProps(disabled, reason)}
           />
@@ -183,6 +183,7 @@ function IGRPInputUrl({
           id={fieldId}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperText}
         />
       </Field>
@@ -218,7 +219,11 @@ function IGRPInputUrl({
           commit(resolveUrl(fieldProtocol, e.target.value))
 
         return (
-          <Field className={className} data-invalid={fieldState.error || error ? true : undefined}>
+          <Field
+            data-disabled={disabled || undefined}
+            className={className}
+            data-invalid={fieldState.error || error ? true : undefined}
+          >
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
             <input type="hidden" name={fieldName} disabled={disabled} value={field.value ?? ""} />
@@ -264,6 +269,7 @@ function IGRPInputUrl({
                 aria-describedby={igrpFieldDescribedBy(fieldId, {
                   error: error || fieldState.error?.message,
                   disabledReason: reason,
+                  disabled,
                   helperText,
                 })}
                 {...callerProps}
@@ -276,6 +282,7 @@ function IGRPInputUrl({
               id={fieldId}
               error={error || fieldState.error?.message}
               disabledReason={reason}
+              disabled={disabled}
               helperText={helperText}
             />
           </Field>

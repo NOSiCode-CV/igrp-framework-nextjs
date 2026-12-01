@@ -292,7 +292,7 @@ function IGRPInputPhone({
 
   if (!formContext) {
     return (
-      <Field className={className} dir={dir}>
+      <Field data-disabled={disabled || undefined} className={className} dir={dir}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <RPNInput.default
@@ -313,12 +313,24 @@ function IGRPInputPhone({
           countries={countries}
           aria-invalid={!!error || undefined}
           aria-required={required || undefined}
-          aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint })}
+          aria-describedby={igrpFieldDescribedBy(fieldId, {
+            error,
+            disabledReason: reason,
+            disabled,
+            helperText: hint,
+          })}
           {...domProps}
           {...igrpDisabledProps(disabled, reason)}
         />
 
-        <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
+        <IGRPFieldDescription
+          reserve={!!label}
+          id={fieldId}
+          error={error}
+          disabledReason={reason}
+          disabled={disabled}
+          helperText={hint}
+        />
       </Field>
     )
   }
@@ -333,7 +345,7 @@ function IGRPInputPhone({
       control={formContext.control}
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
-        <Field className={className} dir={dir}>
+        <Field data-disabled={disabled || undefined} className={className} dir={dir}>
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <RPNInput.default
@@ -370,6 +382,7 @@ function IGRPInputPhone({
             aria-describedby={igrpFieldDescribedBy(fieldId, {
               error: error || fieldState.error?.message,
               disabledReason: reason,
+              disabled,
               helperText: hint,
             })}
             {...callerProps}
@@ -381,6 +394,7 @@ function IGRPInputPhone({
             id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
+            disabled={disabled}
             helperText={hint}
           />
         </Field>

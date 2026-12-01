@@ -38,8 +38,8 @@ describe("canvas · Switch", () => {
   it("error: the border only, no halo (record 31)", () => {
     render(<Switch aria-label="Notificações" aria-invalid />)
     const sw = screen.getByRole("switch")
-    expect(sw).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-destructive")
-    expect(sw.className).not.toMatch(/ring-destructive|aria-invalid:ring-3/)
+    expect(sw).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-focus-ring-destructive")
+    expect(sw.className).not.toMatch(/(?<!focus-)ring-destructive|aria-invalid:ring-3/)
   })
 
   it("44 px touch area below 768 px (record 46)", () => {

@@ -52,10 +52,10 @@ function IGRPCheckbox({
           <Checkbox
             id={fieldId}
             name={fieldName}
-            className={cn(className, error && "border-destructive")}
+            className={className}
             onCheckedChange={onCheckedChange}
             aria-invalid={!!error}
-            aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+            aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
             aria-required={required || undefined}
             {...igrpOmitNonDomProps(props)}
           />
@@ -70,7 +70,7 @@ function IGRPCheckbox({
           )}
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
         {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>

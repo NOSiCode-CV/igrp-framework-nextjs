@@ -18,7 +18,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-(--control-h) w-full min-w-0 appearance-none rounded-control border border-input bg-card py-1 pr-8 pl-3 text-sm transition-[color,box-shadow] outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-invalid:border-destructive data-[size=sm]:h-8 max-md:data-[size=sm]:h-11"
+        className="h-(--control-h) w-full min-w-0 appearance-none rounded-control border border-input bg-card py-1 pr-8 pl-3 text-base transition-[color,box-shadow] outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground hover:not-disabled:not-aria-disabled:not-aria-invalid:border-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:outline-focus-ring-destructive data-[size=sm]:h-8 max-md:data-[size=sm]:h-11 md:text-sm"
         {...props}
       />
       <ChevronDownIcon

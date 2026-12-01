@@ -3,7 +3,6 @@
 import { useId, useState } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 
-import { cn } from "../cn.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpMergeRefs } from "../../../lib/form-binding.js"
@@ -104,7 +103,7 @@ function IGRPDateTimeInput({
 
   if (!formContext) {
     return (
-      <Field className={className}>
+      <Field data-disabled={disabled || undefined} className={className}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <Input
@@ -118,12 +117,12 @@ function IGRPDateTimeInput({
           required={required}
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
-          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
-          className={cn(error && "border-destructive", inputClassName)}
+          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
+          className={inputClassName}
           {...igrpOmitNonDomProps(props)}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
         {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>
@@ -161,7 +160,7 @@ function IGRPDateTimeInput({
         }
 
         return (
-          <Field className={className}>
+          <Field data-disabled={disabled || undefined} className={className}>
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
             <Input
@@ -176,14 +175,14 @@ function IGRPDateTimeInput({
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
               aria-describedby={
-                error || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined
+                error || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined
               }
-              className={cn((fieldState.error || error) && "border-destructive", inputClassName)}
+              className={inputClassName}
               {...callerProps}
             />
 
             {helperText && !error && !fieldState.error && (
-              <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>
+              <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>
             )}
 
             {(error || fieldState.error) && (

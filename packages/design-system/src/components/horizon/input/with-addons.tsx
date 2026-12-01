@@ -69,13 +69,15 @@ function IGRPInputAddOn({
   }, [defaultValue, selectValue, onSelectValueChange])
 
   return (
-    <Field className={classNameGlobal}>
+    <Field className={classNameGlobal} data-disabled={props.disabled || undefined}>
       {label && <IGRPLabel label={label} className={classNameLabel} id={ref} />}
 
       {/* The embedded select/input drop their own rings, so the wrapper shows focus. */}
       <div
         className={cn(
-          "flex overflow-hidden rounded-md border transition-[color,box-shadow] has-[:focus-visible]:focus-ring"
+          "flex overflow-hidden rounded-control border border-input transition-[color,box-shadow] hover:not-has-[:disabled,[aria-invalid=true]]:border-foreground has-[:focus-visible]:focus-ring",
+          // The error edge and focus ring follow the input inside (WCAG 1.4.11).
+          "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:outline-focus-ring-destructive"
         )}
       >
         <Select value={selectValue} onValueChange={onSelectValueChange}>
@@ -111,14 +113,14 @@ function IGRPInputAddOn({
         <Input
           id={ref}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${ref}-error` : helperText ? `${ref}-helper` : undefined}
+          aria-describedby={error ? `${ref}-error` : helperText ? `${ref}-description` : undefined}
           className={cn(
             "flex-1 rounded-none border-0 px-3 py-2 shadow-none focus-visible:ring-0 focus-visible:outline-none"
           )}
           {...igrpOmitNonDomProps(props)}
         />
       </div>
-      {helperText && !error && <FieldDescription id={`${ref}-helper`}>{helperText}</FieldDescription>}
+      {helperText && !error && <FieldDescription id={`${ref}-description`}>{helperText}</FieldDescription>}
       {error && <FieldError id={`${ref}-error`}>{error}</FieldError>}
     </Field>
   )

@@ -1,9 +1,11 @@
 "use client"
 
+import { useRef } from "react"
 import { cn } from "cn"
 
 import { useIGRPi18n } from "../../i18n/index.js"
 import { IGRPButton } from "./button.js"
+import { useIGRPActionBarHeight } from "./use-action-bar-height.js"
 
 interface IGRPUnsavedChangesBarProps {
   /** Shows «Alterações por guardar». */
@@ -12,7 +14,7 @@ interface IGRPUnsavedChangesBarProps {
   pending?: boolean
   /** Verb and object, e.g. «Criar departamento», «Guardar alterações». */
   submitLabel: string
-  /** Primary label while pending, e.g. «A criar…». Defaults to the button's loading text. */
+  /** Primary label while pending, e.g. «A criar…». Defaults to «A guardar…» (`form.saving`). */
   pendingLabel?: string
   onCancel: () => void
   /** Without it the primary is a submit button (of `formId`, or of the enclosing form). */
@@ -32,12 +34,16 @@ function IGRPUnsavedChangesBar({
   formId,
   className,
 }: IGRPUnsavedChangesBarProps) {
-  const t = useIGRPi18n().formDialog
+  const i18n = useIGRPi18n()
+  const t = i18n.formDialog
+  const ref = useRef<HTMLDivElement>(null)
+  useIGRPActionBarHeight(ref)
   return (
     <div
+      ref={ref}
       data-slot="unsaved-changes-bar"
       className={cn(
-        "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-background py-3 [@media(max-height:479px)]:static",
+        "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-background pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-height:479px)]:static",
         className
       )}
     >
@@ -56,7 +62,7 @@ function IGRPUnsavedChangesBar({
         type={onSubmit ? "button" : "submit"}
         form={formId}
         loading={pending}
-        loadingText={pendingLabel}
+        loadingText={pendingLabel ?? i18n.form.saving}
         onClick={onSubmit}
       >
         {submitLabel}

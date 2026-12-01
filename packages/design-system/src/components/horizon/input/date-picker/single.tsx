@@ -187,12 +187,12 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
 
   if (formContext) {
     return (
-      <Field className={className}>
+      <Field data-disabled={disabled || undefined} className={className}>
         <FormField
           control={formContext.control}
           name={fieldName}
           render={({ field, fieldState }) => (
-            <FormItem>
+            <FormItem data-disabled={disabled || undefined}>
               {label && (
                 <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                   {label}
@@ -220,7 +220,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
               </FormControl>
 
               {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-              <FormMessage className={cn("text-xs")} message={error} />
+              <FormMessage message={error} />
             </FormItem>
           )}
         />
@@ -229,7 +229,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && (
         <IGRPLabel
           label={label}
@@ -242,7 +242,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
       <DatePickerSingleField
         {...fieldProps}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -254,7 +254,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
         }}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+      {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
       {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )

@@ -349,7 +349,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
                 </FormControl>
 
                 {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-                <FormMessage className={cn("text-xs")} message={error} />
+                <FormMessage message={error} />
               </FormItem>
             )
           }}
@@ -370,14 +370,14 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
         value={selected}
         displayValue={draft ?? formatDateToString(selected, dateFormat, locale)}
         ariaInvalid={Boolean(error)}
-        ariaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        ariaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
         {...buildHandlers((next) => {
           setLocalDate(next ?? undefined)
           onDateChange?.(next ?? undefined)
         })}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+      {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
       {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   )

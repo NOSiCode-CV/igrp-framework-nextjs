@@ -250,6 +250,8 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     required: "required",
     errorSummaryOne: "Fix 1 field to continue",
     errorSummaryOther: "Fix {count} fields to continue",
+    errorSummaryItem: "{label}: {message}",
+    saving: "Saving…",
   },
   multiStepForm: {
     previous: "Previous",
@@ -355,8 +357,9 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     addItem: "Add",
     removeItem: "Remove item {index}",
     item: "Item {index}",
-    removed: "Removed: {label}.",
-    removeDialogTitle: "Remove this item?",
+    removed: "{label} removed.",
+    removeDialogTitle: "Remove {label}?",
+    removeDialogDescription: "You can add it back before saving.",
     removeDialogConfirm: "Remove",
   },
   inputFile: {

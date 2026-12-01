@@ -49,7 +49,7 @@ describe("ticket 01 · A6/A12: IGRPInputNumber", () => {
     expect(input.className).not.toMatch(/ring-ring-invalid/)
     expect(input).toHaveClass(
       "aria-invalid:border-destructive",
-      "aria-invalid:outline-destructive",
+      "aria-invalid:outline-focus-ring-destructive",
       "focus-visible:focus-ring"
     )
   })

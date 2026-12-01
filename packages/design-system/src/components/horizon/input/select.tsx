@@ -40,7 +40,7 @@ import {
 import { IGRPButton } from "../button.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
-import { Field, FieldDescription } from "../../primitives/field.js"
+import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
 
 type SelectState = {
@@ -319,7 +319,7 @@ function IGRPSelect({
 
   if (!formContext) {
     return (
-      <Field className={className} data-invalid={error ? true : undefined}>
+      <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
         <IGRPLabel id={fieldId} className={labelClassName} required={required} label={label} />
 
         <div className={cn("relative")}>
@@ -329,17 +329,13 @@ function IGRPSelect({
             onChange={handleChange}
             triggerId={fieldId}
             triggerAriaInvalid={!!error}
-            triggerAriaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+            triggerAriaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
           />
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
-        {error && (
-          <p id={`${fieldId}-error`} className={cn("mt-1 text-xs text-destructive")} role="alert">
-            {error}
-          </p>
-        )}
+        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>
     )
   }
@@ -349,7 +345,7 @@ function IGRPSelect({
       control={formContext.control}
       name={fieldName}
       render={({ field, fieldState }) => (
-        <FormItem className={cn(className)}>
+        <FormItem data-disabled={disabled || undefined} className={cn(className)}>
           {label && (
             <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
               {label}
@@ -377,7 +373,7 @@ function IGRPSelect({
           </FormControl>
 
           {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-          <FormMessage className={cn("text-xs")} message={error} />
+          <FormMessage message={error} />
         </FormItem>
       )}
     />

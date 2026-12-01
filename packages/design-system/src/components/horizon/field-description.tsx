@@ -14,19 +14,22 @@ interface IGRPFieldDescriptionProps {
   error?: string
   /** Why the field is disabled. Pass it only while the field is disabled; it replaces the helper text. */
   disabledReason?: string
+  /** A disabled field without a `disabledReason` shows neither help nor error (board «Campo»). */
+  disabled?: boolean
   /** Reserve the line even when it is empty. Pass `false` for a field without a label, which usually sits in a row next to a button. */
   reserve?: boolean
-  /** Field id: the helper renders as `{id}-helper`, the reason as `{id}-reason` and the error as `{id}-error`, for the control's `aria-describedby`. */
+  /** Field id: the helper renders as `{id}-description`, the reason as `{id}-reason` and the error as `{id}-error`, for the control's `aria-describedby`. */
   id?: string
 }
 
-type IGRPFieldMessages = Pick<IGRPFieldDescriptionProps, "helperText" | "error" | "disabledReason">
+type IGRPFieldMessages = Pick<IGRPFieldDescriptionProps, "helperText" | "error" | "disabledReason" | "disabled">
 
 /** The id of the one message {@link IGRPFieldDescription} shows for `id`, for the control's `aria-describedby`. */
-function igrpFieldDescribedBy(id: string, { error, disabledReason, helperText }: IGRPFieldMessages) {
+function igrpFieldDescribedBy(id: string, { error, disabledReason, helperText, disabled }: IGRPFieldMessages) {
+  if (disabled && !disabledReason) return undefined
   if (error) return `${id}-error`
   if (disabledReason) return `${id}-reason`
-  return helperText ? `${id}-helper` : undefined
+  return helperText ? `${id}-description` : undefined
 }
 
 /** Enter in a read-only input still submits its form; a disabled one cannot. */
@@ -62,7 +65,15 @@ function IGRPFieldMessageSlot({
  * The line under a field: the error, else the reason a disabled field gives, else the helper text.
  * The line is reserved even when empty, unless `reserve` is false.
  */
-function IGRPFieldDescription({ helperText, error, disabledReason, id, reserve = true }: IGRPFieldDescriptionProps) {
+function IGRPFieldDescription({
+  helperText,
+  error,
+  disabledReason,
+  disabled,
+  id,
+  reserve = true,
+}: IGRPFieldDescriptionProps) {
+  if (disabled && !disabledReason) return <IGRPFieldMessageSlot reserve={reserve} />
   const hint = disabledReason || helperText
 
   return (
@@ -70,7 +81,9 @@ function IGRPFieldDescription({ helperText, error, disabledReason, id, reserve =
       {error ? (
         <FieldError id={id && `${id}-error`}>{error}</FieldError>
       ) : (
-        hint && <FieldDescription id={id && `${id}-${disabledReason ? "reason" : "helper"}`}>{hint}</FieldDescription>
+        hint && (
+          <FieldDescription id={id && `${id}-${disabledReason ? "reason" : "description"}`}>{hint}</FieldDescription>
+        )
       )}
     </IGRPFieldMessageSlot>
   )

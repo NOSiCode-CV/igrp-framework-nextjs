@@ -430,7 +430,7 @@ function IGRPDropzoneInternal({
   )
 
   return (
-    <Field ref={fieldRef} className={cn("gap-4", className)}>
+    <Field data-disabled={disabled || undefined} ref={fieldRef} className={cn("gap-4", className)}>
       {/* No `for`: the zone is named via aria-labelledby, and `for` on the hidden input would open the dialog on label click. */}
       {label && <IGRPLabel label={label} required={required} labelId={`${id}-label`} htmlFor={undefined} />}
 
@@ -446,7 +446,7 @@ function IGRPDropzoneInternal({
           role: "button",
           // The visible hint (types, size) is part of the name, so the name holds all the text the zone shows.
           "aria-labelledby": label ? `${id}-label ${id}-prompt ${id}-hint` : `${id}-prompt ${id}-hint`,
-          "aria-describedby": shownError ? `${id}-error` : helperText ? `${id}-helper` : undefined,
+          "aria-describedby": shownError ? `${id}-error` : helperText ? `${id}-description` : undefined,
           "aria-invalid": invalid || undefined,
           "aria-disabled": disabled || undefined,
         })}
@@ -629,7 +629,7 @@ function IGRPDropzoneInternal({
         </div>
       )}
 
-      {helperText && !shownError && <FieldDescription id={`${id}-helper`}>{helperText}</FieldDescription>}
+      {helperText && !shownError && <FieldDescription id={`${id}-description`}>{helperText}</FieldDescription>}
 
       {shownError && <FieldError id={`${id}-error`}>{shownError}</FieldError>}
     </Field>
@@ -776,7 +776,7 @@ function IGRPInputFile({
   // ── Default variant ───────────────────────────────────────────────────────
   if (!formContext) {
     return (
-      <Field>
+      <Field data-disabled={disabled || undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
         <Input
           ref={inputRef}
@@ -784,7 +784,6 @@ function IGRPInputFile({
           name={fieldName}
           className={cn(
             "cursor-pointer p-0 pe-3 file:me-3 file:border-0 file:border-e file:border-input file:px-4 file:py-2 file:transition-colors",
-            error && "border-destructive",
             className
           )}
           type="file"
@@ -795,11 +794,11 @@ function IGRPInputFile({
           placeholder={placeholder}
           onChange={onChange}
           aria-invalid={!!error}
-          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
           {...igrpOmitNonDomProps(props)}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
         {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
       </Field>
@@ -819,7 +818,7 @@ function IGRPInputFile({
       render={({ field, fieldState }) => {
         const fieldIsEmpty = field.value === undefined || field.value === null || field.value?.length === 0
         return (
-          <Field>
+          <Field data-disabled={disabled || undefined}>
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
             <Input
               ref={igrpMergeRefs(inputRef, field.ref, ref, (node: HTMLInputElement | null) => {
@@ -851,7 +850,11 @@ function IGRPInputFile({
               }}
               aria-invalid={!!fieldState.error || !!error}
               aria-describedby={
-                errorMessage || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined
+                errorMessage || fieldState.error
+                  ? `${fieldId}-error`
+                  : helperText
+                    ? `${fieldId}-description`
+                    : undefined
               }
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
@@ -859,7 +862,7 @@ function IGRPInputFile({
             />
 
             {helperText && !errorMessage && !fieldState.error && (
-              <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>
+              <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>
             )}
 
             {(errorMessage || fieldState.error) && (

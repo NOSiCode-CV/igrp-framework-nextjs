@@ -104,7 +104,7 @@ function IGRPMultiStepFormSubmit({ children, loading, ...props }: IGRPButtonProp
   const i18n = useIGRPi18n()
   if (!isLastStep) return null
   return (
-    <IGRPButton type="submit" {...props} loading={loading ?? submitting}>
+    <IGRPButton type="submit" loadingText={i18n.form.saving} {...props} loading={loading ?? submitting}>
       {children ?? i18n.multiStepForm.submit}
     </IGRPButton>
   )

@@ -324,7 +324,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
         control={formContext.control}
         name={fieldName}
         render={({ field, fieldState }) => (
-          <FormItem className={className}>
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                 {label}
@@ -354,7 +354,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && (
         <IGRPLabel
           label={label}
@@ -368,7 +368,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
       <DatePickerRangeField
         {...fieldProps}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -377,7 +377,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
       />
 
       {helperText && !error && (
-        <p id={`${fieldId}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
+        <p id={`${fieldId}-description`} className={cn("mt-1 text-sm text-muted-foreground")}>
           {helperText}
         </p>
       )}

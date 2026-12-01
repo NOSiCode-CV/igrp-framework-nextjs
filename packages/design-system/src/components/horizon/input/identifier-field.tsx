@@ -239,7 +239,7 @@ function IGRPIdentifierField({
           const number = String(field.value ?? "")
           const hint = reason || missingText(number) || helperText
           return (
-            <FormItem className={className}>
+            <FormItem data-disabled={disabled || undefined} className={className}>
               {label && (
                 <FormLabel className="gap-0.5">
                   {label}
@@ -259,7 +259,7 @@ function IGRPIdentifierField({
               </FormBound>
               <IGRPFieldMessageSlot reserve={!!label}>
                 {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
-                <FormMessage className={cn("text-xs")} message={error} />
+                <FormMessage message={error} />
               </IGRPFieldMessageSlot>
               {outcome(number)}
             </FormItem>
@@ -272,7 +272,7 @@ function IGRPIdentifierField({
   const number = value !== undefined ? value : local
   const hint = missingText(number) || helperText
   return (
-    <Field className={className} data-invalid={error ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
       {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       {control(number, setLocal, {
         id: fieldId,
@@ -281,11 +281,18 @@ function IGRPIdentifierField({
         "aria-required": required,
         "aria-invalid": !!error || undefined,
         "aria-describedby": withResult(
-          igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint }),
+          igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText: hint }),
           number
         ),
       })}
-      <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldId}
+        error={error}
+        disabledReason={reason}
+        disabled={disabled}
+        helperText={hint}
+      />
       {outcome(number)}
     </Field>
   )

@@ -252,6 +252,8 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     required: "obligatoire",
     errorSummaryOne: "Corrigez 1 champ pour continuer",
     errorSummaryOther: "Corrigez {count} champs pour continuer",
+    errorSummaryItem: "{label} : {message}",
+    saving: "Enregistrement…",
   },
   multiStepForm: {
     previous: "Précédent",
@@ -357,8 +359,9 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     addItem: "Ajouter",
     removeItem: "Retirer l'élément {index}",
     item: "Élément {index}",
-    removed: "Retiré : {label}.",
-    removeDialogTitle: "Retirer cet élément ?",
+    removed: "{label} retiré.",
+    removeDialogTitle: "Retirer {label} ?",
+    removeDialogDescription: "Vous pouvez l’ajouter à nouveau avant d’enregistrer.",
     removeDialogConfirm: "Retirer",
   },
   inputFile: {

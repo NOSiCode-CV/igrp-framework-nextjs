@@ -81,7 +81,7 @@ function IGRPInputText({
         control={formContext.control}
         name={fieldName}
         render={({ field, fieldState }) => (
-          <FormItem className={className}>
+          <FormItem className={className} data-disabled={disabled || undefined}>
             {label && (
               <FormLabel className={cn("gap-0.5", labelClassName)}>
                 {label}
@@ -95,12 +95,7 @@ function IGRPInputText({
                   type={type}
                   required={required}
                   aria-required={required}
-                  className={cn(
-                    "peer py-3 text-sm outline-hidden",
-                    showIcon && positionParentIcon,
-                    (fieldState.error || error) && "border-destructive",
-                    inputClassName
-                  )}
+                  className={cn("peer py-3 outline-hidden", showIcon && positionParentIcon, inputClassName)}
                   ref={igrpMergeRefs(field.ref, ref)}
                   value={field.value ?? ""}
                   onChange={igrpChainHandlers(field.onChange, onChange)}
@@ -121,10 +116,15 @@ function IGRPInputText({
               )}
             </div>
             <IGRPFieldMessageSlot reserve={!!label}>
-              {(reason || helperText) && !fieldState.error && !error && (
-                <FormDescription>{reason || helperText}</FormDescription>
+              {/* Disabled without a reason: neither help nor error (board «Campo»). */}
+              {!(disabled && !reason) && (
+                <>
+                  {(reason || helperText) && !fieldState.error && !error && (
+                    <FormDescription>{reason || helperText}</FormDescription>
+                  )}
+                  <FormMessage message={error} />
+                </>
               )}
-              <FormMessage className={cn("text-xs")} message={error} />
             </IGRPFieldMessageSlot>
           </FormItem>
         )}
@@ -133,7 +133,7 @@ function IGRPInputText({
   }
 
   return (
-    <Field className={className} data-invalid={error ? true : undefined}>
+    <Field className={className} data-invalid={error ? true : undefined} data-disabled={disabled || undefined}>
       {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <div className={cn("relative")}>
@@ -144,13 +144,8 @@ function IGRPInputText({
           required={required}
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
-          aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
-          className={cn(
-            "peer py-3 text-sm outline-hidden",
-            showIcon && positionParentIcon,
-            error && "border-destructive",
-            inputClassName
-          )}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })}
+          className={cn("peer py-3 outline-hidden", showIcon && positionParentIcon, inputClassName)}
           {...props}
           {...igrpDisabledProps(disabled, reason)}
         />
@@ -171,6 +166,7 @@ function IGRPInputText({
         id={fieldId}
         error={error}
         disabledReason={reason}
+        disabled={disabled}
         helperText={helperText}
       />
     </Field>

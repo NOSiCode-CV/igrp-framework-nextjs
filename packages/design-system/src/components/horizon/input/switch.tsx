@@ -90,7 +90,7 @@ function IGRPSwitch({
     // A failed save clears `pending`, which reverts the switch to `savedChecked`.
     const checkedProps = onSave ? { checked: status.pending ?? savedChecked } : { checked, defaultChecked }
     const describedBy =
-      [shownError && `${fieldId}-error`, helperText && `${fieldId}-helper`].filter(Boolean).join(" ") || undefined
+      [shownError && `${fieldId}-error`, helperText && `${fieldId}-description`].filter(Boolean).join(" ") || undefined
 
     const handleCheckedChange = async (next: boolean) => {
       if (!onSave) return onCheckedChange?.(next)
@@ -117,7 +117,7 @@ function IGRPSwitch({
           <Switch
             id={fieldId}
             name={fielName}
-            className={cn(className, shownError && "border-destructive")}
+            className={className}
             {...checkedProps}
             onCheckedChange={handleCheckedChange}
             aria-invalid={!!shownError}
@@ -136,7 +136,7 @@ function IGRPSwitch({
           )}
         </div>
 
-        {helperText && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
         {onSave && (
           <p role="status" className="text-sm text-muted-foreground">

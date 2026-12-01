@@ -87,7 +87,10 @@ describe("IGRPForm v3: resumo de erros", () => {
 
     const summary = await screen.findByRole("region", { name: /Corrija/ })
     const links = screen.getAllByRole("link").filter((link) => summary.contains(link))
-    expect(links.map((link) => link.textContent)).toEqual(["Use pelo menos 2 caracteres.", "Indique um email válido."])
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Nome: Use pelo menos 2 caracteres.",
+      "Email: Indique um email válido.",
+    ])
 
     await userEvent.click(links[1]!)
     expect(email).toHaveFocus()
@@ -132,7 +135,7 @@ describe("IGRPForm v3: resumo de erros", () => {
       </IGRPForm>
     )
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
-    await userEvent.click(await screen.findByRole("link", { name: "Indique o código." }))
+    await userEvent.click(await screen.findByRole("link", { name: "Código: Indique o código." }))
     expect(screen.getByRole("textbox", { name: "Código" })).toHaveFocus()
   })
 })

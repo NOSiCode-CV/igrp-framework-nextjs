@@ -108,7 +108,9 @@ describe("invalid field without the translucent halo (ticket 01, A12)", () => {
   const expectSolidError = (el: HTMLElement) => {
     expect(el).toHaveAttribute("aria-invalid", "true")
     expect(el.className).not.toMatch(/ring-destructive\/|ring-ring-invalid|aria-invalid:ring-3/)
-    expect(el).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-destructive")
+    expect(el).toHaveClass("aria-invalid:border-destructive")
+    // Fields use the --focus-ring-destructive token (record 62); the Button still names --destructive directly.
+    expect(el.className).toMatch(/aria-invalid:outline-(focus-ring-)?destructive(?![\w-])/)
   }
 
   it("Input", () => {

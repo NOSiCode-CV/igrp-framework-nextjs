@@ -110,7 +110,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
 
   return (
     <FormItemContext.Provider value={{ id, parts, setPart }}>
-      <div data-slot="form-item" className={cn("flex flex-col gap-2", className)} {...props} />
+      <div data-slot="form-item" className={cn("flex flex-col gap-1.5", className)} {...props} />
     </FormItemContext.Provider>
   )
 }
@@ -118,15 +118,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
 function FormLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
   const { error, formItemId } = useFormField()
 
-  return (
-    <Label
-      data-slot="form-label"
-      data-error={!!error}
-      className={cn("data-[error=true]:text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
-    />
-  )
+  return <Label data-slot="form-label" data-error={!!error} className={className} htmlFor={formItemId} {...props} />
 }
 
 function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
@@ -151,7 +143,7 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-[13px] leading-[1.4] text-muted-foreground", className)}
       {...props}
     />
   )
@@ -172,7 +164,7 @@ function FormMessage({ className, message, ...props }: React.ComponentProps<"p">
       data-slot="form-message"
       id={formMessageId}
       role="alert"
-      className={cn("flex items-start gap-1.5 text-sm text-destructive", className)}
+      className={cn("flex items-start gap-1.5 text-[13px] leading-[1.4] text-destructive", className)}
       {...props}
     >
       {/* IGRP CUSTOM (DS v4): the error carries an icon, so it never relies on colour alone. */}

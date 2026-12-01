@@ -189,7 +189,7 @@ function IGRPCurrencyField({
         control={formContext.control}
         name={fieldName}
         render={({ field, fieldState }) => (
-          <FormItem className={className}>
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {labelContent && <FormLabel className="gap-0.5">{labelContent}</FormLabel>}
             <FormControl>
               <CurrencyInput
@@ -216,7 +216,7 @@ function IGRPCurrencyField({
               {(reason || helperText) && !fieldState.error && !shownError && (
                 <FormDescription>{reason || helperText}</FormDescription>
               )}
-              <FormMessage className={cn("text-xs")} message={shownError} />
+              <FormMessage message={shownError} />
             </IGRPFieldMessageSlot>
           </FormItem>
         )}
@@ -225,7 +225,7 @@ function IGRPCurrencyField({
   }
 
   return (
-    <Field className={className} data-invalid={shownError ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       {labelContent && (
         <Label htmlFor={fieldId} className="gap-0.5">
           {labelContent}
@@ -238,7 +238,12 @@ function IGRPCurrencyField({
         required={required}
         aria-required={required}
         aria-invalid={!!shownError}
-        aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, disabledReason: reason, helperText })}
+        aria-describedby={igrpFieldDescribedBy(fieldId, {
+          error: shownError,
+          disabledReason: reason,
+          disabled,
+          helperText,
+        })}
         className={inputClassName}
         readOnly={readOnly}
         cents={value !== undefined ? value : local}
@@ -250,6 +255,7 @@ function IGRPCurrencyField({
         id={fieldId}
         error={shownError}
         disabledReason={reason}
+        disabled={disabled}
         helperText={helperText}
       />
     </Field>

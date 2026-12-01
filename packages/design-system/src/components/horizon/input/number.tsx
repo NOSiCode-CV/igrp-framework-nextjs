@@ -228,7 +228,7 @@ function NumberInputField({
   const displayValue = draft ?? getDisplayValue(value)
 
   return (
-    <Field>
+    <Field data-disabled={disabled || undefined}>
       {label ? <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} /> : null}
       <Input
         id={fieldId}
@@ -594,6 +594,7 @@ function IGRPInputNumber({
           ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
             error: errorText,
             disabledReason: reason,
+            disabled,
             helperText: helperOrDescription,
           })}
         />
@@ -603,6 +604,7 @@ function IGRPInputNumber({
           id={fieldId}
           error={errorText}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperOrDescription}
         />
       </div>

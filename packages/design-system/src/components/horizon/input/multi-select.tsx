@@ -233,8 +233,7 @@ function MultiSelectControl({
             disabled={disabled}
             className={cn(
               "w-full min-w-0 justify-between gap-2 border-input font-normal",
-              selection.length === 0 && "text-muted-foreground",
-              isInvalid && "border-destructive"
+              selection.length === 0 && "text-muted-foreground"
             )}
           >
             <span className={cn("truncate")}>{summary}</span>
@@ -434,7 +433,7 @@ function IGRPMultiSelect({
   }
 
   return (
-    <Field className={cn("w-full min-w-0", className)}>
+    <Field data-disabled={controlProps.disabled || undefined} className={cn("w-full min-w-0", className)}>
       {label && <IGRPLabel label={label} required={required} id={triggerId} />}
       <MultiSelectControl
         {...controlProps}
@@ -444,7 +443,7 @@ function IGRPMultiSelect({
         commit={commit}
         invalid={Boolean(errorText)}
         aria-required={required || undefined}
-        aria-describedby={errorText ? `${triggerId}-error` : helperText ? `${triggerId}-helper` : undefined}
+        aria-describedby={errorText ? `${triggerId}-error` : helperText ? `${triggerId}-description` : undefined}
       />
       <IGRPFieldDescription reserve={!!label} id={triggerId} error={errorText} helperText={helperText} />
     </Field>

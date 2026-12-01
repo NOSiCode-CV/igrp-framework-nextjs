@@ -65,7 +65,10 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
       <InputGroup className="h-8! rounded-lg! border-border shadow-none! has-[[data-slot=command-input]:focus-visible]:focus-ring *:data-[slot=input-group-addon]:pl-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
-          className={cn("w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50", className)}
+          className={cn(
+            "w-full text-base outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+            className
+          )}
           {...props}
         />
         <InputGroupAddon>

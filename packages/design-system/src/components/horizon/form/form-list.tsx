@@ -76,7 +76,7 @@ interface IGRPFormListProps<TItem>
   removeBehavior?: RemoveBehavior
   /** Title of the remove confirmation. Defaults to the catalog's `formList.removeDialogTitle`. */
   removeDialogTitle?: string
-  /** Description of the remove confirmation. */
+  /** Description of the remove confirmation. Defaults to the catalog's `formList.removeDialogDescription`. */
   removeDialogDescription?: string
   /** Cancel label of the remove confirmation. Defaults to the catalog's `alertDialog.cancel`. */
   removeDialogCancelLabel?: string
@@ -284,7 +284,7 @@ function FormListItem<TItem>({
 
   return (
     <AccordionItem value={getAccordionValue(index)} className="mb-4 rounded-sm border last:border-b">
-      <div className="flex items-center justify-between gap-2 px-4">
+      <div data-form-list-item-header className="flex items-center justify-between gap-2 px-4">
         <div className="flex-1">
           <AccordionTrigger
             className={cn("hover:no-underline", computeLabel ? "py-4" : "py-2")}
@@ -392,9 +392,15 @@ function FormListLayout<TItem>({
   // Row waiting for the user to confirm its removal (`removeBehavior="confirm"`).
   // `opener` is the remove button that asked: the dialog has no trigger, so Radix would drop focus to <body>
   // when it closes. Kept after closing, and cleared when the row is removed.
-  const [confirm, setConfirm] = useState<{ index: number; opener: HTMLElement | null; open: boolean } | null>(null)
+  const [confirm, setConfirm] = useState<{
+    index: number
+    label: string
+    opener: HTMLElement | null
+    open: boolean
+  } | null>(null)
   const [announcement, setAnnouncement] = useState("")
-  // Position of the removed row: focus goes to the row now there, else the one before, else the add button.
+  // Position of the removed row: focus goes to the remove button of the row before, else of the row now there,
+  // else the add button (board «Formulário»).
   // A fresh object per removal, so removing at the same position twice still moves focus.
   const [focusAfterRemove, setFocusAfterRemove] = useState<{ index: number } | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -402,9 +408,14 @@ function FormListLayout<TItem>({
   useEffect(() => {
     if (!focusAfterRemove) return
     const { index } = focusAfterRemove
-    const triggers = contentRef.current?.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]') ?? []
+    const headers = contentRef.current?.querySelectorAll<HTMLElement>("[data-form-list-item-header]") ?? []
+    const row = headers[index - 1] ?? headers[index]
+    // The row's remove action (default or custom: its button that is not the trigger); the trigger when the
+    // last row left cannot be removed.
     const target =
-      triggers[index] ?? triggers[index - 1] ?? contentRef.current?.querySelector<HTMLElement>("[data-add-item]")
+      row?.querySelector<HTMLElement>('button:not([data-slot="accordion-trigger"])') ??
+      row?.querySelector<HTMLElement>('[data-slot="accordion-trigger"]') ??
+      contentRef.current?.querySelector<HTMLElement>("[data-add-item]")
     target?.focus()
   }, [focusAfterRemove])
 
@@ -413,10 +424,12 @@ function FormListLayout<TItem>({
     if (confirm && !confirm.open) confirm.opener?.focus()
   }, [confirm])
 
+  const labelAt = (index: number) =>
+    computeLabel?.(items[index] as TItem, index) || igrpFormatMessage(i18n.formList.item, { index: index + 1 })
+
   const removeAt = (index: number) => {
     if (!onRemove) return
-    const label =
-      computeLabel?.(items[index] as TItem, index) || igrpFormatMessage(i18n.formList.item, { index: index + 1 })
+    const label = labelAt(index)
     if (onRemove(index) === false) return false
     setAnnouncement(igrpFormatMessage(i18n.formList.removed, { label }))
     setFocusAfterRemove({ index })
@@ -435,7 +448,12 @@ function FormListLayout<TItem>({
             if (removeBehavior !== "confirm") return void removeAt(index)
             // A custom remove action may call it with nothing or an event: then the focused element is the one pressed.
             const focused = opener instanceof HTMLElement ? opener : document.activeElement
-            setConfirm({ index, opener: focused instanceof HTMLElement ? focused : null, open: true })
+            setConfirm({
+              index,
+              label: labelAt(index),
+              opener: focused instanceof HTMLElement ? focused : null,
+              open: true,
+            })
           }
         : undefined,
       onItemChange: onItemChangeFactory?.(index),
@@ -503,8 +521,10 @@ function FormListLayout<TItem>({
             open={!!confirm?.open}
             onOpenChange={(open) => !open && setConfirm((c) => c && { ...c, open: false })}
             variant="destructive"
-            title={removeDialogTitle ?? i18n.formList.removeDialogTitle}
-            description={removeDialogDescription}
+            title={
+              removeDialogTitle ?? igrpFormatMessage(i18n.formList.removeDialogTitle, { label: confirm?.label ?? "" })
+            }
+            description={removeDialogDescription ?? i18n.formList.removeDialogDescription}
             cancelLabel={removeDialogCancelLabel}
             actionLabel={removeDialogConfirmLabel ?? i18n.formList.removeDialogConfirm}
             onAction={() => {

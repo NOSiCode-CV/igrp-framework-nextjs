@@ -418,6 +418,10 @@ export interface IGRPI18nStrings {
     errorSummaryOne: string
     /** Title of the error summary shown on submit. `{count}` is replaced with the number of fields to fix. */
     errorSummaryOther: string
+    /** One link of the error summary: the field's label and its error. */
+    errorSummaryItem: string
+    /** Default loading text of a form's submit button. */
+    saving: string
   }
   multiStepForm: {
     /** Wizard "previous step" button label. */
@@ -611,8 +615,10 @@ export interface IGRPI18nStrings {
     item: string
     /** Announced after a row is removed. `{label}` is the row's `computeLabel` text. */
     removed: string
-    /** Default title of the `removeBehavior="confirm"` dialog. */
+    /** Default title of the `removeBehavior="confirm"` dialog. `{label}` is the row's `computeLabel` text. */
     removeDialogTitle: string
+    /** Default description of the `removeBehavior="confirm"` dialog: the form is not saved yet. */
+    removeDialogDescription: string
     /** Default confirm label of the `removeBehavior="confirm"` dialog. */
     removeDialogConfirm: string
   }
@@ -1522,6 +1528,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     required: "obrigatório",
     errorSummaryOne: "Corrija 1 campo para continuar",
     errorSummaryOther: "Corrija {count} campos para continuar",
+    errorSummaryItem: "{label}: {message}",
+    saving: "A guardar…",
   },
   multiStepForm: {
     previous: "Anterior",
@@ -1627,8 +1635,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     addItem: "Adicionar",
     removeItem: "Remover item {index}",
     item: "Item {index}",
-    removed: "Removido: {label}.",
-    removeDialogTitle: "Remover este item?",
+    removed: "{label} removido.",
+    removeDialogTitle: "Remover {label}?",
+    removeDialogDescription: "Pode voltar a adicioná-lo antes de guardar.",
     removeDialogConfirm: "Remover",
   },
   inputFile: {

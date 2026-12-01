@@ -351,7 +351,7 @@ function IGRPDateField({
         control={formContext.control}
         name={fieldName}
         render={({ field, fieldState }) => (
-          <FormItem className={className}>
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel className="gap-0.5">
                 {label}
@@ -372,7 +372,7 @@ function IGRPDateField({
               {(reason || hint(field.value)) && !fieldState.error && !shownError && (
                 <FormDescription>{reason || hint(field.value)}</FormDescription>
               )}
-              <FormMessage className={cn("text-xs")} message={shownError} />
+              <FormMessage message={shownError} />
             </IGRPFieldMessageSlot>
           </FormItem>
         )}
@@ -382,7 +382,7 @@ function IGRPDateField({
 
   const iso = value !== undefined ? value : local
   return (
-    <Field className={className} data-invalid={shownError ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       <DateInput
         {...inputProps}
@@ -393,6 +393,7 @@ function IGRPDateField({
         ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: shownError,
           disabledReason: reason,
+          disabled,
           helperText: hint(iso),
         })}
         onCommit={(next) => commit(next, setLocal)}
@@ -402,6 +403,7 @@ function IGRPDateField({
         id={fieldId}
         error={shownError}
         disabledReason={reason}
+        disabled={disabled}
         helperText={hint(iso)}
       />
     </Field>

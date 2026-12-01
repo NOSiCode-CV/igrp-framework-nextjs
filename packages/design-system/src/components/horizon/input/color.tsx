@@ -448,7 +448,7 @@ function IGRPInputColor({
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && <IGRPLabel label={label} className={labelClassName} required={required} id={controlId} />}
 
       <ColorField
@@ -459,14 +459,14 @@ function IGRPInputColor({
         hasError={!!error}
         aria-required={required}
         aria-describedby={
-          [helperText && !error ? `${fieldId}-helper` : null, error ? `${fieldId}-error` : null]
+          [helperText && !error ? `${fieldId}-description` : null, error ? `${fieldId}-error` : null]
             .filter(Boolean)
             .join(" ") || undefined
         }
       />
 
       {helperText && !error && (
-        <p id={`${fieldId}-helper`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+        <p id={`${fieldId}-description`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
           {helperText}
         </p>
       )}

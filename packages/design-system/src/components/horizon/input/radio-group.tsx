@@ -257,7 +257,7 @@ function RadioGroupFieldSet({
   const i18n = useIGRPi18n().radioGroup
   const { groupId, options, required, disabled } = optionsProps
   const legendId = `${groupId}-legend`
-  const helperId = `${groupId}-helper`
+  const helperId = `${groupId}-description`
   const errorId = `${groupId}-error`
   const describedById = error ? errorId : helperText ? helperId : undefined
 
@@ -295,15 +295,9 @@ function RadioGroupFieldSet({
       )}
 
       {error ? (
-        <FieldError id={errorId} className="text-xs">
-          {error}
-        </FieldError>
+        <FieldError id={errorId}>{error}</FieldError>
       ) : (
-        helperText && (
-          <FieldDescription id={helperId} className="text-xs">
-            {helperText}
-          </FieldDescription>
-        )
+        helperText && <FieldDescription id={helperId}>{helperText}</FieldDescription>
       )}
     </FieldSet>
   )

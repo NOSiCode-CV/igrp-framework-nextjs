@@ -350,7 +350,7 @@ function IGRPInputSearch({
         control={formContext.control}
         name={fieldName}
         render={({ field, fieldState }) => (
-          <FormItem className={className}>
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel className={cn("gap-0.5")}>
                 {label}
@@ -393,7 +393,7 @@ function IGRPInputSearch({
               {(reason || helperText) && !fieldState.error && !error && (
                 <FormDescription>{reason || helperText}</FormDescription>
               )}
-              <FormMessage className={cn("text-xs")} message={error} />
+              <FormMessage message={error} />
             </IGRPFieldMessageSlot>
           </FormItem>
         )}
@@ -405,7 +405,7 @@ function IGRPInputSearch({
   const { onChange: callerOnChange, onKeyDown: callerOnKeyDown, ...domProps } = igrpOmitNonDomProps(props)
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && <IGRPLabel label={label} required={required} id={fieldId} />}
 
       <SearchInputDecoration
@@ -419,7 +419,7 @@ function IGRPInputSearch({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })}
             className={inputClassName}
             value={displayValue}
             onChange={igrpChainHandlers(
@@ -443,6 +443,7 @@ function IGRPInputSearch({
         id={fieldId}
         error={error}
         disabledReason={reason}
+        disabled={disabled}
         helperText={helperText}
       />
     </Field>

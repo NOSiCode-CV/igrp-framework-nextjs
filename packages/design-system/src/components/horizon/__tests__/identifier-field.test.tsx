@@ -175,7 +175,7 @@ describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
     await userEvent.type(field(), "123456789")
     await userEvent.click(search())
     await screen.findByText("Ana Lopes")
-    expect(describedBy()).toEqual(["doc-helper", "doc-result"])
+    expect(describedBy()).toEqual(["doc-description", "doc-result"])
     expect(document.getElementById("doc-result")).toHaveTextContent("Ana Lopes")
     expect(field()).toHaveAccessibleDescription(/O NIF do requerente\..*Ana Lopes/)
   })

@@ -101,7 +101,7 @@ function IGRPTagInput({
   }
 
   return (
-    <Field className={className} data-invalid={shownError ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       <IGRPLabel label={label} required={required} id={fieldId} />
       <div
         className={cn(

@@ -114,7 +114,7 @@ function RichTextField({
 }: SurfaceProps) {
   const t = useIGRPi18n().richText
   const editable = !readOnly && !disabled
-  const helperId = `${fieldId}-helper`
+  const helperId = `${fieldId}-description`
   const errorId = `${fieldId}-error`
 
   // Placeholder is read once, at schema build time — the caller remounts this
@@ -210,7 +210,7 @@ function RichTextField({
           // Canvas «Identidades v3»: the same box as the other fields.
           "rounded-control border border-input bg-card",
           "has-[[contenteditable=true]:focus-visible]:focus-ring",
-          error && "border-destructive has-[[contenteditable=true]:focus-visible]:outline-destructive",
+          error && "border-destructive has-[[contenteditable=true]:focus-visible]:outline-focus-ring-destructive",
           disabled && "cursor-not-allowed bg-muted text-muted-foreground",
           editorClassName
         )}

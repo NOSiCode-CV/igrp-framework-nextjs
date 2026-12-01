@@ -922,6 +922,19 @@ export {
   type IGRPBrandLockupProps,
 } from "./components/horizon/brand.js"
 export { IGRPAuthCardLayout, type IGRPAuthCardLayoutProps } from "./components/horizon/auth-card-layout.js"
+// Canvas board «Iniciar sessão e código de verificação».
+export {
+  IGRPSignInForm,
+  type IGRPSignInFormProps,
+  type IGRPSignInResult,
+  type IGRPSignInState,
+} from "./components/horizon/sign-in-form.js"
+export {
+  IGRPOtpField,
+  type IGRPOtpFieldProps,
+  type IGRPOtpResult,
+  type IGRPOtpState,
+} from "./components/horizon/otp-field.js"
 // Wave 6 of the canvas survey, round 2.
 export {
   IGRPAuditLog,

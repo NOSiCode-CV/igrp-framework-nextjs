@@ -109,7 +109,7 @@ function IGRPCodeField({
           <IGRPButton
             type="button"
             variant="outline"
-            className="max-sm:w-full"
+            className="max-md:w-full"
             disabled={remaining > 0}
             onClick={() => {
               onResend()

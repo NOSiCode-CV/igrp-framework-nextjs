@@ -22,7 +22,7 @@ const departamentos: IGRPTreeViewItem[] = [
   {
     id: 'dg',
     label: 'Direção-Geral',
-    icon: 'Building2',
+    icon: 'Building',
     children: [
       { id: 'rh', label: 'Recursos Humanos', icon: 'Users', endContent: <IGRPBadge color='secondary' variant='soft'>12</IGRPBadge> },
       {

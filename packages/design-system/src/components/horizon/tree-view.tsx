@@ -393,7 +393,7 @@ function IGRPTreeView({
             data-selected={isSelected || undefined}
             style={{ paddingInlineStart: `calc(${level - 1} * 1.25rem + 0.5rem)` }}
             className={cn(
-              "flex h-9 cursor-pointer items-center gap-2 rounded-md pe-2 text-sm outline-none focus-visible:focus-ring pointer-coarse:h-11",
+              "flex h-(--item-h) cursor-pointer items-center gap-2 rounded-md pe-2 text-sm outline-none focus-visible:focus-ring pointer-coarse:h-11",
               "hover:bg-muted data-selected:bg-accent data-selected:shadow-[inset_2px_0_0_var(--active-bar)]",
               item.disabled && "cursor-not-allowed text-muted-foreground hover:bg-transparent"
             )}

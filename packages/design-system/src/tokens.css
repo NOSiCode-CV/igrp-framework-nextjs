@@ -299,6 +299,55 @@
   --process-active: oklch(0.75 0.1256 254.49);
 }
 
+/* Density (R35, canvas «Densidade»): chosen per screen with data-density="compact|normal|comfortable"
+   on its container, never per component. Normal is the default and equals the sizes before density (table header 40, rows 52, list options 32).
+   Text, colours and radii never change with it. Components read these with h-(--control-h) etc. */
+:root,
+[data-density="normal"] {
+  --control-h: 2.25rem; /* 36px */
+  --control-px: 1rem; /* 16px */
+  --icon-btn: 2.25rem; /* 36px */
+  --item-h: 2.25rem; /* 36px */
+  --th-h: 2.5rem; /* 40px */
+  --row-h: 3.25rem; /* 52px */
+  --option-h: 2rem; /* 32px */
+  --field-gap: 1rem; /* 16px */
+}
+[data-density="compact"] {
+  --control-h: 2rem; /* 32px */
+  --control-px: 0.75rem; /* 12px */
+  --icon-btn: 2rem; /* 32px */
+  --item-h: 2rem; /* 32px */
+  --th-h: 2rem; /* 32px */
+  --row-h: 2.25rem; /* 36px */
+  --option-h: 2rem; /* 32px */
+  --field-gap: 0.75rem; /* 12px */
+}
+[data-density="comfortable"] {
+  --control-h: 2.75rem; /* 44px */
+  --control-px: 1.5rem; /* 24px */
+  --icon-btn: 2.75rem; /* 44px */
+  --item-h: 2.75rem; /* 44px */
+  --th-h: 2.75rem; /* 44px */
+  --row-h: 3.25rem; /* 52px */
+  --option-h: 2.75rem; /* 44px */
+  --field-gap: 1.5rem; /* 24px */
+}
+/* Below 768 px (Tailwind's max-md, 48rem) always comfortable, whatever the screen chose: 44 px touch targets (record 46). */
+@media (width < 48rem) {
+  :root,
+  [data-density] {
+    --control-h: 2.75rem; /* 44px */
+    --control-px: 1.5rem; /* 24px */
+    --icon-btn: 2.75rem; /* 44px */
+    --item-h: 2.75rem; /* 44px */
+    --th-h: 2.75rem; /* 44px */
+    --row-h: 3.25rem; /* 52px */
+    --option-h: 2.75rem; /* 44px */
+    --field-gap: 1.5rem; /* 24px */
+  }
+}
+
 /* Keyframes referenced by DS components via arbitrary animate-[...] utilities.
    They must ship here, not in index.css (Storybook-only): consumers import only
    /tokens, and Tailwind emits the utility but never the keyframes it names. */

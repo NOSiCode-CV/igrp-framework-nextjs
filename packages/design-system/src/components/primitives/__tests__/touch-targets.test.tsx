@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { render, screen } from "@testing-library/react"
 
 import { Button } from "../button.js"
-import { Input } from "../input.js"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../input-group.js"
 import { NativeSelect } from "../native-select.js"
 import { Select, SelectTrigger, SelectValue } from "../select.js"
@@ -11,17 +10,18 @@ import { IGRPInputColor } from "../../horizon/input/color.js"
 import { IGRPTagInput } from "../../horizon/input/tag-input.js"
 
 // Canvas «Densidade» and «Alvos de toque»: below 768 px every control (button, field, trigger) is
-// 44 px, the comfortable density, whatever the screen chose. jsdom applies no CSS, so this checks
-// the classes that do it; the sizes themselves were measured in Storybook at 375 px.
+// 44 px, the comfortable density, whatever the screen chose. The default sizes get it from the
+// density tokens (tokens.css, density.test.tsx); the fixed sizes keep a max-md class. jsdom applies
+// no CSS, so this checks the classes; the sizes themselves were measured in Storybook at 375 px.
 const classes = (el: Element) => el.className.split(/\s+/)
 
 describe("controls are 44 px below md", () => {
-  it.each(["default", "xs", "sm", "lg"] as const)("Button size=%s", (size) => {
+  it.each(["xs", "sm", "lg"] as const)("Button size=%s", (size) => {
     render(<Button size={size}>Guardar</Button>)
     expect(classes(screen.getByRole("button"))).toContain("max-md:h-11")
   })
 
-  it.each(["icon", "icon-xs", "icon-sm", "icon-lg"] as const)("Button size=%s", (size) => {
+  it.each(["icon-xs", "icon-sm", "icon-lg"] as const)("Button size=%s", (size) => {
     render(<Button size={size} aria-label="Fechar" />)
     expect(classes(screen.getByRole("button"))).toContain("max-md:size-11")
   })
@@ -31,28 +31,25 @@ describe("controls are 44 px below md", () => {
     expect(classes(screen.getByRole("button"))).not.toContain("max-md:h-11")
   })
 
-  it("Input, InputGroup, NativeSelect, SelectTrigger and Toggle", () => {
+  it("the sm field sizes and buttons inside a field", () => {
     const { container } = render(
       <>
-        <Input aria-label="Nome" />
-        <InputGroup data-testid="group">
+        <InputGroup>
           <InputGroupInput aria-label="Pesquisa" />
           <InputGroupButton aria-label="Limpar" size="icon-xs" />
         </InputGroup>
-        <NativeSelect aria-label="Estado" />
+        <NativeSelect aria-label="Estado" size="sm" />
         <Select>
-          <SelectTrigger aria-label="Departamento">
+          <SelectTrigger aria-label="Departamento" size="sm">
             <SelectValue />
           </SelectTrigger>
         </Select>
-        <Toggle aria-label="Negrito" />
+        <Toggle aria-label="Negrito" size="sm" />
       </>
     )
-    expect(classes(screen.getByRole("textbox", { name: "Nome" }))).toContain("max-md:h-11")
-    expect(classes(screen.getByTestId("group"))).toContain("max-md:h-11")
-    expect(classes(screen.getByRole("combobox", { name: "Estado" }))).toContain("max-md:h-11")
-    // A data-[size] class outranks a plain max-md one, so the select needs its own max-md:data-[size].
-    expect(classes(screen.getByRole("combobox", { name: "Departamento" }))).toContain("max-md:data-[size=default]:h-11")
+    // A data-[size] class outranks a plain max-md one, so the sm size needs its own max-md:data-[size].
+    expect(classes(screen.getByRole("combobox", { name: "Estado" }))).toContain("max-md:data-[size=sm]:h-11")
+    expect(classes(screen.getByRole("combobox", { name: "Departamento" }))).toContain("max-md:data-[size=sm]:h-11")
     expect(classes(screen.getByRole("button", { name: "Negrito" }))).toContain("max-md:h-11")
     // A button inside a field keeps its size: the field is the target.
     expect(classes(screen.getByRole("button", { name: "Limpar" }))).toContain("max-md:size-6")
@@ -82,8 +79,8 @@ describe("controls are 44 px below md", () => {
       </>
     )
     const swatch = container.querySelector('input[type="color"]')!.parentElement!
-    expect(classes(swatch)).toContain("max-md:size-11")
+    expect(classes(swatch)).toContain("size-(--control-h)")
     const box = screen.getByRole("textbox", { name: "Âmbitos" }).parentElement!
-    expect(classes(box)).toContain("max-md:min-h-11")
+    expect(classes(box)).toContain("min-h-(--control-h)")
   })
 })

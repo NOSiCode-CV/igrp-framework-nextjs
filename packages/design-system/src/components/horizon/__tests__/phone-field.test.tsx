@@ -134,7 +134,7 @@ describe("IGRPPhoneField, quadro «Morada e telefone»", () => {
   it("o seletor tem raio 6, fundo card, sem sombra, e o erro só na borda", () => {
     render(<IGRPPhoneField name="telemovel" label="Telemóvel" error="Erro." />)
     const selector = country()
-    expect(selector).toHaveClass("rounded-control", "bg-card", "aria-invalid:border-destructive", "max-md:h-11")
+    expect(selector).toHaveClass("rounded-control", "bg-card", "aria-invalid:border-destructive", "h-(--control-h)")
     expect(selector).toHaveAttribute("aria-invalid", "true")
     expect(selector.className).not.toMatch(/bg-background|ring-ring-invalid|rounded-md|(^|\s)shadow/)
     expect(selector.parentElement!.className).not.toMatch(/shadow-xs|rounded-md/)

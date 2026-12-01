@@ -55,7 +55,7 @@ function IGRPDataTableHeaderRows<TData extends RowData>({
                 colSpan={header.colSpan}
                 style={igrpDataTableHeadStyle(header.column, layout)}
                 className={cn(
-                  "h-10 px-3.5 text-[13px] font-semibold text-muted-foreground",
+                  "h-(--th-h) px-3.5 text-[13px] font-semibold text-muted-foreground",
                   igrpDataTableHeadClassName(header.column.columnDef.meta, layout),
                   priority && igrpDataTablePriorityClassName(header.column.columnDef.meta)
                 )}
@@ -196,7 +196,7 @@ function IGRPDataTableBodyRows<TData extends RowData>({
                 <TableCell
                   key={cell.id}
                   className={cn(
-                    "h-13 px-3 py-0 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
+                    "h-(--row-h) px-3 py-0 [&:has([aria-expanded])]:w-px [&:has([aria-expanded])]:py-0 [&:has([aria-expanded])]:pr-0",
                     igrpDataTableCellClassName(cell.column.columnDef.meta, layout),
                     priority && igrpDataTablePriorityClassName(cell.column.columnDef.meta)
                   )}

@@ -302,7 +302,7 @@ function IGRPForm<TSchema extends AnyZod>({
             </div>
           )}
           <FieldSet disabled={disabled} className={cn("m-0 gap-0 border-0 p-0")}>
-            <div className={cn("grid gap-4", gridClassName)}>
+            <div className={cn("grid gap-(--field-gap)", gridClassName)}>
               {typeof children === "function" ? children(form) : children}
             </div>
           </FieldSet>

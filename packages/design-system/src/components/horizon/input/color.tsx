@@ -246,7 +246,7 @@ function ColorField({
         {/* Swatch — overflow-hidden removed so focus ring is not clipped */}
         <div
           className={cn(
-            "relative size-9 shrink-0 rounded-md border border-input shadow-xs max-md:size-11",
+            "relative size-(--control-h) shrink-0 rounded-md border border-input shadow-xs",
             "has-[:focus-visible]:focus-ring",
             invalid && "border-destructive",
             disabled && "opacity-50"

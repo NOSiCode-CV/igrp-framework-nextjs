@@ -35,7 +35,7 @@ describe("canvas Identidades v3 · list (area 3)", () => {
   it("header cell: 40px, padding 14, 13px/600 in muted-fg", () => {
     render(<IGRPDataTable columns={columns} data={rows(1)} />)
     expect(screen.getByRole("columnheader", { name: "Nome" })).toHaveClass(
-      "h-10",
+      "h-(--th-h)", // 40 px in the normal density
       "px-3.5",
       "text-[13px]",
       "font-semibold",
@@ -46,7 +46,11 @@ describe("canvas Identidades v3 · list (area 3)", () => {
   it("body cell: 52px tall, padding 0 12", () => {
     render(<IGRPDataTable columns={columns} data={rows(1)} />)
     const td = screen.getByText("Pessoa 1").closest("td")!
-    expect(td).toHaveClass("h-13", "px-3", "py-0")
+    expect(td).toHaveClass(
+      "h-(--row-h)", // 52 px in the normal density
+      "px-3",
+      "py-0"
+    )
     expect(td.className).not.toMatch(/(^|\s)p-3(\s|$)/)
   })
 

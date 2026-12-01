@@ -71,7 +71,7 @@ describe("canvas Identidades v3 · surfaces (area 4)", () => {
     )
     expect(screen.getByTestId("menu")).toHaveClass("rounded-inner")
     const edit = screen.getByRole("menuitem", { name: "Editar" })
-    expect(edit).toHaveClass("py-2", "px-2.5", "gap-2.5")
+    expect(edit).toHaveClass("min-h-(--item-h)", "px-2.5", "gap-2.5")
     expect(screen.getByRole("menuitem", { name: "Arquivar" })).toHaveClass("data-disabled:text-muted-foreground")
     expect(screen.getByRole("menuitem", { name: "Arquivar" }).className).not.toMatch(/data-disabled:opacity-50/)
     expect(screen.getByRole("menuitemradio", { name: "Recursos Humanos" })).toHaveClass(...SELECTED)
@@ -89,7 +89,7 @@ describe("canvas Identidades v3 · surfaces (area 4)", () => {
       </Select>
     )
     expect(screen.getByRole("option", { name: "Recursos Humanos" })).toHaveClass(
-      "py-2",
+      "min-h-(--item-h)",
       "pl-2.5",
       "gap-2.5",
       ...SELECTED

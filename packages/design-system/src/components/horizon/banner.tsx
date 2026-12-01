@@ -83,7 +83,7 @@ function EnvironmentBanner({
       role="region"
       aria-label={i18n.banner.environmentRegion}
       className={cn(
-        "sticky top-0 z-[60] flex items-center gap-3 border-b border-warning/40 bg-warning/15 px-6 py-2 text-sm text-foreground",
+        "sticky top-0 z-[60] flex items-center gap-3 border-b border-warning/40 bg-warning/15 px-6 py-2 text-sm text-foreground [@media(max-height:479px)]:static",
         className
       )}
     >

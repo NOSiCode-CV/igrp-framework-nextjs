@@ -243,7 +243,11 @@ function IGRPMenuNavigation({
   }
 
   return (
-    <nav className={cn(isStickyTop && "sticky top-20", className)} id={ref} aria-label={title}>
+    <nav
+      className={cn(isStickyTop && "sticky top-20 [@media(max-height:479px)]:static", className)}
+      id={ref}
+      aria-label={title}
+    >
       <Card className={cn("gap-0 shadow-sm")}>
         <CardHeader className={cn("gap-0 border-b px-4 py-3")}>
           <div className={cn("flex items-center justify-between")}>

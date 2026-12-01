@@ -37,7 +37,7 @@ function IGRPUnsavedChangesBar({
     <div
       data-slot="unsaved-changes-bar"
       className={cn(
-        "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-background py-3",
+        "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-background py-3 [@media(max-height:479px)]:static",
         className
       )}
     >

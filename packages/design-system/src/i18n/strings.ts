@@ -1090,6 +1090,39 @@ export interface IGRPI18nStrings {
     /** Accessible name of the top bar with language and theme. */
     controls: string
   }
+  signIn: {
+    title: string
+    intro: string
+    username: string
+    password: string
+    /** Visible label of the reveal toggle; it stays the same, the state is `aria-pressed`. */
+    show: string
+    forgot: string
+    submit: string
+    submitting: string
+    /** Wrong credentials; never says which field failed. */
+    invalid: string
+    /** «Tem mais {attempts} tentativas…», appended to `invalid` when the count is known. */
+    attemptsLeft: string
+    attemptsLeftOne: string
+    /** «… às {time}, daqui a {minutes} minutos. …» */
+    locked: string
+    lockedOne: string
+  }
+  otp: {
+    title: string
+    /** «Enviámos um código de {length} algarismos para {destination}. É válido durante {minutes} minutos.» */
+    sent: string
+    verify: string
+    verifying: string
+    /** «… Confirme os {length} algarismos …» */
+    invalid: string
+    expired: string
+    sendNew: string
+    /** «Enviámos um novo código para {destination}.» */
+    resent: string
+    switchAccount: string
+  }
   caseFile: {
     /** Accessible name of the section navigation. */
     sections: string
@@ -1924,6 +1957,34 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   authCard: {
     required: "obrigatório",
     controls: "Preferências",
+  },
+  signIn: {
+    title: "Iniciar sessão",
+    intro: "Use o email ou o nome de utilizador da sua conta institucional.",
+    username: "Email ou nome de utilizador",
+    password: "Palavra-passe",
+    show: "Mostrar",
+    forgot: "Esqueceu-se da palavra-passe?",
+    submit: "Entrar",
+    submitting: "A entrar…",
+    invalid: "Os dados de acesso não estão corretos. Confirme e tente de novo.",
+    attemptsLeft: "Tem mais {attempts} tentativas antes de a conta ficar bloqueada durante 15 minutos.",
+    attemptsLeftOne: "Tem mais 1 tentativa antes de a conta ficar bloqueada durante 15 minutos.",
+    locked:
+      "A conta está bloqueada depois de 5 tentativas falhadas. Pode tentar de novo às {time}, daqui a {minutes} minutos. Pode recuperar a palavra-passe já.",
+    lockedOne:
+      "A conta está bloqueada depois de 5 tentativas falhadas. Pode tentar de novo às {time}, daqui a 1 minuto. Pode recuperar a palavra-passe já.",
+  },
+  otp: {
+    title: "Código de verificação",
+    sent: "Enviámos um código de {length} algarismos para {destination}. É válido durante {minutes} minutos.",
+    verify: "Verificar",
+    verifying: "A verificar…",
+    invalid: "O código não está correto. Confirme os {length} algarismos e tente de novo.",
+    expired: "O código expirou. Peça um novo código; o anterior deixa de funcionar.",
+    sendNew: "Enviar novo código",
+    resent: "Enviámos um novo código para {destination}.",
+    switchAccount: "Entrar com outra conta",
   },
   caseFile: {
     sections: "Secções do dossiê",

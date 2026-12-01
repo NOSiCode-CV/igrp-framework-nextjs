@@ -23,7 +23,7 @@ describe("IGRPMoney", () => {
   })
 
   it("mostra o valor em euros só como informação, ao câmbio fixo", () => {
-    render(<IGRPMoney cents={11026500} showEuros />)
+    render(<IGRPMoney cents={11026500} showEuro />)
     expect(screen.getByText("110.265$00")).toBeInTheDocument()
     expect(screen.getByText("≈ 1.000,00 €")).toBeInTheDocument()
   })

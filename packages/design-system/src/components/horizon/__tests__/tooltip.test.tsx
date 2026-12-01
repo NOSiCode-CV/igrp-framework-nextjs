@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { DropdownMenu } from "radix-ui"
 import userEvent from "@testing-library/user-event"
 
@@ -13,7 +13,7 @@ vi.mock("../../primitives/tooltip.js", async (importOriginal) => {
   return {
     ...actual,
     TooltipProvider: (props: React.ComponentProps<typeof actual.TooltipProvider>) => {
-      providerSpy()
+      providerSpy(props)
       return actual.TooltipProvider(props)
     },
   }
@@ -55,6 +55,62 @@ describe("IGRPTooltip", () => {
     )
     await userEvent.tab() // focus lands on the wrapper because the button cannot take focus
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Sem permissão")
+  })
+
+  it("opens after 300 ms, with or without a provider", async () => {
+    render(
+      <IGRPTooltip label="Editar">
+        <button type="button">E</button>
+      </IGRPTooltip>
+    )
+    expect(providerSpy).toHaveBeenLastCalledWith(expect.objectContaining({ delayDuration: 300 }))
+    await userEvent.hover(screen.getByRole("button", { name: "E" }))
+    await act(() => new Promise((r) => setTimeout(r, 150)))
+    expect(screen.queryByRole("tooltip")).toBeNull()
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Editar")
+
+    providerSpy.mockClear()
+    render(
+      <IGRPTooltipProvider>
+        <span />
+      </IGRPTooltipProvider>
+    )
+    expect(providerSpy).toHaveBeenLastCalledWith(expect.objectContaining({ delayDuration: 300 }))
+  })
+
+  it("closes with Escape without moving focus (WCAG 1.4.13)", async () => {
+    render(
+      <IGRPTooltip label="Editar">
+        <button type="button">E</button>
+      </IGRPTooltip>
+    )
+    await userEvent.tab()
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    expect(screen.queryByRole("tooltip")).toBeNull()
+    expect(screen.getByRole("button", { name: "E" })).toHaveFocus()
+  })
+
+  it("draws the canvas tooltip: 240 px wide, 13 px / 1.4, 6 × 10 px padding, 6 px radius, tooltip tokens", async () => {
+    render(
+      <IGRPTooltip label="Editar">
+        <button type="button">E</button>
+      </IGRPTooltip>
+    )
+    await userEvent.tab()
+    await screen.findByRole("tooltip")
+    const content = document.querySelector("[data-slot='tooltip-content']")
+    expect(content).toHaveClass(
+      "max-w-60",
+      "text-[13px]",
+      "leading-[1.4]",
+      "px-2.5",
+      "py-1.5",
+      "rounded-control",
+      "bg-tooltip",
+      "text-tooltip-foreground"
+    )
+    expect(content?.className).not.toMatch(/(text-xs|max-w-xs|bg-foreground|text-background)/)
   })
 
   it("renders the child unchanged without a label", () => {

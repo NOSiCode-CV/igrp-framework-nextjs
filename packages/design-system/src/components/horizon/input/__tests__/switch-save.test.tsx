@@ -70,7 +70,7 @@ describe("IGRPSwitch onSave", () => {
 
     await userEvent.click(screen.getByRole("switch", { name: "Alertas" }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível guardar. Tente novamente.")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível guardar. Tente de novo.")
   })
 
   it("ignores further toggles while a save is pending", async () => {

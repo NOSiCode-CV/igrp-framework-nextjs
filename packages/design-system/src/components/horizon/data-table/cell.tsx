@@ -268,7 +268,7 @@ type IGRPDataTableCellTooltipProps = {
 function IGRPDataTableCellTooltip({ text, side = "top", align = "start" }: IGRPDataTableCellTooltipProps) {
   return (
     // IGRPTooltip shares the nearest provider instead of mounting one per cell.
-    <IGRPTooltip label={text} side={side} align={align} sideOffset={4} delayDuration={200} className={cn("max-w-sm")}>
+    <IGRPTooltip label={text} side={side} align={align} sideOffset={4}>
       {/* A button, so keyboard users can focus it and open the tooltip with the full text. */}
       <button type="button" className={cn("block w-full cursor-help truncate text-left whitespace-nowrap")}>
         {text}

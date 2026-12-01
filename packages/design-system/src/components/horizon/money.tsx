@@ -18,7 +18,7 @@ interface IGRPMoneyProps {
   /** `lg` for a large figure: 32 px, and 24 px below 768 px. Default `md` (the surrounding text size). */
   size?: "md" | "lg"
   /** Also show the amount in euros, at the fixed rate, for information. */
-  showEuros?: boolean
+  showEuro?: boolean
   /** Additional CSS classes. */
   className?: string
 }
@@ -27,7 +27,7 @@ interface IGRPMoneyProps {
  * An amount in escudos as it is written in Cabo Verde (12.500$50), on one line, with tabular figures.
  * A screen reader hears "12.500,50 escudos" instead of the cifrão, which it would read as "dollar".
  */
-function IGRPMoney({ cents, size = "md", showEuros = false, className }: IGRPMoneyProps) {
+function IGRPMoney({ cents, size = "md", showEuro = false, className }: IGRPMoneyProps) {
   const i18n = useIGRPi18n()
   const locale = useIGRPLocale()
   const spoken = igrpNumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100)
@@ -39,7 +39,7 @@ function IGRPMoney({ cents, size = "md", showEuros = false, className }: IGRPMon
         <span aria-hidden="true">{igrpFormatEscudos(cents)}</span>
         <span className="sr-only">{igrpFormatMessage(i18n.money.accessible, { amount: spoken })}</span>
       </span>
-      {showEuros && (
+      {showEuro && (
         <span className={cn("text-sm text-muted-foreground tabular-nums")}>
           {igrpFormatMessage(i18n.money.euros, { amount: euros })}
         </span>

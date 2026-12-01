@@ -12,7 +12,7 @@ export function IGRPHeaderError() {
   return (
     <div
       className={cn(
-        'bg-background sticky top-0 inset-x-0 isolate z-40 border-b flex items-center justify-between gap-2 px-4 py-2 min-w-0 h-16',
+        'bg-background sticky top-0 inset-x-0 isolate z-(--z-sticky) border-b flex items-center justify-between gap-2 px-4 py-2 min-w-0 h-16',
       )}
     >
       <span role="alert" className={cn('text-sm text-muted-foreground')}>

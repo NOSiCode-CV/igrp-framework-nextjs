@@ -60,7 +60,7 @@ function IGRPCalendarSingle(allProps: IGRPCalendarSingleProps) {
         onDateChange?.(selectedDate)
       }}
       disabled={disabled}
-      className={cn("rounded-lg border shadow-sm", className)}
+      className={cn("rounded-lg border", className)}
       {...props}
       startMonth={startMonth ?? defaultStartMonth}
       endMonth={endMonth ?? defaultEndMonth}

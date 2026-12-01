@@ -183,7 +183,7 @@ function DatePickerInputSingleField({
               setOpen(false)
             }}
             disabled={disabledDays}
-            className={cn("rounded-lg border shadow-sm", className)}
+            className={cn("rounded-lg border", className)}
             {...calendarProps}
           />
         </PopoverContent>

@@ -451,7 +451,7 @@ function IGRPDropzoneInternal({
           "aria-disabled": disabled || undefined,
         })}
         className={cn(
-          "cursor-pointer border-dashed transition-[color,background-color,border-color,box-shadow] duration-200",
+          "cursor-pointer border-dashed transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast)",
           // Canvas «Hover»: the dashed edge darkens to the text colour, no shadow.
           "hover:border-foreground",
           "flex flex-col items-center gap-2 p-6 text-center max-sm:hidden",

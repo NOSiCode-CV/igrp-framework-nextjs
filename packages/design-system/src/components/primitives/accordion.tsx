@@ -51,7 +51,7 @@ function AccordionTrigger({
           <IGRPIcon
             iconName={iconName}
             className={cn(
-              "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200",
+              "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--duration-normal)",
               iconPlacement === "end" && "order-last"
             )}
           />

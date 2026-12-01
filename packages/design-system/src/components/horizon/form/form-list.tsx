@@ -467,7 +467,7 @@ function FormListLayout<TItem>({
   })
 
   return (
-    <Card className={cn("gap-0 rounded-lg py-0 shadow-sm", className)} id={groupId} ref={ref}>
+    <Card className={cn("gap-0 rounded-lg py-0", className)} id={groupId} ref={ref}>
       <FormListHeader
         label={label}
         labelClassName={labelClassName}

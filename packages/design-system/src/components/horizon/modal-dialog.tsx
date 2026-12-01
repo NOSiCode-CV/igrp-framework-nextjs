@@ -20,9 +20,9 @@ import { useIGRPi18n } from "../../i18n/index.js"
 const igrpModalDialogContentVariants = cva("max-h-[90vh] w-full overflow-auto", {
   variants: {
     size: {
-      sm: "sm:max-w-md",
-      md: "sm:max-w-lg",
-      lg: "sm:max-w-2xl",
+      sm: "sm:max-w-[440px]",
+      md: "sm:max-w-[560px]",
+      lg: "sm:max-w-[720px]",
       xl: "sm:max-w-4xl",
       full: "h-[95vh] max-h-[95vh] sm:max-w-[95vw]",
     },

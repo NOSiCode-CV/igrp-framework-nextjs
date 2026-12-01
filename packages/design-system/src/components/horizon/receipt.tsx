@@ -172,7 +172,7 @@ function ReceiptDocument({
       </IGRPButton>
       <article
         className={cn(
-          "mx-auto flex w-full max-w-[210mm] flex-col gap-8 rounded-lg border bg-card p-10 text-sm text-card-foreground shadow-sm",
+          "mx-auto flex w-full max-w-[210mm] flex-col gap-8 rounded-lg border bg-card p-10 text-sm text-card-foreground",
           // Printed from the dark theme too: ink on paper, every descendant included.
           "print:max-w-none print:rounded-none print:border-0 print:bg-paper print:p-0 print:text-[10.5pt] print:text-ink print:shadow-none print:**:text-ink"
         )}

@@ -35,7 +35,7 @@ export const IGRP_MAIN_CONTENT_ID = 'igrp-main-content';
  * which put the header inside the main landmark. Keep in step with the DS.
  */
 const SIDEBAR_INSET_CLASS =
-  'relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2';
+  'relative flex w-full flex-1 flex-col bg-background lg:peer-data-[variant=inset]:m-2 lg:peer-data-[variant=inset]:ml-0 lg:peer-data-[variant=inset]:rounded-xl lg:peer-data-[variant=inset]:shadow-(--shadow-raised) lg:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2';
 
 export function IGRPRootProvidersFull({
   sidebar,
@@ -93,7 +93,7 @@ export function IGRPRootProvidersFull({
             <a
               href={`#${IGRP_MAIN_CONTENT_ID}`}
               className={cn(
-                'sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:focus-ring',
+                'sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-(--shadow-raised) focus:focus-ring',
               )}
             >
               {skipToContentLabel ?? chrome.shell.skipToContent}

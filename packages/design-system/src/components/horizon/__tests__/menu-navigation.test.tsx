@@ -28,6 +28,19 @@ describe("IGRPMenuNavigation", () => {
     expect(screen.queryByText("velho")).not.toBeInTheDocument()
   })
 
+  it("active section: 3px --active-bar, weight 600, foreground text (as the app navigation)", () => {
+    render(<IGRPMenuNavigation sections={sections} activeSection="dados" />)
+    const active = screen.getByRole("button", { name: "Dados" })
+    expect(active).toHaveClass(
+      "before:w-[3px]",
+      "before:bg-active-bar",
+      "font-semibold",
+      "text-foreground",
+      "bg-accent"
+    )
+    expect(active.className).not.toMatch(/inset_2px|text-link/)
+  })
+
   it("badge={null} hides the badge instead of falling back to badgeContent", () => {
     render(<IGRPMenuNavigation sections={sections} title="Secções" badge={null} badgeContent="velho" />)
     expect(screen.queryByText("velho")).not.toBeInTheDocument()

@@ -37,7 +37,7 @@ function IGRPMultiStepFormSteps({
       data-slot="multi-step-form-steps"
       className={cn(
         "w-full max-w-full min-w-0",
-        animate && "motion-safe:animate-[igrp-step-in_0.3s_ease-out_both]",
+        animate && "motion-safe:animate-[igrp-step-in_var(--duration-slow)_var(--ease-standard)_both]",
         className
       )}
     >

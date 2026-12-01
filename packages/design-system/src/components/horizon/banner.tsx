@@ -132,8 +132,8 @@ function IGRPBanner({
         role="region"
         aria-label={i18n.banner.cookieLabel}
         className={cn(
-          "fixed right-0 bottom-0 left-0 z-(--z-banner) flex items-center justify-between gap-4 border-t bg-background px-6 py-4 shadow-lg",
-          "motion-safe:animate-in motion-safe:duration-200 motion-safe:slide-in-from-bottom-2",
+          "fixed right-0 bottom-0 left-0 z-(--z-banner) flex items-center justify-between gap-4 border-t bg-background px-6 py-4 shadow-(--shadow-overlay)",
+          "motion-safe:animate-in motion-safe:duration-(--duration-normal) motion-safe:slide-in-from-bottom-2",
           className
         )}
       >
@@ -174,7 +174,7 @@ function IGRPBanner({
           ? // Canvas «Alerta e banner»: warning tint 10 %, border 30 %, 48 px, padding 8 8 8 20.
             "min-h-12 border-b border-warning/30 bg-warning/10 py-2 pr-2 pl-5 text-foreground"
           : "justify-between bg-primary px-6 py-3 text-primary-foreground",
-        "motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in",
+        "motion-safe:animate-in motion-safe:duration-(--duration-fast) motion-safe:fade-in",
         className
       )}
     >

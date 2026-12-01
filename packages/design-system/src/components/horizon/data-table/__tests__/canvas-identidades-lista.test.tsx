@@ -67,7 +67,7 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     expect(trigger).toHaveClass("text-muted-foreground")
   })
 
-  it("soft status badge: padding 0 8, 12/500 (board «Badge e tag»), 14% tint on the card, no edge", () => {
+  it("soft status badge: padding 0 8, 12/500 (board «Badge e tag»), 10% tint on the card (decision of 01/12/2026), no edge", () => {
     render(
       <>
         <IGRPBadge variant="soft" color="success" dot>
@@ -84,8 +84,8 @@ describe("canvas Identidades v3 · list (area 3)", () => {
       return el!
     }
     expect(badgeOf("Ativo")).toHaveClass("px-2", "font-medium", "border-transparent")
-    expect(badgeOf("Ativo").className).toContain("bg-[color-mix(in_oklch,var(--success)_14%,var(--card))]")
-    expect(badgeOf("Inativo").className).toContain("bg-[color-mix(in_oklch,var(--muted-foreground)_14%,var(--card))]")
+    expect(badgeOf("Ativo").className).toContain("bg-[color-mix(in_oklch,var(--success)_10%,var(--card))]")
+    expect(badgeOf("Inativo").className).toContain("bg-[color-mix(in_oklch,var(--muted-foreground)_10%,var(--card))]")
     expect(badgeOf("Inativo").className).not.toMatch(/border-border|(^|\s)bg-muted(\s|$)/)
   })
 

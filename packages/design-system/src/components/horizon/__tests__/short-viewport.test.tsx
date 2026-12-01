@@ -53,7 +53,12 @@ describe("below 480 px of height, sticky parts become static", () => {
     ],
     [
       "menu navigation",
-      <IGRPMenuNavigation key="n" isStickyTop sections={[{ id: "dados", label: "Dados", icon: "User" }]} title="Secções" />,
+      <IGRPMenuNavigation
+        key="n"
+        isStickyTop
+        sections={[{ id: "dados", label: "Dados", icon: "User" }]}
+        title="Secções"
+      />,
       () => document.querySelector("nav"),
     ],
   ] as const)("%s", (_, ui, find) => {

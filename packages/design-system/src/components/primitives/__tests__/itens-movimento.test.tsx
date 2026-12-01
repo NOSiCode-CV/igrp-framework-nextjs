@@ -266,11 +266,8 @@ function componentSources(dir = join(SRC, "components")): string[] {
   })
 }
 
-// Owned by other DS v3 tickets in flight (records 62 and 64); they move to the tokens there.
-const ELSEWHERE = /[\\/](page-footer|banner|button|badge|alert|tabs)\.tsx$/
-
 describe("no loose layer, duration or shadow classes", () => {
-  const files = componentSources().filter((f) => !ELSEWHERE.test(f))
+  const files = componentSources()
 
   it("inspects the components", () => expect(files.length).toBeGreaterThan(100))
 

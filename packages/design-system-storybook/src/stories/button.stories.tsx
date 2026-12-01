@@ -120,6 +120,17 @@ export const AllVariants: StoryFn<IGRPButtonProps> = (args) => (
   </div>
 );
 
+// Pseudo-states (storybook-addon-pseudo-states): the hover, pressed and keyboard-focus
+// looks of every variant, which the browser cannot hold from a tool.
+export const Hover: StoryFn<IGRPButtonProps> = AllVariants.bind({});
+Hover.parameters = { pseudo: { hover: true } };
+
+export const Pressed: StoryFn<IGRPButtonProps> = AllVariants.bind({});
+Pressed.parameters = { pseudo: { hover: true, active: true } };
+
+export const FocusVisible: StoryFn<IGRPButtonProps> = AllVariants.bind({});
+FocusVisible.parameters = { pseudo: { focusVisible: true } };
+
 export const AllSizes: StoryFn<IGRPButtonProps> = (args) => (
   <div className='p-4 flex flex-wrap items-center gap-2'>
     <IGRPButton

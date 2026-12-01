@@ -65,7 +65,7 @@ describe("canvas · Botão", () => {
 
   it("default size has padding 16 (decision of 30/11/2026)", () => {
     render(<Button>Guardar</Button>)
-    expect(screen.getByRole("button")).toHaveClass("px-4")
+    expect(screen.getByRole("button")).toHaveClass("px-(--control-px)")
   })
 
   it("primary pressed: --primary-active fill", () => {

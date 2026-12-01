@@ -174,7 +174,7 @@ function CountrySelect({ disabled, readOnly, value, onChange, options, "aria-inv
               : i18n.inputPhone.countrySelectorLabel
           }
           className={cn(
-            "inline-flex h-9 w-[104px] shrink-0 items-center justify-between gap-2 rounded-control border border-input bg-card px-3 text-sm text-foreground transition-[color,box-shadow] outline-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive max-md:h-11",
+            "inline-flex h-(--control-h) w-[104px] shrink-0 items-center justify-between gap-2 rounded-control border border-input bg-card px-3 text-sm text-foreground transition-[color,box-shadow] outline-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive",
             // Read-only takes the number's read-only fill (canvas «Campo»); only an editable selector reacts to hover.
             readOnly ? "cursor-not-allowed bg-muted" : "hover:bg-muted"
           )}

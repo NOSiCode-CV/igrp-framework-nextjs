@@ -26,19 +26,19 @@ const buttonVariants = cva(
         link: "rounded-[3px] font-normal text-link link-underline hover:decoration-current hover:decoration-2 active:decoration-current active:decoration-2",
       },
       size: {
-        default: "h-9 gap-2 px-4 max-md:h-11",
+        default: "h-(--control-h) gap-2 px-(--control-px)",
         xs: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:h-11 [&_svg:not([class*='size-'])]:size-3",
         // IGRP: canvas «Botão» sizes: sm 32 px with padding 12, lg 44 px with padding 20 and 16 px text; gap 8.
         sm: "h-8 gap-2 px-3 max-md:h-11",
         lg: "h-11 gap-2 px-5 text-base max-md:h-11",
-        icon: "size-9 max-md:size-11",
+        icon: "size-(--icon-btn)",
         "icon-xs": "size-6 max-md:size-11 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8 max-md:size-11",
         "icon-lg": "size-10 max-md:size-11",
       },
     },
     // IGRP: a link is inline text, so no 44 px box on phones (WCAG 2.5.8 exempts inline links).
-    // A compound variant comes after the size, so it wins over the size's max-md height.
+    // A compound variant comes after the size, so it wins over the size's height below md.
     compoundVariants: [{ variant: "link", class: "max-md:h-auto max-md:w-auto" }],
     defaultVariants: {
       variant: "default",

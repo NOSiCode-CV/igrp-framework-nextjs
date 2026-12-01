@@ -40,7 +40,7 @@ describe("canvas Identidades v3 · sidebar and page header (area 2)", () => {
   it("nav item: 36px tall, padding 0 10, gap 10, 18px icons, 600 when active", () => {
     renderSidebar()
     const item = screen.getByRole("button", { name: "Utilizadores" })
-    expect(item).toHaveClass("h-9", "px-2.5", "gap-2.5", "[&_svg]:size-[18px]", "data-active:font-semibold")
+    expect(item).toHaveClass("h-(--item-h)", "px-2.5", "gap-2.5", "[&_svg]:size-[18px]", "data-active:font-semibold")
     expect(item.className).not.toMatch(/data-active:font-medium|(^|\s)p-2(\s|$)/)
   })
 

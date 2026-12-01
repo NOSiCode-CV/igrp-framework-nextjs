@@ -22,7 +22,7 @@ function IGRPFormSection({ title, errorCount = 0, description, className, childr
     <section
       data-slot="form-section"
       aria-labelledby={headingId}
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("flex flex-col gap-(--field-gap)", className)}
       {...props}
     >
       <div className="flex flex-col gap-1">

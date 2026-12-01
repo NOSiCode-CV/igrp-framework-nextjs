@@ -82,7 +82,10 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
     // IGRP: upstream hides the whole span, which also silenced the sr-only text below.
     <span
       data-slot="pagination-ellipsis"
-      className={cn("flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4", className)}
+      className={cn(
+        "flex size-(--icon-btn) items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
       {...props}
     >
       <MoreHorizontalIcon aria-hidden="true" />

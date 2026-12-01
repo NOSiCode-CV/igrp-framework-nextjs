@@ -32,7 +32,8 @@ function IGRPPageFooter({ className, children, name, isSticky, id }: IGRPPageFoo
       className={cn(
         "mt-6 border-t bg-background px-4 py-2 shadow-md",
         // In flow, so it keeps its own height at the end of the content; the padding clears the phone's home gesture.
-        isSticky && "sticky right-0 bottom-0 left-0 z-10 pb-[calc(--spacing(2)+env(safe-area-inset-bottom))]",
+        isSticky &&
+          "sticky right-0 bottom-0 left-0 z-10 pb-[calc(--spacing(2)+env(safe-area-inset-bottom))] [@media(max-height:479px)]:static",
         className
       )}
       id={ref}

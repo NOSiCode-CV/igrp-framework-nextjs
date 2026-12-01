@@ -96,7 +96,9 @@ function IGRPTable<T>({
 
   const stripeClass = isStriped ? "odd:bg-muted/50 odd:hover:bg-muted/50 border-none" : ""
 
-  const stickyHeaderClass = isHeaderSticky ? "bg-background/90 sticky top-0 z-10 backdrop-blur-xs" : ""
+  const stickyHeaderClass = isHeaderSticky
+    ? "bg-background/90 sticky top-0 z-10 [@media(max-height:479px)]:static backdrop-blur-xs"
+    : ""
 
   return (
     <div className={cn("w-full overflow-auto", tableClass)} id={ref}>

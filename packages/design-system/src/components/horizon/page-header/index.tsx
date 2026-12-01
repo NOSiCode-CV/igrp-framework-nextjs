@@ -200,7 +200,7 @@ function IGRPPageHeader({
     <div
       className={cn(
         "flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end",
-        isSticky && "sticky top-0 z-10 bg-background pt-6 pb-4",
+        isSticky && "sticky top-0 z-10 bg-background pt-6 pb-4 [@media(max-height:479px)]:static",
         className
       )}
       id={ref}

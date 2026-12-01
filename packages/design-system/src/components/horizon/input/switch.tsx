@@ -129,7 +129,7 @@ function IGRPSwitch({
           {label && (
             <IGRPLabel
               label={label}
-              className={cn(labelClassName, shownError && "text-destructive")}
+              className={cn("text-sm", labelClassName, shownError && "text-destructive")}
               required={required}
               id={fieldId}
             />

@@ -74,6 +74,8 @@
   --color-destructive-solid: var(--destructive-solid);
   --color-destructive-solid-hover: var(--destructive-solid-hover);
   --color-link: var(--link);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -145,6 +147,9 @@
   --muted: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
   --muted-active: oklch(0.8664 0.0172 249.683); /* #CBD4DE, outline and ghost pressed: --muted 70% + --input */
   --muted-foreground: oklch(0.4717 0.0407 252.561); /* #4B5D72 */
+  /* Tooltip: Basalto with #EEF3F8 text in light, inverted in dark (canvas «Tooltip»). */
+  --tooltip: oklch(0.2469 0.0458 251.254); /* #0F2236 */
+  --tooltip-foreground: oklch(0.9618 0.0086 247.915); /* #EEF3F8 */
   --accent: oklch(0.9452 0.0145 264.498); /* Névoa #E8EDF7: selection */
   --accent-foreground: oklch(0.2469 0.0458 251.254);
   /* Error text, icons and borders. The solid destructive button uses --destructive-solid. */
@@ -234,6 +239,8 @@
   --muted: oklch(0.3161 0.0848 257.815); /* #13315C */
   --muted-active: oklch(0.4124 0.0814 257.679); /* #2E4B77, outline and ghost pressed: --muted 70% + --input */
   --muted-foreground: oklch(0.7549 0.029 253.286); /* #A3B1C2 */
+  --tooltip: oklch(0.9452 0.0145 264.498); /* #E8EDF7 */
+  --tooltip-foreground: oklch(0.2525 0.0634 256.899); /* #0C2240 */
   --accent: oklch(0.3832 0.1256 263.054); /* Marian #1D3E85: selection */
   --accent-foreground: oklch(0.9452 0.0145 264.498);
   /* #FF9787 is only for error text, icons and borders; the solid button stays #B42318. Was #FF9585: lightened for 4.5:1 on its tint over --accent. */

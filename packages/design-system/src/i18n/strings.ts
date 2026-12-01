@@ -1414,7 +1414,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   switch: {
     saving: "A guardar…",
     saved: "Preferência guardada.",
-    saveFailed: "Não foi possível guardar. Tente novamente.",
+    saveFailed: "Não foi possível guardar. Tente de novo.",
   },
   alertDialog: {
     action: "Confirmar",

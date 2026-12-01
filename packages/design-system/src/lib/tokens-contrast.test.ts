@@ -135,6 +135,8 @@ const DESIGN_HEX = {
     "chart-3": "#04896A",
     "chart-4": "#871082",
     "chart-5": "#A18308",
+    tooltip: "#0F2236",
+    "tooltip-foreground": "#EEF3F8",
   },
   dark: {
     background: "#040F20",
@@ -171,6 +173,8 @@ const DESIGN_HEX = {
     "chart-3": "#11AE89",
     "chart-4": "#AE3EA8",
     "chart-5": "#AF8F15",
+    tooltip: "#E8EDF7",
+    "tooltip-foreground": "#0C2240",
   },
 } as const
 
@@ -229,6 +233,7 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       ["sidebar-foreground", "sidebar"],
       ["sidebar-primary-foreground", "sidebar-primary"],
       ["sidebar-accent-foreground", "sidebar-accent"],
+      ["tooltip-foreground", "tooltip"],
     ])("--%s on --%s", (fg, bg) => {
       expectRatio(tok(fg).rgb, surface(bg), AA_TEXT, `--${fg} on --${bg}`)
     })

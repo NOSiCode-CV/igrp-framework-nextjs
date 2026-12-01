@@ -63,7 +63,7 @@ function IGRPCheckbox({
           {label && (
             <IGRPLabel
               label={label}
-              className={cn(labelClassName, error && "text-destructive")}
+              className={cn("text-sm", labelClassName, error && "text-destructive")}
               required={required}
               id={fieldId}
             />

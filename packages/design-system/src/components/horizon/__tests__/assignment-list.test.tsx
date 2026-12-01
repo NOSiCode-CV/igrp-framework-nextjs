@@ -109,7 +109,7 @@ describe("IGRPAssignmentList, modo immediate", () => {
     const toggle = screen.getByRole("switch", { name: /Gestor de processos/ })
     await userEvent.click(toggle)
     await waitFor(() => expect(toggle).not.toBeChecked())
-    expect(await screen.findByText("Não foi possível guardar. Tente novamente.")).toBeInTheDocument()
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeInTheDocument()
   })
 })
 

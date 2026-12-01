@@ -26,7 +26,7 @@ export const Montantes: Story = {
       <dd className='text-right'>
         <IGRPMoney
           cents={125000000}
-          showEuros
+          showEuro
         />
       </dd>
     </dl>

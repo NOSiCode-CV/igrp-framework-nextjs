@@ -10,7 +10,8 @@ vi.mock('next/navigation', () => ({
 
 const { IGRPHeaderRoot, IGRPHeaderStart } = await import('../header-parts.js');
 const { IGRPTemplateBreadcrumbs } = await import('../breadcrumbs.js');
-const { ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS, ACTIVE_SUB_ITEM_RAIL_CLASS } = await import('../menus/utils.js');
+const { ACTIVE_MENU_ITEM_CLASS, ACTIVE_MENU_BAR_CLASS, ACTIVE_SUB_ITEM_RAIL_CLASS } =
+  await import('../menus/utils.js');
 const { IGRPRootProvidersFull } = await import('../../providers/root-full.js');
 
 // Canvas «Horizon · Identidades v3», boards «IGRPListPage» and «IGRPDashboardPage»: the top bar,

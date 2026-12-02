@@ -35,10 +35,10 @@ Look for **modified, added, and untracked** files — `git diff HEAD` covers tra
 For each detected package, run:
 
 ```powershell
-npm view <pkg> dist-tags.latest --registry=https://sonatype.nosi.cv/repository/igrp/
+npm view <pkg> dist-tags.next --registry=https://sonatype.nosi.cv/repository/igrp/
 ```
 
-Use `npm view`, not `pnpm view`: on some machines `pnpm view` answers 404 for every package. Read `dist-tags.latest`, since `latest` is the tag we publish to.
+Use `npm view`, not `pnpm view`: on some machines `pnpm view` answers 404 for every package. Read `dist-tags.next`, since `next` is the tag this branch (`refactor/ds-v3`) publishes to. `latest` stays on `0.2.0-beta.*`.
 
 Record each result as the **old version** for the final summary table. An empty result or 404 means the package was never published (e.g. a new package) — record the old version as `—`; that is not an error.
 
@@ -150,13 +150,13 @@ Run only the release scripts for affected packages, **in the same dependency ord
 For each released package, query the registry to confirm the new version is live:
 
 ```powershell
-npm view <pkg> dist-tags.latest --registry=https://sonatype.nosi.cv/repository/igrp/
+npm view <pkg> dist-tags.next --registry=https://sonatype.nosi.cv/repository/igrp/
 ```
 
 Print a summary table:
 
 | Package | Old Version | New Version | Status |
 |---|---|---|---|
-| `@igrp/framework-next-ui` | `0.2.0-beta.X` | `0.2.0-beta.Y` | ✓ |
+| `@igrp/framework-next-ui` | `0.3.0-next.X` | `0.3.0-next.Y` | ✓ |
 
 Mark ✓ if the registry returns the new version, ✗ with the raw error if it does not.

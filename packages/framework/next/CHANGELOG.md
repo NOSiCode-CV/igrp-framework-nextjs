@@ -1,5 +1,102 @@
 # @igrp/framework-next
 
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- 6e3829e: Sidebar: entity switcher at the top (DS `IGRPEntitySwitcher`). `IGRPTemplateSidebar` and `IGRPSidebarDataProvider` take `entities`, `currentEntityId`, `onEntityChange`, `entityHref(entityId, pathname)` and `entityHrefTemplate` (`{entity}` and `{path}` placeholders, built by the new `igrpBuildEntityHref`). A switch calls `onEntityChange`, then navigates with `router.push` to the built URL. The new part `IGRPSidebarEntitySwitcher` follows the collapsed state. Without entities the sidebar is unchanged. `IGRPLayoutSidebar` takes the serialisable ones: `entities`, `currentEntityId`, `entityHrefTemplate`. Opening «Início» when the page does not exist in the other entity stays with the app.
+- 571c57b: Close the gaps left by wave 2.
+  
+  - `IGRPTabs as="nav"`: a clicked link is selected at once and the panel shows «A carregar {secção}…» until the route arrives; `aria-current` stays on the real page meanwhile. With `overflow="menu"`, the bar is measured and only what fits stays visible (`maxVisible` is now an upper bound); the selected item never goes into the menu.
+  - `IGRPLoadingState` takes `showLabel`, to show the label as text as well.
+  - `useIGRPLeaveGuard` also guards the browser Back button: while dirty it adds a history entry (with the App Router's state copied), and Back opens «Sair sem guardar?». Forward is not guarded.
+  - `AppError` (`@igrp/framework-next`) takes an optional HTTP `status`, or reads it from the wrapped error (the Access Management client's errors carry one). It goes into the digest as `<id>-<status>|<message>`; readers that split on `|` are unaffected and digests without a status are unchanged. `parsePublicDigest` returns `status`.
+  - `statusFromDigest` (`@igrp/framework-next-ui`) reads that status, so `IGRPSegmentError` shows the status page (for example 503 «Serviço em manutenção») for server errors raised as `AppError`.
+- 4dd4e88: Next.js 16 support. The `next` peer range is now `^15.5.0 || ^16.0.0`, and the packages build and test against 16.4.6. Apps on 15.5 keep working.
+  
+  Template migration `115-next-16` moves the app to `next` 16.4.6 (with `@types/node` 26.6.11 and `@types/react` 19.3.3). It also renames `experimental.browserDebugInfoInTerminal` to `logging.browserToTerminal` in `next.config.ts`, adds `.next/dev/types` and `jsx: "react-jsx"` to `tsconfig.json`, and makes the middleware answer `/api/auth/session` with the preview session under auth bypass. Without that last change, on Next.js 16 in `next dev`, preview mode sent every page back to the home page right after it loaded.
+  
+  `src/middleware.ts` keeps its name: Next.js 16's `proxy.ts` only runs on the Node.js runtime, and the template's middleware runs on Edge.
+- 571c57b: Idle session timeout, mounted by the framework. Set `sessionTimeout: { idleMinutes?, warnSeconds?, logoutUrl? }` in the config passed to `igrpBuildConfig` and `IGRPRootLayout` mounts `IGRPManagedSessionTimeout`: «Continuar sessão» refreshes the session with `update()`; expiry is a full logout (`logoutUrl`, default `/logout`, which also ends the identity provider's session, so a live SSO session cannot sign the person straight back in). `logoutUrl` must be a path in the app. Off by default and never mounted in preview mode. `IGRPSessionTimeout` now saves a form draft on expiry (`draftKey` + `getDraft`, or `useIGRPSessionDraft` for the framework-mounted one; read it back with `igrpReadDraft`, remove it with `igrpClearDraft`) and announces the time left at 2 min, 1 min and 30 s in a polite live region (new catalog key `sessionTimeout.announce`).
+- Updated dependencies
+- Updated dependencies [29d5624]
+- Updated dependencies [9ad1667]
+- Updated dependencies [16cc76e]
+- Updated dependencies [38085f4]
+- Updated dependencies [335f11c]
+- Updated dependencies [7c426ca]
+- Updated dependencies [409ac58]
+- Updated dependencies [c50b9bd]
+- Updated dependencies [ff78aaf]
+- Updated dependencies [4bad854]
+- Updated dependencies [15a2a1b]
+- Updated dependencies [a9cc1b3]
+- Updated dependencies [9f2009b]
+- Updated dependencies [b07080c]
+- Updated dependencies [8e32137]
+- Updated dependencies [4e5e8e2]
+- Updated dependencies [fc58da8]
+- Updated dependencies [2395c89]
+- Updated dependencies [b75fc6b]
+- Updated dependencies [f18d5b3]
+- Updated dependencies [c060cba]
+- Updated dependencies [dbc363b]
+- Updated dependencies [e867264]
+- Updated dependencies [17bd9c8]
+- Updated dependencies [2383535]
+- Updated dependencies [7d3be92]
+- Updated dependencies [5893bff]
+- Updated dependencies [6e3829e]
+- Updated dependencies [bb9f2cd]
+- Updated dependencies [106b9c9]
+- Updated dependencies [f0e33db]
+- Updated dependencies [cc6eb6f]
+- Updated dependencies [d2dc5af]
+- Updated dependencies [8e05b81]
+- Updated dependencies [67246a6]
+- Updated dependencies [d0c8f39]
+- Updated dependencies [2786f3f]
+- Updated dependencies [bdabed1]
+- Updated dependencies [c1340d8]
+- Updated dependencies [2395c89]
+- Updated dependencies [b693c80]
+- Updated dependencies [f47162f]
+- Updated dependencies [571c57b]
+- Updated dependencies [2adbeee]
+- Updated dependencies [ff41a2d]
+- Updated dependencies [dc26210]
+- Updated dependencies [d277a53]
+- Updated dependencies [6e3829e]
+- Updated dependencies [ccc9c36]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [2ba5a60]
+- Updated dependencies [17bd9c8]
+- Updated dependencies [a1ac107]
+- Updated dependencies [9abe304]
+- Updated dependencies [1078d1d]
+- Updated dependencies [08fc0cb]
+- Updated dependencies [f1ed5f3]
+- Updated dependencies [3544907]
+- Updated dependencies [ee758b6]
+- Updated dependencies [84f2d28]
+- Updated dependencies [e97bc37]
+- Updated dependencies [2d0c50a]
+- Updated dependencies [0255696]
+- Updated dependencies [92f9848]
+- Updated dependencies [9937b6e]
+- Updated dependencies [0205405]
+- Updated dependencies [4dd4e88]
+- Updated dependencies [571c57b]
+  - @igrp/framework-next-auth@0.3.0-next.0
+  - @igrp/framework-next-types@0.3.0-next.0
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.0
+  - @igrp/framework-next-ui@0.3.0-next.0
+
 ## 0.2.0-beta.25
 
 ### Patch Changes

@@ -1,5 +1,51 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- b75fc6b: More fixes from the DS v3 final review.
+  
+  - `IGRPDateField`: Enter after an unfinished edit no longer submits the previous date; it shows why the text is not a date. A year before 1000 is refused ("Indique o ano com 4 algarismos, p. ex. 2026.", new i18n key `dateField.year`); `01/01/0026` was read as 1926.
+  - `IGRPDateField`, `IGRPPhoneField` and `IGRPIdentifierField` drop the text typed, their own error and the last search result when the value is set from outside: `reset()`, `setValue()`, a new `resetKey` or a new controlled `value`.
+  - `IGRPAddressField` in a form: the error describes every control and marks it `aria-invalid`, and the error summary's link moves focus to the island (or the country, abroad).
+  - `IGRPInputPhone`: pasting into a field disabled with a reason no longer changes its value.
+  - Sidebar group labels (`SidebarGroupLabel`, and the next-ui menu sections and search results) use the full `--sidebar-foreground` instead of 70 % of it, which was 3.34:1 on the light sidebar.
+  - next-ui: the skip link, the breadcrumbs and the command-search button use the design system's focus ring (`focus-ring`) instead of a ring of their own from `--ring`.
+  - Branding: the editor offers `--active-bar` (the active item's bar) instead of `--sidebar-ring`, which no longer changes anything. There are still 50 tokens. A brand that already sets `--sidebar-ring` keeps the value, without effect.
+  - Template migration `114-outline-focus-ring`: the base layer of `src/styles/globals.css` uses `outline-focus-ring/50` instead of `outline-ring/50`. Same colour; it prepares the removal of the `--ring` alias.
+- 2383535: DS v3 decisions of 22/11/2026.
+  
+  - Font weights go from 400 to 800 (800 only in the main heading). Template migration `113-fonts-atkinson-hyperlegible` now also loads 800. `IGRPText` `weight="light"` is deprecated and renders at 400; the add-on select's group label is no longer 300.
+  - Checkbox (checked and partial), radio and switch are selected in the new `--control-checked` colour instead of `--primary`: Atlântico in light and Névoa in dark, whatever the entity accent. The check mark, the radio dot and the switch thumb use the new `--control-checked-foreground` (white in light, `#040F20` in dark). In dark, a checked control is now light instead of Atlântico, and the checked radio's edge goes from about 1.9:1 to 3:1 or more.
+  - Links are underlined in dark: `IGRPLink` (default `underline="hover"`) and the `link` button variant. New token `--link-underline` (`none` in light, `underline` in dark) and utility `link-underline`.
+- 0205405: `/tokens` ships the DS v3 palette (Atlântico) in both themes. `--primary` is Atlântico `#023E8A` with white text in light and dark. The text tokens are Basalto and Névoa, and the selection (`--accent`) is Névoa in light and Marian in dark. In dark, `--destructive` is `#FF9585` and is only for error text, icons and borders.
+  
+  New tokens: `--focus-ring`, `--active-bar`, `--control-checked`, `--control-checked-border`, `--destructive-solid`, `--link`, `--shadow-raised` and `--shadow-overlay` (a 1px ring in dark), plus the radii `--radius-checkbox` (4px), `--radius-control` (6px), `--radius-inner` (10px) and `--radius-surface` (12px). `--ring` and `--sidebar-ring` are now aliases of `--focus-ring`, and no token was removed. `--font-sans` and `--font-mono` fall back to Atkinson Hyperlegible Next and Mono.
+  
+  Components that used `text-primary` for text, links or icons now use `text-link`: Atlântico in light (no change) and Névoa in dark, where Atlântico on the dark background was 1.88:1. A `Select` inside an `InputGroupAddon` no longer adds its own dark tint on top of the group's.
+  
+  A completed `IGRPTextList` item keeps its strike-through but no longer fades to 60 % opacity, which put Atlântico text below 4.5:1.
+  
+  Every colour changes value, so check custom styling that sat on the old slate palette. Template migration `113-fonts-atkinson-hyperlegible` switches `src/lib/fonts.ts` from Geist to Atkinson Hyperlegible (weights 400 to 800).
+- faedda9: Template migration `116-vitest-5-1-2` bumps the app's `vitest` from 5.1.1 to 5.1.2. No template file changes.
+- 589e76a: Template migration `117-next-intl-4-16-2` bumps the app's `next-intl` from 4.16.1 to 4.16.2. No template file changes.
+- 1da1224: The package no longer ships test files. A `file.delete` step now carries the hash of its `expect` payload (`expectHash`) instead of the file, so the 7 test files from migrations 92 and 94 are gone from `dist/payload`. Migration hashes do not change, so apps that already applied 102 see nothing new.
+- 4dd4e88: Next.js 16 support. The `next` peer range is now `^15.5.0 || ^16.0.0`, and the packages build and test against 16.4.6. Apps on 15.5 keep working.
+  
+  Template migration `115-next-16` moves the app to `next` 16.4.6 (with `@types/node` 26.6.11 and `@types/react` 19.3.3). It also renames `experimental.browserDebugInfoInTerminal` to `logging.browserToTerminal` in `next.config.ts`, adds `.next/dev/types` and `jsx: "react-jsx"` to `tsconfig.json`, and makes the middleware answer `/api/auth/session` with the preview session under auth bypass. Without that last change, on Next.js 16 in `next dev`, preview mode sent every page back to the home page right after it loaded.
+  
+  `src/middleware.ts` keeps its name: Next.js 16's `proxy.ts` only runs on the Node.js runtime, and the template's middleware runs on Edge.
+- ef57dc8: Compact `.igrp-migrations-lock.json` and remove `rollback`.
+  
+  - The lock is now version 2: each migration keeps only its id, `manifestHash` and `payloadHash`, grouped by CLI release line (`"0.1"`, `"0.2"`). It no longer stores `undo`, `undoPayloads`, `fileHashes` or `appliedAt`. Locks with full pre-migration file contents grew past 1.2 MiB and Biome refused to format them (1 MiB limit).
+  - A version-1 lock is still read. The next `apply` rewrites it as version 2 and drops the undo content.
+  - `igrp-migrate rollback` is removed, together with the `rollback` export. Without undo content there is nothing to restore. To undo a migration, revert its commit with git.
+  - Older CLIs cannot read a version-2 lock. Use `@igrp/template-migrator@latest`.
+  - Migration 101: demo-v1 `docs/MIGRATION_GUIDE.md` drops the `rollback` section and describes the compact lock.
+  - Migrations no longer ship test files: `pack` drops every step for a `__tests__/` path or a `*.test.ts(x)` file (migrations 92 and 94 brought 7). Their hashes still cover those steps, so apps that already applied them are not reported as changed. The drift gate's new-file check ignores test files too.
+
 ## 0.2.0-beta.29
 
 ### Patch Changes

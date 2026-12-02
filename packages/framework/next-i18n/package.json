@@ -1,6 +1,6 @@
 {
   "name": "@igrp/framework-next-i18n",
-  "version": "0.2.0-beta.5",
+  "version": "0.3.0-next.0",
   "description": "Catalog and literal-string checks for IGRP Next.js apps (igrp-i18n CLI)",
   "author": "IGRP Team",
   "license": "MIT",
@@ -36,7 +36,7 @@
     "test:mutation": "stryker run",
     "format": "prettier --write . --ignore-path ../../../.prettierignore",
     "format:check": "prettier --check . --ignore-path ../../../.prettierignore",
-    "release": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag latest --no-git-checks",
+    "release": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag next --no-git-checks",
     "clean": "rimraf dist",
     "clean-all": "rimraf node_modules && rimraf dist"
   },
@@ -60,7 +60,7 @@
   },
   "publishConfig": {
     "registry": "https://sonatype.nosi.cv/repository/igrp/",
-    "tag": "latest",
+    "tag": "next",
     "access": "public"
   }
 }

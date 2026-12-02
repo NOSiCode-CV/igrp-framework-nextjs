@@ -1,5 +1,11 @@
 # @igrp/framework-next-i18n
 
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+
 ## 0.2.0-beta.5
 
 ### Patch Changes

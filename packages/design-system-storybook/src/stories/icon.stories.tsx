@@ -24,13 +24,13 @@ const meta: Meta<IGRPIconProps> = {
 
 export default meta;
 
-function IconGalleryComponent() {
+function IconGalleryComponent({ initialSearch = '' }: { initialSearch?: string }) {
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [loadingIcon, setLoadingIcon] = useState<string | null>(null);
   const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
 
   const iconsList = useMemo(() => IGRPIconObject, []);
   const filteredIcons = useMemo(() => {
@@ -86,9 +86,7 @@ function IconGalleryComponent() {
     <TooltipProvider>
       <div className='p-8 flex flex-col gap-4'>
         <div className='flex gap-8 items-center'>
-          <h3 className='font-semibold text-xl'>
-            Browse Lucide Icons
-          </h3>
+          <h3 className='font-semibold text-xl'>Browse Lucide Icons</h3>
           <div className='relative flex-1'>
             <IGRPIcon
               iconName='Search'
@@ -234,10 +232,17 @@ function IconGalleryComponent() {
   );
 }
 
+// The full gallery lazy-loads 2,000+ icons and took up to 60 s in test-storybook under load
+// (record 57), so the runner skips it; IconGallerySearch tests the same component on one search.
 export const IconGallery: StoryObj<IGRPIconProps> = {
-  render: IconGalleryComponent,
+  tags: ['!test'],
+  render: () => <IconGalleryComponent />,
   args: {
     size: 24,
     color: 'black',
   },
+};
+
+export const IconGallerySearch: StoryObj<IGRPIconProps> = {
+  render: () => <IconGalleryComponent initialSearch='arrow' />,
 };

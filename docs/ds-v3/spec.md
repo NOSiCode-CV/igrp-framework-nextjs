@@ -158,6 +158,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 - O `--ring` antigo passa a ser alias de `--focus-ring` (expand). O utilitário de foco dos primitivos passa a usar `--focus-ring`, sempre com o contorno transparente que garante o foco em cores forçadas.
 - Raios: controlo 6 px, superfície 12 px, interior 10 px, checkbox 4 px fixos.
 - Tipografia: Atkinson Hyperlegible Next e Mono, pesos de 400 a 800: 400 no texto, 500 nos rótulos e botões, 600 nos títulos e legendas, 700 nos títulos de página e no Display, 800 só no título principal (h1). Nenhum abaixo de 400 (decisão de 22/11/2026, que substitui os quatro pesos de 19/11/2026).
+- Títulos de cartão, de secção de formulário e de cartão de gráfico: 15 px, peso 700 (`CardTitle`, `IGRPFormSection`, `IGRPChartCard`). Decisão de 02/12/2026, como o código e o canvas.
 - Tints: estado 10 %, alerta 8 %, realce 8 %.
 
 ### Primitivos e wrappers

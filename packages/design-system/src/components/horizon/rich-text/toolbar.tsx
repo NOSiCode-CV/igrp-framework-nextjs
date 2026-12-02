@@ -603,7 +603,7 @@ function RichTextToolbar({
 
   return (
     // One provider per toolbar: moving between buttons skips the delay.
-    <IGRPTooltipProvider delayDuration={300}>
+    <IGRPTooltipProvider>
       <div role="toolbar" aria-label={t.toolbar} className="flex flex-wrap items-center gap-1 border-b bg-muted/30 p-1">
         {groups.map((group, index) => (
           <Fragment key={group.join()}>

@@ -128,6 +128,16 @@ describe('IGRPTemplateHeader', () => {
     expect(withSidebar).toContain('data-sidebar="trigger"');
   });
 
+  it('layers the sidebar on --z-sticky, under dialogs (--z-overlay), not z-45 (record 67)', () => {
+    const html = renderToString(
+      <IGRPRootProvidersFull header={null} sidebar={<nav data-testid="nav" />} toaster={null}>
+        {null}
+      </IGRPRootProvidersFull>,
+    );
+    expect(html).toContain('<div class="z-(--z-sticky)"><nav');
+    expect(html).not.toContain('z-45');
+  });
+
   it('threads header label props into the chrome catalog', () => {
     const html = renderToString(
       <SidebarProvider>

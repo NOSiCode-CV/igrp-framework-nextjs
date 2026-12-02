@@ -223,23 +223,23 @@ function IGRPPageHeader({
               backButtonOnClick,
             })}
 
-        {meta == null ? (
-          headline
-        ) : (
-          <div className="flex min-w-0 flex-col gap-2">
-            {headline}
+        <div className="flex min-w-0 flex-col gap-2">
+          {/* The 2 × 64 px stroke under the start of the title: --active-bar, one per page. Absolute with
+              no left offset, it keeps its static x (the title's start, after any back button) and takes
+              its bottom from the header, the nearest positioned box. */}
+          <span
+            aria-hidden="true"
+            data-slot="page-header-horizon"
+            className="absolute -bottom-px h-0.5 w-16 rounded-[2px] bg-active-bar"
+          />
+          {headline}
+          {meta != null && (
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{meta}</div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {children}
-      {/* The 2 × 64 px stroke under the start of the title: --active-bar, one per page. */}
-      <span
-        aria-hidden="true"
-        data-slot="page-header-horizon"
-        className="absolute -bottom-px left-0 h-0.5 w-16 rounded-[2px] bg-active-bar"
-      />
     </div>
   )
 }

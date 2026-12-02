@@ -97,13 +97,15 @@ describe("Banner", () => {
 
   it("maintenance: 20 px warning icon, 10 % tint, border 30 %, 48 px, bold title, «Fechar» 44 px below 768 px", () => {
     render(<IGRPBanner variant="maintenance" title="Manutenção no sábado." message="O Centro fica indisponível." />)
-    const banner = screen.getByRole("status")
+    // Not a live region: it is on the page from the start (R16, decision 14 of record 65).
+    expect(screen.queryByRole("status")).toBeNull()
+    const banner = screen.getByText("Manutenção no sábado.").closest('[class~="bg-warning/10"]') as HTMLElement
     expect(banner).toHaveClass("bg-warning/10", "border-b", "border-warning/30", "min-h-12", "py-2", "pr-2", "pl-5")
     expect(banner.querySelector("svg")).toHaveClass("size-5", "text-warning")
     expect(screen.getByText("Manutenção no sábado.")).toHaveClass("font-semibold")
     const close = screen.getByRole("button", { name: "Fechar" })
     expect(close).toHaveClass("size-8", "max-md:size-11")
     fireEvent.click(close)
-    expect(screen.queryByRole("status")).toBeNull()
+    expect(screen.queryByText("Manutenção no sábado.")).toBeNull()
   })
 })

@@ -26,7 +26,15 @@ type IGRPIdentifierLookup = (number: string) => Promise<IGRPIdentifierResult>
 
 /** Minimum length of each document, decided 18/11/2026 (R39). */
 const MIN_LENGTH: Record<IGRPIdentifierDocument, number> = { nif: 9, cni: 13, passport: 9, residence: 9 }
-const DIGITS_ONLY: Record<IGRPIdentifierDocument, boolean> = { nif: true, cni: true, passport: false, residence: false }
+const DIGITS_ONLY: Record<IGRPIdentifierDocument, boolean> = {
+  nif: true,
+  cni: false,
+  passport: false,
+  residence: false,
+}
+// The CNI number (NIC) is aaaammdd + sex letter M/F + 3 digits + 1 control digit (DL 19/2014, art. 15.º).
+// The control-digit algorithm is not public, so only the characters are checked.
+const CNI_CHARS = /[^\dMF]/g
 
 /**
  * Props for the IGRPIdentifierField component.
@@ -112,7 +120,11 @@ function IGRPIdentifierField({
   const min = MIN_LENGTH[documentType]
   const digitsOnly = DIGITS_ONLY[documentType]
   const clean = (text: string) =>
-    digitsOnly ? text.replace(/\D/g, "") : text.replace(/[^\dA-Za-z]/g, "").toUpperCase()
+    digitsOnly
+      ? text.replace(/\D/g, "")
+      : documentType === "cni"
+        ? text.toUpperCase().replace(CNI_CHARS, "")
+        : text.replace(/[^\dA-Za-z]/g, "").toUpperCase()
 
   const missingText = (number: string) => {
     const missing = min - number.length

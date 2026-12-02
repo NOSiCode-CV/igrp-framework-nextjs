@@ -7,17 +7,17 @@ import { describe, expect, it } from 'vitest';
 import { withIGRPAuth } from '../config';
 
 /**
- * Next parses the middleware `config` at build time, so the template cannot
+ * Next parses the proxy `config` at build time, so the template cannot
  * re-export `auth.config` — it carries a literal copy of the matcher. This keeps
  * the copy and the default from drifting apart. Skips outside the monorepo.
  */
-const TEMPLATE_MIDDLEWARE = join(
+const TEMPLATE_PROXY = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../../templates/demo-v1/src/middleware.ts',
+  '../../../../../templates/demo-v1/src/proxy.ts',
 );
 
-describe.skipIf(!existsSync(TEMPLATE_MIDDLEWARE))('template middleware matcher', () => {
-  const source = existsSync(TEMPLATE_MIDDLEWARE) ? readFileSync(TEMPLATE_MIDDLEWARE, 'utf8') : '';
+describe.skipIf(!existsSync(TEMPLATE_PROXY))('template proxy matcher', () => {
+  const source = existsSync(TEMPLATE_PROXY) ? readFileSync(TEMPLATE_PROXY, 'utf8') : '';
 
   it('is a literal, not a re-export Next would ignore', () => {
     // Line-anchored: the file's own comment quotes the old re-export.

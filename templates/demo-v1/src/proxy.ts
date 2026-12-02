@@ -3,8 +3,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { staleAuthCookies } from "@igrp/framework-next-auth/cookies";
 import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
-// Edge runtime: import the instance from its Edge-safe module, NOT "@/lib/auth"
-// (which also carries Node-only session helpers — see lib/auth-instance.ts).
+// Import the instance from its own module, not "@/lib/auth", which also carries
+// the session helpers for server components (see lib/auth-instance.ts).
 import { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 
@@ -65,7 +65,7 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
  * Adds the CSP in production. Only the CSP lives here because it carries a
  * per-request nonce; the fixed security headers (X-Frame-Options, HSTS, …)
  * are set by `next.config.ts` `headers()`, which also covers the paths this
- * middleware's matcher skips.
+ * proxy's matcher skips.
  */
 function withSecurityHeaders(
   response: NextResponse,
@@ -87,11 +87,13 @@ const CSP_REPORT_PATH = "/api/csp-report";
 const PUBLIC_PATHS = ["/api/health", CSP_REPORT_PATH];
 
 // Build-time constant — baked in by Next.js for NEXT_PUBLIC_* vars.
-// Needed for raw URL construction in middleware where next/navigation isn't available.
+// Needed for raw URL construction in the proxy, where next/navigation isn't available.
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /**
- * Next.js middleware: auth check + CSP.
+ * Next.js proxy (the `middleware` file before Next.js 16): auth check + CSP.
+ *
+ * Proxy runs on the Node.js runtime only; Next.js 16 rejects a `runtime` export here.
  *
  * The auth decision (bypass, public paths, logout-pending backstop, token,
  * host logout, callbackUrl) is the framework's `igrpMiddlewareDecision`; this
@@ -100,13 +102,13 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
  * x-current-path is injected as a request header on every passing response so
  * server components can build a callbackUrl when they need to redirect to login.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   return expireStaleAuthCookies(request, await handleRequest(request));
 }
 
 /**
  * Expires this app's previous-generation auth cookies on whatever response the
- * middleware produced (pass-through or redirect alike).
+ * proxy produced (pass-through or redirect alike).
  *
  * Auth cookies are now confined to the app's basePath, under a new name. The
  * names this app used to write at `Path=/` are no longer read, but the browser
@@ -173,7 +175,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
     return withSecurityHeaders(NextResponse.redirect(decision.url));
   }
 
-  // i18n: this app is cookie-first (no `persistLocale`), so the middleware
+  // i18n: this app is cookie-first (no `persistLocale`), so the proxy
   // leaves the IGRP_LOCALE cookie alone. A session-first app (one with a
   // profile write-back) reads the token itself and ends with
   //   return igrpSyncLocaleCookie(request, nextWithPath(), token.locale, i18n)
@@ -182,7 +184,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * Which requests wake the middleware.
+ * Which requests wake the proxy.
  *
  * MUST be an object literal of string literals: Next reads `config` at BUILD
  * time by parsing this file, without running it. The previous
@@ -193,7 +195,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
  * Same values as the framework default (`auth.config.matcher`). Matchers are
  * basePath-relative. Skips `/_next` and `favicon.ico` as whole segments, and
  * static assets by extension — not every path with a dot, so a page route like
- * `/users/john.doe` still goes through the middleware. A route handler outside
+ * `/users/john.doe` still goes through the proxy. A route handler outside
  * `/api` whose path ends in an asset extension (`/reports/q1.pdf`) skips it
  * too, so it must check the session itself. The fixed security headers come
  * from `next.config.ts` `headers()`, so they reach every path regardless.

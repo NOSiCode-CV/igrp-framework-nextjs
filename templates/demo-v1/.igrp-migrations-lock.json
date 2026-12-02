@@ -715,6 +715,12 @@
       "cliVersion": "0.3.0-next.0",
       "manifestHash": "9c39c6d7f5377174",
       "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "119-middleware-to-proxy",
+      "cliVersion": "0.3.0-next.0",
+      "manifestHash": "ad0f0470bc7a9610",
+      "payloadHash": "de0f1dc7cbd5c8b5"
     }
   ]
 }

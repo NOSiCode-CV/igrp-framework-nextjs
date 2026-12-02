@@ -38,7 +38,7 @@ Matching rule (`claimsAllow`): `is_super_admin` → allow all; a `name` containi
 
 ```
 request
-  → middleware (auth gate / preview bypass)
+  → proxy (auth gate / preview bypass)
   → (igrp)/layout.tsx [server]
         verifySession()      → validates session AND seeds the per-request access token
         igrpGetClaims()      → decode the token → { permissions, roles, selectedRole, org, isSuperAdmin }

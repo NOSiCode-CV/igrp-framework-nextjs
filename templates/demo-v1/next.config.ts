@@ -126,7 +126,7 @@ const getRemotePatterns = () => {
 // Home redirect at the routing layer, not in `(igrp)/page.tsx`: a `redirect()`
 // thrown from the page only fires after `(igrp)/layout.tsx` has verified the
 // session, built the config and started the Access Management menu fetches —
-// all thrown away. Config redirects run before middleware and render nothing.
+// all thrown away. Config redirects run before the proxy and render nothing.
 // NEXT_PUBLIC_* is inlined at build time, so this matches what the page sees.
 // An invalid slug (no leading "/") gets no redirect here: the page still throws
 // the typed `IGRP_APP_HOME_SLUG_INVALID` error, rendered by `(igrp)/error.tsx`.
@@ -139,9 +139,9 @@ const getRedirects = async () =>
 
 /**
  * Fixed security headers for every response in production, static assets and
- * paths the middleware matcher skips included. Sources are basePath-relative
+ * paths the proxy matcher skips included. Sources are basePath-relative
  * (Next prefixes them), and `/:path*` also matches the basePath root. The CSP
- * stays in `src/middleware.ts`: it carries a per-request nonce.
+ * stays in `src/proxy.ts`: it carries a per-request nonce.
  */
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },

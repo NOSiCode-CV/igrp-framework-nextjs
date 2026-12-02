@@ -227,6 +227,46 @@ export const DisabledButton: StoryObj<IGRPButtonProps> = {
   },
 };
 
+// Canvas «Botão»: disabled is always `aria-disabled` (focusable); the reason opens in a tooltip
+// after 300 ms or on focus, and shows as text under the button below 768 px.
+export const DisabledWithReason: StoryObj<IGRPButtonProps> = {
+  render: () => (
+    <div className='flex flex-wrap items-start gap-2 p-4'>
+      <IGRPButton
+        disabled
+        disabledReason='Preencha os campos obrigatórios antes de submeter.'
+      >
+        Submeter pedido
+      </IGRPButton>
+      <IGRPButton
+        variant='outline'
+        disabled
+        disabledReason='Só o responsável do processo pode exportar.'
+      >
+        Exportar
+      </IGRPButton>
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    within(canvasElement).getByRole('button', { name: 'Submeter pedido' }).focus();
+  },
+};
+
+// The label stays in the button, hidden, under the spinner and text: the width does not change.
+export const LoadingKeepsWidth: StoryObj<IGRPButtonProps> = {
+  render: () => (
+    <div className='flex flex-wrap items-start gap-2 p-4'>
+      <IGRPButton>Guardar alterações</IGRPButton>
+      <IGRPButton
+        loading
+        loadingText='A guardar…'
+      >
+        Guardar alterações
+      </IGRPButton>
+    </div>
+  ),
+};
+
 export const LoadingDemo: StoryObj<IGRPButtonProps> = {
   render: Template,
   args: {
@@ -284,7 +324,7 @@ export const DestructiveStates: StoryObj<IGRPButtonProps> = {
       </IGRPButton>
     </div>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     within(canvasElement).getAllByRole('button', { name: 'Eliminar utilizador' })[0]?.focus();
   },
 };

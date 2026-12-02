@@ -67,7 +67,7 @@ export function UserForm({ onSave }: { onSave: (v: z.output<typeof schema>) => P
 | `schema` | The Zod schema. `onSubmit` receives `z.output<typeof schema>`. |
 | `formRef` | **Required by the type.** It's `RefObject<IGRPFormHandle<S> \| null>`, which is `null` until mounted and never re-renders the parent. Use it from event handlers, not to read state during render. |
 | `defaultValues` | `z.input<S>`. Give every field a default, including `""` for text and `null` for dates. |
-| `onSubmit(values)` | May be async. **Throw to report failure.** The form logs it, shows `err.message` (or an i18n fallback) in a red banner above the fields, optionally toasts it, then calls `onError`. The banner clears on the next submit. The console log is skipped when `onError` is set. |
+| `onSubmit(values)` | May be async. **Throw to report failure.** The form logs it, shows `err.message` (or an i18n fallback) in a destructive `IGRPAlert` above the fields (id `{formId}-error`, linked by the form's `aria-describedby`, focused after the failure), optionally toasts it, then calls `onError`. The banner clears on the next submit. The console log is skipped when `onError` is set. |
 | `onError(err)`, `showToastOnError` | The toast needs a mounted toaster (the template already mounts one). |
 | `showInlineError` | Default `true`. Set `false` when you report failures yourself (e.g. a toast in `onError`), to drop the banner. |
 | `validationMode` | RHF mode, default `"onSubmit"`. |
@@ -89,7 +89,9 @@ export function UserForm({ onSave }: { onSave: (v: z.output<typeof schema>) => P
 
 ## Fields and the value each one writes
 
-Shared props: `name`, `label`, `helperText`, `required` and `className`. Write your Zod schema to match the **Writes** column. For a multi-step form, see `IGRPMultiStepForm` in `horizon.md`.
+Shared props: `name`, `label`, `helperText`, `required` and `className`. Write your Zod schema to match the **Writes** column.
+
+Chrome every field shares: the label is 13 px / 500 and stays in the text colour on error; helper and error are 13 px, 6 px below the control. The helper's id is `{id}-description` (it was `{id}-helper`; update tests and `aria-describedby` lookups). A control with an error gets the `--focus-ring-destructive` ring. A disabled field shows its helper only with `disabledReason`. Spacing between fields is `--field-gap`, which follows `data-density` (see `utilities.md`). For a multi-step form, see `IGRPMultiStepForm` in `horizon.md`.
 
 | Field | Writes | Notes |
 | --- | --- | --- |
@@ -118,7 +120,7 @@ Shared props: `name`, `label`, `helperText`, `required` and `className`. Write y
 Standalone fields (controlled `value` / `onValueChange`, not bound to `IGRPForm`):
 
 - **`IGRPSecretField`**: a secret shown once. `label`, `value`, `helperText`, `onCopy`. Masked by default, «Mostrar»/«Ocultar» and «Copiar» apart; Copy copies the full value and announces «Copiado».
-- **`IGRPCodeField`**: a verification code in one input (`one-time-code`). `value`, `onValueChange`, `length` (6), `onComplete`, `error`, and `resendSeconds` + `onResend` for «Pode pedir outro código daqui a {n} segundos.» / «Reenviar código». Pasted spaces and hyphens are dropped. For an incomplete code, pass `igrpFormatMessage(i18n.codeField.incomplete, { length })` as `error`.
+- **`IGRPCodeField`**: a verification code in one input (`one-time-code`). `value`, `onValueChange`, `length` (6), `onComplete`, `error`, and `resendSeconds` + `onResend` for «Pode pedir outro código daqui a {n} segundos.» / «Reenviar código». Pasted spaces and hyphens are dropped. For an incomplete code, pass `igrpFormatMessage(i18n.codeField.incomplete, { length })` as `error`. For a whole sign-in code step (card, states, resend), use `IGRPOtpField` (`horizon.md`).
 - **`IGRPTagInput`**: free tags (scopes). `label`, `value: string[]`, `onValueChange`, `validate(text)`, `maxTags`, `required`, `error`. Enter or comma adds; duplicates are refused with a message; Backspace in the empty input removes the last tag.
 - **`IGRPIconPicker`**: `value?: string`, `onValueChange(name | undefined)`, `icons` (defaults to the design system's icon names), `clearable`.
 - **`IGRPSegmentedControl`**: 2 to 4 exclusive options that change a view: `options: { value, label, iconName?, disabled? }[]`, `value`, `onValueChange`, `label` (`showLabel` to show it). Never empty. For a form choice saved with the form, use `IGRPRadioGroup`.

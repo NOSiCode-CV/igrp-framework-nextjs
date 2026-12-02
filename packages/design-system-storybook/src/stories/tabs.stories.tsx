@@ -18,7 +18,9 @@ const meta: Meta<typeof IGRPTabs> = {
   // Known WCAG backlog, tracked in the design-system accessibility audit:
   // color-contrast backlog.
   // Only the backlog rule is off; every other rule still fails CI. Delete once fixed.
-  parameters: { a11y: { test: 'error', config: { rules: [{ id: 'color-contrast', enabled: false }] } } },
+  parameters: {
+    a11y: { test: 'error', config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   component: IGRPTabs,
   tags: ['autodocs'],
   argTypes: {
@@ -119,8 +121,8 @@ const manyItems = () => (
           showSearch={true}
           showIcon={false}
           iconName='CornerDownRight'
-          className={cn('col-span-1',)}
-          onChange={() => { }}
+          className={cn('col-span-1')}
+          onChange={() => {}}
           value={''}
           options={[]}
         />
@@ -142,8 +144,7 @@ const manyItems = () => (
 
     defaultItem={[]}
   />
-)
-
+);
 
 const tabsWithIcons: IGRPTabItem[] = [
   {
@@ -230,8 +231,20 @@ const tabsWithDisabled: IGRPTabItem[] = [
 
 const iconOnlyTabs: IGRPTabItem[] = [
   { value: 'user', label: '', ariaLabel: 'User', content: createTabContent('User'), icon: 'User' },
-  { value: 'settings', label: '', ariaLabel: 'Settings', content: createTabContent('Settings'), icon: 'Settings' },
-  { value: 'bell', label: '', ariaLabel: 'Notifications', content: createTabContent('Notifications'), icon: 'Bell' },
+  {
+    value: 'settings',
+    label: '',
+    ariaLabel: 'Settings',
+    content: createTabContent('Settings'),
+    icon: 'Settings',
+  },
+  {
+    value: 'bell',
+    label: '',
+    ariaLabel: 'Notifications',
+    content: createTabContent('Notifications'),
+    icon: 'Bell',
+  },
 ];
 
 const manyTabs: IGRPTabItem[] = [
@@ -368,7 +381,7 @@ export const WithBadgesStart: Story = {
     items: tabsWithBadges,
     showIcon: false,
     showBadge: true,
-    badgePlacement: 'start',   
+    badgePlacement: 'start',
   },
 };
 
@@ -411,4 +424,15 @@ export const WithoutScrollIndicators: Story = {
     showIcon: true,
     showScrollIndicators: false,
   },
+};
+
+// Canvas «Horizonte»: with no `variant`, the tabs are `underline`. 40 px tabs, weight 500 at rest
+// and 600 when selected, a 2 px indicator inset 8 px on each side.
+export const UnderlineDefault: Story = {
+  parameters: { a11y: { test: 'error' } },
+  render: () => (
+    <div className='p-4'>
+      <IGRPTabs items={defaultTabs.slice(0, 3)} />
+    </div>
+  ),
 };

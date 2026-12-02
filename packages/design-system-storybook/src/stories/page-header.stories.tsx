@@ -331,3 +331,20 @@ export const CompleteExample: Story = {
     </div>
   ),
 };
+
+// Canvas «Horizonte»: a 24 px title on a --border line, with the 2 × 64 px --active-bar stroke
+// under the start of the title. One per page.
+export const WithStroke: Story = {
+  parameters: { a11y: { test: 'error' } },
+  args: {
+    title: 'Pedidos de licença',
+    description: '18 pedidos à espera de análise.',
+  },
+  render: (args) => (
+    <div className='p-4'>
+      <IGRPPageHeader {...args}>
+        <IGRPButton>Novo pedido</IGRPButton>
+      </IGRPPageHeader>
+    </div>
+  ),
+};

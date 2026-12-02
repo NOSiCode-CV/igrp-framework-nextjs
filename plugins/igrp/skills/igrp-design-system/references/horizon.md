@@ -8,7 +8,10 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPButton`**. Variants: `default | outline | secondary | ghost | destructive | link`. Sizes: `default | xs | sm | lg | icon | icon-xs | icon-sm | icon-lg`.
 - `type` defaults to `"button"`, so pass `type="submit"` explicitly in forms.
-- `loading` shows a spinner and swaps the children for `loadingText` (an i18n default). Inside `IGRPForm` you still set `loading` yourself, from the form handle or a transition, because the button isn't wired to the form.
+- `loading` lays the spinner and `loadingText` (an i18n default) over the hidden label, so the width never changes; the button stays focusable (`aria-disabled`) and ignores clicks. Inside `IGRPForm` you still set `loading` yourself, from the form handle or a transition, because the button isn't wired to the form.
+- `disabled` renders `aria-disabled`, not the native attribute: the button stays focusable and the click (and a form's Enter submit) is cancelled. Exception: a popup trigger (`aria-haspopup` or `role="combobox"`) without a reason keeps native `disabled`. In tests, check `aria-disabled="true"`, not `toBeDisabled()`.
+- `disabledReason` (read only with `disabled`): why it is disabled. A tooltip after 300 ms or on focus; below 768 px a 13 px line under the button; linked by `aria-describedby`. Give one whenever the user can fix the cause. No native `title`.
+- Icon sizes show their `aria-label` in a tooltip (only one if an `IGRPTooltip` already wraps the button).
 - Text sizes need `showIcon` + `iconName` (+ `iconPlacement: "start" | "end"`). `iconName` alone renders nothing.
 - Icon sizes always render the icon. **They require `aria-label` or `aria-labelledby`**: `IGRPButtonProps` is a union, so TypeScript rejects an icon size without one.
 - `asChild` (e.g. wrapping `IGRPLink` or next `Link`) skips both the icon and the spinner.
@@ -24,7 +27,7 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 ## Surfaces
 
-**`IGRPCard`** is composable: `IGRPCard` > `IGRPCardHeader` (`IGRPCardTitle`, `IGRPCardDescription`, `IGRPCardAction`) + `IGRPCardContent` + `IGRPCardFooter`. These are separate named exports; there's no `IGRPCard.Header`. `size?: "default" | "sm"`.
+**`IGRPCard`** is composable: `IGRPCard` > `IGRPCardHeader` (`IGRPCardTitle`, `IGRPCardDescription`, `IGRPCardAction`) + `IGRPCardContent` + `IGRPCardFooter`. These are separate named exports; there's no `IGRPCard.Header`. `size?: "default" | "sm"`. The card title is 15 px / 700, like the `IGRPFormSection` and `IGRPChartCard` titles; don't resize it with `text-lg`.
 
 **`IGRPCardDetails`**: a label/value list inside a card. Props: `items: { label; content: ReactNode; showCopyTo? }[]` (required), `title`, `description` and `contentClassName`. It renders nothing when `items` is empty. Keys come from the label's letters only, so make labels distinct.
 
@@ -40,10 +43,11 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - Also: `image` / `imageAlt` (next/image), `itemPlacement`, and `onClick`, which makes the card a keyboard-accessible button.
 - For fixed presets see `IGRPStatsCardMini` / `IGRPStatsCardTopBorderColored` in `custom.md`.
 
-**`IGRPBadge`**. Props: `variant` (default `"solid"`), `color` (default `"primary"`), `size: sm | md | lg` (default `sm`), `dot`, `showIcon` + `iconName` + `iconPlacement`, `badgeClassName`. Icon-only or number-only children render as a circle.
+**`IGRPBadge`**. Props: `variant` (default `"solid"`), `color` (default `"primary"`), `size: sm | md | lg` (default `sm`), `dot`, `showIcon` + `iconName` + `iconPlacement`, `badgeClassName`. Icon-only or number-only children render as a circle. Pill radius (`rounded-pill`); the label wraps and is never cut. `soft` is a 10 % tint.
 
 **`IGRPAlert`**: an inline message.
-- `children` (required), `variant` (`"solid"`), `color` (`"primary"`).
+- `children` (required), `variant: "tint" | "solid" | "soft" | "outline"` (default `"tint"`: the tone at 8 % with a 35 % border, foreground text, only the icon coloured), `color` (`"primary"`).
+- `title`: what happened, weight 600 above the text. `action`: at most one, e.g. `<IGRPButton variant="outline" size="sm">`; it moves under the text below 768 px.
 - `showIcon` (default true; the icon follows `color`).
 - `textColored` / `borderColored` / `bgColored` (all default true), `alignment`.
 - An optional link: `showLink`, `linkUrl`, `linkIcon`, with **`label` as the link text** (`linkLabel` is unused).
@@ -52,8 +56,8 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 **`IGRPBanner`**: `variant: "cookie" | "announcement" | "environment" | "maintenance"`; `message` (or `children`) is the text.
 - `cookie` is fixed to the bottom with accept/decline buttons (`acceptLabel`, `declineLabel`, `onAccept`, `onDecline`, `learnMoreHref` / `learnMoreLabel`).
 - `announcement` is a primary bar with a dismiss button (`onDismiss`).
-- `environment` (`environment: "test" | "staging" | "training"`): the «TESTES» bar with the catalog text, sticky at the top, cannot be dismissed, adds its height to `scroll-padding-top`. Never render it in production.
-- `maintenance`: warning tone, dismissible, with the app's text.
+- `environment` (`environment: "test" | "staging" | "training"`): the «TESTES» bar with the catalog text, Basalto in both themes, `role="note"`, sticky at the top (static below 480 px of height), cannot be dismissed, adds its height to `scroll-padding-top`. Never render it in production.
+- `maintenance`: warning tint, dismissible (X «Fechar»), with the app's text; `title` adds a bold lead («Manutenção no sábado, das 08h00 às 10h00.»).
 - Visibility is local state only, so persist the dismissal yourself.
 
 **`IGRPNotification`**: a static inline notice, not a toast.
@@ -69,11 +73,12 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPPageHeader`**. Props:
 - `title` (required), `description`, `variant: h1 … h6`, and `children` (the right-side actions).
-- `isSticky`.
+- `isSticky` (static below 480 px of height).
+- A `--border` line with a 2 × 64 px `--active-bar` stroke sits under the 24 px title; one header per page.
 - Back button: `backButton={<IGRPPageHeaderBackButton url="/pedidos" />}` (any node; `useBrowserBack` or `onClick` for the other modes). The old `showBackButton`, `urlBackButton`, `iconBackButton` and `backButton*` props still work but are deprecated; `backButton` wins when set (`backButton={null}` hides it).
 - It has no breadcrumbs (the framework chrome renders those). `IGRPPageHeaderBackButton` is also exported on its own.
 
-**`IGRPPageFooter`**: `children`, `isSticky`.
+**`IGRPPageFooter`**: `children`, `isSticky`. Sticky, it writes its height to `--action-bar-h` and `scroll-padding-bottom` (as `IGRPUnsavedChangesBar` does; toasts sit above it); static below 480 px of height.
 
 **`IGRPListToolbar`**: the row above a list (10px apart, wraps). Slots: `search`, `filters` (below `sm` they move to a drawer opened by «Filtros (n)»), `activeFilterCount` + `onClearFilters` («Limpar filtros» only while filters are active), `viewToggle`, `resultCount` / `totalCount` / `countNoun` («3 de 18 clientes» in `role=status`). The primary action is not in the toolbar: it goes in `IGRPPageHeader`. Pieces:
 - **`IGRPListToolbarSearch`**: `value`, `onValueChange`, `placeholder` (also the accessible name; defaults to the catalog's «Pesquisar…»). Takes the free space.
@@ -81,7 +86,7 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - For «Filtros», an `IGRPButton variant="outline"` with an icon.
 
 **Feedback states** (one way each, everywhere)
-- **`IGRPEmptyState`**: `kind: "first-time" | "no-results" | "done" | "no-data"`, `title` (heading, `level` 2–4, default 3), `description` (what to do next), `action` (full width on phones). Inside a table: `IGRPDataTable emptyState`.
+- **`IGRPEmptyState`**: `kind: "first-time" | "no-results" | "done" | "no-data"` (`first-time` and `no-data` draw the horizon motif, the other two an icon; `role=status`), `title` (heading, `level` 2–4, default 3), `description` (what to do next), `action` (full width on phones). Inside a table: `IGRPDataTable emptyState`.
 - **`IGRPLoadingState`**: `label` («A carregar {objeto}…», in `role=status`), `variant: spinner | list | table | detail | tree | cards`, `rows`, `columns`, `size` (spinner), `delayMs` (300: fast requests do not flash), `slowAfterMs` (10000: shows `slowMessage` and «Cancelar» with `onCancel`). `IGRPDataTable loading` uses the table variant with the real columns.
 - **`IGRPInlineError`**: a request that failed in a section or dialog (`role=alert`). `message` (the public text, never `error.message`), `title`, `onRetry` (a Promise shows «A tentar…»), `reference` («ref. 7f3a9c»), `details` (folded under «Detalhe técnico»). For a whole page that fails, use the framework's segment error; for the result of an action, a toast.
 
@@ -105,6 +110,9 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - **`IGRPScopedPickerDialog`**: `open`, `onOpenChange`, `title`, `scopeLabel`, `scopes`, `scope`/`onScopeChange` (load `items` on change), `items`, `getId`, `getLabel`, `getDescription`, `selected`, `loading`, `loadError`, `emptyText`, `onConfirm(scope, ids)` (Promise; errors stay in the dialog), `confirmLabel` (string or `(count) => string`). **`IGRPAssignmentDialog`**: the same plus `assigned`, `showValidity`, `showReason`; `onConfirm(scope, { ids, validUntil?, reason? })` with only the new ids.
 - **`IGRPBrandLockup`**: `appName`, `entity: { name, unit?, emblem? }`, `showWordmark` (brand screens only), `href`. **`IGRPEntitySwitcher`**: `entities: { id, name, shortName?, emblem? }[]`, `currentId`, `onEntityChange`, `collapsed`. In an app, don't render it yourself: pass `entities`, `currentEntityId` and `entityHrefTemplate` (`"/{entity}{path}"`) to `IGRPLayoutSidebar`, and the framework sidebar shows it at the top and opens the same page in the new entity.
 - **`IGRPAuthCardLayout`**: `brand`, `controls` (language/theme, in their own bar), `eyebrow`, `title` (h1), `description`, `steps` + `current` («Etapa n de m»), `error` (takes focus), `required`, `footer`, `children`. For public screens without app navigation.
+- **`IGRPSignInForm`** (sign-in step 1, an auth card): `onSubmit({ username, password })` resolves `{ ok: true }` | `{ error: "invalid", attemptsLeft? }` | `{ error: "locked", retryAt }`; `forgotPasswordHref` (required, always shown), `usernameLabel`, `defaultUsername`, `brand`, `controls`. The error never names the field; the password clears, the username stays. After `ok` it stays pending while the app navigates. Never block paste or autofill.
+- **`IGRPOtpField`** (step 2): `onSubmit(code)` resolves `{ ok: true }` | `{ error: "invalid" }` | `{ error: "expired" }`; `onResend`, `destination` (e.g. a masked email; never asked again), `length` (6), `expiresIn` (600 s), `resendAfter` (60 s), `switchAccountHref` or `onSwitchAccount`. One numeric input; submits only on «Verificar» or Enter. Expiry comes from the server, not a timer.
+- **`IGRPMoney`**: an amount in escudos (12.500$50, tabular, read as «escudos»). `cents` (whole number), `size: "md" | "lg"`, `showEuro` (adds the euro value at the fixed rate, for information).
 
 **Domain pieces (wave 6, round 2):**
 
@@ -115,7 +123,7 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 - **`IGRPSortableList`**: `label`, `items`, `getId`, `getLabel`, `onReorder(nextItems)` (controlled), `renderItem(item, { handle, actions })`. Native drag on the handle, keyboard (Space, arrows, Esc), and «Mover para cima/baixo» in the row menu for touch. `igrpMoveItem(list, from, to)` is exported.
 - **`IGRPTreeView`** additions: per item `count`, `actions: IGRPRowAction[]`, `textValue`; on the tree `onReorder(parentId, orderedChildIds)`, `loading`, `emptyState`. With actions or reorder it is a treegrid (Shift+F10 opens the row menu, Alt+↑/↓ reorders).
 
-**`IGRPStatusBadge`**: an entity state from the platform map: `status: active | inactive | pending | expired | deleted | error | success | warning` (tone and catalog label; dot and text), `gender: "m" | "f"` («Ativo» / «Ativa»), `statusMap` for the app's own states (`{ tone, label }`). An unknown state reads «—». Don't build status chips from `IGRPBadge` by hand.
+**`IGRPStatusBadge`**: an entity state from the platform map: `status: active | inactive | pending | expired | suspended | review | deleted | error | success | warning` (tone and catalog label; dot and text; `pending` and `suspended` warning, `expired`, `deleted` and `error` destructive, `review` info, `inactive` neutral), `gender: "m" | "f"` («Ativo» / «Ativa»), `statusMap` for the app's own states (`{ tone, label }`). An unknown state reads «—». Don't build status chips from `IGRPBadge` by hand.
 
 **`IGRPRowActions`**: the ⋯ menu of a row outside the data table (trees, cards, lists). `itemLabel` (trigger reads «Ações para {itemLabel}»), `actions: { id; label; iconName?; onSelect? | href?; tone?: "destructive"; disabled?; disabledReason?; hidden? }[]`. Destructive actions go last after a separator; a disabled action shows its reason; one visible action becomes a direct button; a touch screen gets a bottom sheet.
 
@@ -154,7 +162,7 @@ Shared vocab: `IGRPColorRole` = `"solid" | "outline" | "soft"` (prop `variant`) 
 
 **`IGRPModalDialog`** family:
 - Parts: `IGRPModalDialog`, `IGRPModalDialogTrigger`, `IGRPModalDialogContent`, `IGRPModalDialogHeader`, `IGRPModalDialogTitle` (required for a11y), `IGRPModalDialogDescription` (text as children), `IGRPModalDialogFooter`, `IGRPModalDialogClose`.
-- `IGRPModalDialogContent` takes `size: sm | md | lg | xl | full` (default `md`), `showCloseButton` (true) and `contentClassName`.
+- `IGRPModalDialogContent` takes `size: sm | md | lg | xl | full` (default `md`; sm 440, md 560, lg 720 px), `showCloseButton` (true) and `contentClassName`.
 - `stickyHeader` on the Header and `stickyFooter` on the Footer only work when those are **direct children** of Content.
 
 ```tsx
@@ -197,7 +205,7 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 **`IGRPTabs`**:
 - `items: IGRPTabItem[]`, where `IGRPTabItem = { value; label: ReactNode; content; icon?; disabled?; keepMounted?; badge?: ReactNode }`.
 - `badge` (e.g. `<IGRPBadge color="info">3</IGRPBadge>`) renders at `badgePlacement` whether or not `showBadge` is set, and wins over the old props when set (`null` hides it). The `badgeContent` / `badgeVariant` / `badgeColor` / `badgeClassName` quartet is deprecated and still needs `showBadge`.
-- `variant: default | outline | pills | underline | cards`, `fullWidth`, `orientation`, and `value` / `defaultValue` / `onValueChange`.
+- `variant: default | outline | pills | underline | cards` (default `underline`: 40 px tabs, 600 when selected, a 2 px indicator; `default` is the old segmented look), `fullWidth`, `orientation`, and `value` / `defaultValue` / `onValueChange`.
 - `showIcon` defaults to false, so set it to show the item icons.
 
 **`IGRPAccordion`**:
@@ -209,7 +217,7 @@ For row deletes in a table, use the `alert` row action instead (`data-table.md`)
 - Pass `value` per item when titles can collide ("Passo 1" vs "Passo 2"), since they are cleaned to letters only.
 
 **`IGRPMenuNavigation`**: an **in-page section nav** that scrolls to sections; it is not the app menu.
-- `sections: { id; label: ReactNode; icon; disabled?; badge?: ReactNode }[]`, `activeSection`, `onSectionChange`, `title`, `badge` (beside the title; wins over the deprecated `badgeContent` quartet when set, `null` hides it), `isStickyTop`.
+- `sections: { id; label: ReactNode; icon; disabled?; badge?: ReactNode }[]`, `activeSection`, `onSectionChange`, `title`, `badge` (beside the title; wins over the deprecated `badgeContent` quartet when set, `null` hides it), `isStickyTop` (static below 480 px of height). The active section has a 3 px bar and weight 600.
 - Wrap the nav and the sections in `IGRPMenuNavigationProvider`, and register each section with `ref={getSectionRef(id)}` from `useIGRPMenuNavigation()`. Outside the provider scrolling silently does nothing.
 - The provider owns the active section: `activeSection` / `defaultSection` / `onSectionChange` on the provider, and the nav reads it unless you pass `activeSection` to the nav. `useIGRPMenuNavigation()` also returns `activeSection` and `setActive(id)`. There is no scroll-spy: set the section yourself (e.g. from an `IntersectionObserver`).
 

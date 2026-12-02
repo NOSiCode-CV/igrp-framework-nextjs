@@ -721,6 +721,12 @@
       "cliVersion": "0.3.0-next.0",
       "manifestHash": "ad0f0470bc7a9610",
       "payloadHash": "de0f1dc7cbd5c8b5"
+    },
+    {
+      "id": "120-template-version-0-3-0-next-0",
+      "cliVersion": "0.3.0-next.0",
+      "manifestHash": "e6affe76b654482b",
+      "payloadHash": "e3b0c44298fc1c14"
     }
   ]
 }

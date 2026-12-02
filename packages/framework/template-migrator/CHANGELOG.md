@@ -1,5 +1,13 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.1
+
+### Patch Changes
+
+- 8feb46d: - Migration `119-middleware-to-proxy`: demo-v1 renames `src/middleware.ts` to `src/proxy.ts` (Next.js 16 `proxy` convention, Node.js runtime). A changed `src/middleware.ts` is kept with a warning.
+  - `@igrp/framework-next-auth` docs and comments name `proxy.ts` instead of `middleware.ts`. No API change.
+- fbe311a: - Migration `120-template-version-0-3-0-next-0`: the demo-v1 template version goes to `0.3.0-next.0`.
+
 ## 0.3.0-next.0
 
 ### Patch Changes

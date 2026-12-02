@@ -1,5 +1,14 @@
 # @igrp/framework-next
 
+## 0.3.0-next.1
+
+### Patch Changes
+
+- Updated dependencies [8feb46d]
+  - @igrp/framework-next-auth@0.3.0-next.1
+  - @igrp/framework-next-types@0.3.0-next.1
+  - @igrp/framework-next-ui@0.3.0-next.1
+
 ## 0.3.0-next.0
 
 ### Patch Changes

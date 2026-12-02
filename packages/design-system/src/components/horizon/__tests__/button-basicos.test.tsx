@@ -78,8 +78,8 @@ describe("IGRPButton · canvas «Botão»", () => {
     await userEvent.tab()
     expect(button).toHaveFocus()
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Preencha o nome")
-    // Closed, the reason text describes it; open, Radix adds the tooltip's id as well.
-    expect(button.getAttribute("aria-describedby")).toContain("-reason")
+    // Closed, the reason text describes it; open, the tooltip does instead (never both: record 67).
+    expect(button).toHaveAccessibleDescription("Preencha o nome")
   })
 
   it("below 768 px the reason is visible text under the button, still its description", () => {

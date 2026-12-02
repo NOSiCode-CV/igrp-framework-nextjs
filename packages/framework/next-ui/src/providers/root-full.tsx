@@ -69,7 +69,8 @@ export function IGRPRootProvidersFull({
 
   const shell = hasSidebar ? (
     <>
-      <div className="z-45">{sidebar}</div>
+      {/* --z-sticky like the header: under banners, dialogs and popovers (record 67; was z-45, above the dialog overlay). */}
+      <div className="z-(--z-sticky)">{sidebar}</div>
       <div data-slot="sidebar-inset" className={cn(SIDEBAR_INSET_CLASS, 'min-w-0')}>
         {header}
         {main}

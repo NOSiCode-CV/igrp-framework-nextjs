@@ -31,7 +31,7 @@ import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip.js"
 import { cn } from "./cn.js"
 import { IGRPIcon } from "./icon/index.js"
-import { IGRPTooltipContext } from "./tooltip.js"
+import { IGRP_TOOLTIP_DELAY, IGRPTooltipContext } from "./tooltip.js"
 
 interface IGRPInfoTipProps {
   /** The label the help explains: the button is named «Mais informação sobre {label}». */
@@ -118,7 +118,8 @@ function IGRPInfoTip({ label, content, side = "top", className }: IGRPInfoTipPro
     </Tooltip>
   )
 
-  return hasProvider ? tip : <TooltipProvider delayDuration={0}>{tip}</TooltipProvider>
+  // Hover previews after the shared 300 ms; focus and the pinning press open at once (Radix and `onClick`).
+  return hasProvider ? tip : <TooltipProvider delayDuration={IGRP_TOOLTIP_DELAY}>{tip}</TooltipProvider>
 }
 
 export { IGRPInfoTip, type IGRPInfoTipProps }

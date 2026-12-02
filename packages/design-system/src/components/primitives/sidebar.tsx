@@ -15,6 +15,7 @@ import { Separator } from "./separator.js"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet.js"
 import { Skeleton } from "./skeleton.js"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js"
+import { IGRP_TOOLTIP_DELAY } from "../horizon/tooltip.js"
 import { PanelLeftIcon } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
@@ -504,7 +505,8 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
+    // IGRP: 300 ms like every other tooltip (record 61), whatever the provider in scope; upstream inherits 0.
+    <Tooltip delayDuration={IGRP_TOOLTIP_DELAY}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent side="right" align="center" hidden={state !== "collapsed" || isMobile} {...tooltip} />
     </Tooltip>

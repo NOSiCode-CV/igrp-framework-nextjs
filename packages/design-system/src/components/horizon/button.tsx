@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { use, useId, type ReactNode } from "react"
+import { use, useId, useState, type ReactNode } from "react"
 import type { VariantProps } from "class-variance-authority"
 
 import { Button, buttonVariants } from "../primitives/button.js"
@@ -54,14 +54,27 @@ type IGRPButtonProps =
       ))
   | (IGRPButtonBaseProps & { size?: Exclude<IGRPButtonBaseProps["size"], IGRPIconOnlySize> })
 
+/** Keys that open a menu, listbox or popover from its trigger. */
+const POPUP_OPEN_KEYS = new Set(["Enter", " ", "ArrowDown", "ArrowUp"])
+
 /**
  * The button's own tooltip: its aria-label when icon-only, or why it is disabled. The tree is the same
  * with or without a label, so a reason that comes and goes never remounts the button (focus stays).
  */
-function ButtonTooltip({ label, children }: { label?: string; children: React.ReactElement }) {
+function ButtonTooltip({
+  label,
+  open,
+  onOpenChange,
+  children,
+}: {
+  label?: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  children: React.ReactElement
+}) {
   const hasProvider = use(IGRPTooltipContext)
   const node = (
-    <Tooltip open={label ? undefined : false}>
+    <Tooltip open={label ? open : false} onOpenChange={onOpenChange}>
       {/* data-slot: the trigger's own would replace the button's. */}
       <TooltipTrigger asChild data-slot="button">
         {children}
@@ -109,6 +122,9 @@ function IGRPButton({
   const softDisabled = Boolean(disabled) && (!popupTrigger || Boolean(disabledReason))
   const reason = softDisabled ? disabledReason : undefined
   const reasonId = `${ref}-reason`
+  // While the tooltip is open Radix adds its own id (the same reason) to aria-describedby, so the
+  // reason span steps out then and the description holds the reason once.
+  const [tipOpen, setTipOpen] = useState(false)
 
   // Loading and disabled stay focusable (aria-disabled, not native `disabled`, which drops focus to
   // <body>); cancelling the click also blocks implicit form submit. Loading keeps its fill (canvas
@@ -117,9 +133,18 @@ function IGRPButton({
     "aria-disabled": true as const,
     "aria-busy": loading || undefined,
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
-    ...(reason && {
-      "aria-describedby": [props["aria-describedby"], reasonId].filter(Boolean).join(" "),
+    // A Radix menu or select trigger opens on pointer down and on keys, not on click: block those too.
+    ...(popupTrigger && {
+      onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => event.preventDefault(),
+      onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        if (POPUP_OPEN_KEYS.has(event.key)) event.preventDefault()
+        else props.onKeyDown?.(event)
+      },
     }),
+    ...(reason &&
+      !(tipOpen && !inTooltip) && {
+        "aria-describedby": [props["aria-describedby"], reasonId].filter(Boolean).join(" ") || undefined,
+      }),
   }
   const inertClassName = cn(
     loading && "cursor-wait",
@@ -144,7 +169,11 @@ function IGRPButton({
     return (
       <>
         {/* An icon-only button shows its aria-label in a tooltip (canvas «Botão»), unless an IGRPTooltip already wraps it. */}
-        <ButtonTooltip label={inTooltip ? undefined : (reason ?? props["aria-label"])}>
+        <ButtonTooltip
+          label={inTooltip ? undefined : (reason ?? props["aria-label"])}
+          open={tipOpen}
+          onOpenChange={setTipOpen}
+        >
           <Button
             aria-label={!hasAccessibleName ? iconName : undefined}
             {...igrpOmitNonDomProps(props)}
@@ -196,7 +225,7 @@ function IGRPButton({
 
   return (
     <>
-      <ButtonTooltip label={inTooltip ? undefined : reason}>
+      <ButtonTooltip label={inTooltip ? undefined : reason} open={tipOpen} onOpenChange={setTipOpen}>
         <Button
           {...igrpOmitNonDomProps(props)}
           {...inertProps}

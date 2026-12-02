@@ -3,20 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { IGRP_BRANDING_CORE_TOKENS, isTokenName } from '../index.js';
 
 describe('IGRP_BRANDING_CORE_TOKENS', () => {
-  it('lists the 50 core tokens exactly once, all well formed', () => {
+  it('lists only the entity accent tokens, once each, all well formed (record 67)', () => {
     const names = IGRP_BRANDING_CORE_TOKENS.map((t) => t.name);
-    expect(names).toHaveLength(50);
-    expect(new Set(names).size).toBe(50);
+    expect(names).toEqual(['--primary', '--link']);
     expect(names.every(isTokenName)).toBe(true);
   });
 
-  it('does not offer --radius, which is not editable in v1', () => {
-    expect(IGRP_BRANDING_CORE_TOKENS.map((t) => t.name)).not.toContain('--radius');
-  });
-
-  it('offers the destructive button fill, not --ring: the focus ring never follows the brand', () => {
+  it('does not offer --radius, --ring or any surface: those never follow the brand', () => {
     const names = IGRP_BRANDING_CORE_TOKENS.map((t) => t.name);
-    expect(names).toContain('--destructive-solid');
-    expect(names).not.toContain('--ring');
+    for (const name of ['--radius', '--ring', '--focus-ring', '--active-bar', '--background']) {
+      expect(names).not.toContain(name);
+    }
   });
 });

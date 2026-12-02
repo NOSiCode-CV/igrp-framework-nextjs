@@ -7,8 +7,8 @@ import { auth } from "@/lib/auth-instance";
 import { reportError } from "@/lib/report-error";
 import { isAuthBypass } from "@/lib/utilities";
 
-// The auth instance itself lives in `lib/auth-instance.ts` so middleware (Edge
-// runtime) can import it without pulling in the Node-only session helpers
+// The auth instance itself lives in `lib/auth-instance.ts` so the proxy
+// (`src/proxy.ts`) can import it without pulling in the session helpers
 // below. Everything else keeps importing from here — the public surface of
 // this module is unchanged.
 export { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";

@@ -142,8 +142,8 @@ const SIGNOUT_REVOCATION_BUDGET_MS = 5000;
 
 // Default middleware matcher, exposed as `auth.config`.
 //
-// Do NOT `export const { config } = auth` from middleware.ts: Next reads the
-// middleware `config` at BUILD time by parsing the file, so it must be an
+// Do NOT `export const { config } = auth` from proxy.ts (middleware.ts before
+// Next.js 16): Next reads the proxy `config` at BUILD time by parsing the file, so it must be an
 // object literal of string literals. A re-export cannot be parsed and Next
 // silently matches EVERY path instead. Copy these values into a literal; the
 // template does.
@@ -867,9 +867,9 @@ function makeConfigErrorHandler(err: IGRPAuthConfigError, production: boolean): 
  *
  * The instance exposes:
  * - `GET` / `POST`  — route handler for /api/auth/[...nextauth]
- * - `config`        — matcher for middleware.ts
+ * - `config`        — matcher for proxy.ts (middleware.ts before Next.js 16)
  * - Middleware primitives (`isAuthDisabled`, `isPreviewMode`, `getTokenFromRequest`,
- *   `isTokenExpiredOrFailed`, `getLoginRedirectUrl`) — your middleware.ts uses these
+ *   `isTokenExpiredOrFailed`, `getLoginRedirectUrl`) — your proxy.ts uses these
  *   to stay transparent and extensible
  * - Server helpers (`getAccessToken`, `serverSession`, `getSession`)
  *

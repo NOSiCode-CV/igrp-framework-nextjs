@@ -87,7 +87,7 @@ function buildLayers({
       detail: bypass
         ? t("middleware.detailBypass")
         : t("middleware.detailAuth"),
-      file: "src/middleware.ts",
+      file: "src/proxy.ts",
       state: bypass ? "preview" : "ok",
     },
     {

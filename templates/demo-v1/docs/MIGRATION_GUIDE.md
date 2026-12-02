@@ -1,6 +1,6 @@
 # Upgrading your app with `@igrp/template-migrator`
 
-When a new IGRP Framework version ships, this CLI applies all the required source changes to your app automatically — new files, updated middleware, dependency bumps, and new `.env.example` keys.
+When a new IGRP Framework version ships, this CLI applies all the required source changes to your app automatically — new files, an updated proxy, dependency bumps, and new `.env.example` keys.
 
 Your own `.env` is never touched — see [Environment variables](#environment-variables) for the one manual step that involves.
 

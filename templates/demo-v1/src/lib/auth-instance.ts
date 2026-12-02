@@ -3,18 +3,12 @@ import { redirect } from "next/navigation";
 import { withIGRPAuth } from "@igrp/framework-next-auth/config";
 
 /*
- * EDGE-SAFE MODULE — `src/middleware.ts` imports this, and middleware runs on
- * the Edge runtime. Import nothing here that reaches Node-only code.
- *
- * In particular, never import from `@igrp/framework-next`: its access-client
- * store is built on `node:async_hooks`, and when this instance lived in
- * `lib/auth.ts` next to the server session helpers (which do use it), every
- * `next build` warned "A Node.js module is loaded ('node:async_hooks') which is
- * not supported in the Edge Runtime", with the import trace
- * `middleware.ts → lib/auth.ts → framework-next/dist/lib/api-config.js`.
+ * PROXY MODULE — `src/proxy.ts` imports this. Keep it to the auth instance:
+ * the proxy runs before every request, so it should not load the server
+ * session helpers or `@igrp/framework-next` (its access-client store).
  *
  * App code should keep importing from `@/lib/auth`, which re-exports `auth`
- * and adds the Node-side session helpers. Only middleware imports this file.
+ * and adds the server session helpers. Only the proxy imports this file.
  */
 
 /**
@@ -48,11 +42,11 @@ const sessionMaxAge = getSessionMaxAge();
  *
  * - Provider is resolved automatically from AUTH_PROVIDER env var (igrp-auth / none).
  *   To use a custom provider, pass a Provider object: `provider: GitHubProvider({ ... })`.
- * - All auth boilerplate (authOptions, route handler, middleware, session helpers) is provided.
+ * - All auth boilerplate (authOptions, route handler, proxy decision, session helpers) is provided.
  *
  * Usage:
  *   Route handler  → export const { GET, POST } = auth;
- *   Middleware     → export const { middleware, config } = auth;
+ *   Proxy          → src/proxy.ts calls igrpMiddlewareDecision(request, auth, …)
  *   Server action  → const session = await auth.serverSession();
  *   Layout         → const session = await auth.getSession();
  */

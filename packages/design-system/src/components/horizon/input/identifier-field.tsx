@@ -8,15 +8,11 @@ import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
 import { Field } from "../../primitives/field.js"
-import { FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField } from "../../primitives/form.js"
+import { FormField, FormItem, FormLabel, useFormField } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
-import {
-  IGRPFieldDescription,
-  IGRPFieldMessageSlot,
-  igrpDisabledProps,
-  igrpFieldDescribedBy,
-} from "../field-description.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
 
 /** The identity documents the field knows: NIF, CNI, passport and residence permit. */
 type IGRPIdentifierDocument = "nif" | "cni" | "passport" | "residence"
@@ -235,7 +231,7 @@ function IGRPIdentifierField({
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => {
+        render={({ field }) => {
           const number = String(field.value ?? "")
           const hint = reason || missingText(number) || helperText
           return (
@@ -257,10 +253,13 @@ function IGRPIdentifierField({
                   })
                 }
               </FormBound>
-              <IGRPFieldMessageSlot reserve={!!label}>
-                {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
-                <FormMessage message={error} />
-              </IGRPFieldMessageSlot>
+              <IGRPFormFieldMessage
+                reserve={!!label}
+                helperText={hint}
+                error={error}
+                disabledReason={reason}
+                disabled={disabled}
+              />
               {outcome(number)}
             </FormItem>
           )

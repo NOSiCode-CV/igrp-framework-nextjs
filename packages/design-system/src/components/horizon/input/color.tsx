@@ -16,6 +16,7 @@ import {
 } from "../../primitives/dropdown-menu.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { hexToFormat, formatToHex, detectFormat, type ColorFormat } from "../../../lib/color-utils.js"
 import { Field, FieldError } from "../../primitives/field.js"
@@ -427,6 +428,7 @@ function IGRPInputColor({
         helperText={helperText}
         className={className}
         required={required}
+        disabled={disabled}
         control={formContext.control}
       >
         {(field, fieldState) => (
@@ -458,20 +460,10 @@ function IGRPInputColor({
         onChange={(display) => onChange?.(display)}
         hasError={!!error}
         aria-required={required}
-        aria-describedby={
-          [helperText && !error ? `${fieldId}-description` : null, error ? `${fieldId}-error` : null]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled })}
       />
 
-      {helperText && !error && (
-        <p id={`${fieldId}-description`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-          {helperText}
-        </p>
-      )}
-
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription reserve={false} id={fieldId} error={error} helperText={helperText} disabled={disabled} />
     </Field>
   )
 }

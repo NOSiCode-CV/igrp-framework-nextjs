@@ -19,7 +19,7 @@ import {
 } from "../../primitives/command.js"
 import { Field } from "../../primitives/field.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
-import { IGRPFieldDescription } from "../field-description.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
 import { IGRPIcon } from "../icon/index.js"
@@ -413,6 +413,7 @@ function IGRPMultiSelect({
         errorText={errorText}
         className={cn("w-full min-w-0", className)}
         required={required}
+        disabled={controlProps.disabled}
         control={formContext.control}
       >
         {(field, fieldState) => (
@@ -448,9 +449,19 @@ function IGRPMultiSelect({
         commit={commit}
         invalid={Boolean(errorText)}
         aria-required={required || undefined}
-        aria-describedby={errorText ? `${triggerId}-error` : helperText ? `${triggerId}-description` : undefined}
+        aria-describedby={igrpFieldDescribedBy(triggerId, {
+          error: errorText,
+          helperText,
+          disabled: controlProps.disabled,
+        })}
       />
-      <IGRPFieldDescription reserve={!!label} id={triggerId} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={triggerId}
+        error={errorText}
+        helperText={helperText}
+        disabled={controlProps.disabled}
+      />
     </Field>
   )
 }

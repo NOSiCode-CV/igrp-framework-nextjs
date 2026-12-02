@@ -7,16 +7,18 @@ import { useFormContext } from "react-hook-form"
 import { toLocalDates } from "../../../../lib/calendar-utils.js"
 import { cn } from "../../cn.js"
 import type { IGRPDatePickerBaseProps } from "../../../../types.js"
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../../primitives/form.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../../primitives/form.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover.js"
 import { IGRPButton } from "../../button.js"
 import { IGRPLabel, IGRPRequiredMark } from "../../label.js"
 import { IGRPCalendarMultiple, type IGRPCalendarMultipleProps } from "../../calendar/multiple.js"
 import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
-import { Field, FieldError } from "../../../primitives/field.js"
+import { Field } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
 import { useIGRPDatePickerDisabled, type IGRPDatePickerDisabledProps } from "./disabled.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../../field-description.js"
+import { IGRPFormFieldMessage } from "../../form/form-field.js"
 
 /** @internal Trigger button showing the selected date(s). */
 function DatePickerMultipleTrigger({
@@ -230,7 +232,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => (
+        render={({ field }) => (
           <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
@@ -254,8 +256,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
               />
             </FormControl>
 
-            {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-            <FormMessage message={error} />
+            <IGRPFormFieldMessage reserve={false} helperText={helperText} error={error} disabled={fieldDisabled} />
           </FormItem>
         )}
       />
@@ -277,7 +278,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
       <DatePickerMultipleField
         {...fieldProps}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled: fieldDisabled })}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -285,12 +286,13 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
         }}
       />
 
-      {helperText && !error && (
-        <p id={`${fieldId}-description`} className={cn("mt-1 text-sm text-muted-foreground")}>
-          {helperText}
-        </p>
-      )}
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription
+        reserve={false}
+        id={fieldId}
+        error={error}
+        helperText={helperText}
+        disabled={fieldDisabled}
+      />
     </Field>
   )
 }

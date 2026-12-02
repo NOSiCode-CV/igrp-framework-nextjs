@@ -446,6 +446,8 @@ export interface IGRPI18nStrings {
     code: string
     /** Error when an amount is above the field's maximum. `{max}` is the maximum, formatted (500.000$00). */
     max: string
+    /** Help under the field with `showEuro`: `{amount}` is the amount in euros, formatted; `{rate}` is the fixed rate (110,265). */
+    euros: string
   }
   dateTime: {
     /** Placeholder of the date and time field; matches its mask (`dd/mm/aaaa, hh:mm`). */
@@ -1548,6 +1550,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     invalid: "Indique um montante, p. ex. 12.500$50.",
     code: "CVE",
     max: "O máximo é {max}.",
+    euros: "≈ {amount} ao câmbio fixo de {rate}.",
   },
   dateTime: {
     placeholder: "dd/mm/aaaa, hh:mm",

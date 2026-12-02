@@ -17,7 +17,7 @@ import {
 } from "../../primitives/command.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
 import { IGRPButton } from "../button.js"
-import { IGRPFieldDescription } from "../field-description.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
 import { IGRPIcon } from "../icon/index.js"
@@ -504,6 +504,7 @@ function IGRPCombobox({
         errorText={errorText}
         className={className}
         required={required}
+        disabled={disabled}
         control={formContext.control}
       >
         {(field) => (
@@ -576,11 +577,17 @@ function IGRPCombobox({
         loadError={loadError}
         emptyMessage={emptyMessage}
         aria-invalid={!!errorText}
-        aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error: errorText, helperText, disabled })}
         aria-required={required}
       />
 
-      <IGRPFieldDescription reserve={!!label} id={fieldId} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldId}
+        error={errorText}
+        helperText={helperText}
+        disabled={disabled}
+      />
     </Field>
   )
 }

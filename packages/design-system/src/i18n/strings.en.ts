@@ -267,6 +267,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     invalid: "Enter an amount, e.g. 12.500$50.",
     code: "CVE",
     max: "The maximum is {max}.",
+    euros: "≈ {amount} at the fixed rate of {rate}.",
   },
   dateTime: {
     placeholder: "dd/mm/yyyy, hh:mm",

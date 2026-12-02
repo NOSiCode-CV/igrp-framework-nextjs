@@ -11,22 +11,16 @@ import { cn } from "../../cn.js"
 import { type IGRPDatePickerBaseProps } from "../../../../types.js"
 import { Button } from "../../../primitives/button.js"
 import { Calendar } from "../../../primitives/calendar.js"
-import {
-  useFormField,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../../../primitives/form.js"
+import { useFormField, FormControl, FormField, FormItem, FormLabel } from "../../../primitives/form.js"
 import { Input } from "../../../primitives/input.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover.js"
 import { type IGRPCalendarSingleProps } from "../../calendar/single.js"
 import { IGRPLabel, IGRPRequiredMark } from "../../label.js"
-import { Field, FieldDescription, FieldError } from "../../../primitives/field.js"
+import { Field } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../../field-description.js"
+import { IGRPFormFieldMessage } from "../../form/form-field.js"
 
 /**
  * Props for the IGRPDatePickerInputSingle component.
@@ -321,7 +315,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
         <FormField
           control={formContext.control}
           name={fieldName}
-          render={({ field, fieldState }) => {
+          render={({ field }) => {
             const selected = toLocalDate(field.value)
             return (
               <FormItem className={inputGroupClassName}>
@@ -348,8 +342,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
                   />
                 </FormControl>
 
-                {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-                <FormMessage message={error} />
+                <IGRPFormFieldMessage reserve={false} helperText={helperText} error={error} disabled={disabledPicker} />
               </FormItem>
             )
           }}
@@ -370,15 +363,20 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
         value={selected}
         displayValue={draft ?? formatDateToString(selected, dateFormat, locale)}
         ariaInvalid={Boolean(error)}
-        ariaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
+        ariaDescribedBy={igrpFieldDescribedBy(fieldId, { error, helperText, disabled: disabledPicker })}
         {...buildHandlers((next) => {
           setLocalDate(next ?? undefined)
           onDateChange?.(next ?? undefined)
         })}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription
+        reserve={false}
+        id={fieldId}
+        error={error}
+        helperText={helperText}
+        disabled={disabledPicker}
+      />
     </Field>
   )
 }

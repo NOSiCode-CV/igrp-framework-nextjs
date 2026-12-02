@@ -291,6 +291,7 @@ type FormNumberInputProps = {
   setValidationError: (v: boolean) => void
   onValueChange?: (value: number | undefined) => void
   className?: string
+  disabled?: boolean
 }
 
 /** @internal Syncs controlledValue prop with form field and renders the input. */
@@ -303,6 +304,7 @@ function FormNumberInput({
   helperOrDescription,
   error,
   disabledReason,
+  disabled,
   errorMessage,
   validationError,
   setValidationError,
@@ -356,6 +358,7 @@ function FormNumberInput({
         ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: errorText,
           disabledReason,
+          disabled,
           helperText: helperOrDescription,
         })}
       />
@@ -364,6 +367,7 @@ function FormNumberInput({
         id={fieldId}
         error={errorText}
         disabledReason={disabledReason}
+        disabled={disabled}
         helperText={helperOrDescription}
       />
     </div>
@@ -630,6 +634,7 @@ function IGRPInputNumber({
           helperOrDescription={helperOrDescription}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           errorMessage={resolvedErrorMessage}
           validationError={validationError}
           setValidationError={setValidationError}

@@ -15,8 +15,9 @@ import { Card } from "../../primitives/card.js"
 import { Button } from "../../primitives/button.js"
 import { Progress } from "../../primitives/progress.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
 import { igrpNumberFormat } from "../../../lib/intl.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -446,7 +447,7 @@ function IGRPDropzoneInternal({
           role: "button",
           // The visible hint (types, size) is part of the name, so the name holds all the text the zone shows.
           "aria-labelledby": label ? `${id}-label ${id}-prompt ${id}-hint` : `${id}-prompt ${id}-hint`,
-          "aria-describedby": shownError ? `${id}-error` : helperText ? `${id}-description` : undefined,
+          "aria-describedby": igrpFieldDescribedBy(id, { error: shownError, helperText, disabled }),
           "aria-invalid": invalid || undefined,
           "aria-disabled": disabled || undefined,
         })}
@@ -629,9 +630,7 @@ function IGRPDropzoneInternal({
         </div>
       )}
 
-      {helperText && !shownError && <FieldDescription id={`${id}-description`}>{helperText}</FieldDescription>}
-
-      {shownError && <FieldError id={`${id}-error`}>{shownError}</FieldError>}
+      <IGRPFieldDescription reserve={false} id={id} error={shownError} helperText={helperText} disabled={disabled} />
     </Field>
   )
 }
@@ -794,13 +793,11 @@ function IGRPInputFile({
           placeholder={placeholder}
           onChange={onChange}
           aria-invalid={!!error}
-          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-description` : undefined}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled })}
           {...igrpOmitNonDomProps(props)}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription reserve={false} id={fieldId} error={error} helperText={helperText} disabled={disabled} />
       </Field>
     )
   }
@@ -849,25 +846,23 @@ function IGRPInputFile({
                 }
               }}
               aria-invalid={!!fieldState.error || !!error}
-              aria-describedby={
-                errorMessage || fieldState.error
-                  ? `${fieldId}-error`
-                  : helperText
-                    ? `${fieldId}-description`
-                    : undefined
-              }
+              aria-describedby={igrpFieldDescribedBy(fieldId, {
+                error: errorMessage || fieldState.error?.message,
+                helperText,
+                disabled,
+              })}
               onBlur={igrpChainHandlers(field.onBlur, onBlur)}
               {...callerProps}
               name={fieldName}
             />
 
-            {helperText && !errorMessage && !fieldState.error && (
-              <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>
-            )}
-
-            {(errorMessage || fieldState.error) && (
-              <FieldError id={`${fieldId}-error`}>{errorMessage || fieldState.error?.message}</FieldError>
-            )}
+            <IGRPFieldDescription
+              reserve={false}
+              id={fieldId}
+              error={errorMessage || fieldState.error?.message}
+              helperText={helperText}
+              disabled={disabled}
+            />
           </Field>
         )
       }}

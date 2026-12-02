@@ -143,7 +143,8 @@ function RichTextField({
       role: "textbox",
       "aria-multiline": "true",
       "aria-label": label || t.editorLabel,
-      ...(error ? { "aria-describedby": errorId } : helperText ? { "aria-describedby": helperId } : {}),
+      // A disabled editor shows neither help nor error (board «Campo»).
+      ...(disabled ? {} : error ? { "aria-describedby": errorId } : helperText ? { "aria-describedby": helperId } : {}),
       ...(error ? { "aria-invalid": "true" } : {}),
       ...(required ? { "aria-required": "true" } : {}),
       ...(disabled ? { "aria-disabled": "true" } : {}),
@@ -242,8 +243,8 @@ function RichTextField({
         ) : null}
       </div>
 
-      {helperText && !error ? <FieldDescription id={helperId}>{helperText}</FieldDescription> : null}
-      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+      {helperText && !error && !disabled ? <FieldDescription id={helperId}>{helperText}</FieldDescription> : null}
+      {error && !disabled ? <FieldError id={errorId}>{error}</FieldError> : null}
     </Field>
   )
 }

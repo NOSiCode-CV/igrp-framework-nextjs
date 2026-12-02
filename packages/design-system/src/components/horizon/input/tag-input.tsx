@@ -137,13 +137,13 @@ function IGRPTagInput({
           required={required && value.length === 0}
           aria-required={required}
           aria-invalid={shownError ? true : undefined}
-          aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, helperText })}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, helperText, disabled })}
           className={cn(
             "min-h-7 min-w-24 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
           )}
         />
       </div>
-      <IGRPFieldDescription id={fieldId} helperText={helperText} error={shownError} />
+      <IGRPFieldDescription id={fieldId} helperText={helperText} error={shownError} disabled={disabled} />
       <span role="status" aria-live="polite" className={cn("sr-only")}>
         {announcement}
       </span>

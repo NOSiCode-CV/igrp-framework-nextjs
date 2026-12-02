@@ -15,16 +15,12 @@ import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
 import { Calendar } from "../../primitives/calendar.js"
 import { Field } from "../../primitives/field.js"
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
-import {
-  IGRPFieldDescription,
-  IGRPFieldMessageSlot,
-  igrpDisabledProps,
-  igrpFieldDescribedBy,
-} from "../field-description.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
 
 const FORMAT = "dd/MM/yyyy" // igrp-i18n-ignore -- a date-fns pattern, not text
 
@@ -350,7 +346,7 @@ function IGRPDateField({
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => (
+        render={({ field }) => (
           <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel className="gap-0.5">
@@ -368,12 +364,13 @@ function IGRPDateField({
                 onCommit={(iso) => commit(iso, field.onChange)}
               />
             </FormControl>
-            <IGRPFieldMessageSlot reserve={!!label}>
-              {(reason || hint(field.value)) && !fieldState.error && !shownError && (
-                <FormDescription>{reason || hint(field.value)}</FormDescription>
-              )}
-              <FormMessage message={shownError} />
-            </IGRPFieldMessageSlot>
+            <IGRPFormFieldMessage
+              reserve={!!label}
+              helperText={hint(field.value)}
+              error={shownError}
+              disabledReason={reason}
+              disabled={disabled}
+            />
           </FormItem>
         )}
       />

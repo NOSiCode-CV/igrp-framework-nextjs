@@ -11,15 +11,11 @@ import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Input } from "../../primitives/input.js"
 import { Label } from "../../primitives/label.js"
 import { Field } from "../../primitives/field.js"
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
-import {
-  IGRPFieldDescription,
-  IGRPFieldMessageSlot,
-  igrpDisabledProps,
-  igrpFieldDescribedBy,
-} from "../field-description.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../primitives/form.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPRequiredMark } from "../label.js"
-import { FormDescription } from "../../primitives/form.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
+import { IGRP_CVE_PER_EUR, igrpFormatEuros } from "../money.js"
 
 /**
  * Props for the IGRPCurrencyField component.
@@ -56,6 +52,8 @@ interface IGRPCurrencyFieldProps extends IGRPDisabledReasonProps {
   className?: string
   /** Additional CSS classes for the input. */
   inputClassName?: string
+  /** Under a valid amount, shows it in euros at the fixed rate, for information, in place of the helper text. */
+  showEuro?: boolean
 }
 
 /** The plain number someone edits: no groups, a decimal comma (12500,50). */
@@ -149,8 +147,10 @@ function IGRPCurrencyField({
   placeholder,
   className,
   inputClassName,
+  showEuro = false,
 }: IGRPCurrencyFieldProps) {
   const i18n = useIGRPi18n()
+  const locale = useIGRPLocale()
   const _id = useId()
   const fieldName = name ?? id ?? _id
   const fieldId = id ?? name ?? _id
@@ -168,6 +168,15 @@ function IGRPCurrencyField({
       {required && <IGRPRequiredMark />}
     </>
   )
+
+  /** The help under the field: the amount in euros with `showEuro` (board «Escudos e datas»), else the helper text. */
+  const hint = (cents: number | null | undefined) =>
+    showEuro && typeof cents === "number" && Number.isFinite(cents)
+      ? igrpFormatMessage(i18n.currencyField.euros, {
+          amount: igrpFormatEuros(cents, locale),
+          rate: igrpNumberFormat(locale, { maximumFractionDigits: 3 }).format(IGRP_CVE_PER_EUR),
+        })
+      : helperText
 
   const commit = (cents: number | null | undefined, write: (cents: number | null) => void) => {
     const problem =
@@ -188,7 +197,7 @@ function IGRPCurrencyField({
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => (
+        render={({ field }) => (
           <FormItem data-disabled={disabled || undefined} className={className}>
             {labelContent && <FormLabel className="gap-0.5">{labelContent}</FormLabel>}
             <FormControl>
@@ -212,18 +221,20 @@ function IGRPCurrencyField({
                 {...igrpDisabledProps(disabled, reason)}
               />
             </FormControl>
-            <IGRPFieldMessageSlot reserve={!!label}>
-              {(reason || helperText) && !fieldState.error && !shownError && (
-                <FormDescription>{reason || helperText}</FormDescription>
-              )}
-              <FormMessage message={shownError} />
-            </IGRPFieldMessageSlot>
+            <IGRPFormFieldMessage
+              reserve={!!label}
+              helperText={hint(field.value)}
+              error={shownError}
+              disabledReason={reason}
+              disabled={disabled}
+            />
           </FormItem>
         )}
       />
     )
   }
 
+  const cents = value !== undefined ? value : local
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       {labelContent && (
@@ -242,11 +253,11 @@ function IGRPCurrencyField({
           error: shownError,
           disabledReason: reason,
           disabled,
-          helperText,
+          helperText: hint(cents),
         })}
         className={inputClassName}
         readOnly={readOnly}
-        cents={value !== undefined ? value : local}
+        cents={cents}
         onCommit={(cents) => commit(cents, setLocal)}
         {...igrpDisabledProps(disabled, reason)}
       />
@@ -256,7 +267,7 @@ function IGRPCurrencyField({
         error={shownError}
         disabledReason={reason}
         disabled={disabled}
-        helperText={helperText}
+        helperText={hint(cents)}
       />
     </Field>
   )

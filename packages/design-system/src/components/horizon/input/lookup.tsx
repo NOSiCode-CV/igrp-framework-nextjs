@@ -5,7 +5,6 @@ import { Controller, get, useFormContext, useFormState, useWatch } from "react-h
 
 import { igrpChainHandlers, igrpMergeRefs } from "../../../lib/form-binding.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
-import { cn } from "../cn.js"
 import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../../primitives/input-group.js"
 import { IGRPButton } from "../button.js"
@@ -103,7 +102,10 @@ function LookupView({
 }: ViewProps) {
   const i18n = useIGRPi18n()
   const lookupButtonDisabled = Boolean(disabled || lookupDisabled)
-  const describedBy = [helperText && `${name}-description`, error && `${name}-error`].filter(Boolean).join(" ")
+  // A disabled field shows neither help nor error (board «Campo»).
+  const describedBy = disabled
+    ? ""
+    : [helperText && `${name}-description`, error && `${name}-error`].filter(Boolean).join(" ")
 
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
@@ -160,12 +162,8 @@ function LookupView({
           </IGRPTooltip>
         </InputGroupAddon>
       </InputGroup>
-      {helperText && (
-        <FieldDescription id={`${name}-description`} className={cn(disabled && "text-muted-foreground/80")}>
-          {helperText}
-        </FieldDescription>
-      )}
-      {error && <FieldError id={`${name}-error`}>{error}</FieldError>}
+      {helperText && !disabled && <FieldDescription id={`${name}-description`}>{helperText}</FieldDescription>}
+      {error && !disabled && <FieldError id={`${name}-error`}>{error}</FieldError>}
     </Field>
   )
 }

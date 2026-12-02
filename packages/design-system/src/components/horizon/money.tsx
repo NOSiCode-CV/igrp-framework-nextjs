@@ -8,6 +8,11 @@ import { igrpNumberFormat } from "../../lib/intl.js"
 /** Fixed exchange rate of the escudo: 110,265 escudos to the euro. */
 const IGRP_CVE_PER_EUR = 110.265
 
+/** An amount in centavos of escudo, in euros at the fixed rate, formatted for `locale` (113,37 €). */
+function igrpFormatEuros(cents: number, locale: string) {
+  return igrpNumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100 / IGRP_CVE_PER_EUR)
+}
+
 /**
  * Props for the IGRPMoney component.
  * @see IGRPMoney
@@ -31,7 +36,7 @@ function IGRPMoney({ cents, size = "md", showEuro = false, className }: IGRPMone
   const i18n = useIGRPi18n()
   const locale = useIGRPLocale()
   const spoken = igrpNumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100)
-  const euros = igrpNumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100 / IGRP_CVE_PER_EUR)
+  const euros = igrpFormatEuros(cents, locale)
 
   return (
     <span className={cn("inline-flex items-baseline gap-2 whitespace-nowrap", className)}>
@@ -48,4 +53,4 @@ function IGRPMoney({ cents, size = "md", showEuro = false, className }: IGRPMone
   )
 }
 
-export { IGRPMoney, type IGRPMoneyProps }
+export { IGRPMoney, IGRP_CVE_PER_EUR, igrpFormatEuros, type IGRPMoneyProps }

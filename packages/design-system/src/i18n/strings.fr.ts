@@ -269,6 +269,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     invalid: "Indiquez un montant, p. ex. 12.500$50.",
     code: "CVE",
     max: "Le maximum est de {max}.",
+    euros: "≈ {amount} au taux fixe de {rate}.",
   },
   dateTime: {
     placeholder: "jj/mm/aaaa, hh:mm",

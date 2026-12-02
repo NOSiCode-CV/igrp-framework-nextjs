@@ -2,7 +2,15 @@
 
 import type { Control, ControllerFieldState, ControllerRenderProps } from "react-hook-form"
 
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  useFormField,
+} from "../../primitives/form.js"
 import { cn } from "../cn.js"
 import { IGRPRequiredMark } from "../label.js"
 import { IGRPFieldMessageSlot } from "../field-description.js"
@@ -43,6 +51,42 @@ interface IGRPFormFieldProps {
   labelPlacement?: IGRPPlacementProps
   /** Use horizontal layout (label beside control), e.g. for switches. */
   isToggle?: boolean
+  /** CSS classes for the label. */
+  labelClassName?: string
+  /** A disabled field shows neither help nor error (board «Campo»). */
+  disabled?: boolean
+}
+
+/**
+ * The line under a form-bound field: the error, else the reason a disabled field gives, else the help.
+ * A disabled field without a `disabledReason` shows neither (board «Campo»). Render it inside a `FormItem`.
+ */
+function IGRPFormFieldMessage({
+  helperText,
+  error,
+  disabledReason,
+  disabled,
+  reserve,
+}: {
+  helperText?: string
+  /** Error that replaces the form's own message. */
+  error?: string
+  disabledReason?: string
+  disabled?: boolean
+  reserve: boolean
+}) {
+  const { error: formError } = useFormField()
+  const hint = disabledReason || helperText
+  return (
+    <IGRPFieldMessageSlot reserve={reserve}>
+      {!(disabled && !disabledReason) && (
+        <>
+          {hint && !formError && !error && <FormDescription>{hint}</FormDescription>}
+          <FormMessage message={error} />
+        </>
+      )}
+    </IGRPFieldMessageSlot>
+  )
 }
 
 /**
@@ -60,6 +104,8 @@ function IGRPFormField({
   control,
   labelPlacement = "start",
   isToggle = false,
+  labelClassName,
+  disabled,
 }: IGRPFormFieldProps) {
   return (
     <FormField
@@ -67,10 +113,10 @@ function IGRPFormField({
       name={name}
       render={({ field, fieldState }) => (
         <div className={className}>
-          <FormItem>
+          <FormItem data-disabled={disabled || undefined}>
             <div className={cn("flex flex-col gap-1.5", isToggle && "flex-row items-center gap-2")}>
               {label && (
-                <FormLabel className={cn(labelPlacement === "end" && "order-last", "gap-0.5")}>
+                <FormLabel className={cn(labelPlacement === "end" && "order-last", "gap-0.5", labelClassName)}>
                   {label}
                   {required && <IGRPRequiredMark />}
                 </FormLabel>
@@ -81,13 +127,8 @@ function IGRPFormField({
               </FormControl>
             </div>
 
-            {/* The line is reserved, so nothing below moves when the error appears. */}
-            <IGRPFieldMessageSlot reserve={!!label}>
-              {helperText && !fieldState.error && !errorText && <FormDescription>{helperText}</FormDescription>}
-
-              {/* errorText replaces the form's message; FormControl then marks the control invalid and describes it. */}
-              <FormMessage message={errorText} />
-            </IGRPFieldMessageSlot>
+            {/* The line is reserved, so nothing below moves when the error appears. errorText replaces the form's message. */}
+            <IGRPFormFieldMessage reserve={!!label} helperText={helperText} error={errorText} disabled={disabled} />
           </FormItem>
         </div>
       )}
@@ -95,4 +136,4 @@ function IGRPFormField({
   )
 }
 
-export { IGRPFormField, type IGRPFormFieldProps }
+export { IGRPFormField, IGRPFormFieldMessage, type IGRPFormFieldProps }

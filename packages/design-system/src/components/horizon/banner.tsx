@@ -167,7 +167,6 @@ function IGRPBanner({
   // announcement and maintenance variants
   return (
     <div
-      role={maintenance ? "status" : undefined}
       className={cn(
         "flex items-center gap-3",
         maintenance

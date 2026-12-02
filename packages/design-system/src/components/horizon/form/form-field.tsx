@@ -11,7 +11,10 @@ import {
   FormMessage,
   useFormField,
 } from "../../primitives/form.js"
+import { use } from "react"
+
 import { cn } from "../cn.js"
+import { IGRPFormContext } from "./form-context.js"
 import { IGRPRequiredMark } from "../label.js"
 import { IGRPFieldMessageSlot } from "../field-description.js"
 import { type IGRPPlacementProps } from "../../../types.js"
@@ -76,10 +79,12 @@ function IGRPFormFieldMessage({
   reserve: boolean
 }) {
   const { error: formError } = useFormField()
+  // A disabled IGRPForm disables every field in it, so their help and error go too.
+  const off = disabled || !!use(IGRPFormContext)?.disabled
   const hint = disabledReason || helperText
   return (
     <IGRPFieldMessageSlot reserve={reserve}>
-      {!(disabled && !disabledReason) && (
+      {!(off && !disabledReason) && (
         <>
           {hint && !formError && !error && <FormDescription>{hint}</FormDescription>}
           <FormMessage message={error} />

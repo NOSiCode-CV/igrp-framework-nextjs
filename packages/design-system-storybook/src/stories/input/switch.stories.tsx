@@ -173,7 +173,8 @@ export const SaveFailed: Story = {
     const canvas = within(canvasElement);
     const control = canvas.getByRole('switch');
     await userEvent.click(control);
-    await waitFor(() => expect(canvas.getByRole('alert')).toBeInTheDocument());
+    // The save error shows in the row's status region (board «Switch», record 66).
+    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Sem ligação ao servidor.'));
     await expect(control).toHaveAttribute('aria-checked', 'false');
   },
 };

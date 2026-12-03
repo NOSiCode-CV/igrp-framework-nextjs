@@ -171,6 +171,7 @@ describe("security headers", () => {
     const { proxy } = await load({ NODE_ENV: "test" });
     const res = await proxy(request("/login"));
     expect(res.headers.get("x-frame-options")).toBeNull();
+    expect(res.headers.get("content-security-policy")).toBeNull();
     expect(res.headers.get("content-security-policy-report-only")).toBeNull();
   });
 
@@ -178,7 +179,7 @@ describe("security headers", () => {
     const prod = {
       NODE_ENV: "production",
       IGRP_AUTH_ISSUER: "https://idp.test/realms/igrp",
-      NEXT_PUBLIC_ALLOWED_DOMAINS: "cdn.test, img.test",
+      NEXT_PUBLIC_ALLOWED_DOMAINS: "cdn.test, https://img.test/",
     };
 
     it("sets the CSP on pass-through and redirect alike, leaving the fixed headers to next.config", async () => {
@@ -187,9 +188,9 @@ describe("security headers", () => {
         await proxy(request("/login")),
         await proxy(request("/clientes")),
       ]) {
-        expect(
-          res.headers.get("content-security-policy-report-only"),
-        ).toContain("frame-ancestors 'none'");
+        expect(res.headers.get("content-security-policy")).toContain(
+          "frame-ancestors 'none'",
+        );
         expect(res.headers.get("x-frame-options")).toBeNull();
       }
     });
@@ -197,7 +198,7 @@ describe("security headers", () => {
     it("builds the CSP with a per-request nonce, IdP form-action and image domains", async () => {
       const { proxy } = await load(prod);
       const res = await proxy(request("/login"));
-      const csp = res.headers.get("content-security-policy-report-only") ?? "";
+      const csp = res.headers.get("content-security-policy") ?? "";
       const nonce = res.headers.get("x-middleware-request-x-nonce");
 
       expect(nonce).toBeTruthy();
@@ -205,15 +206,13 @@ describe("security headers", () => {
       expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
       expect(csp).toContain("form-action 'self' https://idp.test;");
       expect(csp).toContain(
-        "img-src 'self' data: https://cdn.test http://cdn.test https://img.test http://img.test",
+        "img-src 'self' data: blob: https://cdn.test http://cdn.test https://img.test;",
       );
       expect(csp).toContain("frame-ancestors 'none'");
       expect(csp).toContain("report-uri /api/csp-report");
       // Next reads the nonce for its own scripts from the request's policy.
       expect(
-        res.headers.get(
-          "x-middleware-request-content-security-policy-report-only",
-        ),
+        res.headers.get("x-middleware-request-content-security-policy"),
       ).toBe(csp);
 
       const again = await proxy(request("/login"));
@@ -226,8 +225,17 @@ describe("security headers", () => {
         IGRP_AUTH_ISSUER: "not a url",
       });
       const res = await proxy(request("/login"));
-      expect(res.headers.get("content-security-policy-report-only")).toContain(
+      expect(res.headers.get("content-security-policy")).toContain(
         "form-action 'self';",
+      );
+    });
+
+    it("falls back to report-only with IGRP_CSP_ENFORCE=false", async () => {
+      const { proxy } = await load({ ...prod, IGRP_CSP_ENFORCE: "false" });
+      const res = await proxy(request("/login"));
+      expect(res.headers.get("content-security-policy")).toBeNull();
+      expect(res.headers.get("content-security-policy-report-only")).toContain(
+        "default-src 'self'",
       );
     });
 
@@ -237,7 +245,7 @@ describe("security headers", () => {
         NEXT_PUBLIC_BASE_PATH: "/apps/demo",
       });
       const res = await proxy(request("/login"));
-      expect(res.headers.get("content-security-policy-report-only")).toContain(
+      expect(res.headers.get("content-security-policy")).toContain(
         "report-uri /apps/demo/api/csp-report",
       );
     });

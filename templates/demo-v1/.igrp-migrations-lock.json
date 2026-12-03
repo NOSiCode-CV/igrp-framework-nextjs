@@ -733,6 +733,12 @@
       "cliVersion": "0.3.0-next.1",
       "manifestHash": "17340a4526820809",
       "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "122-csp-enforced",
+      "cliVersion": "0.3.0-next.1",
+      "manifestHash": "50a611841666f01e",
+      "payloadHash": "b6bb9cef100324d9"
     }
   ]
 }

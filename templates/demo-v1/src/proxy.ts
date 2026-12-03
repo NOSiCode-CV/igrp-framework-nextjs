@@ -9,11 +9,8 @@ import { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 
 /**
- * Content-Security-Policy-Report-Only baseline. Report-only never blocks a
- * request, so it blocks no XSS either: it only collects the data an enforcing
- * policy needs. Violations are POSTed to `/api/csp-report`, which logs them on
- * the server. Switch the header to `Content-Security-Policy` once those logs
- * are clean.
+ * Content-Security-Policy, enforced in production (see `cspHeaderName`).
+ * Violations are POSTed to `/api/csp-report`, which logs them on the server.
  *
  * style-src allows 'unsafe-inline' deliberately and permanently: Radix (used
  * throughout the design system for Popover/DropdownMenu/Tooltip/Select/
@@ -26,12 +23,17 @@ import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
  * headers for its own scripts, and the root layout passes `x-nonce` to
  * IGRPRootLayout for next-themes' theme boot script.
  */
-function buildCspReportOnly(nonce?: string): string {
+function buildCsp(nonce?: string): string {
+  // A bare domain allows both schemes; an entry written as a URL is used as given.
   const imageDomains = (process.env.NEXT_PUBLIC_ALLOWED_DOMAINS ?? "")
     .split(",")
-    .map((domain) => domain.trim())
+    .map((domain) => domain.trim().replace(/\/+$/, ""))
     .filter(Boolean)
-    .flatMap((domain) => [`https://${domain}`, `http://${domain}`]);
+    .flatMap((domain) =>
+      /^https?:\/\//i.test(domain)
+        ? [domain]
+        : [`https://${domain}`, `http://${domain}`],
+    );
 
   // form-action defaults to 'self' and would otherwise silently block the
   // logout page's cross-origin POST to the IdP's end_session_endpoint.
@@ -48,7 +50,8 @@ function buildCspReportOnly(nonce?: string): string {
     "default-src 'self'",
     `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
+    // blob: is the local preview of a file picked for upload (DS file inputs).
+    `img-src 'self' data: blob:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
     "font-src 'self'",
     "connect-src 'self'",
     `form-action 'self'${authIssuerOrigin ? ` ${authIssuerOrigin}` : ""}`,
@@ -62,6 +65,15 @@ function buildCspReportOnly(nonce?: string): string {
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 /**
+ * Enforced unless IGRP_CSP_ENFORCE=false — the per-environment escape hatch
+ * back to report-only if a deploy hits a violation the policy does not list.
+ */
+const cspHeaderName = () =>
+  process.env.IGRP_CSP_ENFORCE === "false"
+    ? "Content-Security-Policy-Report-Only"
+    : "Content-Security-Policy";
+
+/**
  * Adds the CSP in production. Only the CSP lives here because it carries a
  * per-request nonce; the fixed security headers (X-Frame-Options, HSTS, …)
  * are set by `next.config.ts` `headers()`, which also covers the paths this
@@ -69,10 +81,10 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
  */
 function withSecurityHeaders(
   response: NextResponse,
-  csp = buildCspReportOnly(),
+  csp = buildCsp(),
 ): NextResponse {
   if (IS_PRODUCTION) {
-    response.headers.set("Content-Security-Policy-Report-Only", csp);
+    response.headers.set(cspHeaderName(), csp);
   }
   return response;
 }
@@ -136,13 +148,13 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
   // nonce (`x-nonce`, read by the root layout) to server components.
   const nextWithPath = (): NextResponse => {
     const nonce = btoa(crypto.randomUUID());
-    const csp = buildCspReportOnly(nonce);
+    const csp = buildCsp(nonce);
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-current-path", currentPath);
     requestHeaders.set("x-nonce", nonce);
     // Next.js takes the nonce for its own inline scripts from the request's policy.
     if (IS_PRODUCTION) {
-      requestHeaders.set("Content-Security-Policy-Report-Only", csp);
+      requestHeaders.set(cspHeaderName(), csp);
     }
     return withSecurityHeaders(
       NextResponse.next({ request: { headers: requestHeaders } }),

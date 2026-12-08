@@ -1,5 +1,11 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.5
+
+### Patch Changes
+
+- Migration 125 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.1` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.4` (nav tabs forget the clicked item on route change; the unsaved changes bar keeps its buttons on one line).
+
 ## 0.3.0-next.4
 
 ### Patch Changes

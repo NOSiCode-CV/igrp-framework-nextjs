@@ -441,6 +441,8 @@ function IGRPTabs({
   )
 
   if (as === "nav") {
+    // The route moved: the click it answered is done. Without this, Back to `from` revived it.
+    if (pending && pending.from !== currentValue) setPending(null)
     const pendingValue =
       pending && pending.from === currentValue && pending.value !== currentValue ? pending.value : undefined
     const selectedValue = pendingValue ?? currentValue

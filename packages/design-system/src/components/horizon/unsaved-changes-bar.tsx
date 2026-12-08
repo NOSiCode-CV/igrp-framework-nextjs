@@ -48,25 +48,29 @@ function IGRPUnsavedChangesBar({
       )}
     >
       {/* Always mounted, so screen readers announce the text when it appears. */}
-      <span role="status" className="min-w-40 flex-1 text-sm text-muted-foreground">
+      {/* Empty, it takes no width, so the buttons stay on the first line of a narrow bar. */}
+      <span role="status" className="min-w-40 flex-1 text-sm text-muted-foreground empty:min-w-0">
         {dirty ? t.unsaved : null}
       </span>
-      <IGRPButton
-        variant="outline"
-        aria-disabled={pending || undefined}
-        onClick={(event) => (pending ? event.preventDefault() : onCancel())}
-      >
-        {t.cancel}
-      </IGRPButton>
-      <IGRPButton
-        type={onSubmit ? "button" : "submit"}
-        form={formId}
-        loading={pending}
-        loadingText={pendingLabel ?? i18n.form.saving}
-        onClick={onSubmit}
-      >
-        {submitLabel}
-      </IGRPButton>
+      {/* One group: when the bar wraps, both buttons move to the next line together, at the end. */}
+      <div className="ms-auto flex gap-2">
+        <IGRPButton
+          variant="outline"
+          aria-disabled={pending || undefined}
+          onClick={(event) => (pending ? event.preventDefault() : onCancel())}
+        >
+          {t.cancel}
+        </IGRPButton>
+        <IGRPButton
+          type={onSubmit ? "button" : "submit"}
+          form={formId}
+          loading={pending}
+          loadingText={pendingLabel ?? i18n.form.saving}
+          onClick={onSubmit}
+        >
+          {submitLabel}
+        </IGRPButton>
+      </div>
     </div>
   )
 }

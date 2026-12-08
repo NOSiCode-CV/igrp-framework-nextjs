@@ -52,7 +52,10 @@ export interface IGRPModeSwitcherLabels {
 }
 
 export interface IGRPCommandSearchLabels {
+  /** Visible trigger text, shown on wide headers. */
   trigger: string;
+  /** Trigger name without the ellipsis: the tooltip, and the start of the accessible name ("<name> (Ctrl+K)"). */
+  triggerName: string;
   placeholder: string;
   empty: string;
   dialogTitle: string;
@@ -212,8 +215,9 @@ export const IGRP_CHROME_STRINGS_PT: IGRPChromeStrings = {
     switchToDark: 'Mudar para o tema escuro',
   },
   commandSearch: {
-    trigger: 'Pesquisar...',
-    placeholder: 'Digite um comando ou pesquisa...',
+    trigger: 'Pesquisar…',
+    triggerName: 'Pesquisar',
+    placeholder: 'Escreva um comando ou pesquise…',
     empty: 'Sem resultados.',
     dialogTitle: 'Paleta de comandos',
     dialogDescription: 'Pesquise e execute um comando.',

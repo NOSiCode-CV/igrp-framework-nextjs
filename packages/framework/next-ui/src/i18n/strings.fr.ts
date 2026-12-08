@@ -24,8 +24,9 @@ export const IGRP_CHROME_STRINGS_FR: IGRPChromeStrings = {
     switchToDark: 'Passer au thème sombre',
   },
   commandSearch: {
-    trigger: 'Rechercher...',
-    placeholder: 'Saisissez une commande ou une recherche...',
+    trigger: 'Rechercher…',
+    triggerName: 'Rechercher',
+    placeholder: 'Saisissez une commande ou une recherche…',
     empty: 'Aucun résultat.',
     dialogTitle: 'Palette de commandes',
     dialogDescription: 'Recherchez et exécutez une commande.',

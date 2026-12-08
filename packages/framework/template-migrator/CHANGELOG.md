@@ -1,5 +1,11 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.3
+
+### Patch Changes
+
+- Migration 123 moves `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.2` (new header search trigger).
+
 ## 0.3.0-next.2
 
 ### Patch Changes

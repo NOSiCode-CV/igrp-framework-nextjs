@@ -1,5 +1,13 @@
 # @igrp/framework-next
 
+## 0.3.0-next.4
+
+### Patch Changes
+
+- Updated dependencies [1c2acb2]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.1
+  - @igrp/framework-next-ui@0.3.0-next.4
+
 ## 0.3.0-next.3
 
 ### Patch Changes

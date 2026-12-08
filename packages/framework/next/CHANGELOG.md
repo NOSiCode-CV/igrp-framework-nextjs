@@ -1,5 +1,12 @@
 # @igrp/framework-next
 
+## 0.3.0-next.3
+
+### Patch Changes
+
+- Updated dependencies [666e6e3]
+  - @igrp/framework-next-ui@0.3.0-next.3
+
 ## 0.3.0-next.2
 
 ### Patch Changes

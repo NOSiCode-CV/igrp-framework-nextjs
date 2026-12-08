@@ -78,7 +78,8 @@ export function IGRPRootProvidersFull({
       </div>
     </>
   ) : (
-    <div className="flex min-h-screen flex-col w-full">
+    // bg-background like SidebarInset: the app's body may be transparent (demo-v1's globals.css).
+    <div className="flex min-h-screen w-full min-w-0 flex-col bg-background">
       {header}
       {main}
       {toasterNode}

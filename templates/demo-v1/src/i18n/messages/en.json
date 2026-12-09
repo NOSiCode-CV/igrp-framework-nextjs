@@ -82,7 +82,7 @@
     },
     "layers": {
       "middleware": {
-        "name": "Middleware",
+        "name": "Proxy",
         "valueBypass": "Lets every request through",
         "valueAuth": "Requires a signed-in session",
         "detailBypass": "Authentication is off in this environment.",

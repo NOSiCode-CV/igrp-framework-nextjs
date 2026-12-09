@@ -43,6 +43,16 @@ describe("IGRPIdentifierField", () => {
     expect(search()).not.toHaveAttribute("aria-disabled")
   })
 
+  it("o CNI guarda a letra do sexo (DL 19/2014, art. 15.º) e recusa outras letras", async () => {
+    render(<IGRPIdentifierField name="cni" label="CNI" documentType="cni" lookup={found} />)
+    await userEvent.type(field("CNI"), "19900101mx001")
+    expect(field("CNI")).toHaveValue("19900101M001")
+    expect(field("CNI")).toHaveAccessibleDescription("Falta 1 carácter.")
+    await userEvent.type(field("CNI"), "3")
+    expect(field("CNI")).toHaveValue("19900101M0013")
+    expect(search()).not.toHaveAttribute("aria-disabled")
+  })
+
   it("o NIF só aceita algarismos; o passaporte aceita letras", async () => {
     const { unmount } = render(<IGRPIdentifierField name="nif" label="NIF" documentType="nif" />)
     await userEvent.type(field(), "12a3")
@@ -175,7 +185,7 @@ describe("IGRPIdentifierField: resultado ligado ao campo (A11)", () => {
     await userEvent.type(field(), "123456789")
     await userEvent.click(search())
     await screen.findByText("Ana Lopes")
-    expect(describedBy()).toEqual(["doc-helper", "doc-result"])
+    expect(describedBy()).toEqual(["doc-description", "doc-result"])
     expect(document.getElementById("doc-result")).toHaveTextContent("Ana Lopes")
     expect(field()).toHaveAccessibleDescription(/O NIF do requerente\..*Ana Lopes/)
   })

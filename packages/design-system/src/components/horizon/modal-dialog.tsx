@@ -20,9 +20,9 @@ import { useIGRPi18n } from "../../i18n/index.js"
 const igrpModalDialogContentVariants = cva("max-h-[90vh] w-full overflow-auto", {
   variants: {
     size: {
-      sm: "sm:max-w-md",
-      md: "sm:max-w-lg",
-      lg: "sm:max-w-2xl",
+      sm: "sm:max-w-[440px]",
+      md: "sm:max-w-[560px]",
+      lg: "sm:max-w-[720px]",
       xl: "sm:max-w-4xl",
       full: "h-[95vh] max-h-[95vh] sm:max-w-[95vw]",
     },
@@ -116,7 +116,8 @@ function IGRPModalDialogHeader({ className, stickyHeader, ...props }: IGRPModalD
     <DialogHeader
       data-igrp-slot="modal-dialog-header"
       className={cn(
-        stickyHeader && "sticky top-0 z-10 -mx-6 border-b bg-background/80 px-6 py-3 backdrop-blur-2xl",
+        stickyHeader &&
+          "sticky top-0 z-10 -mx-6 border-b bg-background/80 px-6 py-3 backdrop-blur-2xl [@media(max-height:479px)]:static",
         className
       )}
       {...props}
@@ -134,7 +135,8 @@ function IGRPModalDialogFooter({ className, stickyFooter, ...props }: IGRPModalD
       data-igrp-slot="modal-dialog-footer"
       className={cn(
         "flex-col",
-        stickyFooter && "sticky bottom-0 z-10 -mx-6 bg-background/80 px-6 py-3 backdrop-blur-2xl",
+        stickyFooter &&
+          "sticky bottom-0 z-10 -mx-6 bg-background/80 px-6 py-3 backdrop-blur-2xl [@media(max-height:479px)]:static",
         className
       )}
       {...props}

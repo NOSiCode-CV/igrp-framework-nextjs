@@ -1,5 +1,264 @@
 # @igrp/framework-next-ui
 
+## 0.3.0-next.4
+
+### Patch Changes
+
+- Updated dependencies [1c2acb2]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.1
+
+## 0.3.0-next.3
+
+### Patch Changes
+
+- 666e6e3: Layout without a sidebar (`IGRPLayoutFull sidebar={null}`): the page area now paints `bg-background`, as it does with a sidebar. Before, the page showed through to whatever was behind it; in apps whose `body` is transparent (demo-v1's `globals.css`) that was the browser canvas, so the page was black and its text unreadable.
+
+## 0.3.0-next.2
+
+### Patch Changes
+
+- 02e715a: Header search trigger (`IGRPTemplateCommandSearch`): same height and text size as the other header controls (`size="default"` instead of `lg`), and no fixed width, so the shortcut is no longer cut off between 640 and 1023 px. The shortcut uses the design system `KbdGroup` and `Kbd`, one key each. Below 640 px the trigger is a borderless icon; from 640 px it shows the icon and the keys, with a «Pesquisar» tooltip; from 1024 px it also shows «Pesquisar…». The accessible name is now «Pesquisar (Ctrl+K)» (or «⌘+K» on Apple), with `aria-haspopup="dialog"` and `aria-keyshortcuts`.
+  
+  New catalog key `commandSearch.triggerName` (pt «Pesquisar», en «Search», fr «Rechercher»). The `commandSearch` texts use «…» instead of «...», and the pt placeholder is now «Escreva um comando ou pesquise…».
+
+## 0.3.0-next.1
+
+### Patch Changes
+
+- Updated dependencies [8feb46d]
+  - @igrp/framework-next-auth@0.3.0-next.1
+  - @igrp/framework-next-types@0.3.0-next.1
+
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- 409ac58: Highlighted items, motion, layers and grid from the canvas boards «Item atual e realçado», «Durações, elevação e camadas», «Tooltip» and «Forma, ícones e grelha»:
+  
+  - Menu, select and command items: the highlighted item (keyboard or mouse) has a 2 px `--active-bar` bar, the `--accent` tint and weight 500. A destructive item uses `--destructive` for the bar and a 10 % tint in both themes. A checked item shows only its ✓ and weight 500, without bar or fill.
+  - `IGRPMenuNavigation`: the active section has a 3 px bar, weight 600 and `--foreground` text, like the app navigation.
+  - New tokens: `--duration-fast` (150 ms), `--duration-normal` (200 ms), `--duration-slow` (300 ms), `--ease-standard`, `--ease-move`, and the layers `--z-sticky` (10), `--z-banner` (20), `--z-overlay` (40), `--z-popover` (50) and `--z-toast` (60). Popovers, menus and tooltips animate in 200 ms; dialogs and sheets in 300 ms. Banners now sit below dialogs; toasts above everything.
+  - With `prefers-reduced-motion`, overlays only fade: the enter and exit transforms of `tw-animate-css` are neutralised.
+  - Shadows use only `--shadow-raised` and `--shadow-overlay`. Cards no longer get a shadow on hover; controls and calendars have none.
+  - Tooltip: `--shadow-raised`, 16 px collision padding, and `IGRPTooltip` sits 8 px from its trigger.
+  - Toasts sit 16 px above the fixed action bar (`--action-bar-h`).
+  - Sidebar: 240 px wide, 64 px collapsed, 20 px icons, and a drawer below 1024 px. `useIsMobile` takes an optional breakpoint (768 by default). The item action button is 24 px, with a 32 px hit area (44 px below 768 px).
+  - Dialogs: `DialogContent` and `AlertDialogContent` are 440 px wide; `IGRPModalDialogContent` sizes `sm`, `md` and `lg` are 440, 560 and 720 px.
+  - next-ui: the header sits on `--z-sticky`, writes its height to `--header-h` and adds it to `scroll-padding-top`. The inset content area follows the 1024 px sidebar breakpoint.
+- c50b9bd: Basic components follow the canvas boards «Botão», «Badge e tag», «Alerta e banner», «Tooltip», «Densidade», «Marca e lockup» and «Horizonte».
+  
+  - `IGRPButton`: `disabled` always means `aria-disabled`. The button keeps focus and ignores clicks and implicit form submits; a popup trigger with no `disabledReason` keeps native `disabled`. `disabledReason` opens in a tooltip after 300 ms or on focus, and below 768 px shows as text under the button. Its native `title` is gone. Loading keeps the button width. An icon-only button shows its `aria-label` in a tooltip, unless an `IGRPTooltip` already wraps it. The spinner is 14 px beside a label.
+  - `Button`: the text sizes use `min-height`, so the label is never cut (WCAG 1.4.12). `outline` rests on a transparent fill. `ghost` has no dark hover override. `link` is weight 500 with 4 px padding.
+  - `--destructive-foreground` is #FFFFFF in both themes.
+  - New tokens: `--radius-pill` (`rounded-pill`), and `--banner-env` / `--banner-env-foreground` (#0F2236 / #EEF3F8 in both themes).
+  - `IGRPBadge` wraps instead of cutting, at weight 500. `IGRPStatusBadge` adds `suspended` («Suspenso» / «Suspensa», warning) and `review` («Em análise», info). `IGRPTag` is 13 px, radius 6, with no border.
+  - `IGRPAlert` has a new default `variant="tint"`: an 8 % tone tint, a 35 % border, and only the icon in the tone. It also adds the `title` and `action` props. The action stacks below 768 px. `solid`, `soft` and `outline` work as before.
+  - `IGRPBanner`: the environment banner is Basalto in both themes, with `role="note"`. The maintenance banner has a 20 px warning icon and a new `title` prop. The close button reads «Fechar» and is 44 px below 768 px.
+  - Tables: cell text wraps at every width, numbers stay on one line, the truncated-cell tooltip shows two lines, and a date with the time reads «10/11/2026, 10h42».
+  - Brand lockup: a 3 px horizon line and a 15 px bold app name. The entity monogram without an emblem is dashed, not filled with the accent. The empty states `first-time` and `no-data` show the horizon motif in a dashed card frame (`role="status"`).
+  - `IGRPPageHeader` sits on a `--border` line with a 2 × 64 px `--active-bar` stroke, and the title is 24 px. `IGRPTabs` default to `underline`: 40 px tabs, weight 500, 600 when selected, and the indicator inset 8 px.
+  - Pagination: the current page is weight 600. MultiSelect and Combobox chips: 14 px ghost X, 8 px gaps, the label wraps.
+  - `formatToHex` is exported.
+  - next-ui: the page content is 16 px from the edge below 768 px and 24 px above, up to 1280 px wide. New `igrpCheckEntityAccent(theme, name, value)` checks an entity accent against the rule of the «Acento por entidade» board.
+- 15a2a1b: Leftovers of the canvas boards «Botão», «Tooltip», «Horizonte» and «Acento por entidade».
+  
+  - `IGRPButton`: with the `disabledReason` tooltip open, the reason is now read once. The reason text under the button leaves `aria-describedby` while the tooltip, which carries the same text, is open.
+  - `IGRPButton`: a popup trigger (menu, select) with `disabledReason` no longer opens. Pointer down and the Enter, Space and arrow keys are cancelled, as the click already was.
+  - `IGRPPageHeader`: the 2 × 64 px horizon stroke now starts under the title, also with a back button.
+  - Tooltips wait 300 ms everywhere: the collapsed sidebar's tooltips (`SidebarMenuButton`), and the hover preview of `IGRPInfoTip`. A click on the InfoTip still pins it at once, and focus still opens it at once.
+  - next-ui: `IGRPNestedProviders` no longer sets the app-wide tooltip delay to 0, so every `IGRPTooltip` in an app opens after 300 ms.
+  - next-ui: the sidebar wrapper in `IGRPRootProvidersFull` sits on `--z-sticky` instead of `z-45`, so a dialog's overlay now covers the sidebar.
+  - next-ui, **behaviour change for Application Center brands**: `igrpBrandingToCss` (and so `IGRPBrandingStyle`) emits only the entity accent: `--primary` in light, `--primary` and `--link` in dark. Each value must pass `igrpCheckEntityAccent` (4.5:1 contrast). Every other Token in a Brand, and any accent that fails the check, has no effect any more. The stored Brand is not changed: `igrpParseBranding` still returns every Token, so the data stays as it was. `IGRP_BRANDING_CORE_TOKENS`, the editor catalog, now lists only `--primary` and `--link` (dark only).
+- b75fc6b: More fixes from the DS v3 final review.
+  
+  - `IGRPDateField`: Enter after an unfinished edit no longer submits the previous date; it shows why the text is not a date. A year before 1000 is refused ("Indique o ano com 4 algarismos, p. ex. 2026.", new i18n key `dateField.year`); `01/01/0026` was read as 1926.
+  - `IGRPDateField`, `IGRPPhoneField` and `IGRPIdentifierField` drop the text typed, their own error and the last search result when the value is set from outside: `reset()`, `setValue()`, a new `resetKey` or a new controlled `value`.
+  - `IGRPAddressField` in a form: the error describes every control and marks it `aria-invalid`, and the error summary's link moves focus to the island (or the country, abroad).
+  - `IGRPInputPhone`: pasting into a field disabled with a reason no longer changes its value.
+  - Sidebar group labels (`SidebarGroupLabel`, and the next-ui menu sections and search results) use the full `--sidebar-foreground` instead of 70 % of it, which was 3.34:1 on the light sidebar.
+  - next-ui: the skip link, the breadcrumbs and the command-search button use the design system's focus ring (`focus-ring`) instead of a ring of their own from `--ring`.
+  - Branding: the editor offers `--active-bar` (the active item's bar) instead of `--sidebar-ring`, which no longer changes anything. There are still 50 tokens. A brand that already sets `--sidebar-ring` keeps the value, without effect.
+  - Template migration `114-outline-focus-ring`: the base layer of `src/styles/globals.css` uses `outline-focus-ring/50` instead of `outline-ring/50`. Same colour; it prepares the removal of the `--ring` alias.
+- c060cba: Fixes from the DS v3 review.
+  
+  - `disabledReason` is now accepted only by the text fields that show it: `IGRPInputText`, `IGRPTextarea`, `IGRPInputPassword`, `IGRPInputUrl`, `IGRPInputNumber`, `IGRPInputTime`, `IGRPInputPhone` and `IGRPInputSearch`. It is no longer on `IGRPInputProps`. Before, `IGRPSelect`, `IGRPCheckbox`, `IGRPSwitch` and the other fields accepted it and ignored it. The new `IGRPDisabledReasonProps` type holds the prop.
+  - A field disabled with a reason is left out of the form data, like a disabled field, and Enter in it no longer submits the form.
+  - In dark, the border of an invalid field is solid `--destructive`. At 50 % it fell under 3:1 against the card. This covers button, checkbox, native select, radio group, select, switch, textarea, the phone country selector and the radio option cards.
+  - `IGRPInputUrl`: with the protocol selector focused, the focus ring is drawn on the whole field. Before, a second ring was drawn on the selector, inside the field.
+  - `IGRPCopyTo`'s "copied" icon and the next-ui loading spinner use `--link`. `--primary` is 1.9:1 on the dark page.
+  - Branding: the editor's core tokens no longer offer `--ring`, which is now an alias of `--focus-ring` and the focus ring does not follow the brand. They offer `--destructive-solid` instead, the fill of the destructive button, since `--destructive` no longer colours it. There are still 50 tokens. A brand that already sets `--ring` keeps the value, but it has no effect on the design system.
+- 17bd9c8: Open DS v3 design decisions, settled on 30/11/2026, and the pending canvas items.
+  
+  - `Button` default size: horizontal padding 16 px (`px-4`, was 14 px).
+  - `IGRPDataTable` header cell: 40 px high with 14 px padding (was 38/12); still 13 px/600 in `--muted-foreground`.
+  - Active navigation item: the left bar is 3 px (was 2 px), on top-level items and on the submenu rail; weight stays 600. The selected table row keeps its 2 px bar.
+  - `Button` pressed state: outline and ghost use the new token `--muted-active` (`--muted` 70 % + `--input`); destructive keeps the hover fill; link keeps the hover underline.
+  - `IGRPInputFile`: rejected files are rows of the list, with the catalog message and a remove button; the X of a row that is uploading is «Cancelar envio de {nome}» (new key `inputFile.cancelUpload`) and aborts it; an upload failure is announced with `role="alert"`; the drop zone hover uses the `--foreground` border. `rejectedAlertTitle` is deprecated and no longer shown.
+- 6e3829e: Sidebar: entity switcher at the top (DS `IGRPEntitySwitcher`). `IGRPTemplateSidebar` and `IGRPSidebarDataProvider` take `entities`, `currentEntityId`, `onEntityChange`, `entityHref(entityId, pathname)` and `entityHrefTemplate` (`{entity}` and `{path}` placeholders, built by the new `igrpBuildEntityHref`). A switch calls `onEntityChange`, then navigates with `router.push` to the built URL. The new part `IGRPSidebarEntitySwitcher` follows the collapsed state. Without entities the sidebar is unchanged. `IGRPLayoutSidebar` takes the serialisable ones: `entities`, `currentEntityId`, `entityHrefTemplate`. Opening «Início» when the page does not exist in the other entity stays with the app.
+- f0e33db: The app shell and page header follow the canvas «Identidades v3».
+  
+  - Sidebar (`@igrp/igrp-framework-react-design-system`):
+    - padding 14px 10px, with 12px between the header and each group (8px sides when collapsed to icons);
+    - `SidebarMenuButton` default size is 36px tall, padding 0 10px, 10px gap, 18px icons, weight 600 when active; items are 2px apart;
+    - `SidebarMenuBadge` is a round pill on muted, 12px/600 in the foreground colour.
+  - `IGRPPageHeader`: the title is 22px in the foreground colour (was `text-link`), letter-spacing -0.01em; the description is muted, 2px below; actions align to the bottom of the title block.
+  - `@igrp/framework-next-ui`:
+    - the header bar is a 52px row with 20px side padding, on the card colour, with muted text and icon buttons;
+    - the breadcrumb is 14px; the first crumb shows its label as text instead of a house icon, and the current page is weight 500. The pt-PT label is now «Início» and the fr label «Accueil»;
+    - the active menu item is weight 600 with a full-height bar;
+    - `<main>` has 20px 24px 24px padding and lays its children out as a column with a 16px gap;
+    - the header avatar is 30px with 12px/600 initials in the foreground colour and no shadow;
+    - the sidebar's app header is 32px tall with a 20px picture and the app name in bold. The app description line is gone.
+- f47162f: Wave 2 of the canvas survey: pages and panels.
+  
+  Design system:
+  - Page templates `IGRPListPage`, `IGRPDetailPage`, `IGRPFormPage`, `IGRPSettingsPage` and `IGRPDashboardPage`, which own the page states (loading, empty, no results, error, not found).
+  - `IGRPEntityHeader` (avatar or initials, h1, status, copyable identifier, metadata, actions that collapse into «Mais ações» on phones, editable title) and `IGRPInlineEdit`.
+  - `IGRPPageHeader` takes `meta`, a line under the title.
+  - `IGRPTabs as="nav"`: links with `aria-current="page"`, and `overflow="menu"` with `maxVisible` for a «Mais secções» menu. A number `badge` now renders as a badge.
+  - `IGRPFormDialog` and `IGRPDialogFormFooter`: «Sair sem guardar?» with `dirtyGuard`, every close blocked while pending, the reason a submit is blocked, «Criar e adicionar outro», full screen on phones.
+  - `useIGRPLeaveGuard`, `IGRPUnsavedChangesBar`, `IGRPFormSection`, `IGRPSettingsCard` and `IGRPSettingsNav` for long forms and settings.
+  - `IGRPResponsivePanel`: an inline column on large screens, a Sheet from 640px, a bottom Drawer below, from one open state.
+  - `IGRPActivityFeed`: recent activity with relative times and a link to the audit log.
+  - New catalog groups `entityHeader`, `inlineEdit`, `tabsNav`, `formDialog`, `formSection`, `settings`, `responsivePanel` and `activityFeed`.
+  
+  Framework UI (`@igrp/framework-next-ui`):
+  - `IGRPErrorPage`: one page per HTTP status (401, 403, 404, 500, 503, unknown) with its own action, a copyable reference and focus on the title; `statusFromDigest` reads Next's HTTP fallback digests, and `IGRPSegmentError` uses it (overridable with its new `statusFromDigest` prop).
+  - `IGRPSessionTimeout`: a warning before the session expires after inactivity, with the countdown, «Continuar sessão» and «Terminar sessão», shared across tabs.
+- 571c57b: Close the gaps left by wave 2.
+  
+  - `IGRPTabs as="nav"`: a clicked link is selected at once and the panel shows «A carregar {secção}…» until the route arrives; `aria-current` stays on the real page meanwhile. With `overflow="menu"`, the bar is measured and only what fits stays visible (`maxVisible` is now an upper bound); the selected item never goes into the menu.
+  - `IGRPLoadingState` takes `showLabel`, to show the label as text as well.
+  - `useIGRPLeaveGuard` also guards the browser Back button: while dirty it adds a history entry (with the App Router's state copied), and Back opens «Sair sem guardar?». Forward is not guarded.
+  - `AppError` (`@igrp/framework-next`) takes an optional HTTP `status`, or reads it from the wrapped error (the Access Management client's errors carry one). It goes into the digest as `<id>-<status>|<message>`; readers that split on `|` are unaffected and digests without a status are unchanged. `parsePublicDigest` returns `status`.
+  - `statusFromDigest` (`@igrp/framework-next-ui`) reads that status, so `IGRPSegmentError` shows the status page (for example 503 «Serviço em manutenção») for server errors raised as `AppError`.
+- 1970364: Correções em campos de texto, de documento, de morada, de datas e no breadcrumb.
+  
+  - **`IGRPTextarea`:** o contador já não é uma região viva. O leitor de ecrã só ouve dois avisos: quando o texto passa os 80 % do limite e quando chega ao limite. O número à vista continua a mudar a cada tecla. O campo fica a 16 px abaixo de 768 px, porque o wrapper deixou de forçar `text-sm`.
+  - **`IGRPIdentifierField`:** o resultado da pesquisa (dados confirmados, «Por verificar» ou erro) tem o id `<id>-result` e entra no `aria-describedby` do campo, junto com a ajuda e o erro.
+  - **`IGRPAddressField`:** passar a «Fora de Cabo Verde» e voltar já não apaga a ilha, o concelho e a freguesia. Os dados de fora também se mantêm. O valor emitido continua a ser só o do modo ativo.
+  - **`IGRPDateTimeInput`:** o placeholder por omissão vem da nova chave `dateTime.placeholder` do catálogo («dd/mm/aaaa, hh:mm» em pt-PT), igual à máscara. Acabou o «dd-MM-yyyy, --:--». O formato do valor e a máscara não mudam.
+  - **`IGRPCalendarMultiple` e `IGRPCalendarRange`:** os dias passados em `disabled` juntam-se aos de `disableBefore`, `disableAfter` e `disableDayOfWeek`. Antes eram ignorados.
+  - **Breadcrumb do next-ui:** um segmento que parece código (só maiúsculas, algarismos e `_`, como `DEPT_FINANCAS`, ou um UUID) aparece como está, sem ser transformado em «Dept Financas». Os outros segmentos continuam como antes.
+  
+  **Migração (`IGRPDatePickerMultiple` e `IGRPDatePickerRange`):**
+  
+  - `disabled={true}` passa a desativar o campo, como no `IGRPDatePickerSingle`.
+  - Os dias bloqueados passam para a nova prop `disabledDays`. Um matcher em `disabled` (por exemplo `disabled={{ dayOfWeek: [0] }}`) continua a bloquear esses dias, mas está deprecado e dá um aviso na consola em desenvolvimento. Troque `disabled={matcher}` por `disabledDays={matcher}`.
+  - `disabledPicker` continua a funcionar, mas está deprecado. Use `disabled`.
+  - Quem usava o `placeholder` por omissão do `IGRPDateTimeInput` passa a ver «dd/mm/aaaa, hh:mm». Para outro texto, passe `placeholder` ou mude `dateTime.placeholder` no `IGRPI18nProvider`.
+- 1970364: DS v3 P1: formulários, listas, toasts e diálogos de alerta.
+  
+  - `IGRPFormList`: `removeBehavior="confirm"` abre um `IGRPAlertDialog` antes de remover a linha. O `onItemRemove` só corre depois de confirmar, e Cancelar (ou Esc) não remove nada e devolve o foco ao botão de remover. Os textos vêm de `removeDialogTitle`, `removeDialogDescription`, `removeDialogCancelLabel` e `removeDialogConfirmLabel`, que passam a estar nas props públicas. Depois de remover, o foco vai para a linha seguinte (ou a anterior, ou o botão de acrescentar) e a remoção é anunciada numa região `role="status"` com o texto do `computeLabel`.
+  - `IGRPForm`: quando o `onSubmit` falha, o erro global mostra a mensagem do catálogo (`form.submissionErrorFallback`), nunca o `err.message`. Tem `role="alert"` e recebe o foco, também quando a mesma mensagem se repete na falha seguinte. Um segundo envio é ignorado enquanto o primeiro corre, e o formulário volta a aceitar envios mesmo que o `onError` lance. O toast do `showToastOnError` fica aberto, como os outros erros.
+  - `useIGRPToast`: o erro por omissão do `promise` mostra `toast.error` do catálogo, nunca o `err.message`. Os toasts de erro e os que têm ação não fecham sozinhos, incluindo o `error` que a app dá ao `promise`. O sucesso por omissão passa a «Concluído.». Um toast sem `title` mostra a descrição, sem o título «Notificação»; sem nenhum dos dois, mostra o texto do catálogo do seu tipo.
+  - `IGRPToaster` passa a ter os valores por omissão: canto inferior direito, 5 s, botão de fechar, cores fortes. O `IGRPTemplateToaster` do next-ui deixa de os repetir. O botão de fechar chama-se «Fechar notificação» e a região «Notificações» (`toast.close`, `toast.region`), em vez dos nomes em inglês do sonner.
+  - `IGRPAlertDialog`: o botão de ação diz «Confirmar» quando a app não dá `actionLabel`. Quando a Promise do `onAction` falha, o diálogo fica aberto e mostra a mensagem do catálogo (`alertDialog.error`) num alerta, que desaparece quando o diálogo fecha, também por `open={false}` do pai. O erro já não é relançado como rejeição por tratar: vai para `reportError`, que chega aos mesmos handlers globais (`window.onerror`, Sentry, OpenTelemetry).
+  
+  Migração:
+  
+  - Uma app que monta o `IGRPToaster` sozinha passa a ter o botão de fechar e 5 s. Passe `closeButton={false}` ou outra `duration` para manter o que tinha. No `IGRPTemplateToaster`, o botão de fechar passa a aparecer por omissão.
+  - A chave `toast.title` está deprecada e já não é usada. Pode continuar a sobrepô-la, mas não tem efeito.
+  - «Continuar» deixa de ser o rótulo por omissão do `IGRPAlertDialog` (e das ações com confirmação da tabela). Dê o `actionLabel` que descreve a ação, por exemplo «Apagar cliente».
+  - Testes das apps que procuravam o `err.message` no formulário, no toast ou no diálogo passam a procurar a mensagem do catálogo. Para mostrar uma mensagem própria no formulário, chame `formRef.current.setGlobalError(mensagem)` no `onError`; no toast, passe `error` ao `promise`.
+  - Textos do catálogo que mudaram: `alertDialog.action`, `toast.success`, `toast.error` e `form.submissionErrorFallback`. Chaves novas: `toast.warning`, `toast.info`, `alertDialog.error`, `formList.item`, `formList.removed`, `formList.removeDialogTitle`, `formList.removeDialogConfirm`, `toast.close` e `toast.region`.
+- 2ba5a60: New pieces from the canvas «Identidades v3» that had no component.
+  
+  - `IGRPListToolbar`, `IGRPListToolbarSearch` and `IGRPListToolbarSelect`: the row above a list, with a search field that takes the free space and filter selects that read «Departamento: Todos».
+  - `IGRPMetricGrid` and `IGRPMetricCard`: the dashboard metric row (first metric 2fr, the others 1fr) and its card, with a label link, a 700 tabular value (40px with `emphasis`), a muted caption and an optional sparkline (`trend`).
+  - `IGRPAttentionCard`: rows of what needs the user now, each with a muted icon, the text and an action link.
+  - `IGRPShortcutsCard`: frequent tasks as full-width outline buttons, left aligned.
+  - `IGRPDataTableCellLink` takes `description`: a 12px muted second line under the link.
+  - Column `meta.numeric`: the header and cells are right aligned with `tabular-nums`.
+  - Sidebar counters: `IGRPSidebarDataArgs.menuBadges` (`@igrp/framework-next-types`) maps a menu `code` to a number or text, and `@igrp/framework-next-ui` shows it as a pill beside that top-level item (`IGRPTemplateMenus` also takes it as `badges`). The app computes the values; Access Management does not send them.
+- 92f9848: The active navigation item and a selected table row now share one mark: the selection tint plus a 2px `--active-bar` on the leading edge.
+  
+  - `--sidebar-active` is now `var(--sidebar-accent)` (Névoa in light, Marian in dark) instead of a 10% or 18% wash of `--sidebar-primary`. Apps that override `--sidebar-active` keep their value.
+  - `IGRPMenuNavigation`: the active section uses `bg-accent` with the bar, and keeps `aria-current="page"`.
+  - `IGRPDataTable`: a selected row uses `bg-accent` (was `bg-muted`) with the bar on its first cell, besides the checked box.
+  - next-ui sidebar menus: the bar on the active item and on the submenu rail uses `--active-bar`. `--sidebar-primary` was 1.88:1 against the dark sidebar.
+- 4dd4e88: Next.js 16 support. The `next` peer range is now `^15.5.0 || ^16.0.0`, and the packages build and test against 16.4.6. Apps on 15.5 keep working.
+  
+  Template migration `115-next-16` moves the app to `next` 16.4.6 (with `@types/node` 26.6.11 and `@types/react` 19.3.3). It also renames `experimental.browserDebugInfoInTerminal` to `logging.browserToTerminal` in `next.config.ts`, adds `.next/dev/types` and `jsx: "react-jsx"` to `tsconfig.json`, and makes the middleware answer `/api/auth/session` with the preview session under auth bypass. Without that last change, on Next.js 16 in `next dev`, preview mode sent every page back to the home page right after it loaded.
+  
+  `src/middleware.ts` keeps its name: Next.js 16's `proxy.ts` only runs on the Node.js runtime, and the template's middleware runs on Edge.
+- 571c57b: Idle session timeout, mounted by the framework. Set `sessionTimeout: { idleMinutes?, warnSeconds?, logoutUrl? }` in the config passed to `igrpBuildConfig` and `IGRPRootLayout` mounts `IGRPManagedSessionTimeout`: «Continuar sessão» refreshes the session with `update()`; expiry is a full logout (`logoutUrl`, default `/logout`, which also ends the identity provider's session, so a live SSO session cannot sign the person straight back in). `logoutUrl` must be a path in the app. Off by default and never mounted in preview mode. `IGRPSessionTimeout` now saves a form draft on expiry (`draftKey` + `getDraft`, or `useIGRPSessionDraft` for the framework-mounted one; read it back with `igrpReadDraft`, remove it with `igrpClearDraft`) and announces the time left at 2 min, 1 min and 30 s in a polite live region (new catalog key `sessionTimeout.announce`).
+- Updated dependencies
+- Updated dependencies [29d5624]
+- Updated dependencies [9ad1667]
+- Updated dependencies [16cc76e]
+- Updated dependencies [38085f4]
+- Updated dependencies [335f11c]
+- Updated dependencies [7c426ca]
+- Updated dependencies [409ac58]
+- Updated dependencies [c50b9bd]
+- Updated dependencies [ff78aaf]
+- Updated dependencies [4bad854]
+- Updated dependencies [15a2a1b]
+- Updated dependencies [a9cc1b3]
+- Updated dependencies [9f2009b]
+- Updated dependencies [b07080c]
+- Updated dependencies [8e32137]
+- Updated dependencies [4e5e8e2]
+- Updated dependencies [fc58da8]
+- Updated dependencies [2395c89]
+- Updated dependencies [b75fc6b]
+- Updated dependencies [f18d5b3]
+- Updated dependencies [c060cba]
+- Updated dependencies [dbc363b]
+- Updated dependencies [e867264]
+- Updated dependencies [17bd9c8]
+- Updated dependencies [2383535]
+- Updated dependencies [7d3be92]
+- Updated dependencies [5893bff]
+- Updated dependencies [bb9f2cd]
+- Updated dependencies [106b9c9]
+- Updated dependencies [f0e33db]
+- Updated dependencies [cc6eb6f]
+- Updated dependencies [d2dc5af]
+- Updated dependencies [8e05b81]
+- Updated dependencies [67246a6]
+- Updated dependencies [d0c8f39]
+- Updated dependencies [2786f3f]
+- Updated dependencies [bdabed1]
+- Updated dependencies [c1340d8]
+- Updated dependencies [2395c89]
+- Updated dependencies [b693c80]
+- Updated dependencies [f47162f]
+- Updated dependencies [571c57b]
+- Updated dependencies [2adbeee]
+- Updated dependencies [ff41a2d]
+- Updated dependencies [dc26210]
+- Updated dependencies [d277a53]
+- Updated dependencies [6e3829e]
+- Updated dependencies [ccc9c36]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [1970364]
+- Updated dependencies [2ba5a60]
+- Updated dependencies [17bd9c8]
+- Updated dependencies [a1ac107]
+- Updated dependencies [9abe304]
+- Updated dependencies [1078d1d]
+- Updated dependencies [08fc0cb]
+- Updated dependencies [f1ed5f3]
+- Updated dependencies [3544907]
+- Updated dependencies [ee758b6]
+- Updated dependencies [84f2d28]
+- Updated dependencies [e97bc37]
+- Updated dependencies [2d0c50a]
+- Updated dependencies [0255696]
+- Updated dependencies [92f9848]
+- Updated dependencies [9937b6e]
+- Updated dependencies [0205405]
+- Updated dependencies [4dd4e88]
+  - @igrp/framework-next-auth@0.3.0-next.0
+  - @igrp/framework-next-types@0.3.0-next.0
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.0
+
 ## 0.2.0-beta.23
 
 ### Patch Changes

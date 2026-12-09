@@ -8,15 +8,11 @@ import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
 import { Field } from "../../primitives/field.js"
-import { FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField } from "../../primitives/form.js"
+import { FormField, FormItem, FormLabel, useFormField } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
-import {
-  IGRPFieldDescription,
-  IGRPFieldMessageSlot,
-  igrpDisabledProps,
-  igrpFieldDescribedBy,
-} from "../field-description.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
 
 /** The identity documents the field knows: NIF, CNI, passport and residence permit. */
 type IGRPIdentifierDocument = "nif" | "cni" | "passport" | "residence"
@@ -30,7 +26,15 @@ type IGRPIdentifierLookup = (number: string) => Promise<IGRPIdentifierResult>
 
 /** Minimum length of each document, decided 18/11/2026 (R39). */
 const MIN_LENGTH: Record<IGRPIdentifierDocument, number> = { nif: 9, cni: 13, passport: 9, residence: 9 }
-const DIGITS_ONLY: Record<IGRPIdentifierDocument, boolean> = { nif: true, cni: true, passport: false, residence: false }
+const DIGITS_ONLY: Record<IGRPIdentifierDocument, boolean> = {
+  nif: true,
+  cni: false,
+  passport: false,
+  residence: false,
+}
+// The CNI number (NIC) is aaaammdd + sex letter M/F + 3 digits + 1 control digit (DL 19/2014, art. 15.º).
+// The control-digit algorithm is not public, so only the characters are checked.
+const CNI_CHARS = /[^\dMF]/g
 
 /**
  * Props for the IGRPIdentifierField component.
@@ -116,7 +120,11 @@ function IGRPIdentifierField({
   const min = MIN_LENGTH[documentType]
   const digitsOnly = DIGITS_ONLY[documentType]
   const clean = (text: string) =>
-    digitsOnly ? text.replace(/\D/g, "") : text.replace(/[^\dA-Za-z]/g, "").toUpperCase()
+    digitsOnly
+      ? text.replace(/\D/g, "")
+      : documentType === "cni"
+        ? text.toUpperCase().replace(CNI_CHARS, "")
+        : text.replace(/[^\dA-Za-z]/g, "").toUpperCase()
 
   const missingText = (number: string) => {
     const missing = min - number.length
@@ -235,11 +243,11 @@ function IGRPIdentifierField({
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => {
+        render={({ field }) => {
           const number = String(field.value ?? "")
           const hint = reason || missingText(number) || helperText
           return (
-            <FormItem className={className}>
+            <FormItem data-disabled={disabled || undefined} className={className}>
               {label && (
                 <FormLabel className="gap-0.5">
                   {label}
@@ -257,10 +265,13 @@ function IGRPIdentifierField({
                   })
                 }
               </FormBound>
-              <IGRPFieldMessageSlot reserve={!!label}>
-                {hint && !fieldState.error && !error && <FormDescription>{hint}</FormDescription>}
-                <FormMessage className={cn("text-xs")} message={error} />
-              </IGRPFieldMessageSlot>
+              <IGRPFormFieldMessage
+                reserve={!!label}
+                helperText={hint}
+                error={error}
+                disabledReason={reason}
+                disabled={disabled}
+              />
               {outcome(number)}
             </FormItem>
           )
@@ -272,7 +283,7 @@ function IGRPIdentifierField({
   const number = value !== undefined ? value : local
   const hint = missingText(number) || helperText
   return (
-    <Field className={className} data-invalid={error ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
       {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       {control(number, setLocal, {
         id: fieldId,
@@ -281,11 +292,18 @@ function IGRPIdentifierField({
         "aria-required": required,
         "aria-invalid": !!error || undefined,
         "aria-describedby": withResult(
-          igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText: hint }),
+          igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText: hint }),
           number
         ),
       })}
-      <IGRPFieldDescription reserve={!!label} id={fieldId} error={error} disabledReason={reason} helperText={hint} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldId}
+        error={error}
+        disabledReason={reason}
+        disabled={disabled}
+        helperText={hint}
+      />
       {outcome(number)}
     </Field>
   )

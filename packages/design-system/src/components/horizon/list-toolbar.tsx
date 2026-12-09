@@ -4,7 +4,7 @@ import type * as React from "react"
 import { ListFilterIcon, SearchIcon } from "lucide-react"
 
 import { cn } from "./cn.js"
-import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../i18n/index.js"
 import { Button } from "../primitives/button.js"
 import {
   Drawer,
@@ -54,15 +54,16 @@ function IGRPListToolbar({
   ...props
 }: IGRPListToolbarProps) {
   const t = useIGRPi18n().listToolbar
+  const locale = useIGRPLocale()
   const canClear = activeFilterCount > 0 && !!onClearFilters
   const filtersLabel =
-    activeFilterCount > 0 ? igrpFormatMessage(t.filtersCount, { count: activeFilterCount }) : t.filters
+    activeFilterCount > 0 ? igrpFormatMessage(t.filtersCount, { count: activeFilterCount }, locale) : t.filters
   const hasCount = resultCount !== undefined
   const countText = !hasCount
     ? ""
     : totalCount !== undefined && totalCount !== resultCount
-      ? igrpFormatMessage(t.resultOf, { count: resultCount, total: totalCount, noun: countNoun }).trim()
-      : igrpFormatMessage(t.result, { count: resultCount, noun: countNoun }).trim()
+      ? igrpFormatMessage(t.resultOf, { count: resultCount, total: totalCount, noun: countNoun }, locale).trim()
+      : igrpFormatMessage(t.result, { count: resultCount, noun: countNoun }, locale).trim()
   return (
     <div className={cn("flex flex-wrap items-center gap-2.5", className)} {...props}>
       {search}
@@ -89,7 +90,9 @@ function IGRPListToolbar({
                 )}
                 <DrawerClose asChild>
                   <Button type="button" className="flex-1">
-                    {hasCount ? igrpFormatMessage(t.show, { count: resultCount, noun: countNoun }).trim() : t.filters}
+                    {hasCount
+                      ? igrpFormatMessage(t.show, { count: resultCount, noun: countNoun }, locale).trim()
+                      : t.filters}
                   </Button>
                 </DrawerClose>
               </DrawerFooter>

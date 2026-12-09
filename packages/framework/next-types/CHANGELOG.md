@@ -1,5 +1,30 @@
 # @igrp/framework-next-types
 
+## 0.3.0-next.1
+
+### Patch Changes
+
+- Updated dependencies [8feb46d]
+  - @igrp/framework-next-auth@0.3.0-next.1
+
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- 2ba5a60: New pieces from the canvas «Identidades v3» that had no component.
+  
+  - `IGRPListToolbar`, `IGRPListToolbarSearch` and `IGRPListToolbarSelect`: the row above a list, with a search field that takes the free space and filter selects that read «Departamento: Todos».
+  - `IGRPMetricGrid` and `IGRPMetricCard`: the dashboard metric row (first metric 2fr, the others 1fr) and its card, with a label link, a 700 tabular value (40px with `emphasis`), a muted caption and an optional sparkline (`trend`).
+  - `IGRPAttentionCard`: rows of what needs the user now, each with a muted icon, the text and an action link.
+  - `IGRPShortcutsCard`: frequent tasks as full-width outline buttons, left aligned.
+  - `IGRPDataTableCellLink` takes `description`: a 12px muted second line under the link.
+  - Column `meta.numeric`: the header and cells are right aligned with `tabular-nums`.
+  - Sidebar counters: `IGRPSidebarDataArgs.menuBadges` (`@igrp/framework-next-types`) maps a menu `code` to a number or text, and `@igrp/framework-next-ui` shows it as a pill beside that top-level item (`IGRPTemplateMenus` also takes it as `badges`). The app computes the values; Access Management does not send them.
+- Updated dependencies
+- Updated dependencies [4dd4e88]
+  - @igrp/framework-next-auth@0.3.0-next.0
+
 ## 0.2.0-beta.12
 
 ### Patch Changes

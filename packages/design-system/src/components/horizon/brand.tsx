@@ -1,6 +1,5 @@
 "use client"
 
-import { useId } from "react"
 import Link from "next/link"
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 
@@ -44,7 +43,7 @@ function HorizonSymbol({ className }: { className?: string }) {
       className={cn("h-4 w-7 shrink-0 fill-focus-ring", className)}
     >
       <path d="M6 13a8 8 0 0 1 16 0Z" className="fill-brand-sun" />
-      <rect x="0" y="14" width="28" height="2" />
+      <rect x="0" y="13" width="28" height="3" rx="1.5" />
     </svg>
   )
 }
@@ -67,22 +66,23 @@ function IGRPBrandLockup({ appName, entity, showWordmark, href, className }: IGR
     <>
       <HorizonSymbol />
       {showWordmark && (
-        <span className="text-sm font-semibold tracking-tight">
+        <span className="text-sm font-bold tracking-[-0.01em]">
           {/* igrp-i18n-ignore */}
           Horizon
         </span>
       )}
-      <span className="text-sm font-semibold">{appName}</span>
+      {/* Canvas «Marca e lockup»: the app name is 15 px bold, 14 px from the symbol. */}
+      <span className="text-[15px] font-bold">{appName}</span>
     </>
   )
   return (
-    <div className={cn("flex min-w-0 items-center gap-3 text-foreground", className)}>
+    <div className={cn("flex min-w-0 items-center gap-3.5 text-foreground", className)}>
       {href ? (
-        <Link href={href} className="flex items-center gap-2 rounded-sm focus-visible:focus-ring">
+        <Link href={href} className="flex items-center gap-3.5 rounded-sm focus-visible:focus-ring">
           {brand}
         </Link>
       ) : (
-        <span className="flex items-center gap-2">{brand}</span>
+        <span className="flex items-center gap-3.5">{brand}</span>
       )}
       {entity && (
         <>
@@ -90,7 +90,7 @@ function IGRPBrandLockup({ appName, entity, showWordmark, href, className }: IGR
           <span className="flex min-w-0 items-center gap-2">
             {entity.emblem != null && <Emblem emblem={entity.emblem} className="h-7 shrink-0" />}
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-sm font-medium">{entity.name}</span>
+              <span className="truncate text-[13px] font-semibold">{entity.name}</span>
               {entity.unit && <span className="truncate text-xs text-muted-foreground">{entity.unit}</span>}
             </span>
           </span>
@@ -126,7 +126,8 @@ function EntityBadge({ entity }: { entity: IGRPEntity }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground"
+      // Canvas «Acento por entidade»: without the official emblem, a dashed placeholder, never an accent square.
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-dashed border-input text-xs font-semibold text-muted-foreground"
     >
       {entity.shortName ?? igrpGetInitials(entity.name)}
     </span>
@@ -143,7 +144,6 @@ function IGRPEntitySwitcher({
   className,
 }: IGRPEntitySwitcherProps) {
   const i18n = useIGRPi18n()
-  const nameId = useId()
   const current = entities.find((entity) => entity.id === currentId) ?? entities[0]
   if (!current) return null
 
@@ -151,9 +151,9 @@ function IGRPEntitySwitcher({
     <>
       <EntityBadge entity={current} />
       <span className={cn("flex min-w-0 flex-1 flex-col text-left leading-tight", collapsed && "sr-only")}>
-        <span id={nameId} className={cn("truncate text-sm font-medium", collapsed && "sr-only")}>
-          {current.name}
-        </span>
+        <span className={cn("truncate text-sm font-medium", collapsed && "sr-only")}>{current.name}</span>
+        {/* A text space, so the accessible name reads «NOSi Entidade» and not «NOSiEntidade». */}
+        {!collapsed && " "}
         {!collapsed && <span className="text-xs text-muted-foreground">{i18n.entitySwitcher.caption}</span>}
       </span>
     </>
@@ -169,8 +169,6 @@ function IGRPEntitySwitcher({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={label ?? i18n.entitySwitcher.label}
-          aria-describedby={nameId}
           className={cn(
             "flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-md p-2 text-foreground hover:bg-muted focus-visible:focus-ring",
             collapsed && "w-auto justify-center",
@@ -178,6 +176,8 @@ function IGRPEntitySwitcher({
           )}
         >
           {body}
+          {/* The name comes from the visible text, then says what the button does (WCAG 2.5.3). */}
+          <span className="sr-only">, {label ?? i18n.entitySwitcher.label}</span>
           {!collapsed && <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
         </button>
       </DropdownMenuTrigger>

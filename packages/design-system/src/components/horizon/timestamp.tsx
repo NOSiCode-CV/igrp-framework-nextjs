@@ -36,8 +36,6 @@ const DEFAULT_TIME_ZONE = "Atlantic/Cape_Verde"
 const MINUTE = 60
 const HOUR = 3600
 const DAY = 86400
-const MONTH = 30 * DAY
-const YEAR = 365 * DAY
 /** How often the relative text is brought up to date, in ms. */
 const TICK = 15_000
 
@@ -71,7 +69,15 @@ function dateFormat(locale: string, timeZone: string, full: boolean): Intl.DateT
       locale,
       full
         ? { dateStyle: "full", timeStyle: "short", timeZone }
-        : { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }
+        : {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+            timeZone,
+          }
     )
     formatters.set(key, format)
   }
@@ -87,22 +93,22 @@ function relativeFormat(locale: string): Intl.RelativeTimeFormat {
   return format
 }
 
-/** «há 12 min», «daqui a 3 h», «agora». */
+/** «10/11/2026, 10h42» in Portuguese, as `IGRPProcessTimeline` writes it; the locale's own form elsewhere. */
+function formatAbsolute(date: Date, locale: string, timeZone: string = DEFAULT_TIME_ZONE): string {
+  const format = dateFormat(locale, timeZone, false)
+  if (!/^pt\b/i.test(locale)) return format.format(date)
+  const part = (type: string) => format.formatToParts(date).find((p) => p.type === type)?.value
+  return `${part("day")}/${part("month")}/${part("year")}, ${part("hour")}h${part("minute")}` // igrp-i18n-ignore
+}
+
+/** «há 12 min», «daqui a 3 h», «agora». Only under 24 hours: older times show the date. */
 function formatRelative(date: Date, now: number, locale: string): string {
   const diff = Math.round((now - date.getTime()) / 1000)
   const abs = Math.abs(diff)
   const format = relativeFormat(locale)
   if (abs < MINUTE) return format.format(0, "second")
   const [count, unit]: [number, Intl.RelativeTimeFormatUnit] =
-    abs < HOUR
-      ? [Math.floor(abs / MINUTE), "minute"]
-      : abs < DAY
-        ? [Math.floor(abs / HOUR), "hour"]
-        : abs < MONTH
-          ? [Math.floor(abs / DAY), "day"]
-          : abs < YEAR
-            ? [Math.floor(abs / MONTH), "month"]
-            : [Math.floor(abs / YEAR), "year"]
+    abs < HOUR ? [Math.floor(abs / MINUTE), "minute"] : [Math.floor(abs / HOUR), "hour"]
   // Intl counts the past as negative.
   return format.format(diff < 0 ? count : -count, unit)
 }
@@ -112,7 +118,7 @@ interface IGRPTimestampProps {
   value: Date | string | number
   /**
    * `"auto"` (default): relative up to 24 hours away («há 12 min»), then date and time.
-   * `"absolute"`: always date and time («20/11/2026, 14:18»).
+   * `"absolute"`: always date and time («20/11/2026, 14h18»).
    */
   format?: "auto" | "absolute"
   /** IANA zone. Default: the `IGRPI18nProvider` zone, else `Atlantic/Cape_Verde`. */
@@ -135,7 +141,7 @@ function IGRPTimestamp({ value, format = "auto", timeZone: timeZoneProp, classNa
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return null
 
-  const absolute = dateFormat(locale, timeZone, false).format(date)
+  const absolute = formatAbsolute(date, locale, timeZone)
   const full = dateFormat(locale, timeZone, true).format(date)
   const isRelative = format === "auto" && now !== null && Math.abs(now - date.getTime()) < DAY * 1000
   const text = isRelative ? formatRelative(date, now, locale) : absolute
@@ -156,4 +162,4 @@ function IGRPTimestamp({ value, format = "auto", timeZone: timeZoneProp, classNa
   )
 }
 
-export { IGRPTimestamp, type IGRPTimestampProps }
+export { IGRPTimestamp, type IGRPTimestampProps, formatAbsolute as igrpFormatDateTime }

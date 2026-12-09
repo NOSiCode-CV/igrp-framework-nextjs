@@ -8,8 +8,8 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['cookie', 'announcement'],
-      description: 'Banner style: bottom-fixed cookie consent or top announcement bar.',
+      options: ['cookie', 'announcement', 'environment', 'maintenance'],
+      description: 'Banner style: cookie consent, announcement, environment or maintenance bar.',
     },
     message: { control: 'text' },
     learnMoreHref: { control: 'text' },
@@ -32,7 +32,8 @@ type Story = StoryObj<typeof meta>;
 export const Cookie: Story = {
   args: {
     variant: 'cookie',
-    message: 'We use cookies to improve your experience. By continuing, you accept our cookie policy.',
+    message:
+      'We use cookies to improve your experience. By continuing, you accept our cookie policy.',
     acceptLabel: 'Accept',
     declineLabel: 'Decline',
   },
@@ -63,5 +64,24 @@ export const CookieLocalized: Story = {
     message: 'Utilizamos cookies para melhorar a sua experiência.',
     acceptLabel: 'Aceitar',
     declineLabel: 'Recusar',
+  },
+};
+
+/** Canvas «Alerta e banner»: Basalto in both themes, `role="note"`, sticky, cannot be dismissed. */
+export const Environment: Story = {
+  parameters: { a11y: { test: 'error' } },
+  args: {
+    variant: 'environment',
+    environment: 'test',
+  },
+};
+
+/** Maintenance: warning tint, a bold `title` before the text, X «Fechar». */
+export const Maintenance: Story = {
+  parameters: { a11y: { test: 'error' } },
+  args: {
+    variant: 'maintenance',
+    title: 'Manutenção no sábado, das 08h00 às 10h00.',
+    message: 'O registo de pedidos fica indisponível durante esse período.',
   },
 };

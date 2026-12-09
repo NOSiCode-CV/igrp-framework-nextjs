@@ -112,6 +112,28 @@ describe('IGRPTabs as="nav" pending panel', () => {
     expect(screen.getByRole("link", { name: "Sessões" })).toHaveAttribute("aria-current", "page")
   })
 
+  it("forgets the clicked item once the route arrives, so Back does not bring it back", () => {
+    const { rerender } = render(<IGRPTabs as="nav" items={items} value="dados" />)
+    fireEvent.click(screen.getByRole("link", { name: /Perfis/ }))
+    rerender(<IGRPTabs as="nav" items={items} value="perfis" />)
+    // Back: the route returns to where the click started.
+    rerender(<IGRPTabs as="nav" items={items} value="dados" />)
+
+    expect(screen.getByRole("link", { name: /Perfis/ })).not.toHaveAttribute("data-selected")
+    expect(screen.getByRole("link", { name: "Dados" })).toHaveAttribute("data-selected")
+    expect(screen.getByText("dados panel")).toBeInTheDocument()
+    expect(screen.queryByText("A carregar Perfis…")).toBeNull()
+  })
+
+  it("keeps focus on the activated link when the route arrives", () => {
+    const { rerender } = render(<IGRPTabs as="nav" items={items} value="dados" />)
+    const perfis = screen.getByRole("link", { name: /Perfis/ })
+    perfis.focus()
+    fireEvent.click(perfis)
+    rerender(<IGRPTabs as="nav" items={items} value="perfis" />)
+    expect(screen.getByRole("link", { name: /Perfis/ })).toHaveFocus()
+  })
+
   it("ignores modifier clicks, which open a new tab", () => {
     render(<IGRPTabs as="nav" items={items} value="dados" />)
     fireEvent.click(screen.getByRole("link", { name: /Perfis/ }), { ctrlKey: true })

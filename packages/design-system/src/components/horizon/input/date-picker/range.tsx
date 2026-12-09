@@ -11,16 +11,18 @@ import { cn } from "../../cn.js"
 import type { IGRPDatePickerBaseProps } from "../../../../types.js"
 import { Button } from "../../../primitives/button.js"
 import { Calendar, useIGRPCalendarLabels } from "../../../primitives/calendar.js"
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../../primitives/form.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../../primitives/form.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover.js"
 import { IGRPLabel, IGRPRequiredMark } from "../../label.js"
 import { type IGRPCalendarRangeProps } from "../../calendar/range.js"
 import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
-import { Field, FieldError } from "../../../primitives/field.js"
+import { Field } from "../../../primitives/field.js"
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
 import { useIGRPDatePickerDisabled, type IGRPDatePickerDisabledProps } from "./disabled.js"
 import { igrpCountBusinessDays } from "./business-days.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../../field-description.js"
+import { IGRPFormFieldMessage } from "../../form/form-field.js"
 
 /** A named period offered beside the range calendar; `range` runs when it is clicked. */
 type IGRPDateRangePreset = { label: string; range: () => { from: Date; to: Date } }
@@ -141,7 +143,7 @@ function DatePickerRangeField({
           aria-labelledby={labelId ? `${labelId} ${triggerId}-value` : undefined}
           aria-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
-          className={cn("group w-full justify-start border-input shadow-xs", !value?.from && "text-muted-foreground")}
+          className={cn("group w-full justify-start border-input", !value?.from && "text-muted-foreground")}
         >
           <CalendarIcon
             className="shrink-0 text-muted-foreground/80 transition-colors group-hover:text-foreground"
@@ -182,7 +184,7 @@ function DatePickerRangeField({
               {...calendarProps}
               id={`${triggerId}-calendar`}
               mode="range"
-              defaultMonth={value?.from}
+              defaultMonth={value?.from ?? calendarProps.defaultMonth}
               month={month ?? calendarProps.month}
               onMonthChange={(next) => {
                 setMonth(next)
@@ -323,8 +325,8 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => (
-          <FormItem className={className}>
+        render={({ field }) => (
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                 {label}
@@ -345,8 +347,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
               />
             </FormControl>
 
-            {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-            <FormMessage message={error} />
+            <IGRPFormFieldMessage reserve={false} helperText={helperText} error={error} disabled={fieldDisabled} />
           </FormItem>
         )}
       />
@@ -354,7 +355,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && (
         <IGRPLabel
           label={label}
@@ -368,7 +369,7 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
       <DatePickerRangeField
         {...fieldProps}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled: fieldDisabled })}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -376,12 +377,13 @@ function IGRPDatePickerRange(allProps: IGRPDatePickerRangeProps) {
         }}
       />
 
-      {helperText && !error && (
-        <p id={`${fieldId}-helper`} className={cn("mt-1 text-sm text-muted-foreground")}>
-          {helperText}
-        </p>
-      )}
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription
+        reserve={false}
+        id={fieldId}
+        error={error}
+        helperText={helperText}
+        disabled={fieldDisabled}
+      />
     </Field>
   )
 }

@@ -162,7 +162,7 @@ function IGRPTextarea({
 
   if (!formContext) {
     return (
-      <Field>
+      <Field data-disabled={disabled || undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <div className={cn("relative")}>
@@ -172,9 +172,11 @@ function IGRPTextarea({
             required={required}
             aria-required={required}
             aria-invalid={!!error}
-            aria-describedby={describedBy(igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText }))}
+            aria-describedby={describedBy(
+              igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })
+            )}
             maxLength={maxLength}
-            className={cn("peer py-3 outline-hidden", error && "border-destructive", className, inputClassName)}
+            className={cn("peer py-3 outline-hidden", className, inputClassName)}
             rows={rows}
             {...domProps}
             {...igrpDisabledProps(disabled, reason)}
@@ -199,6 +201,7 @@ function IGRPTextarea({
           id={fieldId}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperText}
         />
       </Field>
@@ -219,7 +222,7 @@ function IGRPTextarea({
       name={fieldName}
       control={formContext.control}
       render={({ field, fieldState }) => (
-        <Field>
+        <Field data-disabled={disabled || undefined}>
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <div className={cn("relative")}>
@@ -233,16 +236,12 @@ function IGRPTextarea({
                 igrpFieldDescribedBy(fieldId, {
                   error: errorMessage || fieldState.error?.message,
                   disabledReason: reason,
+                  disabled,
                   helperText,
                 })
               )}
               maxLength={maxLength}
-              className={cn(
-                "peer py-3 outline-hidden",
-                (fieldState.error || error) && "border-destructive",
-                className,
-                inputClassName
-              )}
+              className={cn("peer py-3 outline-hidden", className, inputClassName)}
               rows={rows}
               ref={igrpMergeRefs(field.ref, ref)}
               value={field.value || ""}
@@ -270,6 +269,7 @@ function IGRPTextarea({
             id={fieldId}
             error={errorMessage || fieldState.error?.message}
             disabledReason={reason}
+            disabled={disabled}
             helperText={helperText}
           />
         </Field>

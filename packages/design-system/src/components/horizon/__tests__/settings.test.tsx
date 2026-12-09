@@ -40,7 +40,7 @@ describe("IGRPSettingsCard", () => {
         savedAt={<time dateTime="2026-11-24T10:42">hoje às 10h42</time>}
       />
     )
-    expect(screen.getByRole("button", { name: "Guardar sessões" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Guardar sessões" })).toHaveAttribute("aria-disabled", "true")
     expect(screen.getByText(/Guardado/)).toHaveTextContent("Guardado hoje às 10h42")
   })
 

@@ -35,6 +35,13 @@ export const Estados: Story = {
         disabled
         disabledReason='Atribuída pelo sistema ao registar o pedido'
       />
+      <IGRPDateField
+        name='leitura'
+        label='Data do registo'
+        defaultValue='2026-11-10'
+        helperText='Data do registo; não se altera.'
+        readOnly
+      />
     </div>
   ),
 };
@@ -42,7 +49,10 @@ export const Estados: Story = {
 export const DataImpossivel: Story = {
   render: () => (
     <div className='max-w-sm'>
-      <IGRPDateField name='validade' label='Data de validade' />
+      <IGRPDateField
+        name='validade'
+        label='Data de validade'
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {

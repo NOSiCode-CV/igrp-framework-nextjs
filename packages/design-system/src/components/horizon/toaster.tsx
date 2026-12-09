@@ -61,6 +61,9 @@ function withRepeatCount(
 /** Toast type variants. */
 type IGRPToastKind = "default" | "success" | "error" | "info" | "warning" | "loading"
 
+/** Bottom offset: the fixed action bar (`--action-bar-h`, 0 without one) plus 16 px. */
+const TOAST_OFFSET = { bottom: "calc(var(--action-bar-h, 0px) + 16px)" }
+
 /** Module-scope map for toast type dispatch (avoids allocation per call). */
 const TOAST_TYPE_MAP = {
   success: toast.success,
@@ -84,6 +87,7 @@ function IGRPToaster({
   expand = false,
   theme,
   toastOptions,
+  style,
   ...props
 }: React.ComponentProps<typeof Toaster>) {
   const strings = useIGRPi18n().toast
@@ -94,6 +98,10 @@ function IGRPToaster({
       closeButton={closeButton}
       richColors={richColors}
       expand={expand}
+      // Canvas «Durações, elevação e camadas»: above everything, and 16 px above the fixed action bar.
+      style={{ zIndex: "var(--z-toast)", ...style }}
+      offset={TOAST_OFFSET}
+      mobileOffset={TOAST_OFFSET}
       // Without a theme, the primitive follows next-themes; an explicit `undefined` would switch that off.
       {...(theme && { theme })}
       // sonner's own names are English («Close toast», «Notifications»).

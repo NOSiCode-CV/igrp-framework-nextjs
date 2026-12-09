@@ -133,3 +133,6 @@ igrp-next-template.zip
 # Regenerate with `pnpm skills:sync`; never edit or commit this copy.
 .claude/skills/
 .cohost-test
+
+# graphify knowledge graph (local)
+graphify-out/

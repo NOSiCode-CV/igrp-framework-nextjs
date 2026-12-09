@@ -101,11 +101,11 @@ function IGRPTagInput({
   }
 
   return (
-    <Field className={className} data-invalid={shownError ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       <IGRPLabel label={label} required={required} id={fieldId} />
       <div
         className={cn(
-          "flex min-h-9 flex-wrap items-center gap-2 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs has-[input:focus-visible]:focus-ring max-md:min-h-11",
+          "flex min-h-(--control-h) flex-wrap items-center gap-2 rounded-md border border-input bg-transparent px-2 py-1 has-[input:focus-visible]:focus-ring",
           shownError && "border-destructive",
           disabled && "opacity-50"
         )}
@@ -137,13 +137,13 @@ function IGRPTagInput({
           required={required && value.length === 0}
           aria-required={required}
           aria-invalid={shownError ? true : undefined}
-          aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, helperText })}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error: shownError, helperText, disabled })}
           className={cn(
             "min-h-7 min-w-24 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
           )}
         />
       </div>
-      <IGRPFieldDescription id={fieldId} helperText={helperText} error={shownError} />
+      <IGRPFieldDescription id={fieldId} helperText={helperText} error={shownError} disabled={disabled} />
       <span role="status" aria-live="polite" className={cn("sr-only")}>
         {announcement}
       </span>

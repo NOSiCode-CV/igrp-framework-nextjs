@@ -9,8 +9,9 @@ import { igrpOmitNonDomProps } from "../../lib/dom-props.js"
 import { type IGRPBaseAttributes } from "../../types.js"
 import { IGRPIcon } from "./icon/index.js"
 
+// Canvas «Badge e tag»: min-height, never a fixed height or a cut; the text wraps (WCAG 1.4.12).
 const igrpBadgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap shadow-none transition-[color,box-shadow] focus-visible:focus-ring [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex min-h-[22px] w-fit shrink-0 items-center justify-center gap-1.5 rounded-pill border px-2 py-0.5 text-left text-xs font-medium whitespace-normal shadow-none transition-[color,box-shadow] focus-visible:focus-ring [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       size: {

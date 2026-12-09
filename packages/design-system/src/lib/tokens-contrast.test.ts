@@ -108,6 +108,7 @@ const DESIGN_HEX = {
     "card-foreground": "#0F2236",
     "muted-foreground": "#4B5D72",
     muted: "#EEF3F8",
+    "muted-active": "#CBD4DE",
     accent: "#E8EDF7",
     border: "#DCE4EE",
     input: "#7E8FA4",
@@ -122,6 +123,7 @@ const DESIGN_HEX = {
     "control-checked": "#023E8A",
     "control-checked-border": "#023E8A",
     "primary-hover": "#01306C",
+    "primary-active": "#012456",
     "chart-single": "#5F86C6",
     "chart-peak": "#023E8A",
     "destructive-solid": "#B42318",
@@ -133,6 +135,8 @@ const DESIGN_HEX = {
     "chart-3": "#04896A",
     "chart-4": "#871082",
     "chart-5": "#A18308",
+    tooltip: "#0F2236",
+    "tooltip-foreground": "#EEF3F8",
   },
   dark: {
     background: "#040F20",
@@ -142,12 +146,13 @@ const DESIGN_HEX = {
     "card-foreground": "#E8EDF7",
     "muted-foreground": "#A3B1C2",
     muted: "#13315C",
+    "muted-active": "#2E4B77",
     accent: "#1D3E85",
     border: "#2A4A78",
     input: "#6F8DB8",
     primary: "#023E8A",
     "primary-foreground": "#FFFFFF",
-    destructive: "#FF9585",
+    destructive: "#FF9787",
     success: "#4ACB8A",
     warning: "#FDB022",
     info: "#7CC4F0",
@@ -156,6 +161,7 @@ const DESIGN_HEX = {
     "control-checked": "#023E8A",
     "control-checked-border": "#5F86C6",
     "primary-hover": "#0B4FB0",
+    "primary-active": "#01306C",
     "chart-single": "#5F86C6",
     "chart-peak": "#BCD3F5",
     "destructive-solid": "#B42318",
@@ -167,6 +173,8 @@ const DESIGN_HEX = {
     "chart-3": "#11AE89",
     "chart-4": "#AE3EA8",
     "chart-5": "#AF8F15",
+    tooltip: "#0F2236",
+    "tooltip-foreground": "#EEF3F8",
   },
 } as const
 
@@ -225,6 +233,7 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
       ["sidebar-foreground", "sidebar"],
       ["sidebar-primary-foreground", "sidebar-primary"],
       ["sidebar-accent-foreground", "sidebar-accent"],
+      ["tooltip-foreground", "tooltip"],
     ])("--%s on --%s", (fg, bg) => {
       expectRatio(tok(fg).rgb, surface(bg), AA_TEXT, `--${fg} on --${bg}`)
     })
@@ -398,6 +407,18 @@ describe.each(["light", "dark"] as const)("tokens.css — %s", (mode) => {
   describe("primary hover (--primary-hover)", () => {
     it("--primary-foreground on --primary-hover (4.5:1)", () => {
       expectRatio(tok("primary-foreground").rgb, tok("primary-hover").rgb, AA_TEXT, "button text on hover")
+    })
+  })
+
+  describe("primary pressed (--primary-active)", () => {
+    it("--primary-foreground on --primary-active (4.5:1)", () => {
+      expectRatio(tok("primary-foreground").rgb, tok("primary-active").rgb, AA_TEXT, "button text when pressed")
+    })
+  })
+
+  describe("outline and ghost pressed (--muted-active)", () => {
+    it("--foreground on --muted-active (4.5:1)", () => {
+      expectRatio(tok("foreground").rgb, tok("muted-active").rgb, AA_TEXT, "outline and ghost text when pressed")
     })
   })
 

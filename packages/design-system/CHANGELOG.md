@@ -1,5 +1,604 @@
 # @igrp/igrp-framework-react-design-system
 
+## 0.3.0-next.1
+
+### Patch Changes
+
+- 1c2acb2: `IGRPTabs as="nav"`: the clicked item is forgotten as soon as the route changes. Before, going Back to the page where the click started showed that item as loading again, which pushed apps to remount the tabs with a `key` and lose keyboard focus.
+  
+  `IGRPUnsavedChangesBar`: «Cancelar» and the primary button sit in one group, and the empty status text takes no width. At 375 px the primary no longer falls alone onto a second line.
+
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- 29d5624: `IGRPDataTable` and `IGRPServerDataTable` now run on TanStack Table v9. The `@tanstack/react-table` peer range goes from `^8.0.0` to `^9.0.0`, so apps must install `@tanstack/react-table@^9`.
+  
+  The TanStack types the design system exports (`ColumnDef`, `Row`, `Column`, `FilterFn`, `SortingState`, …) keep their v8 generics: they carry the table's feature set, now exported as `IGRPDataTableFeatures`. Code that imports them from the design system, such as `ColumnDef<Row>[]` or `createIGRPColumnHelper<Row>()`, does not change.
+  
+  What can break in an app:
+  
+  - Types imported straight from `@tanstack/react-table`. v9 adds the feature set as a first generic (`ColumnDef<TFeatures, Row>`). Import them from the design system instead.
+  - Row types that are not objects or arrays. v9 requires `TData extends Record<string, any> | Array<any>`.
+  - A table the app builds itself with `useReactTable`. That is the app's own v8 code; follow the TanStack v9 migration guide (`useTable` with `features`).
+  - `RowSelectionState` is now `Record<string, true>`. A controlled selection that stores `false` for unselected rows must drop those keys.
+  - `VisibilityState` is renamed `ColumnVisibilityState` in v9. The design system exports both names.
+  
+  Behaviour is unchanged: sorting, filtering (including `filterFn: "auto"` and the built-in names), faceting, expansion, pagination, selection, virtualization and the mobile cards work as before.
+- 9ad1667: New `IGRPSignInForm` and `IGRPOtpField`, the two steps of the canvas board «Iniciar sessão e código de verificação».
+  
+  - `IGRPSignInForm`: username (`autocomplete="username"`) and password (`autocomplete="current-password"`), with «Mostrar» as a separate button beside the password (`aria-pressed`, `aria-controls`). `onSubmit` resolves to `{ ok: true }`, `{ error: "invalid", attemptsLeft? }` or `{ error: "locked", retryAt }`. The error shows in the card, receives focus and never names a field. On a wrong attempt the username stays and the password is cleared. While locked, «Entrar» stays `aria-disabled` until `retryAt`. `defaultUsername` prefills the username when the person comes back from the code step.
+  - `IGRPOtpField`: one numeric input on top of `IGRPCodeField`, never one box per digit. It submits only on «Verificar» or Enter. `onSubmit` resolves to `{ ok: true }`, `{ error: "invalid" }` or `{ error: "expired" }`. A wrong code shows its error under the field and selects the code. An expired code shows its error in the card, and «Enviar novo código» becomes the main button. After a resend, «Enviámos um novo código para …» is announced and the countdown starts again. «Entrar com outra conta» takes `switchAccountHref` or `onSwitchAccount`.
+  - `IGRPCodeField`: «Reenviar código» now takes the full width below 768 px (it was below 640 px).
+  - New catalog groups `signIn` and `otp` (pt-PT, en, fr).
+- 16cc76e: Add screen density. Set `data-density="compact"` or `"comfortable"` on a screen container to resize its controls (32 / 36 / 44 px), menu and navigation items, icon buttons, table headers and rows, combobox options and the gap between form fields. Without the attribute the density is normal, which keeps today's sizes. Below 768 px the density is always comfortable. `tokens.css` exposes the values as `--control-h`, `--control-px`, `--icon-btn`, `--item-h`, `--th-h`, `--row-h`, `--option-h` and `--field-gap`.
+- 38085f4: Below 480 px of height, sticky parts become static, as the Reflow Rule asks: the environment banner, the page header and footer (`isSticky`), `IGRPUnsavedChangesBar`, the sticky dialog header and footer (`stickyHeader`, `stickyFooter`), the `IGRPTable` header (`isHeaderSticky`) and `IGRPMenuNavigation` (`isStickyTop`).
+- 335f11c: Low-severity fixes from the canvas review:
+  
+  - Tooltips open after 300 ms (`IGRPTooltip`, `IGRPTooltipProvider`, `IGRPCopyTo`, data-table row actions and truncated cells). They are at most 240 px wide, with 13 px text, line height 1.4, 6 × 10 px padding and a 6 px radius. New tokens `--tooltip` and `--tooltip-foreground`: #0F2236 / #EEF3F8 in light, #E8EDF7 / #0C2240 in dark.
+  - Field labels are 13 px, weight 500. A disabled label uses `--muted-foreground` instead of 50 % opacity (also `FieldLabel` and `FieldTitle`). Switch and checkbox labels stay at 14 px.
+  - `IGRPMoney`: the `showEuros` prop is now `showEuro`.
+  - `IGRPSwitch`: the save error says «Não foi possível guardar. Tente de novo.».
+- 7c426ca: Fields, focus and forms follow the canvas boards «Campo», «Foco» and «Formulário».
+  
+  - New token `--focus-ring-destructive` (`outline-focus-ring-destructive`), the focus ring of an invalid control. `Input`, `Textarea`, `Checkbox`, `Switch`, `SelectTrigger`, `NativeSelect`, `RadioGroupItem`, the rich-text editor and `IGRPInputAddOn` use it. `InputGroup` turns its border and ring destructive when a child is invalid.
+  - `IGRPInputAddOn`: the wrapper has the `--input` edge and the 6 px control radius, and turns red on error.
+  - Hover: `Input`, `Textarea`, `SelectTrigger`, `NativeSelect` and `InputGroup` take the `--foreground` border, except when disabled or invalid.
+  - Disabled: `SelectTrigger` and `RadioGroupItem` use the muted fill and the `--border` edge instead of 50 % opacity. `Input` and `Textarea` take the `--border` edge. The `Label` turns muted inside any element with `data-disabled="true"`, and the Horizon fields set it on their `Field` or `FormItem`.
+  - The label stays in the foreground colour on error. `Field` and `FormLabel` no longer paint it red.
+  - Help and error text are 13 px with line height 1.4. The Horizon fields no longer shrink the error to `text-xs`.
+  - 6 px between label, control and help in `Field`, `FormItem` and `IGRPFormField`.
+  - Help ids are `{id}-description` (they were `{id}-helper`). Update any test or selector that reads the old id.
+  - A disabled field without `disabledReason` shows neither help nor error. `IGRPFieldDescription` takes `disabled`.
+  - Below 768 px, `SelectTrigger`, `NativeSelect`, `CommandInput` and `IGRPInputText` use 16 px text, so iOS does not zoom.
+  - `Menubar` has no shadow.
+  - `IGRPPageFooter` (sticky) and `IGRPUnsavedChangesBar` write their height to `--action-bar-h` and add it to `scroll-padding-bottom` while mounted. Their bottom padding includes the safe area.
+  - `IGRPForm`: the global error is an `IGRPAlert` (destructive, id `{formId}-error`) that describes the `<form>` while it shows. A «* obrigatório» legend shows before the fields when any field is required. Each link of the error summary reads «{label}: {message}» and points at the control's id.
+  - `IGRPFormList`: after a removal, focus goes to the previous row's remove button, else to «Adicionar». The confirmation reads «Remover {label}?» with «Pode voltar a adicioná-lo antes de guardar.», and the announcement is «{label} removido.».
+  - Submit buttons of `IGRPUnsavedChangesBar`, `IGRPDialogFormFooter` and `IGRPMultiStepFormSubmit` say «A guardar…» while pending, unless a label is given.
+  - Catalog (pt-PT, en, fr): new `form.errorSummaryItem`, `form.saving` and `formList.removeDialogDescription`; new values for `formList.removeDialogTitle` and `formList.removed`.
+- 409ac58: Highlighted items, motion, layers and grid from the canvas boards «Item atual e realçado», «Durações, elevação e camadas», «Tooltip» and «Forma, ícones e grelha»:
+  
+  - Menu, select and command items: the highlighted item (keyboard or mouse) has a 2 px `--active-bar` bar, the `--accent` tint and weight 500. A destructive item uses `--destructive` for the bar and a 10 % tint in both themes. A checked item shows only its ✓ and weight 500, without bar or fill.
+  - `IGRPMenuNavigation`: the active section has a 3 px bar, weight 600 and `--foreground` text, like the app navigation.
+  - New tokens: `--duration-fast` (150 ms), `--duration-normal` (200 ms), `--duration-slow` (300 ms), `--ease-standard`, `--ease-move`, and the layers `--z-sticky` (10), `--z-banner` (20), `--z-overlay` (40), `--z-popover` (50) and `--z-toast` (60). Popovers, menus and tooltips animate in 200 ms; dialogs and sheets in 300 ms. Banners now sit below dialogs; toasts above everything.
+  - With `prefers-reduced-motion`, overlays only fade: the enter and exit transforms of `tw-animate-css` are neutralised.
+  - Shadows use only `--shadow-raised` and `--shadow-overlay`. Cards no longer get a shadow on hover; controls and calendars have none.
+  - Tooltip: `--shadow-raised`, 16 px collision padding, and `IGRPTooltip` sits 8 px from its trigger.
+  - Toasts sit 16 px above the fixed action bar (`--action-bar-h`).
+  - Sidebar: 240 px wide, 64 px collapsed, 20 px icons, and a drawer below 1024 px. `useIsMobile` takes an optional breakpoint (768 by default). The item action button is 24 px, with a 32 px hit area (44 px below 768 px).
+  - Dialogs: `DialogContent` and `AlertDialogContent` are 440 px wide; `IGRPModalDialogContent` sizes `sm`, `md` and `lg` are 440, 560 and 720 px.
+  - next-ui: the header sits on `--z-sticky`, writes its height to `--header-h` and adds it to `scroll-padding-top`. The inset content area follows the 1024 px sidebar breakpoint.
+- c50b9bd: Basic components follow the canvas boards «Botão», «Badge e tag», «Alerta e banner», «Tooltip», «Densidade», «Marca e lockup» and «Horizonte».
+  
+  - `IGRPButton`: `disabled` always means `aria-disabled`. The button keeps focus and ignores clicks and implicit form submits; a popup trigger with no `disabledReason` keeps native `disabled`. `disabledReason` opens in a tooltip after 300 ms or on focus, and below 768 px shows as text under the button. Its native `title` is gone. Loading keeps the button width. An icon-only button shows its `aria-label` in a tooltip, unless an `IGRPTooltip` already wraps it. The spinner is 14 px beside a label.
+  - `Button`: the text sizes use `min-height`, so the label is never cut (WCAG 1.4.12). `outline` rests on a transparent fill. `ghost` has no dark hover override. `link` is weight 500 with 4 px padding.
+  - `--destructive-foreground` is #FFFFFF in both themes.
+  - New tokens: `--radius-pill` (`rounded-pill`), and `--banner-env` / `--banner-env-foreground` (#0F2236 / #EEF3F8 in both themes).
+  - `IGRPBadge` wraps instead of cutting, at weight 500. `IGRPStatusBadge` adds `suspended` («Suspenso» / «Suspensa», warning) and `review` («Em análise», info). `IGRPTag` is 13 px, radius 6, with no border.
+  - `IGRPAlert` has a new default `variant="tint"`: an 8 % tone tint, a 35 % border, and only the icon in the tone. It also adds the `title` and `action` props. The action stacks below 768 px. `solid`, `soft` and `outline` work as before.
+  - `IGRPBanner`: the environment banner is Basalto in both themes, with `role="note"`. The maintenance banner has a 20 px warning icon and a new `title` prop. The close button reads «Fechar» and is 44 px below 768 px.
+  - Tables: cell text wraps at every width, numbers stay on one line, the truncated-cell tooltip shows two lines, and a date with the time reads «10/11/2026, 10h42».
+  - Brand lockup: a 3 px horizon line and a 15 px bold app name. The entity monogram without an emblem is dashed, not filled with the accent. The empty states `first-time` and `no-data` show the horizon motif in a dashed card frame (`role="status"`).
+  - `IGRPPageHeader` sits on a `--border` line with a 2 × 64 px `--active-bar` stroke, and the title is 24 px. `IGRPTabs` default to `underline`: 40 px tabs, weight 500, 600 when selected, and the indicator inset 8 px.
+  - Pagination: the current page is weight 600. MultiSelect and Combobox chips: 14 px ghost X, 8 px gaps, the label wraps.
+  - `formatToHex` is exported.
+  - next-ui: the page content is 16 px from the edge below 768 px and 24 px above, up to 1280 px wide. New `igrpCheckEntityAccent(theme, name, value)` checks an entity accent against the rule of the «Acento por entidade» board.
+- ff78aaf: Decisions of 01/12/2026 on the conflicts between the canvas boards and DESIGN.md.
+  
+  - `IGRPStatusBadge`: `pending` is warning and `expired` is destructive.
+  - Soft badges use a 10 % tint on the card (was 14 %).
+  - The tooltip is Basalto #0F2236 with #EEF3F8 text in both themes.
+  - An invalid `Button` rings with `--focus-ring-destructive`.
+  - The page header, page footer, unsaved-changes bar and data-table header use `--z-sticky`; the page footer uses `--shadow-raised`, the cookie banner `--shadow-overlay`, and banner motion the duration tokens.
+  - The collapsed sidebar centres its 32 px menu button in the 64 px rail.
+- 4bad854: Fields: the rest of the "Campo" board, and fixes to the fixed action bars.
+  
+  - A disabled field without `disabledReason` now shows neither its help nor its error in every Horizon field, inside a form too: combobox, multi-select, tag input, colour, file (both variants), the date pickers (single, multiple, range, input-single), date field, date and time, number, escudos, identifier, phone, select, checkbox, switch, radio group, input with add-on, lookup and rich-text editor. `aria-describedby` no longer points at the hidden text.
+  - `IGRPFormField` accepts `disabled` (also sets `data-disabled` on the form item) and `labelClassName`.
+  - The help text of `IGRPInputColor` and of the multiple and range date pickers is 13 px with 1.4 line height, like every other field.
+  - `IGRPSwitch`: a failed `onSave` is said in the row's `role="status"` (polite) instead of an alert, and is still the switch's description. The row label has weight 400, with and without a form.
+  - `IGRPCurrencyField` gets `showEuro`: under a valid amount it shows "≈ 113,37 € ao câmbio fixo de 110,265." in place of the helper text (new key `currencyField.euros`, in pt, en and fr). It uses the same conversion as `IGRPMoney`.
+  - `--action-bar-h`: with two fixed bars mounted it holds the taller one and is cleared only when the last one unmounts. Below 480 px of height, where the bars are static, it is 0, so scrolling and toasts no longer reserve the bar's height.
+- 15a2a1b: Leftovers of the canvas boards «Botão», «Tooltip», «Horizonte» and «Acento por entidade».
+  
+  - `IGRPButton`: with the `disabledReason` tooltip open, the reason is now read once. The reason text under the button leaves `aria-describedby` while the tooltip, which carries the same text, is open.
+  - `IGRPButton`: a popup trigger (menu, select) with `disabledReason` no longer opens. Pointer down and the Enter, Space and arrow keys are cancelled, as the click already was.
+  - `IGRPPageHeader`: the 2 × 64 px horizon stroke now starts under the title, also with a back button.
+  - Tooltips wait 300 ms everywhere: the collapsed sidebar's tooltips (`SidebarMenuButton`), and the hover preview of `IGRPInfoTip`. A click on the InfoTip still pins it at once, and focus still opens it at once.
+  - next-ui: `IGRPNestedProviders` no longer sets the app-wide tooltip delay to 0, so every `IGRPTooltip` in an app opens after 300 ms.
+  - next-ui: the sidebar wrapper in `IGRPRootProvidersFull` sits on `--z-sticky` instead of `z-45`, so a dialog's overlay now covers the sidebar.
+  - next-ui, **behaviour change for Application Center brands**: `igrpBrandingToCss` (and so `IGRPBrandingStyle`) emits only the entity accent: `--primary` in light, `--primary` and `--link` in dark. Each value must pass `igrpCheckEntityAccent` (4.5:1 contrast). Every other Token in a Brand, and any accent that fails the check, has no effect any more. The stored Brand is not changed: `igrpParseBranding` still returns every Token, so the data stays as it was. `IGRP_BRANDING_CORE_TOKENS`, the editor catalog, now lists only `--primary` and `--link` (dark only).
+- a9cc1b3: - `IGRPIdentifierField` with `documentType="cni"` keeps the sex letter M/F of the CNI number (DL 19/2014, art. 15.º) instead of dropping it, so a real CNI can be searched.
+  - The maintenance `IGRPBanner` is no longer a live region (`role="status"` removed): it is on the page from the start.
+  - A disabled `IGRPForm` hides the help and error of every field in it, like a disabled field does.
+- 9f2009b: Small fixes to match the DS v3 canvas.
+  
+  - `IGRPInputFile` (dropzone): file rows use the `--border` border; a rejected image shows an image icon; «Carregado» is a success badge with a dot; an upload failure says where it stopped, «Falhou a {percent} %. O ficheiro continua aqui.» (new key `fileUpload.failedAt`).
+  - `IGRPInputPhone`: the country list is 300 px wide, never wider than the screen.
+  - `Button` `link` variant: the underline is 2 px on hover and when pressed.
+- b07080c: New `IGRPAddressField`: an address in Cabo Verde, chosen by island, municipality and parish, in that order. The app passes the lists as `territory` (islands, each with its municipalities, each with its parishes).
+  
+  - Each level stays focusable but `aria-disabled` until the one before is chosen, and says why under it ("Escolha primeiro a ilha.").
+  - A level with a single option chooses it on its own and says so ("É o único concelho de Boa Vista, já escolhido.").
+  - Changing a level clears the levels below it.
+  - "A morada é fora de Cabo Verde" switches to country, city and a free address.
+  - With `readOnly`, the address shows as text, from the closest level to the most general ("Nossa Senhora da Graça, Praia, Santiago").
+  
+  The value is an `IGRPAddress`: `{ abroad: false, island, municipality, parish }` with the codes, or `{ abroad: true, country, city, address }`. The field binds to `IGRPForm` by `name`, or takes `value`/`defaultValue`/`onValueChange` outside a form. The `IGRPAddress` and `IGRPTerritory*` types are exported.
+- 8e32137: Touch targets: below 768 px every button, field and trigger is 44 px (the comfortable density of the canvas), whatever the screen uses on desktop.
+  
+  - `Button` (all sizes; icon sizes become 44 × 44), `Input`, `InputGroup`, `NativeSelect`, `SelectTrigger` and `Toggle` are 44 px below `md`. A `variant="link"` button stays inline text.
+  - Buttons inside an `InputGroupAddon` (also `IGRPButton`s placed there, as in `IGRPInputSearch` and `IGRPLookupField`) drop to 32 px inside the 44 px field.
+  - The `IGRPInputColor` swatch and the `IGRPTagInput` box are 44 px below `md`; the `IGRPDataTable` pagination row wraps on narrow screens.
+  - Desktop sizes do not change.
+- 4e5e8e2: New `IGRPAssignmentList`, a list to assign profiles, applications or permissions. It has two modes.
+  
+  `mode="batch"` is for access: each row has a checkbox, and nothing is saved until Save.
+  - A `role="status"` line counts the changes waiting ("2 alterações por guardar"). Unchecking a box back to its saved state is no change.
+  - An optional reason field says that it goes into the audit log.
+  - With no changes, Save stays focusable with `aria-disabled` and says why ("Não há alterações para guardar.").
+  - `onSave(changes, reason)` gets `{ id, assigned }[]`. When it resolves, a toast sums up the changes ("1 ativada, 1 desativada"). When it rejects, the changes stay and the list shows "Não foi possível guardar. Tente novamente."
+  
+  `mode="immediate"` is for preferences with no effect on access: each row is an `IGRPSwitch` that saves on change through `onToggle(id, assigned)`. A row is `aria-busy` with "A guardar…" while it saves, and reverts with the error on the row when saving fails.
+  
+  Both modes have a search, accent-insensitive by name, and a count of what is on ("2 de 4 ativas"). The count stays hidden while `loading`, which shows "A carregar…". The list has distinct empty states for nothing to assign and for a search with no results. Long names wrap, and each row is at least 44px tall. The `IGRPAssignmentItem` and `IGRPAssignmentChange` types are exported.
+- fc58da8: Buttons, fields and choice controls follow the canvas «Identidades v3».
+  
+  - `Button`: radius 6px (`rounded-control`) at every size. The default size has 14px side padding and an 8px gap between icon and text, with or without an icon.
+  - `Button` `outline` variant: card background and `--input` edge in both themes, no shadow.
+  - `Input`, `InputGroup`, `Textarea`, `SelectTrigger`, `NativeSelect` and `InputOTP`: radius 6px, card background in both themes, no shadow. `SelectTrigger` and `NativeSelect` have 12px side padding. An `InputGroup` leading addon sits 12px in, 8px from the text.
+  - An invalid `InputGroup`, `SelectTrigger`, `NativeSelect`, `InputOTP` or `RadioGroupItem` shows only the destructive edge, with no 3px halo, like `Input` already did.
+  - `Checkbox` and `RadioGroupItem`: card background when unchecked. The check and minus marks are drawn with a 3px stroke.
+  - `IGRPLink` and the `Button` `link` variant draw the focus ring with a 3px radius.
+  - `IGRPInputText`, `IGRPInputTextarea` and `IGRPInputTime` no longer paint the page colour over the field. The `IGRPInputText` icon is muted.
+- 2395c89: Fixes from the DS v3 final review.
+  
+  - `IGRPCurrencyField`: Enter in the field submits the amount just typed. Before, the amount reached the form only when the field was left, so Enter submitted the previous one. When the text is not an amount, Enter shows the error and does not submit.
+  - `IGRPAssignmentList` in `batch` mode: a box changed while Save is running stays waiting for the next Save. Before, a successful save discarded it.
+  - `IGRPAssignmentList` in `immediate` mode: a switch hidden by the search and shown again keeps its saved state. Before, it went back to the value it was loaded with, while the count showed the saved one.
+- b75fc6b: More fixes from the DS v3 final review.
+  
+  - `IGRPDateField`: Enter after an unfinished edit no longer submits the previous date; it shows why the text is not a date. A year before 1000 is refused ("Indique o ano com 4 algarismos, p. ex. 2026.", new i18n key `dateField.year`); `01/01/0026` was read as 1926.
+  - `IGRPDateField`, `IGRPPhoneField` and `IGRPIdentifierField` drop the text typed, their own error and the last search result when the value is set from outside: `reset()`, `setValue()`, a new `resetKey` or a new controlled `value`.
+  - `IGRPAddressField` in a form: the error describes every control and marks it `aria-invalid`, and the error summary's link moves focus to the island (or the country, abroad).
+  - `IGRPInputPhone`: pasting into a field disabled with a reason no longer changes its value.
+  - Sidebar group labels (`SidebarGroupLabel`, and the next-ui menu sections and search results) use the full `--sidebar-foreground` instead of 70 % of it, which was 3.34:1 on the light sidebar.
+  - next-ui: the skip link, the breadcrumbs and the command-search button use the design system's focus ring (`focus-ring`) instead of a ring of their own from `--ring`.
+  - Branding: the editor offers `--active-bar` (the active item's bar) instead of `--sidebar-ring`, which no longer changes anything. There are still 50 tokens. A brand that already sets `--sidebar-ring` keeps the value, without effect.
+  - Template migration `114-outline-focus-ring`: the base layer of `src/styles/globals.css` uses `outline-focus-ring/50` instead of `outline-ring/50`. Same colour; it prepares the removal of the `--ring` alias.
+- f18d5b3: Fixes from the code review of DS v3 against its tickets and the canvas.
+  
+  - `IGRPCurrencyField` inside `IGRPForm`: leaving the field with a text that is not an amount (or above the new `max`) no longer submits the previous amount. New props `readOnly` and `max` (in centavos); the field shows the unit «CVE».
+  - The error step of `IGRPWizard` and `IGRPMultiStepFormHeader` uses `bg-destructive-solid`: white text on the dark `--destructive` was near 2:1.
+  - `SidebarMenuButton` and `SidebarMenuSubButton` no longer set `aria-current="page"` from `isActive`: the link inside carries it, so a folder with an active child is no longer announced as the current page. `SidebarRail` uses the standard focus ring.
+  - Tokens: the dark `--destructive` is `#FF9787` (was `#FF9585`) and `--indigo` changes in both themes, so status text on its tint reaches 4.5:1 over a selected row. New `--primary-active` for the pressed primary button.
+  - Counts in messages are grouped by thousands («1.250») in the bulk bar, `IGRPAssignmentList`, `IGRPFacetFilter`, `IGRPListToolbar` and the scoped picker. `igrpFormatMessage` takes an optional `locale` for that.
+  - `IGRPAssignmentList`: a failed save is announced (`role="alert"`), and in batch mode the whole row toggles the checkbox.
+  - `NativeSelect`: disabled and `aria-disabled` look muted, without opacity (a blocked `IGRPAddressField` level now looks blocked).
+  - `IGRPTreeView` with actions renders the `treegrid` on a `<div>`; `IGRPEntitySwitcher`'s name starts with the visible entity name; the `IGRPInputColor` sample no longer counts as page text.
+  - `Switch`: 36×20 with a 14 px thumb, a muted track with an `--input` border when off, muted when disabled (no opacity), border-only error.
+  - `Button`: `sm` padding 12 px; `lg` 44 px tall, 20 px padding, 16 px text; the outline variant loses its border when disabled. `IGRPButton` `loading` keeps its colour and sets `aria-busy`; new `disabledReason` (with `disabled`) keeps the button focusable and explains the block.
+  - Date, number and phone fields sit on `--card`; `readOnly` has its own look (`IGRPDateField` gains `readOnly`). `IGRPPhoneField` country selector: radius 6, no shadow, border-only error, new `priorityCountries` (CV, PT, US, FR, NL, SN first).
+  - `IGRPInputFile`: rejected files get catalog messages («Tem 12 MB; o máximo é 5 MB.»), drag uses `--control-checked-border`, disabled is muted, errors draw a solid destructive border, «Carregado» is announced, phones show only the «Escolher ficheiro» button, and a form is not submitted while files are uploading. The progress bar is named «Progresso do envio de {nome}» again.
+  - Data table: the row actions ⋯ is a 32 px target (44 px below 768 px) with the focus ring; the virtualised table's sticky header pads the scroll box so a focused row is never hidden, and is static below 480 px of height; an unselected row no longer gets `data-state="false"`.
+  - `IGRPInfoTip` button is 24 px (44 px target below 768 px). `IGRPTimestamp` writes the time as «10h42» in Portuguese.
+- c060cba: Fixes from the DS v3 review.
+  
+  - `disabledReason` is now accepted only by the text fields that show it: `IGRPInputText`, `IGRPTextarea`, `IGRPInputPassword`, `IGRPInputUrl`, `IGRPInputNumber`, `IGRPInputTime`, `IGRPInputPhone` and `IGRPInputSearch`. It is no longer on `IGRPInputProps`. Before, `IGRPSelect`, `IGRPCheckbox`, `IGRPSwitch` and the other fields accepted it and ignored it. The new `IGRPDisabledReasonProps` type holds the prop.
+  - A field disabled with a reason is left out of the form data, like a disabled field, and Enter in it no longer submits the form.
+  - In dark, the border of an invalid field is solid `--destructive`. At 50 % it fell under 3:1 against the card. This covers button, checkbox, native select, radio group, select, switch, textarea, the phone country selector and the radio option cards.
+  - `IGRPInputUrl`: with the protocol selector focused, the focus ring is drawn on the whole field. Before, a second ring was drawn on the selector, inside the field.
+  - `IGRPCopyTo`'s "copied" icon and the next-ui loading spinner use `--link`. `--primary` is 1.9:1 on the dark page.
+  - Branding: the editor's core tokens no longer offer `--ring`, which is now an alias of `--focus-ring` and the focus ring does not follow the brand. They offer `--destructive-solid` instead, the fill of the destructive button, since `--destructive` no longer colours it. There are still 50 tokens. A brand that already sets `--ring` keeps the value, but it has no effect on the design system.
+- dbc363b: New `IGRPDateField`: a date typed by hand as dd/mm/aaaa, with the slashes added as you type. The calendar is a help behind a button named "Escolher data, {date in full}", with weeks starting on Monday; picking a day writes it and returns focus to the field. Under the field, the date in full ("terça-feira, 10 de novembro de 2026") confirms what was typed.
+  
+  When the field is left, an impossible date says why ("Novembro tem 30 dias.", "O mês vai de 1 a 12.", "Escreva a data como dd/mm/aaaa."), and so does a date outside `min` and `max` ("Indique uma data a partir de 01/01/2026."). After that first error the field re-checks on every change.
+  
+  The value is ISO 8601 (`2026-11-10`), or `null` when empty or not a valid date. It binds to `IGRPForm` by `name`, and takes `value`/`defaultValue`/`onValueChange` outside a form, plus `helperText`, `error`, `required`, and `disabled` with `disabledReason`. `IGRPDatePicker` and `IGRPDatePickerInputSingle` are unchanged.
+- e867264: `IGRPDatePickerRange`: `defaultMonth` works again when no range is selected. The picker passed `value?.from` in its place, so the calendar opened on today's month and ignored the prop.
+- 17bd9c8: Open DS v3 design decisions, settled on 30/11/2026, and the pending canvas items.
+  
+  - `Button` default size: horizontal padding 16 px (`px-4`, was 14 px).
+  - `IGRPDataTable` header cell: 40 px high with 14 px padding (was 38/12); still 13 px/600 in `--muted-foreground`.
+  - Active navigation item: the left bar is 3 px (was 2 px), on top-level items and on the submenu rail; weight stays 600. The selected table row keeps its 2 px bar.
+  - `Button` pressed state: outline and ghost use the new token `--muted-active` (`--muted` 70 % + `--input`); destructive keeps the hover fill; link keeps the hover underline.
+  - `IGRPInputFile`: rejected files are rows of the list, with the catalog message and a remove button; the X of a row that is uploading is «Cancelar envio de {nome}» (new key `inputFile.cancelUpload`) and aborts it; an upload failure is announced with `role="alert"`; the drop zone hover uses the `--foreground` border. `rejectedAlertTitle` is deprecated and no longer shown.
+- 2383535: DS v3 decisions of 22/11/2026.
+  
+  - Font weights go from 400 to 800 (800 only in the main heading). Template migration `113-fonts-atkinson-hyperlegible` now also loads 800. `IGRPText` `weight="light"` is deprecated and renders at 400; the add-on select's group label is no longer 300.
+  - Checkbox (checked and partial), radio and switch are selected in the new `--control-checked` colour instead of `--primary`: Atlântico in light and Névoa in dark, whatever the entity accent. The check mark, the radio dot and the switch thumb use the new `--control-checked-foreground` (white in light, `#040F20` in dark). In dark, a checked control is now light instead of Atlântico, and the checked radio's edge goes from about 1.9:1 to 3:1 or more.
+  - Links are underlined in dark: `IGRPLink` (default `underline="hover"`) and the `link` button variant. New token `--link-underline` (`none` in light, `underline` in dark) and utility `link-underline`.
+- 7d3be92: Dependency updates: the `@tiptap/*` packages to 3.35.1, `@tanstack/react-virtual` to 3.14.28 and `react-resizable-panels` to 4.27.0. The peer ranges stay the same.
+- 5893bff: Canvas deviations fixed.
+  
+  - `IGRPAuditLog variant="page"` is now a data table (Data, Ação, Utilizador, Entidade, Resultado), cards below 640 px, «Ver alterações» in a dialog, `filterSummary` with a «Período e filtros» toggle (closed by default) and `onClearFilters`. New event field `result: "success" | "denied"`.
+  - `IGRPCaseFile`: history as a 360 px column from 1280 px, a «Histórico» sheet from 1024 to 1280 px, and the last tab below 1024 px; `historyHref` shows «Ver na auditoria».
+  - `IGRPDataTable`: `meta.mobileTitle` picks the card title column (default: the first column).
+- bb9f2cd: `IGRPInputFile` with `variant="dropzone"`:
+  - While a file is dragged over it, the zone gives three signals: a continuous border, the selection tint (`--accent`) and "Largue para enviar". The default `inputFile.dragActive` text changes from "Solte os ficheiros aqui" to "Largue para enviar".
+  - Each file shows a thumbnail (images; other files show a document icon), its type and its size ("PDF · 1 MB").
+  - New `upload` prop: a function that sends one file, `(file, { onProgress, signal, offset }) => Promise<void>`. With it, each file starts sending as soon as it is picked and shows its progress with the time left ("64 % · faltam 12 s"), also as the bar's `aria-valuetext`. A failed file says "O envio falhou. Tente novamente." and offers "Tentar novamente" without picking it again; one failure never stops the others. Removing a file aborts its `signal`. The function type is exported as `IGRPFileUpload`.
+  - New `resumable` prop, for services that take chunked uploads: a failed file offers "Retomar" instead, and `upload` is called again with `offset` set to the bytes already sent.
+  
+  The `Progress` primitive now passes `value` to Radix, so it has `aria-valuenow` and takes `getValueLabel` for `aria-valuetext`; it used to read as indeterminate.
+  
+  The dropzone's hidden `<input type="file">` now sits next to the zone instead of inside it, so no control is nested in its `role="button"`. Clicking the zone still opens the file dialog. The zone's accessible name also includes the visible hint with the accepted types and the maximum size.
+- 106b9c9: Numbers in Portuguese are written with a dot between thousands, also with four digits (1.284; 1.234.567,5). This covers every number the package formats: `IGRPInputNumber` with `formatOptions`, the amount cells of `IGRPDataTable`, chart values and tooltips, and file sizes. Other languages keep their own format. While a formatted `IGRPInputNumber` has focus, it shows the number with the locale's decimal mark (`12,55` instead of `12.55`); a lone dot that is not followed by three digits is still read as the decimal mark.
+  
+  New `IGRPMoney` shows an amount in escudos as it is written in Cabo Verde: `cents={1250050}` shows 12.500$50, on one line, with tabular figures and negatives after a minus sign. A screen reader hears "12.500,50 escudos", not the cifrão. `size="lg"` is a large figure, 32px and 24px below 768px. `showEuro` adds the value in euros at the fixed rate, for information.
+  
+  New `IGRPCurrencyField` is a field for an amount in escudos. It is typed as a number (12500,50), shows 12.500$50 once left, and its value is a whole number of centavos (`null` when empty). Its accessible name ends in "em escudos". It binds to `IGRPForm` by `name`, and takes `helperText`, `error`, `required`, and `disabled` with `disabledReason`.
+  
+  `IGRPDataTable` amount cells with `currency="CVE"` render through `IGRPMoney`.
+- f0e33db: The app shell and page header follow the canvas «Identidades v3».
+  
+  - Sidebar (`@igrp/igrp-framework-react-design-system`):
+    - padding 14px 10px, with 12px between the header and each group (8px sides when collapsed to icons);
+    - `SidebarMenuButton` default size is 36px tall, padding 0 10px, 10px gap, 18px icons, weight 600 when active; items are 2px apart;
+    - `SidebarMenuBadge` is a round pill on muted, 12px/600 in the foreground colour.
+  - `IGRPPageHeader`: the title is 22px in the foreground colour (was `text-link`), letter-spacing -0.01em; the description is muted, 2px below; actions align to the bottom of the title block.
+  - `@igrp/framework-next-ui`:
+    - the header bar is a 52px row with 20px side padding, on the card colour, with muted text and icon buttons;
+    - the breadcrumb is 14px; the first crumb shows its label as text instead of a house icon, and the current page is weight 500. The pt-PT label is now «Início» and the fr label «Accueil»;
+    - the active menu item is weight 600 with a full-height bar;
+    - `<main>` has 20px 24px 24px padding and lays its children out as a column with a 16px gap;
+    - the header avatar is 30px with 12px/600 initials in the foreground colour and no shadow;
+    - the sidebar's app header is 32px tall with a 20px picture and the app name in bold. The app description line is gone.
+- cc6eb6f: `IGRPForm` now validates a field when it loses focus, and on every change once that field has an error, so nothing turns red while someone types for the first time and the error goes away as soon as the value is right. The default `validationMode` changes from `onSubmit` to `onTouched`; pass `validationMode="onSubmit"` to keep the old behaviour. `reValidationMode` now really defaults to `onChange`: before, leaving it out switched re-validation off.
+  
+  When a submit fails validation, a summary at the top of the form takes focus. It says how many fields to fix ("Corrija 2 campos para continuar") and links each error message to its field; a link moves focus to the field and scrolls it to the middle of the screen. The count follows the corrections and the summary closes when every field is right. The form no longer moves focus to the first invalid field itself. The titles come from `form.errorSummaryOne` and `form.errorSummaryOther`.
+  
+  `IGRPFormField` keeps a line under the field for the error when it has a label, like the text fields.
+  
+  A sticky `IGRPPageFooter` adds `env(safe-area-inset-bottom)` to its bottom padding, so its buttons stay clear of the phone's home gesture.
+- d2dc5af: Identidade Atlântico como no canvas «Identidades v3».
+  
+  - **Hover do primário:** o botão e o badge `default` passam a `--primary-hover`, mais escuro no claro (#01306C) e mais claro no escuro (#0B4FB0). Antes eram `bg-primary/80` e `/90`, que no claro clareavam e no escuro quase desapareciam. Token novo: `--primary-hover` (`bg-primary-hover`).
+  - **Controlos marcados no escuro:** checkbox, rádio e switch voltam ao fundo Atlântico (#023E8A) com contorno #5F86C6 e marca branca, em vez da Névoa com marca escura (decisão de 22/11/2026, revertida). O switch ganha esse contorno, porque o fundo sozinho tem 1,56:1 sobre o card.
+  - **Gráficos de uma série:** uma série sem cor própria usa `--chart-single` (#5F86C6) em vez de `--chart-1`. No `IGRPVerticalBarChart`, a barra mais alta leva `--chart-peak`: Atlântico no claro, Céu #BCD3F5 no escuro. Desliga-se com `highlightPeak={false}`.
+  
+  Migração:
+  
+  - Uma app que contava com `--chart-1` num gráfico de uma série passa `color: "var(--chart-1)"` na série.
+  - Uma app que mudou `--control-checked` no escuro para outra cor deve rever o contraste do contorno (`--control-checked-border`, 3:1 sobre o card).
+- 8e05b81: New `IGRPIdentifierField`, for a NIF, CNI, passport or residence permit number (`documentType`). The number is typed by hand in a monospaced font: NIF and CNI take digits only (`inputmode="numeric"`), passport and residence permit take letters and digits.
+  
+  The "Pesquisar" button becomes active at the document's minimum (NIF 9, CNI 13, passport 9, residence permit 9). Before that it stays focusable with `aria-disabled`, and the help says how many are missing ("Faltam 4 algarismos."). The search never runs on its own, only with the button or Enter; inside a form, Enter searches instead of submitting.
+  
+  The component knows no registry: the app passes `lookup(number)`, which resolves to `{ status: "found", fields }`, `{ status: "notFound" }` or `{ status: "unverified" }`. While it runs, "A pesquisar…" shows in a `role="status"` region under the field. That region then shows the confirmed data, "Por verificar" with what to do, or the error; a rejected `lookup` shows "Não foi possível pesquisar. Tente novamente.", never the service's message. Changing the number clears the result. `onResult` hands each answer to the app, so it can fill the linked fields. Without `lookup`, which the app leaves out when the person has no permission to search, there is no button.
+  
+  At 375px the button moves under the field, full width. The field binds to `IGRPForm` by `name`, and takes `helperText`, `error`, `required`, and `disabled` with `disabledReason`. The `IGRPIdentifierLookup`, `IGRPIdentifierResult` and `IGRPIdentifierDocument` types are exported.
+- 67246a6: New `IGRPInfoTip`: an «i» button next to a label with more information.
+  
+  - The button is named «Mais informação sobre {label}» (new i18n key `infoTip.moreInfoAbout`, in pt, en and fr).
+  - Hover and focus preview the help. A click, Enter or Space pin it; Escape, a second press, a press outside or focus leaving close it. While it shows, the help is the button's description.
+  - Only for extra context: anything the user needs to fill the field stays in the helper text under it.
+  - The preview-then-pin behaviour is adapted from Astryx's InfoTip (MIT, Copyright (c) Meta Platforms, Inc. and affiliates); the notice is kept in `info-tip.tsx`.
+- d0c8f39: Links follow the canvas «Identidades v3» in both themes.
+  
+  - The `link-underline` utility now always underlines: 1px thick, 3px from the text, at 45% of the link colour. The line takes the full colour on hover.
+  - The `--link-underline` token is removed. It was `none` in light and `underline` in dark.
+  - `IGRPLink` with `underline="hover"` (the default) and the `Button` `link` variant use the utility. In light, links are now underlined without hover.
+  - The `Button` `link` variant draws at weight 400 (`font-normal`) instead of 500.
+- 2786f3f: The data table, status badges and pagination follow the canvas «Identidades v3».
+  
+  - `IGRPDataTable`: the table box has a 10px radius on the card colour. Header cells are 38px tall, 13px/600 in the muted colour. Body cells are 52px tall with 0 12px padding (the virtual row estimate is now 53px).
+  - `IGRPDataTableCellLink`: the name reads as text, in the foreground colour at weight 500, underlined in `--input`, with no arrow icon by default (`showIcon` now defaults to `false`).
+  - The row actions trigger (⋯) is muted.
+  - `IGRPDataTableFilterInput`: the default icon is `Search` at 16px, in the muted colour.
+  - `IGRPBadge`: 8px side padding and weight 600. The `soft` variant has no edge and a background of `color-mix(in oklch, <colour> 14%, var(--card))`; `secondary` uses the muted text colour the same way. `indigo` uses 10%, so its text keeps 4.5:1 in light.
+  - Numeric pagination (`pagination={{ type: "numeric" }}`): the range «1–6 de 42» at 13px on the left, «Anterior» and «Seguinte» as 30px text buttons, 30px page buttons with a 6px radius, and the current page edged in `--input` at weight 700 with no fill. New catalog keys `dataTable.previous` and `dataTable.next`.
+  - Default pagination: the range uses an en dash and reads «1–6 de 42» at 13px in the muted colour.
+- bdabed1: The ⋯ row-actions menu of `IGRPDataTable` adapts to the pointer.
+  
+  - On a touch screen (`(pointer: coarse)`) it opens as a bottom sheet (vaul), with the same actions in the same order. With a mouse it stays a dropdown. The choice follows the pointer, not the width; the server render assumes a mouse.
+  - In the sheet, an alert or modal action closes the sheet and then opens its own dialog.
+  - With 1 or 2 actions, the inline action buttons grow to 44px on a touch screen (`pointer-coarse`), from 28 or 32px.
+  - New `getRowLabel` prop: the ⋯ trigger is called «Ações para {name}» (new i18n key `dataTable.actionsFor`) in both presentations. Without it the trigger keeps «Abrir ações».
+  - `IGRPDataTableDropdownMenu` takes an optional `label` for its trigger.
+  - The row-actions column header, which was empty, is named «Ações» for screen readers (new i18n key `dataTable.actionsColumn`). axe flagged the empty header (`empty-table-header`).
+- c1340d8: Number fields use Atkinson Hyperlegible Mono (`font-mono`), as on the DS v3 canvas: `IGRPInputNumber`, `IGRPCurrencyField`, `IGRPDateField`, and in `IGRPInputPhone` / `IGRPPhoneField` the number, the calling code on the picker and the codes in the list. Values shown outside a field (`IGRPMoney`, `IGRPTimestamp`, table cells) keep the sans with tabular figures.
+- 2395c89: Migration note for DS v3 (Atlântico). Read this before updating an app. The entries above and below describe each change; this one lists what an app has to check.
+  
+  **Colours and type**
+  
+  - Every colour token has a new value, and `--primary` is Atlântico `#023E8A` in both themes. Review any app styling built on the old slate palette, in light and dark.
+  - `text-primary` used for text, links or icons is unreadable in dark (1.88:1). Use `text-link`.
+  - `text-destructive-foreground` on `bg-destructive` is unreadable in dark. A solid destructive fill is `bg-destructive-solid`; `--destructive` is only for error text, icons and borders.
+  - The active sidebar item no longer tints `--sidebar-primary`; it uses `--sidebar-accent` with a 2px `--active-bar`. An app that overrides `--sidebar-active` keeps its value.
+  - The type is Atkinson Hyperlegible Next and Mono, which is wider than Geist. Apply template migration `113-fonts-atkinson-hyperlegible` (or copy `src/lib/fonts.ts`), then check labels, buttons and table columns that were close to their width.
+  
+  **Default behaviour**
+  
+  - Focus: every component shows one ring, a 2px opaque outline with a 2px gap, and no coloured border. An app's own focus classes with `ring-ring` or `ring-primary` become `focus-visible:focus-ring`.
+  - Destructive: the destructive button and badge are solid red with white text.
+  - Fields: text fields with a label reserve a line for the error, so a form is taller even without helper text. Check fixed-height layouts and dialogs.
+  - `disabledReason`: where a field is disabled to explain a block, pass `disabledReason` with `disabled`.
+  - Identifiers and codes (NIF, CNI) with `type="number"` lose leading zeros. Use `IGRPInputText` with `inputMode="numeric"`, or `IGRPIdentifierField`.
+  - `IGRPForm` validates a field when it loses focus (`validationMode` defaults to `onTouched`). Pass `validationMode="onSubmit"` to keep the old behaviour. Re-validation on change now works without `reValidationMode`.
+  - On a failed submit, focus goes to the error summary at the top of the form, not to the first invalid field. Tests that find an error message with `getByText` now find it twice (field and summary); use `getAllByText` or scope the query to the field.
+  - Checkbox: `checked="indeterminate"` now shows a dash and a filled box. Inside a form, `IGRPCheckbox` keeps `"indeterminate"` until clicked.
+  - Switch: `IGRPSwitch` only saves on change when given `onSave`. Without it, nothing changes.
+  - Tables: a selected row uses `bg-accent` and the active bar instead of `bg-muted`.
+  - Numbers in Portuguese group thousands from four digits (1.284), in `IGRPInputNumber`, table amount cells, charts and file sizes. Snapshot and text tests that expect `1284` need updating.
+  
+  **Changes after the first note**
+  
+  - Checkbox, radio and switch are selected in `--control-checked`, not `--primary`: they no longer follow the entity accent. A brand that relied on its accent there will not see it.
+  - `IGRPDataTable` and `IGRPServerDataTable` run on TanStack Table v9. Install `@tanstack/react-table@^9`. `RowSelectionState` is now `Record<string, true>`: a controlled selection must drop the `false` keys.
+  - `disabledReason` is accepted only by the text fields that show it (see `ds-v3-correcoes-revisao`).
+  - Links are underlined in light too, not only on hover.
+  - The first breadcrumb shows «Início» as text instead of a house icon.
+  - Below 768 px buttons, fields and triggers are 44 px tall. Check toolbars and dialogs at phone width.
+  - `IGRPText` `weight="light"` and `IGRPChat` are deprecated.
+  - `IGRPDataTableFilterFaceted` changes its ARIA and `className`: tests that query it by role need checking.
+  - The dark `--destructive` is `#FF9787` (was `#FF9585`) and `--indigo` changed in both themes, so status text reaches 4.5:1 on a selected row. Update screenshots.
+  - Counts in messages (selection bar, assignment list, facet filter, list toolbar, scoped picker) group thousands («1.250»). Text tests that expect `1250` need updating.
+  
+  **Aliases to be removed**
+  
+  These names still work and will be removed in a later version, once the apps have migrated:
+  
+  - `--ring` → `--focus-ring` (and the `ring-ring` utility → `focus-visible:focus-ring`).
+  - `--sidebar-ring` → `--focus-ring`.
+  
+  A brand that sets `--ring` keeps the value, but it no longer changes the focus ring: the ring does not follow the brand accent. The branding editor no longer offers `--ring` or `--sidebar-ring`. Template migration `114-outline-focus-ring` moves the template's `globals.css` off `outline-ring/50`; check your own styles for `ring-ring`, `outline-ring` and `var(--ring)`.
+- b693c80: Wave 1 of the canvas survey: the base pieces used on almost every screen.
+  
+  - `IGRPEmptyState`: why there is nothing to show and the next step, in four kinds (`first-time`, `no-results`, `done`, `no-data`). The action is full width on phones.
+  - `IGRPLoadingState`: the one way to show loading. A spinner (14, 20 or 32px) or skeletons shaped like a list, table, detail, tree or cards, with «A carregar {objeto}…» in a status region. Nothing shows for the first 300ms; after 10s, a message and «Cancelar».
+  - `IGRPInlineError`: a request that failed in a section or dialog, as an alert, with «Tentar novamente» («A tentar…» while it runs), a reference and folded technical detail.
+  - `IGRPDataTable`: `loading` (+ `loadingLabel`), `error` (above the table; loaded rows stay) and `emptyState` (replaces the bare «not found» row).
+  - `IGRPAlertDialog`: `confirmText` for typed confirmation (the action stays `aria-disabled` until the code matches exactly; Copy button; mismatch shown after leaving the field) and `reason` (`"optional"` or `"required"`) for the audit log. `onAction` now receives `{ reason }`.
+  - `IGRPStatusBadge`: platform entity states (`active`, `inactive`, `pending`, `expired`, `deleted`, `error`, `success`, `warning`) with tone, catalog label (masculine or feminine), dot and text; `statusMap` for the app's own states; an unknown state reads «—».
+  - `IGRPRowActions`: a row's ⋯ menu outside the data table, named «Ações para {name}», destructive actions last, disabled actions with their reason, a direct button when only one action is visible, and a bottom sheet on touch screens.
+  - `IGRPListToolbar` slots: `search`, `filters` (in a drawer below `sm`), `activeFilterCount` + `onClearFilters`, `viewToggle`, and `resultCount` / `totalCount` / `countNoun` («3 de 18 clientes» in a status region).
+  - New catalog groups `loadingState`, `inlineError`, `confirmDialog`, `status` and `listToolbar` in pt, en and fr.
+- f47162f: Wave 2 of the canvas survey: pages and panels.
+  
+  Design system:
+  - Page templates `IGRPListPage`, `IGRPDetailPage`, `IGRPFormPage`, `IGRPSettingsPage` and `IGRPDashboardPage`, which own the page states (loading, empty, no results, error, not found).
+  - `IGRPEntityHeader` (avatar or initials, h1, status, copyable identifier, metadata, actions that collapse into «Mais ações» on phones, editable title) and `IGRPInlineEdit`.
+  - `IGRPPageHeader` takes `meta`, a line under the title.
+  - `IGRPTabs as="nav"`: links with `aria-current="page"`, and `overflow="menu"` with `maxVisible` for a «Mais secções» menu. A number `badge` now renders as a badge.
+  - `IGRPFormDialog` and `IGRPDialogFormFooter`: «Sair sem guardar?» with `dirtyGuard`, every close blocked while pending, the reason a submit is blocked, «Criar e adicionar outro», full screen on phones.
+  - `useIGRPLeaveGuard`, `IGRPUnsavedChangesBar`, `IGRPFormSection`, `IGRPSettingsCard` and `IGRPSettingsNav` for long forms and settings.
+  - `IGRPResponsivePanel`: an inline column on large screens, a Sheet from 640px, a bottom Drawer below, from one open state.
+  - `IGRPActivityFeed`: recent activity with relative times and a link to the audit log.
+  - New catalog groups `entityHeader`, `inlineEdit`, `tabsNav`, `formDialog`, `formSection`, `settings`, `responsivePanel` and `activityFeed`.
+  
+  Framework UI (`@igrp/framework-next-ui`):
+  - `IGRPErrorPage`: one page per HTTP status (401, 403, 404, 500, 503, unknown) with its own action, a copyable reference and focus on the title; `statusFromDigest` reads Next's HTTP fallback digests, and `IGRPSegmentError` uses it (overridable with its new `statusFromDigest` prop).
+  - `IGRPSessionTimeout`: a warning before the session expires after inactivity, with the countdown, «Continuar sessão» and «Terminar sessão», shared across tabs.
+- 571c57b: Close the gaps left by wave 2.
+  
+  - `IGRPTabs as="nav"`: a clicked link is selected at once and the panel shows «A carregar {secção}…» until the route arrives; `aria-current` stays on the real page meanwhile. With `overflow="menu"`, the bar is measured and only what fits stays visible (`maxVisible` is now an upper bound); the selected item never goes into the menu.
+  - `IGRPLoadingState` takes `showLabel`, to show the label as text as well.
+  - `useIGRPLeaveGuard` also guards the browser Back button: while dirty it adds a history entry (with the App Router's state copied), and Back opens «Sair sem guardar?». Forward is not guarded.
+  - `AppError` (`@igrp/framework-next`) takes an optional HTTP `status`, or reads it from the wrapped error (the Access Management client's errors carry one). It goes into the digest as `<id>-<status>|<message>`; readers that split on `|` are unaffected and digests without a status are unchanged. `parsePublicDigest` returns `status`.
+  - `statusFromDigest` (`@igrp/framework-next-ui`) reads that status, so `IGRPSegmentError` shows the status page (for example 503 «Serviço em manutenção») for server errors raised as `AppError`.
+- 2adbeee: Wave 3 of the canvas survey: the data table.
+  
+  - `IGRPDataTable` bulk actions: `bulkActions` shows a bar while rows are selected («{n} selecionados de {total}», the actions with destructive ones last, «Limpar seleção»). `onAction(rows)` may resolve to `{ failed }`: failed rows stay selected and the bar says how many were not changed; a rejection keeps the selection and shows the catalog error. «Selecionar todos os {total}» selects every row (client data) or calls `selectAllMatching.onSelectAll()` (server data).
+  - `IGRPDataTable` shows a shadow on each side of the scroll box that hides columns.
+  - `IGRPDataTable mobile`: `"scroll"` (default; the box is now a named region you can scroll with the keyboard), `"cards"` (each row as a card below 640px, with `rowTitle`, `meta.mobileLabel` and `meta.mobileStatus`) or `"priority"` (`meta.priority` 3 hides below `lg`, 2 below `md`). With `"cards"`, the server renders both and CSS picks; after hydration only the visible one renders. With `virtualize`, the cards are virtualized too (`estimateCardHeight`).
+  - New types `IGRPBulkResult`, `IGRPDataTableBulkAction`, `IGRPDataTableSelectAllMatching`, `IGRPDataTableMobile`.
+  - `IGRPFacetFilter`: a faceted filter that works without a table, with counts, «Limpar filtro», «N selecionados» from 3 values, a bottom drawer on touch screens, and `searchable` (a search that ignores case and accents).
+  - `IGRPDataTableFilterFaceted` is now an adapter over `IGRPFacetFilter`: the list is `aria-multiselectable` with `aria-selected` options (was `aria-checked`), `showFilter` is its search, and `className` styles the trigger instead of the options.
+  - New catalog groups `dataTableBulk`, `dataTableMobile` and `facetFilter`.
+- ff41a2d: Wave 4 of the canvas survey: fields and controls.
+  
+  - New `IGRPSecretField` (a secret shown once: masked, «Mostrar» and «Copiar» apart, Copy copies the full value), `IGRPCodeField` (a verification code in one field, `one-time-code`, strips separators on paste, resend countdown), `IGRPIconPicker`, `IGRPSegmentedControl` (2 to 4 exclusive options), `IGRPCount` («99+», hidden at 0), `IGRPTag` (removable value) and `IGRPTagInput` (free tags), and `IGRPBreadcrumb` (path outside the app chrome, «…» on narrow screens).
+  - `IGRPCombobox`: `loading`, `loadError` («Tentar novamente») and `emptyMessage` (default «Sem resultados para «…».»).
+  - `IGRPDatePickerRange`: `presets`, `confirm` («Cancelar» / «Aplicar período»), `holidays` and `countBusinessDays`. It now shows two months from `md` up and starts the week on Monday; pass `numberOfMonths` or `weekStartsOn` to change that.
+  - Date pickers: the default `dateFormat` is now `dd/MM/yyyy` (was `dd-MM-yyyy`) in single, typed, multiple and range pickers; the typed field's placeholder reads «dd/mm/aaaa» from the catalog. Pass `dateFormat` to keep another pattern.
+  - Calendar: day, month and week labels read the catalog (new group `calendar`), so screen readers no longer hear «Today» and «selected» in English.
+  - `IGRPInputColor`: `contrastWith` shows the live contrast ratio and level, with `onContrastChange`; `igrpContrastRatio` and `igrpContrastLevel` are exported.
+  - `IGRPBanner`: `variant="environment"` (`test`, `staging`, `training`; sticky, cannot be dismissed) and `variant="maintenance"`; `message` is now optional and `children` overrides the text.
+  - Toasts: the same `id` shown again while visible updates a «2×» counter instead of stacking, and is not read again.
+  - `IGRPDataTable` bulk bar: no `try/catch` around optional chaining, so the React Compiler compiles it.
+  - Catalog: new groups `secretField`, `codeField`, `tag`, `tagInput`, `iconPicker`; new keys in `combobox`, `datePicker`, `inputColor`, `banner` and `toast`; `breadcrumb.label` is now «Caminho».
+- dc26210: Wave 5 follow-ups.
+  
+  - New `IGRPWizard`: the controlled wizard shell from the canvas, with no form: `steps` by `id`, `current`, `onStepChange` (completed steps), `orientation` (`auto` / `vertical` / `horizontal`, compact «Etapa n de m» below `md`), `stepErrors`, and `footer` with `back`, `cancel` and `next` (`pending` / `pendingLabel`, or a Promise). Focus moves to the step title when the step changes.
+  - `IGRPAvatar` initials: first and last name («Ana Maria Lopes» → «AL», was «AM»), and a 1–2 letter word stays whole («AL» → «AL», was «A»). `igrpGetInitials` keeps a 1–2 letter word whole too. `status`, `badgeColor` and `iconColor` are now optional in the type.
+  - `IGRPTaskCard` uses `IGRPAvatar`.
+- d277a53: Wave 5 of the canvas survey: processes.
+  
+  - New `IGRPDueIndicator` (due date as text: «Faltam 3 dias», «Vence hoje», «Atrasada 2 dias», «Prazo parado», «Concluída a 08/11»), `IGRPTaskCard` (a process task: unassigned with «Atribuir a mim», mine, someone else's, suspended, done), `IGRPTaskDecision` (BPMN outcomes as radio cards, required reason for some, «Guardar rascunho» / «Concluir tarefa»), `IGRPProcessTimeline` (who decided and when, the current step with `aria-current="step"`) and `IGRPMilestoneStepper` (phases with dates and task counts, late phase as a warning, vertical below 768 px).
+  - `IGRPMultiStepForm`: focus moves to the step title when the step changes; steps with errors show «!» and «n campos por corrigir» (from the step's `fields` or `stepErrors`); «Continuar» focuses the first invalid field; a compact «Etapa n de m» view below `md`; completed steps are buttons back, also when the header is not navigable; «Anterior» sits on the left; `showTitle` on the steps.
+  - `IGRPStepperProcess`: each step reads «Etapa n de m:», and completed steps «concluída».
+  - Catalog: new groups `dueIndicator`, `taskCard`, `processTimeline`, `milestoneStepper`, `taskDecision`; new keys in `stepper`.
+- 6e3829e: Wave 6 of the canvas survey, round 1.
+  
+  - New `IGRPChartCard`: wraps a chart with title, description, a «Gráfico | Tabela» toggle, a table alternative (also read by screen readers in chart view), and loading, empty and error states.
+  - New `IGRPScopedPickerDialog` (choose a scope, then items inside it; no scope shows an explanation; the confirm button says why it cannot save) and `IGRPAssignmentDialog` (already assigned rows, name filter, «Válido até», «Motivo», «1 novo · 1 já atribuído»).
+  - New `IGRPBrandLockup` (Horizon symbol, app name, entity emblem and name) and `IGRPEntitySwitcher` (entity menu at the top of the sidebar; just the name with one entity).
+  - New `IGRPAuthCardLayout`: the public 440 px card for invites, recovery and codes, with a brand and preferences bar, «Etapa n de m», and an error that takes focus.
+  - New token `--brand-sun` (the sun of the Horizon symbol: #5F86C6 light, Névoa dark).
+  - `IGRPMetricCard` and `IGRPChartCard` group thousands as the canvas does («1.283»; pt-PT `Intl` leaves 4-digit numbers ungrouped).
+  - `IGRPChartCard`: the recharts SVG keeps its keyboard focus but becomes an image named after the table («Gráfico «…». Os mesmos dados estão na tabela.»), so screen readers hear one line and then the table.
+  - `IGRPFormDialog` (and the dialogs built on it) is full screen below 768 px (was 640 px); its sizes apply from 768 px.
+- ccc9c36: Wave 6 of the canvas survey, round 2.
+  
+  - New `IGRPAuditLog` (events grouped by day, «Ver alterações», export, load more; `variant` entity or page) and `IGRPChangeDiff` (before/after per field).
+  - New `IGRPSplitView` (list and detail side by side from 1024 px) and `IGRPWorkQueue` (keyboard listbox, Enter opens, opening an unassigned item claims it, held items are locked).
+  - New `IGRPCaseFile`, `IGRPCaseFileNotes` (read-only notes, append-only) and `IGRPCaseFileDocuments`.
+  - New `IGRPReceipt` (printable A4 proof with QR, grouped verification code and the number on every printed page; `variant="verification"` for the public check) and `IGRPQRCode` (inline SVG). New dependency `qrcode` 1.5.4.
+  - New `IGRPSortableList` and `igrpMoveItem`: reorder with native drag, the keyboard (Space, arrows, Esc, announced) or the row menu, no drag library.
+  - `IGRPTreeView`: per-row actions (treegrid with Shift+F10), counts, reorder among siblings (menu and Alt+↑/↓), loading and empty states.
+  - New tokens `--paper` and `--ink` (white and Basalto in both themes) for what is printed or scanned.
+  - `Tabs`: inactive triggers use `text-muted-foreground` (was `text-foreground/60`, 4.27:1 on the page background).
+- 1970364: Correções em campos de texto, de documento, de morada, de datas e no breadcrumb.
+  
+  - **`IGRPTextarea`:** o contador já não é uma região viva. O leitor de ecrã só ouve dois avisos: quando o texto passa os 80 % do limite e quando chega ao limite. O número à vista continua a mudar a cada tecla. O campo fica a 16 px abaixo de 768 px, porque o wrapper deixou de forçar `text-sm`.
+  - **`IGRPIdentifierField`:** o resultado da pesquisa (dados confirmados, «Por verificar» ou erro) tem o id `<id>-result` e entra no `aria-describedby` do campo, junto com a ajuda e o erro.
+  - **`IGRPAddressField`:** passar a «Fora de Cabo Verde» e voltar já não apaga a ilha, o concelho e a freguesia. Os dados de fora também se mantêm. O valor emitido continua a ser só o do modo ativo.
+  - **`IGRPDateTimeInput`:** o placeholder por omissão vem da nova chave `dateTime.placeholder` do catálogo («dd/mm/aaaa, hh:mm» em pt-PT), igual à máscara. Acabou o «dd-MM-yyyy, --:--». O formato do valor e a máscara não mudam.
+  - **`IGRPCalendarMultiple` e `IGRPCalendarRange`:** os dias passados em `disabled` juntam-se aos de `disableBefore`, `disableAfter` e `disableDayOfWeek`. Antes eram ignorados.
+  - **Breadcrumb do next-ui:** um segmento que parece código (só maiúsculas, algarismos e `_`, como `DEPT_FINANCAS`, ou um UUID) aparece como está, sem ser transformado em «Dept Financas». Os outros segmentos continuam como antes.
+  
+  **Migração (`IGRPDatePickerMultiple` e `IGRPDatePickerRange`):**
+  
+  - `disabled={true}` passa a desativar o campo, como no `IGRPDatePickerSingle`.
+  - Os dias bloqueados passam para a nova prop `disabledDays`. Um matcher em `disabled` (por exemplo `disabled={{ dayOfWeek: [0] }}`) continua a bloquear esses dias, mas está deprecado e dá um aviso na consola em desenvolvimento. Troque `disabled={matcher}` por `disabledDays={matcher}`.
+  - `disabledPicker` continua a funcionar, mas está deprecado. Use `disabled`.
+  - Quem usava o `placeholder` por omissão do `IGRPDateTimeInput` passa a ver «dd/mm/aaaa, hh:mm». Para outro texto, passe `placeholder` ou mude `dateTime.placeholder` no `IGRPI18nProvider`.
+- 1970364: DS v3 P1: formulários, listas, toasts e diálogos de alerta.
+  
+  - `IGRPFormList`: `removeBehavior="confirm"` abre um `IGRPAlertDialog` antes de remover a linha. O `onItemRemove` só corre depois de confirmar, e Cancelar (ou Esc) não remove nada e devolve o foco ao botão de remover. Os textos vêm de `removeDialogTitle`, `removeDialogDescription`, `removeDialogCancelLabel` e `removeDialogConfirmLabel`, que passam a estar nas props públicas. Depois de remover, o foco vai para a linha seguinte (ou a anterior, ou o botão de acrescentar) e a remoção é anunciada numa região `role="status"` com o texto do `computeLabel`.
+  - `IGRPForm`: quando o `onSubmit` falha, o erro global mostra a mensagem do catálogo (`form.submissionErrorFallback`), nunca o `err.message`. Tem `role="alert"` e recebe o foco, também quando a mesma mensagem se repete na falha seguinte. Um segundo envio é ignorado enquanto o primeiro corre, e o formulário volta a aceitar envios mesmo que o `onError` lance. O toast do `showToastOnError` fica aberto, como os outros erros.
+  - `useIGRPToast`: o erro por omissão do `promise` mostra `toast.error` do catálogo, nunca o `err.message`. Os toasts de erro e os que têm ação não fecham sozinhos, incluindo o `error` que a app dá ao `promise`. O sucesso por omissão passa a «Concluído.». Um toast sem `title` mostra a descrição, sem o título «Notificação»; sem nenhum dos dois, mostra o texto do catálogo do seu tipo.
+  - `IGRPToaster` passa a ter os valores por omissão: canto inferior direito, 5 s, botão de fechar, cores fortes. O `IGRPTemplateToaster` do next-ui deixa de os repetir. O botão de fechar chama-se «Fechar notificação» e a região «Notificações» (`toast.close`, `toast.region`), em vez dos nomes em inglês do sonner.
+  - `IGRPAlertDialog`: o botão de ação diz «Confirmar» quando a app não dá `actionLabel`. Quando a Promise do `onAction` falha, o diálogo fica aberto e mostra a mensagem do catálogo (`alertDialog.error`) num alerta, que desaparece quando o diálogo fecha, também por `open={false}` do pai. O erro já não é relançado como rejeição por tratar: vai para `reportError`, que chega aos mesmos handlers globais (`window.onerror`, Sentry, OpenTelemetry).
+  
+  Migração:
+  
+  - Uma app que monta o `IGRPToaster` sozinha passa a ter o botão de fechar e 5 s. Passe `closeButton={false}` ou outra `duration` para manter o que tinha. No `IGRPTemplateToaster`, o botão de fechar passa a aparecer por omissão.
+  - A chave `toast.title` está deprecada e já não é usada. Pode continuar a sobrepô-la, mas não tem efeito.
+  - «Continuar» deixa de ser o rótulo por omissão do `IGRPAlertDialog` (e das ações com confirmação da tabela). Dê o `actionLabel` que descreve a ação, por exemplo «Apagar cliente».
+  - Testes das apps que procuravam o `err.message` no formulário, no toast ou no diálogo passam a procurar a mensagem do catálogo. Para mostrar uma mensagem própria no formulário, chame `formRef.current.setGlobalError(mensagem)` no `onError`; no toast, passe `error` ao `promise`.
+  - Textos do catálogo que mudaram: `alertDialog.action`, `toast.success`, `toast.error` e `form.submissionErrorFallback`. Chaves novas: `toast.warning`, `toast.info`, `alertDialog.error`, `formList.item`, `formList.removed`, `formList.removeDialogTitle`, `formList.removeDialogConfirm`, `toast.close` e `toast.region`.
+- 1970364: O `id` explícito passa a ganhar ao `name` no `id` do elemento. Nos campos, rótulos e restantes componentes que faziam `name ?? id`, o elemento recebe agora o `id` quando a app passa os dois; o `name` continua a ser o nome do campo no formulário e o recurso quando não há `id`. O `htmlFor` do rótulo e os ids de ajuda e de erro do `aria-describedby` seguem o mesmo `id`. O `IGRPAddressField` (ids de cada nível, `-abroad`, erro) e a variante `dropzone` do `IGRPInputFile` (rótulo, texto da zona, ajuda, erro) seguem a mesma regra.
+  
+  A paginação numérica da tabela deixa de usar `id="results-per-page"` fixo: cada tabela tem o seu id, por isso duas tabelas na mesma página já não repetem ids.
+  
+  **Migração:** quem passa `id` e `name` diferentes passa a ver o `id` no elemento. Testes ou CSS que procuram `#<name>` nesses casos têm de procurar `#<id>`. Quem procurava `#results-per-page` tem de usar o rótulo («Resultados por página») ou outro seletor.
+- 1970364: Correções de acessibilidade em primitivos e componentes que já existem (DS v3 P1, ticket 01).
+  
+  - **Desativado sem opacidade.** `Button`, `Input`, `Textarea`, `Checkbox`, `TabsTrigger` e o `IGRPInputNumber` desativados deixam o `opacity-50`: passam a fundo `--muted` e texto `--muted-foreground`. No `Button` `ghost` e `link`, que não têm fundo, só o texto muda. O passo desativado do `Stepper` fica com texto `--muted-foreground`. Os botões de deslocamento do `IGRPTabs` (`aria-disabled`) também. O cursor não mudou. Um campo desativado com `disabledReason` (que fica `aria-disabled`) mantém o fundo `--muted` também no escuro.
+  - **Campo inválido.** Sai o halo translúcido (`ring-destructive/20`, `ring-ring-invalid`). A borda é `--destructive` e o anel de foco de um campo inválido passa a vermelho de erro.
+  - **`IGRPTabs`.** O traço do separador ativo (`variant="underline"`) usa `--active-bar` em vez de `--primary`. No escuro, o Atlântico sobre o card tinha 1,56:1.
+  - **`IGRPBanner`.** O X tem uma caixa de 32 px (44 px em ecrãs de toque) e já não usa opacidade.
+  - **`IGRPInputNumber`.** As setas saem da ordem de Tab. Continuam a funcionar com o rato, e as setas do teclado fazem o mesmo dentro do campo.
+  - **`IGRPStepperProcess`.** O texto passa de 10 px a `text-xs` e o visto deixa o `opacity-70`. O título de um passo concluído aparece também com o foco.
+  - **`IGRPRadarChart`** declara o `accessibilityLayer`, como os outros gráficos.
+  - **`IGRPHeadline`** ganha a prop `as` (`h1` a `h6`): o nível do título. O `variant` passa a ser só o tamanho; sem `as`, a tag continua a ser a do `variant`.
+  
+  Migração:
+  
+  - **O título do `IGRPPageHeader` passa a ser um `h1`**, com o tamanho de antes. Uma página que já tenha o seu próprio `h1` fica com dois: passe `level="h2"` (ou outro nível) ao `IGRPPageHeader`.
+  - **Os controlos desativados já não ficam translúcidos.** Ficam com fundo cinzento-azulado e texto `--muted-foreground`. Se uma app imitava o desativado com `opacity-50` à volta de um destes componentes, retire-o; se tinha classes próprias para o desativado, confirme que continuam a ganhar (a `Checkbox` usa `!`).
+- 1970364: Seleção e pesquisa mais acessíveis.
+  
+  - `IGRPSelect`: o `aria-label` e o `aria-labelledby` passam a ir para o trigger. Antes ficavam no Root, que não desenha nenhum elemento, e o leitor de ecrã não lia nome nenhum. Sem rótulo visível, sem `aria-label` e sem `aria-labelledby`, aparece um aviso na consola em desenvolvimento.
+  - `IGRPMultiSelect` e `IGRPDataTableFilterFaceted`: cada opção diz se está escolhida (`aria-checked`). A checkbox dentro da opção sai e dá lugar a um ✓. O `aria-selected` continua a marcar a opção ativa, porque o cmdk o impõe; por isso a lista não declara `aria-multiselectable`, onde o `aria-selected` quereria dizer «escolhida». A contagem do filtro por facetas não muda.
+  - `IGRPCombobox` desativado: fundo e texto `muted`, em vez de `opacity-50`.
+  - O X dos chips do `IGRPMultiSelect` e do `IGRPCombobox` tem agora 24 px de alvo, com o mesmo ícone.
+  - `IGRPInputSearch`: o botão de submeter tem sempre nome. Sem `submitButtonLabel`, o nome vem do catálogo (`inputSearch.submit`, «Pesquisar»).
+  
+  **Migração:** testes das apps que procuravam a checkbox dentro de uma opção do `IGRPMultiSelect` ou do filtro por facetas (`getByRole("checkbox")`) têm de procurar a opção e ler o `aria-checked`, por exemplo `expect(getByRole("option", { name: "Praia" })).toHaveAttribute("aria-checked", "true")`. Testes que procuravam o botão de submeter da pesquisa sem nome passam a encontrá-lo por «Pesquisar».
+- 2ba5a60: New pieces from the canvas «Identidades v3» that had no component.
+  
+  - `IGRPListToolbar`, `IGRPListToolbarSearch` and `IGRPListToolbarSelect`: the row above a list, with a search field that takes the free space and filter selects that read «Departamento: Todos».
+  - `IGRPMetricGrid` and `IGRPMetricCard`: the dashboard metric row (first metric 2fr, the others 1fr) and its card, with a label link, a 700 tabular value (40px with `emphasis`), a muted caption and an optional sparkline (`trend`).
+  - `IGRPAttentionCard`: rows of what needs the user now, each with a muted icon, the text and an action link.
+  - `IGRPShortcutsCard`: frequent tasks as full-width outline buttons, left aligned.
+  - `IGRPDataTableCellLink` takes `description`: a 12px muted second line under the link.
+  - Column `meta.numeric`: the header and cells are right aligned with `tabular-nums`.
+  - Sidebar counters: `IGRPSidebarDataArgs.menuBadges` (`@igrp/framework-next-types`) maps a menu `code` to a number or text, and `@igrp/framework-next-ui` shows it as a pill beside that top-level item (`IGRPTemplateMenus` also takes it as `badges`). The app computes the values; Access Management does not send them.
+- 17bd9c8: `IGRPInputPhone` and `IGRPPhoneField`: the country picker is now a searchable list instead of a native `<select>`. Search by country name (accents ignored) or by calling code ("238" or "+238"). The picker shows the calling code without a flag and sits in its own box next to the number, each with its own focus ring. Its accessible name is "Indicativo: {país} +{código}" (new catalog keys `inputPhone.countrySelectorValue` and `inputPhone.searchCountry`). Props are unchanged; the value is still E.164.
+- a1ac107: New `IGRPPhoneField`, built on `IGRPInputPhone`: the calling code sits apart in the country selector, which starts on Cabo Verde (+238), and the number is written in national groups ("991 23 45"). The value is E.164 (`+2389912345`). When the field is left, a number that is not valid for its country says so ("Indique os 7 algarismos do número." for Cabo Verde), and after that the field re-checks on every change. It takes the props of `IGRPInputPhone` except `international`.
+  
+  `IGRPInputPhone` also changes, for both components:
+  - the country list starts with Cabo Verde, then every country by name;
+  - the selector shows the calling code (+238) next to the flag;
+  - the number cannot be typed past the country's maximum length;
+  - pasting a number with its calling code ("+351 912 345 678" or "00351…") moves the code to the selector instead of reading it as digits.
+  
+  `IGRPInputPhone` keeps `international` on by default; use `IGRPPhoneField` for the Cabo Verde layout.
+- 9abe304: Cards, charts, menus, dialogs and toasts follow the canvas «Identidades v3».
+  
+  - `Card`: 1px `--border` edge instead of a 10% ring, radius 12px (`rounded-surface`), 16px top and bottom padding, 18px sides, 10px gap, no shadow. `size="sm"`: 12px, 14px and 8px. `CardTitle` is 15px bold.
+  - `IGRPStatsCard`: `cardBorder="rounded-xl"` now draws a 12px radius; the card has no shadow.
+  - `Dialog` and `AlertDialog`: radius 12px, 18px padding, 10px gap. The title is 17px/600 and the description has a 1.5 line height.
+  - `DropdownMenu`, `ContextMenu`, `Menubar`, `Select` and `Popover` content: radius 10px. Their items are 36px tall with 10px side padding and a 10px gap; a disabled item is muted instead of half transparent. A checked radio item and the selected `SelectItem` sit on `--accent` at weight 600 with a 2px `--active-bar` on the left.
+  - Vertical bar chart: bars rounded 4px at the top only, 14px apart, on a `--border` baseline. Horizontal bars round only the value end. `barRadius` (and a series' `radius`) also accept a four-corner tuple.
+  - `ChartLegendContent`: 10px swatches with a 2px radius, muted text.
+  - `IGRPToaster`: `richColors` now defaults to `false`. Toasts use the card surface with the overlay shadow, 12px 14px padding, a 600 title, a 13px muted description, and for success, error, warning and info an edge and icon in the status colour (edge at 35%).
+- 1078d1d: Superfícies elevadas: o resto do canvas «Identidades v3».
+  
+  - **Contorno:** `Popover`, `HoverCard`, `Select`, `DropdownMenu`, `ContextMenu` e `Menubar` passam a ter a borda `--border` e a sombra `--shadow-overlay`. No escuro, isso dá um anel de 1 px branco a 12 %, em vez de 10 %. `Dialog` e `AlertDialog` usam a mesma sombra, sem borda.
+  - **Hover em muted:** as setas do `IGRPInputNumber`, o seletor de país do `IGRPInputPhone`, os separadores do `IGRPTabs` (variante `underline`) e o `Badge` `outline` com ligação passam a `--muted` no hover, já não à cor de seleção.
+  
+  Migração: nada a fazer.
+- 08fc0cb: Superfícies elevadas como no canvas «Identidades v3».
+  
+  - **Fundo dos diálogos:** `Dialog`, `AlertDialog`, `Sheet` e `Drawer` escurecem a página com o token novo `--scrim` (`bg-scrim`): `rgb(15 34 54 / 45%)` no claro e `rgb(0 0 0 / 60%)` no escuro, em vez de preto a 10 %. O desfoque mantém-se.
+  - **Hover nos menus:** em `DropdownMenu`, `ContextMenu`, `Menubar` e `Select`, o item com o rato ou o foco do teclado passa a `--muted` (#EEF3F8 / #13315C), e já não à cor de seleção (`--accent`), que o fazia parecer escolhido.
+  
+  Migração: nada a fazer. Uma app que pintava o seu próprio fundo de diálogo por cima do `bg-black/10` pode tirá-lo.
+- f1ed5f3: `IGRPDataTable` takes `virtualize` for long lists: `true` or `{ maxHeight, estimateRowHeight }`.
+  
+  - Only the rows in view are rendered, inside a box that scrolls (600px by default) with the header fixed at the top.
+  - The table announces the total with `aria-rowcount`, and each row its position with `aria-rowindex`. Both count the rows on other pages and each open detail.
+  - Selection, sorting and filtering still cover every row, so select-all and `onSelectionChange` count the rows that are not rendered.
+  - New dependency: `@tanstack/react-virtual`.
+- 3544907: New `IGRPTimestamp`: a date as text, relative while recent («há 12 min») and then date and time («20/11/2026, 14:18»).
+  
+  - Always in one explicit time zone: `timeZone`, else the `IGRPI18nProvider` zone, else `Atlantic/Cape_Verde`. The server and the browser print the same hour; the server render shows the absolute text and the relative text follows on the client.
+  - Renders a focusable `<time datetime>`. The full date shows in a tooltip that also opens on focus, and a relative time carries it in its accessible name.
+  - `format="absolute"` always shows date and time.
+  - The relative-time logic is adapted from Astryx's Timestamp (MIT, Copyright (c) Meta Platforms, Inc. and affiliates); the notice is kept in `timestamp.tsx`.
+- ee758b6: New `IGRPTreeView`: a navigable tree for departments, folders and other hierarchies.
+  
+  - One Tab stop. Up and Down move over the visible items, Right opens an item or enters it, Left closes it or goes to its parent, Home and End jump to the ends, and Enter or Space selects.
+  - `tree`, `treeitem` and `group` roles; each item announces its level and its position among its siblings (`aria-level`, `aria-posinset`, `aria-setsize`).
+  - Open items and the selection can be controlled (`expandedIds` / `onExpandedChange`, `selectedId` / `onSelect`) or left to the tree (`defaultExpandedIds`, `defaultSelectedId`).
+  - The keyboard model is adapted from Astryx's TreeList (MIT, Copyright (c) Meta Platforms, Inc. and affiliates); the notice is kept in `tree-view.tsx`.
+- 84f2d28: Text fields keep a line under them for the error, so nothing below moves when an error appears. This covers `IGRPInputText`, `IGRPTextarea`, `IGRPInputPassword`, `IGRPInputUrl`, `IGRPInputNumber`, `IGRPInputTime`, `IGRPInputPhone`, `IGRPInputSearch`, and every field that renders `IGRPFieldDescription` (`IGRPCombobox`, `IGRPMultiSelect`). Fields with a label are 20px plus one gap taller than before, even with no helper text. A field without a label, such as a search box next to a button, reserves nothing and shows its message only when there is one.
+  
+  `FieldError` and `FormMessage` show an error icon before the message. The icon is hidden from screen readers, and the message is still linked to the control by `aria-describedby`.
+  
+  These fields accept `disabledReason`, used together with `disabled`. With a reason, the control is `aria-disabled` and read-only instead of `disabled`: it stays in the tab order, and the reason replaces the helper text and is linked by `aria-describedby`. Without a reason, `disabled` behaves as before.
+  
+  `Input` and `Textarea` keep the theme's colours when the browser autofills them (`--card` background, `--foreground` text), instead of the browser's light blue.
+  
+  For identifiers and codes such as a NIF, use `IGRPInputText` with `inputMode="numeric"`, not `type="number"`, which drops leading zeros and changes the value on scroll.
+- e97bc37: A checkbox in the partial state (`checked="indeterminate"`) now shows a dash and fills like a checked box, instead of an empty box. Screen readers already announced it as "mixed"; that does not change.
+  
+  `IGRPCheckbox` inside a form keeps the value `"indeterminate"` until the user clicks it. Before, the form binding turned it into an unchecked box.
+  
+  New `igrpCheckboxParentState(children)` gives a group parent's state from its children's booleans: `true` when all are checked, `false` when none are, `"indeterminate"` otherwise. Pass it as the parent's `checked` and set every child to `value === true` in the parent's `onCheckedChange`; a click on the partial parent then checks all children, and the next click clears them.
+  
+  Inside an `IGRPForm`, the form owns `IGRPCheckbox`'s value and ignores `checked`. There, build the parent with the `Checkbox` primitive, because the parent's state comes from its children and is not a form value.
+  
+  The checkbox now has the fixed 4px corner (`--radius-checkbox`), and a checked box uses `--control-checked-border` for its border: `#5F86C6` in dark, so the Atlântico box stays visible against the dark card.
+- 2d0c50a: The destructive button is solid red `#B42318` with white text in both themes. It was a light red tint with red text. Its hover is `#961D14`, from the new `--destructive-solid-hover` token. The destructive `Badge`, and the solid destructive colours of `IGRPBadge`, `IGRPAlert`, `IGRPAlertDialog` and `IGRPInfoCard`, use the same fill. In dark, the destructive `Badge` was `#FF9585` at 60 % with white text, which was hard to read.
+  
+  In dark, `--destructive-foreground` is now white, the text colour on `--destructive-solid`. If an app puts `text-destructive-foreground` on `bg-destructive`, switch the background to `bg-destructive-solid`: in dark, `--destructive` (`#FF9585`) is only for error text, icons and borders.
+- 0255696: Um só anel de foco em todos os componentes (DS v3, ticket 02).
+  
+  - O `tokens.css` traz o utilitário `focus-ring`: contorno de 2 px em `--focus-ring` com 2 px de folga. Usa-se com uma variante, por exemplo `focus-visible:focus-ring`.
+  - Os primitivos e os componentes `IGRP*` deixam o halo do shadcn (`ring-3` com `--ring` a 50 %) e a borda colorida ao focar. Passam todos a este anel.
+  - O acento da entidade (`--primary`) já não muda o anel. Em cores forçadas o anel continua visível, porque é um `outline` e o browser mantém-no.
+  - Nos campos com prefixo (`InputGroup`, `IGRPInputAddOn`, `IGRPInputNumber`, `IGRPInputPhone`), no editor de texto rico e nos cartões de escolha (`FieldLabel` com `Field`), o anel envolve o grupo e o controlo interior não mostra o seu.
+  
+  Nas apps: uma classe própria com `ring-ring` ou `ring-primary` para foco passa a `focus-visible:focus-ring`.
+- 92f9848: The active navigation item and a selected table row now share one mark: the selection tint plus a 2px `--active-bar` on the leading edge.
+  
+  - `--sidebar-active` is now `var(--sidebar-accent)` (Névoa in light, Marian in dark) instead of a 10% or 18% wash of `--sidebar-primary`. Apps that override `--sidebar-active` keep their value.
+  - `IGRPMenuNavigation`: the active section uses `bg-accent` with the bar, and keeps `aria-current="page"`.
+  - `IGRPDataTable`: a selected row uses `bg-accent` (was `bg-muted`) with the bar on its first cell, besides the checked box.
+  - next-ui sidebar menus: the bar on the active item and on the submenu rail uses `--active-bar`. `--sidebar-primary` was 1.88:1 against the dark sidebar.
+- 9937b6e: `IGRPSwitch` accepts `onSave`, an async save that runs the moment the switch changes. While it is pending, the row is `aria-busy` and a `role="status"` line says «A guardar…». When it resolves, the line says «Preferência guardada.» and `onCheckedChange` fires. When it rejects, the switch goes back to its previous value and the row shows the reason: the rejection itself when it is a string, «Não foi possível guardar. Tente novamente.» otherwise. A controlled `checked` that the caller does not update keeps the saved value. The helper text stays visible and described next to an error. Clicks during a save are ignored. With `onSave`, the switch never binds to an enclosing form: a switch that saves on change does not belong in a form with a Save button. New i18n keys: `switch.saving`, `switch.saved`, `switch.saveFailed`.
+- 0205405: `/tokens` ships the DS v3 palette (Atlântico) in both themes. `--primary` is Atlântico `#023E8A` with white text in light and dark. The text tokens are Basalto and Névoa, and the selection (`--accent`) is Névoa in light and Marian in dark. In dark, `--destructive` is `#FF9585` and is only for error text, icons and borders.
+  
+  New tokens: `--focus-ring`, `--active-bar`, `--control-checked`, `--control-checked-border`, `--destructive-solid`, `--link`, `--shadow-raised` and `--shadow-overlay` (a 1px ring in dark), plus the radii `--radius-checkbox` (4px), `--radius-control` (6px), `--radius-inner` (10px) and `--radius-surface` (12px). `--ring` and `--sidebar-ring` are now aliases of `--focus-ring`, and no token was removed. `--font-sans` and `--font-mono` fall back to Atkinson Hyperlegible Next and Mono.
+  
+  Components that used `text-primary` for text, links or icons now use `text-link`: Atlântico in light (no change) and Névoa in dark, where Atlântico on the dark background was 1.88:1. A `Select` inside an `InputGroupAddon` no longer adds its own dark tint on top of the group's.
+  
+  A completed `IGRPTextList` item keeps its strike-through but no longer fades to 60 % opacity, which put Atlântico text below 4.5:1.
+  
+  Every colour changes value, so check custom styling that sat on the old slate palette. Template migration `113-fonts-atkinson-hyperlegible` switches `src/lib/fonts.ts` from Geist to Atkinson Hyperlegible (weights 400 to 800).
+- 4dd4e88: Next.js 16 support. The `next` peer range is now `^15.5.0 || ^16.0.0`, and the packages build and test against 16.4.6. Apps on 15.5 keep working.
+  
+  Template migration `115-next-16` moves the app to `next` 16.4.6 (with `@types/node` 26.6.11 and `@types/react` 19.3.3). It also renames `experimental.browserDebugInfoInTerminal` to `logging.browserToTerminal` in `next.config.ts`, adds `.next/dev/types` and `jsx: "react-jsx"` to `tsconfig.json`, and makes the middleware answer `/api/auth/session` with the preview session under auth bypass. Without that last change, on Next.js 16 in `next dev`, preview mode sent every page back to the home page right after it loaded.
+  
+  `src/middleware.ts` keeps its name: Next.js 16's `proxy.ts` only runs on the Node.js runtime, and the template's middleware runs on Edge.
+
 ## 0.2.0-beta.18
 
 ### Patch Changes

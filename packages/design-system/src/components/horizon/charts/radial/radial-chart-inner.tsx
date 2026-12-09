@@ -132,7 +132,7 @@ function RadialChartTooltipContent({
   if (!item) return null
   const name = String(item[nameKey] ?? "")
   return (
-    <div className={cn("rounded-lg border bg-background p-2 shadow-md")}>
+    <div className={cn("rounded-lg border bg-background p-2 shadow-(--shadow-raised)")}>
       <div className={cn("flex flex-col gap-1")}>
         <div className={cn("text-sm font-medium")}>{name}</div>
         {payload.map((entry, index) => (

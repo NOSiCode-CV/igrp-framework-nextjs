@@ -30,7 +30,7 @@ function IGRPCount({ value, max = 99, tone = "neutral", label, className }: IGRP
     <span
       data-tone={tone}
       className={cn(
-        "inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums",
+        "inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-pill px-1.5 text-xs font-semibold tabular-nums",
         tone === "accent" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
         className
       )}
@@ -66,8 +66,9 @@ function IGRPTag({ children, onRemove, removeLabel, disabled, className }: IGRPT
     <span
       data-slot="tag"
       className={cn(
-        "inline-flex min-h-7 max-w-full items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 text-sm break-words text-secondary-foreground",
-        onRemove ? "pr-0.5" : "pr-2",
+        // Canvas «Badge e tag»: 13 px, radius 6, no border, padding 0 2 0 10.
+        "inline-flex min-h-7 max-w-full items-center gap-0.5 rounded-control bg-secondary py-0.5 pl-2.5 text-[13px] break-words text-secondary-foreground",
+        onRemove ? "pr-0.5" : "pr-2.5",
         disabled && "opacity-60",
         className
       )}

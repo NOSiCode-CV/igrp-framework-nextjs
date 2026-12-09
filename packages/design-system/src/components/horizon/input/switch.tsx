@@ -89,8 +89,12 @@ function IGRPSwitch({
     const shownError = status.error ?? error
     // A failed save clears `pending`, which reverts the switch to `savedChecked`.
     const checkedProps = onSave ? { checked: status.pending ?? savedChecked } : { checked, defaultChecked }
-    const describedBy =
-      [shownError && `${fieldId}-error`, helperText && `${fieldId}-helper`].filter(Boolean).join(" ") || undefined
+    // A disabled switch without a reason shows neither help nor error (board «Campo»).
+    const quiet = !!domProps.disabled
+    const describedBy = quiet
+      ? undefined
+      : [shownError && `${fieldId}-error`, helperText && `${fieldId}-description`].filter(Boolean).join(" ") ||
+        undefined
 
     const handleCheckedChange = async (next: boolean) => {
       if (!onSave) return onCheckedChange?.(next)
@@ -112,12 +116,12 @@ function IGRPSwitch({
     }
 
     return (
-      <Field aria-busy={saving || undefined}>
+      <Field aria-busy={saving || undefined} data-disabled={quiet || undefined}>
         <div className={cn("flex items-center gap-2")}>
           <Switch
             id={fieldId}
             name={fielName}
-            className={cn(className, shownError && "border-destructive")}
+            className={className}
             {...checkedProps}
             onCheckedChange={handleCheckedChange}
             aria-invalid={!!shownError}
@@ -129,22 +133,33 @@ function IGRPSwitch({
           {label && (
             <IGRPLabel
               label={label}
-              className={cn(labelClassName, shownError && "text-destructive")}
+              className={cn("text-sm font-normal", labelClassName, shownError && "text-destructive")}
               required={required}
               id={fieldId}
             />
           )}
         </div>
 
-        {helperText && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
+        {helperText && !quiet && <FieldDescription id={`${fieldId}-description`}>{helperText}</FieldDescription>}
 
+        {/* Board «Switch»: the save outcome, failure included, is a polite status, not an alert. */}
         {onSave && (
-          <p role="status" className="text-sm text-muted-foreground">
-            {saving ? i18n.saving : status.saved ? i18n.saved : ""}
-          </p>
+          <div role="status" className="text-sm text-muted-foreground">
+            {status.error ? (
+              <FieldError id={`${fieldId}-error`} role={undefined}>
+                {status.error}
+              </FieldError>
+            ) : saving ? (
+              i18n.saving
+            ) : status.saved ? (
+              i18n.saved
+            ) : (
+              ""
+            )}
+          </div>
         )}
 
-        {shownError && <FieldError id={`${fieldId}-error`}>{shownError}</FieldError>}
+        {shownError && !status.error && !quiet && <FieldError id={`${fieldId}-error`}>{shownError}</FieldError>}
       </Field>
     )
   }
@@ -165,6 +180,8 @@ function IGRPSwitch({
       control={formContext.control}
       labelPlacement="end"
       isToggle
+      labelClassName={cn("text-sm font-normal", labelClassName)}
+      disabled={props.disabled}
     >
       {(field, fieldState) => (
         <Switch

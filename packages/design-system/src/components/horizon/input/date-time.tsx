@@ -3,7 +3,6 @@
 import { useId, useState } from "react"
 import { useFormContext, Controller } from "react-hook-form"
 
-import { cn } from "../cn.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
 import { igrpOmitNonDomProps } from "../../../lib/dom-props.js"
 import { igrpMergeRefs } from "../../../lib/form-binding.js"
@@ -11,7 +10,8 @@ import type { IGRPInputProps } from "../../../types.js"
 
 import { Input } from "../../primitives/input.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPDateTimeInput component.
@@ -104,7 +104,7 @@ function IGRPDateTimeInput({
 
   if (!formContext) {
     return (
-      <Field className={className}>
+      <Field data-disabled={disabled || undefined} className={className}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <Input
@@ -118,14 +118,12 @@ function IGRPDateTimeInput({
           required={required}
           aria-required={required}
           aria-invalid={!!error || !!props["aria-invalid"]}
-          aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
-          className={cn(error && "border-destructive", inputClassName)}
+          aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled })}
+          className={inputClassName}
           {...igrpOmitNonDomProps(props)}
         />
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription reserve={false} id={fieldId} error={error} helperText={helperText} disabled={disabled} />
       </Field>
     )
   }
@@ -161,7 +159,7 @@ function IGRPDateTimeInput({
         }
 
         return (
-          <Field className={className}>
+          <Field data-disabled={disabled || undefined} className={className}>
             {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
             <Input
@@ -175,20 +173,22 @@ function IGRPDateTimeInput({
               required={required}
               aria-required={required}
               aria-invalid={!!fieldState.error || !!error || !!props["aria-invalid"]}
-              aria-describedby={
-                error || fieldState.error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined
-              }
-              className={cn((fieldState.error || error) && "border-destructive", inputClassName)}
+              aria-describedby={igrpFieldDescribedBy(fieldId, {
+                error: error || fieldState.error?.message,
+                helperText,
+                disabled,
+              })}
+              className={inputClassName}
               {...callerProps}
             />
 
-            {helperText && !error && !fieldState.error && (
-              <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>
-            )}
-
-            {(error || fieldState.error) && (
-              <FieldError id={`${fieldId}-error`}>{error || fieldState.error?.message}</FieldError>
-            )}
+            <IGRPFieldDescription
+              reserve={false}
+              id={fieldId}
+              error={error || fieldState.error?.message}
+              helperText={helperText}
+              disabled={disabled}
+            />
           </Field>
         )
       }}

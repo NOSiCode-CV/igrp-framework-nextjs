@@ -15,16 +15,12 @@ import type { IGRPDisabledReasonProps } from "../../../types.js"
 import { Button } from "../../primitives/button.js"
 import { Calendar } from "../../primitives/calendar.js"
 import { Field } from "../../primitives/field.js"
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../primitives/form.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
-import {
-  IGRPFieldDescription,
-  IGRPFieldMessageSlot,
-  igrpDisabledProps,
-  igrpFieldDescribedBy,
-} from "../field-description.js"
+import { IGRPFieldDescription, igrpDisabledProps, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
 
 const FORMAT = "dd/MM/yyyy" // igrp-i18n-ignore -- a date-fns pattern, not text
 
@@ -47,6 +43,8 @@ interface IGRPDateFieldProps extends IGRPDisabledReasonProps {
   required?: boolean
   /** Whether the field is disabled. */
   disabled?: boolean
+  /** Shows the date at full contrast, without editing it or the calendar button. */
+  readOnly?: boolean
   /** Controlled value, ISO 8601 (`2026-11-10`), outside a form. */
   value?: string | null
   /** Initial value, ISO 8601, outside a form. */
@@ -128,6 +126,7 @@ type DateInputProps = {
   max?: string
   required?: boolean
   disabled?: boolean
+  readOnly?: boolean
   disabledReason?: string
   ariaInvalid?: boolean
   ariaDescribedBy?: string
@@ -149,6 +148,7 @@ function DateInput({
   max,
   required,
   disabled,
+  readOnly: plainReadOnly,
   disabledReason,
   ariaInvalid,
   ariaDescribedBy,
@@ -204,8 +204,9 @@ function DateInput({
         aria-required={required}
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className={cn("bg-background pe-10 tabular-nums")}
+        className={cn("font-mono tabular-nums", !plainReadOnly && "pe-10")}
         value={text}
+        readOnly={plainReadOnly}
         onChange={(event) => {
           const masked = maskDateInput(event.target.value, FORMAT)
           setDraft(masked)
@@ -236,52 +237,55 @@ function DateInput({
         }}
         {...igrpDisabledProps(disabled, disabledReason)}
       />
-      <Popover open={open && !locked && !readOnly} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn("absolute end-1 top-1/2 size-7 -translate-y-1/2")}
-            disabled={locked || readOnly}
-            aria-label={
-              iso ? igrpFormatMessage(i18n.dateField.pick, { date: fullDate(iso, locale) }) : i18n.dateField.pickEmpty
-            }
-          >
-            <CalendarIcon aria-hidden="true" className={cn("size-4")} />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className={cn("w-auto p-0")}
-          align="end"
-          onCloseAutoFocus={(event) => {
-            // After a pick, focus goes back to the field, where the date is now written.
-            if (!picked.current) return
-            picked.current = false
-            event.preventDefault()
-            input.current?.focus()
-          }}
-        >
-          <Calendar
-            mode="single"
-            weekStartsOn={1}
-            selected={selected}
-            defaultMonth={selected}
-            disabled={[
-              ...(min ? [{ before: (({ y, m, d }) => new Date(y, m - 1, d))(fromIso(min)) }] : []),
-              ...(max ? [{ after: (({ y, m, d }) => new Date(y, m - 1, d))(fromIso(max)) }] : []),
-            ]}
-            onSelect={(date) => {
-              if (!date) return
-              picked.current = true
-              setDraft(null)
-              onError(undefined)
-              write(toIso({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() }))
-              setOpen(false)
+      {/* Read-only shows no calendar (canvas «Escudos e datas»): there is nothing to pick. */}
+      {!plainReadOnly && (
+        <Popover open={open && !locked && !readOnly} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn("absolute end-1 top-1/2 size-7 -translate-y-1/2")}
+              disabled={locked || readOnly}
+              aria-label={
+                iso ? igrpFormatMessage(i18n.dateField.pick, { date: fullDate(iso, locale) }) : i18n.dateField.pickEmpty
+              }
+            >
+              <CalendarIcon aria-hidden="true" className={cn("size-4")} />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            className={cn("w-auto p-0")}
+            align="end"
+            onCloseAutoFocus={(event) => {
+              // After a pick, focus goes back to the field, where the date is now written.
+              if (!picked.current) return
+              picked.current = false
+              event.preventDefault()
+              input.current?.focus()
             }}
-          />
-        </PopoverContent>
-      </Popover>
+          >
+            <Calendar
+              mode="single"
+              weekStartsOn={1}
+              selected={selected}
+              defaultMonth={selected}
+              disabled={[
+                ...(min ? [{ before: (({ y, m, d }) => new Date(y, m - 1, d))(fromIso(min)) }] : []),
+                ...(max ? [{ after: (({ y, m, d }) => new Date(y, m - 1, d))(fromIso(max)) }] : []),
+              ]}
+              onSelect={(date) => {
+                if (!date) return
+                picked.current = true
+                setDraft(null)
+                onError(undefined)
+                write(toIso({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() }))
+                setOpen(false)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+      )}
     </div>
   )
 }
@@ -299,6 +303,7 @@ function IGRPDateField({
   error,
   required,
   disabled,
+  readOnly,
   disabledReason,
   value,
   defaultValue = null,
@@ -330,6 +335,7 @@ function IGRPDateField({
     max,
     required,
     disabled,
+    readOnly,
     disabledReason: reason,
     onError: setOwnError,
     hasError: !!ownError,
@@ -340,8 +346,8 @@ function IGRPDateField({
       <FormField
         control={formContext.control}
         name={fieldName}
-        render={({ field, fieldState }) => (
-          <FormItem className={className}>
+        render={({ field }) => (
+          <FormItem data-disabled={disabled || undefined} className={className}>
             {label && (
               <FormLabel className="gap-0.5">
                 {label}
@@ -358,12 +364,13 @@ function IGRPDateField({
                 onCommit={(iso) => commit(iso, field.onChange)}
               />
             </FormControl>
-            <IGRPFieldMessageSlot reserve={!!label}>
-              {(reason || hint(field.value)) && !fieldState.error && !shownError && (
-                <FormDescription>{reason || hint(field.value)}</FormDescription>
-              )}
-              <FormMessage className={cn("text-xs")} message={shownError} />
-            </IGRPFieldMessageSlot>
+            <IGRPFormFieldMessage
+              reserve={!!label}
+              helperText={hint(field.value)}
+              error={shownError}
+              disabledReason={reason}
+              disabled={disabled}
+            />
           </FormItem>
         )}
       />
@@ -372,7 +379,7 @@ function IGRPDateField({
 
   const iso = value !== undefined ? value : local
   return (
-    <Field className={className} data-invalid={shownError ? true : undefined}>
+    <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
       {label && <IGRPLabel label={label} required={required} id={fieldId} />}
       <DateInput
         {...inputProps}
@@ -383,6 +390,7 @@ function IGRPDateField({
         ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: shownError,
           disabledReason: reason,
+          disabled,
           helperText: hint(iso),
         })}
         onCommit={(next) => commit(next, setLocal)}
@@ -392,6 +400,7 @@ function IGRPDateField({
         id={fieldId}
         error={shownError}
         disabledReason={reason}
+        disabled={disabled}
         helperText={hint(iso)}
       />
     </Field>

@@ -243,8 +243,12 @@ function IGRPMenuNavigation({
   }
 
   return (
-    <nav className={cn(isStickyTop && "sticky top-20", className)} id={ref} aria-label={title}>
-      <Card className={cn("gap-0 shadow-sm")}>
+    <nav
+      className={cn(isStickyTop && "sticky top-20 [@media(max-height:479px)]:static", className)}
+      id={ref}
+      aria-label={title}
+    >
+      <Card className={cn("gap-0")}>
         <CardHeader className={cn("gap-0 border-b px-4 py-3")}>
           <div className={cn("flex items-center justify-between")}>
             <CardTitle className={cn("text-sm font-medium")}>{title}</CardTitle>
@@ -274,7 +278,7 @@ function IGRPMenuNavigation({
                     "px-4 py-2.5 text-sm",
                     section.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
                     activeSection === section.id
-                      ? "bg-accent font-medium text-link shadow-[inset_2px_0_0_var(--active-bar)]"
+                      ? "relative bg-accent font-semibold text-foreground before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-active-bar"
                       : "text-muted-foreground hover:bg-muted/30"
                   )}
                 >

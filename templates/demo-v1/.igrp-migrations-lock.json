@@ -709,6 +709,54 @@
       "cliVersion": "0.2.0-beta.29",
       "manifestHash": "5d713e2b6f31e843",
       "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "118-resync-framework-next-0-3-0-next-0",
+      "cliVersion": "0.3.0-next.0",
+      "manifestHash": "9c39c6d7f5377174",
+      "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "119-middleware-to-proxy",
+      "cliVersion": "0.3.0-next.0",
+      "manifestHash": "ad0f0470bc7a9610",
+      "payloadHash": "de0f1dc7cbd5c8b5"
+    },
+    {
+      "id": "120-template-version-0-3-0-next-0",
+      "cliVersion": "0.3.0-next.0",
+      "manifestHash": "e6affe76b654482b",
+      "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "121-resync-framework-next-0-3-0-next-1",
+      "cliVersion": "0.3.0-next.1",
+      "manifestHash": "17340a4526820809",
+      "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "122-csp-enforced",
+      "cliVersion": "0.3.0-next.1",
+      "manifestHash": "50a611841666f01e",
+      "payloadHash": "b6bb9cef100324d9"
+    },
+    {
+      "id": "123-resync-framework-next-0-3-0-next-2",
+      "cliVersion": "0.3.0-next.3",
+      "manifestHash": "fd341e176650abd4",
+      "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "124-resync-framework-next-0-3-0-next-3",
+      "cliVersion": "0.3.0-next.4",
+      "manifestHash": "6a72af8f76b2758e",
+      "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "125-resync-framework-next-0-3-0-next-4",
+      "cliVersion": "0.3.0-next.5",
+      "manifestHash": "eb7b7a7a7d6feed0",
+      "payloadHash": "e3b0c44298fc1c14"
     }
   ]
 }

@@ -147,17 +147,18 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
 - Tokens novos:
   - `--focus-ring`: Atlântico no claro, Névoa no escuro.
   - `--active-bar`: igual ao `--primary` no claro, Névoa no escuro.
-  - `--control-checked`: Atlântico no claro, Névoa no escuro. Pinta a checkbox marcada ou parcial, o rádio escolhido e o switch ligado (decisão de 22/11/2026).
-  - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco no claro, #040F20 no escuro.
+  - `--control-checked`: Atlântico nos dois temas. Pinta a checkbox marcada ou parcial, o rádio escolhido e o switch ligado (decisão de 22/11/2026, revista a 23/11/2026 como no canvas «Identidades v3»).
+  - `--control-checked-foreground`: o visto, o ponto e o polegar sobre o `--control-checked`; branco nos dois temas.
   - `--control-checked-border`: #5F86C6 na checkbox marcada do escuro.
   - `--destructive-solid`: #B42318 com texto branco nos dois temas.
   - `--link`: Atlântico no claro, Névoa sublinhada no escuro. O sublinhado vem do utilitário `link-underline`, como no canvas «Identidades v3»: sempre, nos dois temas, com 1 px, afastado 3 px, a 45% da cor da ligação, e peso normal.
   - `--shadow-raised` e `--shadow-overlay`.
-- No escuro, `--destructive` passa a #FF9585 e serve só para texto, ícones e bordas.
+- No escuro, `--destructive` passa a #FF9787 e serve só para texto, ícones e bordas (era #FF9585; clareado a 30/11/2026 para 4,5:1 sobre a linha selecionada).
 - Os valores escrevem-se no formato que o teste de contraste já lê (OKLCH), equivalentes aos hex do DESIGN.md. O hex documentado é a referência.
 - O `--ring` antigo passa a ser alias de `--focus-ring` (expand). O utilitário de foco dos primitivos passa a usar `--focus-ring`, sempre com o contorno transparente que garante o foco em cores forçadas.
 - Raios: controlo 6 px, superfície 12 px, interior 10 px, checkbox 4 px fixos.
 - Tipografia: Atkinson Hyperlegible Next e Mono, pesos de 400 a 800: 400 no texto, 500 nos rótulos e botões, 600 nos títulos e legendas, 700 nos títulos de página e no Display, 800 só no título principal (h1). Nenhum abaixo de 400 (decisão de 22/11/2026, que substitui os quatro pesos de 19/11/2026).
+- Títulos de cartão, de secção de formulário e de cartão de gráfico: 15 px, peso 700 (`CardTitle`, `IGRPFormSection`, `IGRPChartCard`). Decisão de 02/12/2026, como o código e o canvas.
 - Tints: estado 10 %, alerta 8 %, realce 8 %.
 
 ### Primitivos e wrappers
@@ -181,7 +182,7 @@ Os componentes novos ficam disponíveis com o prefixo `IGRP` e seguem a API das 
   - ao submeter com erros, mostra o resumo de erros, foca-o e liga cada item ao campo;
   - a barra de ações fixa soma a área segura e reserva a sua altura no fim do conteúdo.
 - **Tabela de dados:** linha selecionada com `--accent` e a barra `--active-bar` em `inset`; virtualização opcional para listas longas, com `aria-rowcount` e `aria-rowindex`.
-- **Navegação lateral:** item ativo com a barra de 2–3 px, o fundo de seleção e `aria-current="page"`.
+- **Navegação lateral:** item ativo com a barra de 3 px, peso 600, o fundo de seleção e `aria-current="page"`.
 
 ### Componentes novos (prefixo `IGRP`)
 - **`IGRPAssignmentList`**

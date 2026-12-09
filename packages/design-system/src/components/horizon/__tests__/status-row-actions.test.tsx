@@ -17,7 +17,7 @@ beforeAll(() => {
 
 const badgeOf = (text: string) => {
   let el: HTMLElement | null = screen.getByText(text)
-  while (el && !el.className.includes("rounded-full")) el = el.parentElement
+  while (el && !el.className.includes("rounded-pill")) el = el.parentElement
   return el!
 }
 
@@ -34,8 +34,8 @@ describe("IGRPStatusBadge", () => {
     )
     expect(badgeOf("Ativo")).toHaveClass("text-success")
     expect(badgeOf("Ativa")).toHaveClass("text-success")
-    expect(badgeOf("Pendente")).toHaveClass("text-info")
-    expect(badgeOf("Expirado")).toHaveClass("text-warning")
+    expect(badgeOf("Pendente")).toHaveClass("text-warning")
+    expect(badgeOf("Expirado")).toHaveClass("text-destructive")
     expect(badgeOf("Eliminado")).toHaveClass("text-destructive")
     expect(badgeOf("Ativo").querySelector("[aria-hidden=true]")).not.toBeNull()
   })

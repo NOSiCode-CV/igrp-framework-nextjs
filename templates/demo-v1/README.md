@@ -153,7 +153,7 @@ templates/demo-v1/
 │   ├── providers/                         # React Query: query-provider.tsx, query-client(.server).ts
 │   ├── temp/                              # Mock users / menus / applications (preview mode)
 │   ├── styles/                            # globals.css
-│   ├── middleware.ts                      # Auth gate + security headers
+│   ├── proxy.ts                           # Auth gate + CSP (Next.js 16 proxy)
 │   ├── instrumentation.ts
 │   └── igrp.template.config.ts           # createConfig() → igrpBuildConfig
 ├── public/
@@ -170,7 +170,7 @@ Detailed topics live in [`docs/`](docs/):
 | Topic | Description |
 | --- | --- |
 | [Environment Variables](docs/ENVIRONMENT.md) | Every env var (auth, NextAuth, framework, M2M, public) + required auth-server URI registration |
-| [Architecture](docs/ARCHITECTURE.md) | How the template wires middleware, root layout, IGRP layout, and the config builder; authenticated data flow |
+| [Architecture](docs/ARCHITECTURE.md) | How the template wires the proxy, root layout, IGRP layout, and the config builder; authenticated data flow |
 | [Header Slots](docs/HEADER_SLOTS.md) | Your own components in the header (`slots` on `IGRPLayoutHeader`), or a header and sidebar composed from the framework parts |
 | [Authentication](docs/AUTHENTICATION.md) | Centralized `withIGRPAuth` instance, `callbackUrl` sanitization, the OIDC flow, and the preview-mode / `AUTH_PROVIDER=none` bypass |
 | [Permissions](docs/PERMISSIONS.md) | Token-claims gating for pages, components, and menus — `igrpAssertAuthorize`, `<IGRPAuthorization>`, `usePermissions` |

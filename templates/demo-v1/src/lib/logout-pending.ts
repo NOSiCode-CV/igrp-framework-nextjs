@@ -5,7 +5,7 @@
 // once the IdP redirects the browser back to /login: `LogoutCompletion` reads
 // this cookie there, runs signOut(), then clears it. The middleware backstop
 // reads the same cookie to force an abandoned logout to complete on the next
-// protected-route request (see src/middleware.ts).
+// protected-route request (see src/proxy.ts).
 //
 // Module scope must stay edge-safe: middleware imports LOGOUT_PENDING_COOKIE,
 // so no `document` access outside the client-only functions below.

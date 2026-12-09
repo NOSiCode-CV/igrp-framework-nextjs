@@ -110,19 +110,18 @@ describe("form integration", () => {
       </IGRPForm>
     )
     const next = screen.getByRole("button", { name: "Próximo" })
-    expect(next).toBeDisabled()
+    expect(next).toHaveAttribute("aria-disabled", "true")
     await userEvent.hover(next)
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Indique o nome")
     await userEvent.unhover(next)
-    // focus reaches the tooltip wrapper (disabled button is not tabbable)
-    const wrapper = next.closest('[data-slot="tooltip-trigger-wrapper"]') as HTMLElement
-    wrapper.focus()
+    // the aria-disabled button itself takes focus and opens the tooltip
+    next.focus()
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Indique o nome")
     await userEvent.type(screen.getByLabelText("Nome"), "An")
-    expect(screen.getByRole("button", { name: "Próximo" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Próximo" })).toHaveAttribute("aria-disabled", "true")
     await userEvent.type(screen.getByLabelText("Nome"), "a")
     // the tooltip wrapper unmounts with the message, so re-query rather than reuse `next`
-    expect(screen.getByRole("button", { name: "Próximo" })).toBeEnabled()
+    expect(screen.getByRole("button", { name: "Próximo" })).not.toHaveAttribute("aria-disabled")
   })
 
   it("Enter on a non-last step does not submit the form", async () => {

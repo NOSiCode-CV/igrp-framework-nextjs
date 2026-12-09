@@ -1,5 +1,23 @@
 # @igrp/framework-next-auth
 
+## 0.3.0-next.1
+
+### Patch Changes
+
+- 8feb46d: - Migration `119-middleware-to-proxy`: demo-v1 renames `src/middleware.ts` to `src/proxy.ts` (Next.js 16 `proxy` convention, Node.js runtime). A changed `src/middleware.ts` is kept with a warning.
+  - `@igrp/framework-next-auth` docs and comments name `proxy.ts` instead of `middleware.ts`. No API change.
+
+## 0.3.0-next.0
+
+### Patch Changes
+
+- - The DS v3 packages are published as `0.3.0-next.*` under the `next` tag. `latest` stays on `0.2.0-beta.*`.
+- 4dd4e88: Next.js 16 support. The `next` peer range is now `^15.5.0 || ^16.0.0`, and the packages build and test against 16.4.6. Apps on 15.5 keep working.
+  
+  Template migration `115-next-16` moves the app to `next` 16.4.6 (with `@types/node` 26.6.11 and `@types/react` 19.3.3). It also renames `experimental.browserDebugInfoInTerminal` to `logging.browserToTerminal` in `next.config.ts`, adds `.next/dev/types` and `jsx: "react-jsx"` to `tsconfig.json`, and makes the middleware answer `/api/auth/session` with the preview session under auth bypass. Without that last change, on Next.js 16 in `next dev`, preview mode sent every page back to the home page right after it loaded.
+  
+  `src/middleware.ts` keeps its name: Next.js 16's `proxy.ts` only runs on the Node.js runtime, and the template's middleware runs on Edge.
+
 ## 0.2.0-beta.12
 
 ### Patch Changes

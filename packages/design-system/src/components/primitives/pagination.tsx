@@ -37,7 +37,13 @@ type PaginationLinkProps = {
 
 function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) {
   return (
-    <Button asChild variant={isActive ? "outline" : "ghost"} size={size} className={cn(className)}>
+    // IGRP: the current page is 600 (canvas «--input e --border nos controlos»).
+    <Button
+      asChild
+      variant={isActive ? "outline" : "ghost"}
+      size={size}
+      className={cn(isActive && "font-semibold", className)}
+    >
       <a aria-current={isActive ? "page" : undefined} data-slot="pagination-link" data-active={isActive} {...props} />
     </Button>
   )
@@ -82,7 +88,10 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
     // IGRP: upstream hides the whole span, which also silenced the sr-only text below.
     <span
       data-slot="pagination-ellipsis"
-      className={cn("flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4", className)}
+      className={cn(
+        "flex size-(--icon-btn) items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
       {...props}
     >
       <MoreHorizontalIcon aria-hidden="true" />

@@ -10,7 +10,8 @@ import type { IGRPInputProps } from "../../../types.js"
 import { Checkbox } from "../../primitives/checkbox.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
-import { Field, FieldDescription, FieldError } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Props for the IGRPCheckbox component.
@@ -47,15 +48,15 @@ function IGRPCheckbox({
 
   if (!formContext) {
     return (
-      <Field>
+      <Field data-disabled={props.disabled || undefined}>
         <div className={cn("flex items-center gap-2")}>
           <Checkbox
             id={fieldId}
             name={fieldName}
-            className={cn(className, error && "border-destructive")}
+            className={className}
             onCheckedChange={onCheckedChange}
             aria-invalid={!!error}
-            aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled: props.disabled })}
             aria-required={required || undefined}
             {...igrpOmitNonDomProps(props)}
           />
@@ -63,16 +64,20 @@ function IGRPCheckbox({
           {label && (
             <IGRPLabel
               label={label}
-              className={cn(labelClassName, error && "text-destructive")}
+              className={cn("text-sm", labelClassName, error && "text-destructive")}
               required={required}
               id={fieldId}
             />
           )}
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
-
-        {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+        <IGRPFieldDescription
+          reserve={false}
+          id={fieldId}
+          error={error}
+          helperText={helperText}
+          disabled={props.disabled}
+        />
       </Field>
     )
   }
@@ -93,6 +98,7 @@ function IGRPCheckbox({
       control={formContext.control}
       labelPlacement="end"
       isToggle
+      disabled={props.disabled}
     >
       {(field, fieldState) => (
         <Checkbox

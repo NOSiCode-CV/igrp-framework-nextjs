@@ -62,7 +62,7 @@ function IGRPInputTime({
 
   if (!formContext) {
     return (
-      <Field>
+      <Field data-disabled={disabled || undefined}>
         {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
         <div className={cn("relative")}>
@@ -73,8 +73,8 @@ function IGRPInputTime({
             required={required}
             aria-required={required}
             aria-invalid={!!error || !!props["aria-invalid"]}
-            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, helperText })}
-            className={cn("peer py-3 text-sm outline-hidden", error && "border-destructive", className, inputClassName)}
+            aria-describedby={igrpFieldDescribedBy(fieldId, { error, disabledReason: reason, disabled, helperText })}
+            className={cn("peer py-3 text-sm outline-hidden", className, inputClassName)}
             value={value}
             defaultValue={defaultValue}
             onChange={handleChange}
@@ -88,6 +88,7 @@ function IGRPInputTime({
           id={fieldId}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperText}
         />
       </Field>
@@ -104,7 +105,7 @@ function IGRPInputTime({
       control={formContext.control}
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
-        <Field>
+        <Field data-disabled={disabled || undefined}>
           {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
           <div className={cn("relative")}>
@@ -118,14 +119,10 @@ function IGRPInputTime({
               aria-describedby={igrpFieldDescribedBy(fieldId, {
                 error: error || fieldState.error?.message,
                 disabledReason: reason,
+                disabled,
                 helperText,
               })}
-              className={cn(
-                "peer py-3 text-sm outline-hidden",
-                (fieldState.error || error) && "border-destructive",
-                className,
-                inputClassName
-              )}
+              className={cn("peer py-3 text-sm outline-hidden", className, inputClassName)}
               ref={igrpMergeRefs(field.ref, ref)}
               value={field.value ?? ""}
               onChange={(e) => {
@@ -143,6 +140,7 @@ function IGRPInputTime({
             id={fieldId}
             error={error || fieldState.error?.message}
             disabledReason={reason}
+            disabled={disabled}
             helperText={helperText}
           />
         </Field>

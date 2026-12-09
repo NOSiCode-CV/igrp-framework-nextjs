@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
-import { Button } from '@igrp/igrp-framework-react-design-system';
+import { Button, IGRPTooltip, Kbd, KbdGroup } from '@igrp/igrp-framework-react-design-system';
 import { SearchIcon } from 'lucide-react';
 
 import { useIGRPChromeI18n } from '../i18n/context.js';
@@ -82,6 +82,8 @@ function IGRPTemplateCommandSearch({
   // everywhere. The server snapshot is `false`, so hydration matches the server
   // markup and the client re-renders with the real platform.
   const isMac = useSyncExternalStore(subscribeNever, readIsMac, () => false);
+  // igrp-i18n-ignore: keyboard shortcut
+  const shortcutKey = isMac ? '⌘' : 'Ctrl';
 
   const chrome = useIGRPChromeI18n();
   const labels = labelOverrides
@@ -115,27 +117,36 @@ function IGRPTemplateCommandSearch({
 
   return (
     <>
-      <Button
-        onClick={() => {
-          setEverOpened(true);
-          setOpen(true);
-        }}
-        onPointerEnter={preload}
-        onFocus={preload}
-        variant="outline"
-        size="lg"
-        // Icon-only below `sm` (the label stays as its sr-only name), so the header fits at 320px.
-        className="size-10 justify-center px-0 border-input shadow-none sm:h-10 sm:w-40 sm:justify-between sm:px-3 md:flex-none lg:w-52"
-      >
-        <span className="flex items-center">
-          <SearchIcon size={16} className="size-4 sm:mr-1 sm:size-3" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">{labels.trigger}</span>
-        </span>
-        <kbd className="pointer-events-none select-none hidden sm:flex items-center gap-1 rounded border px-1 py-1 font-mono text-[10px] font-medium">
-          {/* igrp-i18n-ignore: keyboard shortcut */}
-          <span className="text-xs">{isMac ? '⌘' : 'Ctrl'}</span>K
-        </kbd>
-      </Button>
+      {/* The tooltip names the button where the visible label is hidden (below `lg`). */}
+      <IGRPTooltip label={labels.triggerName} side="bottom" className="lg:hidden">
+        <Button
+          onClick={() => {
+            setEverOpened(true);
+            setOpen(true);
+          }}
+          onPointerEnter={preload}
+          onFocus={preload}
+          variant="outline"
+          // The name starts with the visible word (WCAG 2.5.3) and says the shortcut.
+          // igrp-i18n-ignore: keyboard shortcut
+          aria-label={`${labels.triggerName} (${shortcutKey}+K)`}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          // Icon only below `sm` (borderless, like the other header icons); icon and keys up
+          // to `lg`; then the label too. No fixed width: the shortcut is never clipped.
+          className="size-(--icon-btn) px-0 max-sm:border-transparent sm:w-auto sm:px-3 md:flex-none lg:min-w-52 lg:justify-between"
+        >
+          <span className="flex items-center gap-2">
+            <SearchIcon className="size-4" aria-hidden="true" />
+            <span className="hidden lg:inline">{labels.trigger}</span>
+          </span>
+          <KbdGroup aria-hidden="true" className="hidden sm:inline-flex">
+            <Kbd>{shortcutKey}</Kbd>
+            {/* igrp-i18n-ignore: keyboard shortcut */}
+            <Kbd>K</Kbd>
+          </KbdGroup>
+        </Button>
+      </IGRPTooltip>
       {everOpened && (
         <Suspense fallback={null}>
           <IGRPCommandPalette

@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { IGRPPageHeader, type IGRPPageHeaderProps, IGRPButton } from '@igrp/igrp-framework-react-design-system';
+import {
+  IGRPPageHeader,
+  type IGRPPageHeaderProps,
+  IGRPButton,
+} from '@igrp/igrp-framework-react-design-system';
 
 const meta = {
   title: 'Components/PageHeader',
@@ -120,7 +124,7 @@ export const WithBackButtonVariants: Story = {
   render: () => (
     <div className='container mx-auto px-4 py-10 flex flex-col gap-8'>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Outline (default)</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Outline (default)</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -129,7 +133,7 @@ export const WithBackButtonVariants: Story = {
         />
       </div>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Ghost</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Ghost</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -138,7 +142,7 @@ export const WithBackButtonVariants: Story = {
         />
       </div>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Secondary</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Secondary</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -155,7 +159,7 @@ export const WithBackButtonSizes: Story = {
   render: () => (
     <div className='container mx-auto px-4 py-10 flex flex-col gap-8'>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Icon (default)</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Icon (default)</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -164,7 +168,7 @@ export const WithBackButtonSizes: Story = {
         />
       </div>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Icon Small</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Icon Small</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -173,7 +177,7 @@ export const WithBackButtonSizes: Story = {
         />
       </div>
       <div>
-        <h3 className='text-sm font-medium mb-4 text-muted-foreground'>Icon Large</h3>
+        <h2 className='text-sm font-medium mb-4 text-muted-foreground'>Icon Large</h2>
         <IGRPPageHeader
           title='Page Title'
           showBackButton
@@ -239,11 +243,14 @@ export const Sticky: Story = {
       </IGRPPageHeader>
       <div className='h-screen py-10'>
         <p className='text-muted-foreground'>
-          Scroll down to see the sticky header behavior. The header will remain
-          fixed at the top when scrolling.
+          Scroll down to see the sticky header behavior. The header will remain fixed at the top
+          when scrolling.
         </p>
         {Array.from({ length: 20 }).map((_, i) => (
-          <p key={i} className='py-4'>
+          <p
+            key={i}
+            className='py-4'
+          >
             Content section {i + 1}
           </p>
         ))}
@@ -260,19 +267,34 @@ export const HeadlineVariants: Story = {
     <div className='container mx-auto px-4 py-10 flex flex-col gap-8'>
       <div>
         <p className='text-sm font-medium mb-4 text-muted-foreground'>Default</p>
-        <IGRPPageHeader title='Page Title' description='Default variant' />
+        <IGRPPageHeader
+          title='Page Title'
+          description='Default variant'
+        />
       </div>
       <div>
         <p className='text-sm font-medium mb-4 text-muted-foreground'>H1</p>
-        <IGRPPageHeader title='Page Title' description='H1 variant' variant='h1' />
+        <IGRPPageHeader
+          title='Page Title'
+          description='H1 variant'
+          variant='h1'
+        />
       </div>
       <div>
         <p className='text-sm font-medium mb-4 text-muted-foreground'>H2</p>
-        <IGRPPageHeader title='Page Title' description='H2 variant' variant='h2' />
+        <IGRPPageHeader
+          title='Page Title'
+          description='H2 variant'
+          variant='h2'
+        />
       </div>
       <div>
         <p className='text-sm font-medium mb-4 text-muted-foreground'>H3</p>
-        <IGRPPageHeader title='Page Title' description='H3 variant' variant='h3' />
+        <IGRPPageHeader
+          title='Page Title'
+          description='H3 variant'
+          variant='h3'
+        />
       </div>
     </div>
   ),
@@ -302,10 +324,27 @@ export const CompleteExample: Story = {
       </IGRPPageHeader>
       <div className='mt-8'>
         <p className='text-muted-foreground'>
-          This is a complete example showing all features: back button with text,
-          custom icon, actions, and sticky positioning.
+          This is a complete example showing all features: back button with text, custom icon,
+          actions, and sticky positioning.
         </p>
       </div>
+    </div>
+  ),
+};
+
+// Canvas «Horizonte»: a 24 px title on a --border line, with the 2 × 64 px --active-bar stroke
+// under the start of the title. One per page.
+export const WithStroke: Story = {
+  parameters: { a11y: { test: 'error' } },
+  args: {
+    title: 'Pedidos de licença',
+    description: '18 pedidos à espera de análise.',
+  },
+  render: (args) => (
+    <div className='p-4'>
+      <IGRPPageHeader {...args}>
+        <IGRPButton>Novo pedido</IGRPButton>
+      </IGRPPageHeader>
     </div>
   ),
 };

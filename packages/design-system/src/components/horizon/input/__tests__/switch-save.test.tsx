@@ -57,11 +57,11 @@ describe("IGRPSwitch onSave", () => {
     await act(async () => save.reject("Sem ligação ao servidor."))
 
     expect(control).toHaveAttribute("aria-checked", "true")
-    expect(screen.getByRole("alert")).toHaveTextContent("Sem ligação ao servidor.")
+    // Board «Switch»: the failure is said in the row's polite status, not in an alert.
+    expect(screen.getByRole("status")).toHaveTextContent("Sem ligação ao servidor.")
     expect(control).toHaveAccessibleDescription("Sem ligação ao servidor.")
     expect(control).toHaveAttribute("aria-invalid", "true")
     expect(control).toHaveFocus()
-    expect(screen.getByRole("status")).toHaveTextContent("")
     expect(onCheckedChange).not.toHaveBeenCalled()
   })
 
@@ -70,7 +70,9 @@ describe("IGRPSwitch onSave", () => {
 
     await userEvent.click(screen.getByRole("switch", { name: "Alertas" }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível guardar. Tente novamente.")
+    expect(
+      (await screen.findByText("Não foi possível guardar. Tente de novo.")).closest("[role=status]")
+    ).not.toBeNull()
   })
 
   it("ignores further toggles while a save is pending", async () => {
@@ -118,7 +120,7 @@ describe("IGRPSwitch onSave", () => {
     const control = screen.getByRole("switch", { name: "Alertas" })
     await userEvent.click(control)
 
-    await screen.findByRole("alert")
+    await screen.findByText("Sem rede.")
     expect(control).toHaveAccessibleDescription("Sem rede. Um email por pedido.")
   })
 

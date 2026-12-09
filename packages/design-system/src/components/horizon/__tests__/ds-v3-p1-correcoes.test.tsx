@@ -47,15 +47,19 @@ describe("ticket 01 · A6/A12: IGRPInputNumber", () => {
     const input = screen.getByRole("spinbutton")
     expect(input).toHaveAttribute("aria-invalid", "true")
     expect(input.className).not.toMatch(/ring-ring-invalid/)
-    expect(input).toHaveClass("aria-invalid:border-destructive", "aria-invalid:outline-destructive", "focus-visible:focus-ring")
+    expect(input).toHaveClass(
+      "aria-invalid:border-destructive",
+      "aria-invalid:outline-focus-ring-destructive",
+      "focus-visible:focus-ring"
+    )
   })
 })
 
 describe("ticket 01 · A7", () => {
-  it("the banner X is a 32px box (44px on touch) named from the catalog", () => {
+  it("the banner X is a 32px box (44px below 768 px) named from the catalog", () => {
     render(<IGRPBanner variant="announcement" message="Manutenção às 18h" />)
-    const close = screen.getByRole("button", { name: "Dispensar" })
-    expect(close).toHaveClass("size-8", "pointer-coarse:size-11")
+    const close = screen.getByRole("button", { name: "Fechar" })
+    expect(close).toHaveClass("size-8", "max-md:size-11")
     expect(close.className).not.toMatch(/opacity-70/)
   })
 

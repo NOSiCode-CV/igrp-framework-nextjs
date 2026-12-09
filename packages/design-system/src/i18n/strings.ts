@@ -98,6 +98,10 @@ export interface IGRPI18nStrings {
     selectCountry: string
     /** aria-label for the country selector. */
     countrySelectorLabel: string
+    /** aria-label for the country selector once a country is chosen. Placeholders: `{country}`, `{code}` (digits only). */
+    countrySelectorValue: string
+    /** Placeholder and accessible name of the search box in the country list. */
+    searchCountry: string
   }
   inputPassword: {
     /** aria-label for the toggle when the password is hidden. */
@@ -414,6 +418,10 @@ export interface IGRPI18nStrings {
     errorSummaryOne: string
     /** Title of the error summary shown on submit. `{count}` is replaced with the number of fields to fix. */
     errorSummaryOther: string
+    /** One link of the error summary: the field's label and its error. */
+    errorSummaryItem: string
+    /** Default loading text of a form's submit button. */
+    saving: string
   }
   multiStepForm: {
     /** Wizard "previous step" button label. */
@@ -434,6 +442,12 @@ export interface IGRPI18nStrings {
     unit: string
     /** Error when the text in a field of escudos is not an amount. */
     invalid: string
+    /** Currency code shown inside a field of escudos, hidden from screen readers (the name says "escudos"). */
+    code: string
+    /** Error when an amount is above the field's maximum. `{max}` is the maximum, formatted (500.000$00). */
+    max: string
+    /** Help under the field with `showEuro`: `{amount}` is the amount in euros, formatted; `{rate}` is the fixed rate (110,265). */
+    euros: string
   }
   dateTime: {
     /** Placeholder of the date and time field; matches its mask (`dd/mm/aaaa, hh:mm`). */
@@ -480,6 +494,8 @@ export interface IGRPI18nStrings {
     uploaded: string
     /** Error of a file whose upload failed. */
     failed: string
+    /** Upload error that says where it stopped: «Falhou a {percent} %. O ficheiro continua aqui.» */
+    failedAt: string
     /** Button that sends a failed file again. */
     retry: string
     /** Accessible name of the retry button. `{name}` is the file name. */
@@ -488,6 +504,18 @@ export interface IGRPI18nStrings {
     resume: string
     /** Accessible name of the resume button. `{name}` is the file name. */
     resumeFile: string
+    /** A rejected file that is too large. `{size}` is its size and `{max}` the limit, both formatted. */
+    tooLarge: string
+    /** A rejected file of a type not accepted. `{type}` is its type (PNG) and `{types}` the accepted ones. */
+    wrongType: string
+    /** A file rejected because the zone already holds the most files. `{n}` is the limit. */
+    tooMany: string
+    /** A file rejected for any other reason. */
+    rejected: string
+    /** Field error when the form is submitted while files are still uploading. */
+    busy: string
+    /** Button that opens the file picker on a narrow screen, where there is no drop zone. */
+    chooseFile: string
   }
   identifierField: {
     /** Button that looks the number up in the registry. */
@@ -589,8 +617,10 @@ export interface IGRPI18nStrings {
     item: string
     /** Announced after a row is removed. `{label}` is the row's `computeLabel` text. */
     removed: string
-    /** Default title of the `removeBehavior="confirm"` dialog. */
+    /** Default title of the `removeBehavior="confirm"` dialog. `{label}` is the row's `computeLabel` text. */
     removeDialogTitle: string
+    /** Default description of the `removeBehavior="confirm"` dialog: the form is not saved yet. */
+    removeDialogDescription: string
     /** Default confirm label of the `removeBehavior="confirm"` dialog. */
     removeDialogConfirm: string
   }
@@ -618,6 +648,8 @@ export interface IGRPI18nStrings {
     maxFiles: string
     /** Title of the rejected-files alert. */
     rejectedTitle: string
+    /** Accessible name of the X that cancels a file's upload while it runs. `{name}` is the file name. */
+    cancelUpload: string
   }
   copyTo: {
     /** Message shown when there is nothing to copy. */
@@ -802,6 +834,9 @@ export interface IGRPI18nStrings {
     expiredF: string
     deleted: string
     deletedF: string
+    suspended: string
+    suspendedF: string
+    review: string
     error: string
     success: string
     successF: string
@@ -1066,6 +1101,39 @@ export interface IGRPI18nStrings {
     /** Accessible name of the top bar with language and theme. */
     controls: string
   }
+  signIn: {
+    title: string
+    intro: string
+    username: string
+    password: string
+    /** Visible label of the reveal toggle; it stays the same, the state is `aria-pressed`. */
+    show: string
+    forgot: string
+    submit: string
+    submitting: string
+    /** Wrong credentials; never says which field failed. */
+    invalid: string
+    /** «Tem mais {attempts} tentativas…», appended to `invalid` when the count is known. */
+    attemptsLeft: string
+    attemptsLeftOne: string
+    /** «… às {time}, daqui a {minutes} minutos. …» */
+    locked: string
+    lockedOne: string
+  }
+  otp: {
+    title: string
+    /** «Enviámos um código de {length} algarismos para {destination}. É válido durante {minutes} minutos.» */
+    sent: string
+    verify: string
+    verifying: string
+    /** «… Confirme os {length} algarismos …» */
+    invalid: string
+    expired: string
+    sendNew: string
+    /** «Enviámos um novo código para {destination}.» */
+    resent: string
+    switchAccount: string
+  }
   caseFile: {
     /** Accessible name of the section navigation. */
     sections: string
@@ -1263,6 +1331,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     placeholder: "Introduza o número de telefone",
     selectCountry: "Selecionar país",
     countrySelectorLabel: "Selecionar país",
+    countrySelectorValue: "Indicativo: {country} +{code}",
+    searchCountry: "Pesquisar país ou indicativo",
   },
   inputPassword: {
     showPasswordLabel: "Mostrar palavra-passe",
@@ -1355,7 +1425,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   switch: {
     saving: "A guardar…",
     saved: "Preferência guardada.",
-    saveFailed: "Não foi possível guardar. Tente novamente.",
+    saveFailed: "Não foi possível guardar. Tente de novo.",
   },
   alertDialog: {
     action: "Confirmar",
@@ -1364,7 +1434,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   },
   banner: {
     cookieLabel: "Aviso de cookies",
-    dismiss: "Dispensar",
+    dismiss: "Fechar",
     learnMore: "Saber mais",
     accept: "Aceitar",
     decline: "Recusar",
@@ -1463,6 +1533,8 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     required: "obrigatório",
     errorSummaryOne: "Corrija 1 campo para continuar",
     errorSummaryOther: "Corrija {count} campos para continuar",
+    errorSummaryItem: "{label}: {message}",
+    saving: "A guardar…",
   },
   multiStepForm: {
     previous: "Anterior",
@@ -1476,6 +1548,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   currencyField: {
     unit: "em escudos",
     invalid: "Indique um montante, p. ex. 12.500$50.",
+    code: "CVE",
+    max: "O máximo é {max}.",
+    euros: "≈ {amount} ao câmbio fixo de {rate}.",
   },
   dateTime: {
     placeholder: "dd/mm/aaaa, hh:mm",
@@ -1501,12 +1576,19 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     progressNoTime: "{percent} %",
     seconds: "{n} s",
     minutes: "{n} min",
-    uploaded: "Enviado",
+    uploaded: "Carregado",
     failed: "O envio falhou. Tente novamente.",
+    failedAt: "Falhou a {percent} %. O ficheiro continua aqui.",
     retry: "Tentar novamente",
     retryFile: "Tentar novamente {name}",
     resume: "Retomar",
     resumeFile: "Retomar {name}",
+    tooLarge: "Tem {size}; o máximo é {max}.",
+    wrongType: "É {type}; aceita-se {types}.",
+    tooMany: "O máximo é {n} ficheiros.",
+    rejected: "Este ficheiro não pode ser enviado.",
+    busy: "Aguarde que os ficheiros acabem de carregar.",
+    chooseFile: "Escolher ficheiro",
   },
   identifierField: {
     search: "Pesquisar",
@@ -1559,8 +1641,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     addItem: "Adicionar",
     removeItem: "Remover item {index}",
     item: "Item {index}",
-    removed: "Removido: {label}.",
-    removeDialogTitle: "Remover este item?",
+    removed: "{label} removido.",
+    removeDialogTitle: "Remover {label}?",
+    removeDialogDescription: "Pode voltar a adicioná-lo antes de guardar.",
     removeDialogConfirm: "Remover",
   },
   inputFile: {
@@ -1574,6 +1657,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     maxSize: "Tamanho máx:",
     maxFiles: "Máx de ficheiros:",
     rejectedTitle: "Erro no upload",
+    cancelUpload: "Cancelar envio de {name}",
   },
   copyTo: {
     nothingToCopy: "Nenhum conteúdo para copiar",
@@ -1712,6 +1796,9 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     expiredF: "Expirada",
     deleted: "Eliminado",
     deletedF: "Eliminada",
+    suspended: "Suspenso",
+    suspendedF: "Suspensa",
+    review: "Em análise",
     error: "Com erro",
     success: "Concluído",
     successF: "Concluída",
@@ -1888,6 +1975,34 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
   authCard: {
     required: "obrigatório",
     controls: "Preferências",
+  },
+  signIn: {
+    title: "Iniciar sessão",
+    intro: "Use o email ou o nome de utilizador da sua conta institucional.",
+    username: "Email ou nome de utilizador",
+    password: "Palavra-passe",
+    show: "Mostrar",
+    forgot: "Esqueceu-se da palavra-passe?",
+    submit: "Entrar",
+    submitting: "A entrar…",
+    invalid: "Os dados de acesso não estão corretos. Confirme e tente de novo.",
+    attemptsLeft: "Tem mais {attempts} tentativas antes de a conta ficar bloqueada durante 15 minutos.",
+    attemptsLeftOne: "Tem mais 1 tentativa antes de a conta ficar bloqueada durante 15 minutos.",
+    locked:
+      "A conta está bloqueada depois de 5 tentativas falhadas. Pode tentar de novo às {time}, daqui a {minutes} minutos. Pode recuperar a palavra-passe já.",
+    lockedOne:
+      "A conta está bloqueada depois de 5 tentativas falhadas. Pode tentar de novo às {time}, daqui a 1 minuto. Pode recuperar a palavra-passe já.",
+  },
+  otp: {
+    title: "Código de verificação",
+    sent: "Enviámos um código de {length} algarismos para {destination}. É válido durante {minutes} minutos.",
+    verify: "Verificar",
+    verifying: "A verificar…",
+    invalid: "O código não está correto. Confirme os {length} algarismos e tente de novo.",
+    expired: "O código expirou. Peça um novo código; o anterior deixa de funcionar.",
+    sendNew: "Enviar novo código",
+    resent: "Enviámos um novo código para {destination}.",
+    switchAccount: "Entrar com outra conta",
   },
   caseFile: {
     sections: "Secções do dossiê",

@@ -12,8 +12,9 @@ export function igrpDataTableCellClassName(
 ): string {
   if (meta?.cellClassName) return meta.cellClassName
   if (meta?.isActionsColumn) return actionsClassName(layout)
-  const base = "truncate lg:overflow-visible lg:text-clip lg:whitespace-normal lg:wrap-anywhere"
-  return meta?.numeric ? `${base} text-right tabular-nums` : base
+  // Canvas «Densidade»: text wraps at every width and is never cut (an ellipsis needs a focusable
+  // element, IGRPDataTableCellTooltip); numbers, dates and states never break.
+  return meta?.numeric ? "text-right tabular-nums whitespace-nowrap" : "whitespace-normal wrap-anywhere"
 }
 
 export function igrpDataTableHeadClassName(

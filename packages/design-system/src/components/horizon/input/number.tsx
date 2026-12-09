@@ -228,7 +228,7 @@ function NumberInputField({
   const displayValue = draft ?? getDisplayValue(value)
 
   return (
-    <Field>
+    <Field data-disabled={disabled || undefined}>
       {label ? <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} /> : null}
       <Input
         id={fieldId}
@@ -259,7 +259,7 @@ function NumberInputField({
           onFieldTouched?.()
           onBlur?.(e)
         }}
-        className={cn("bg-background text-sm tabular-nums", inputClassName)}
+        className={cn("font-mono text-sm tabular-nums", inputClassName)}
         disabled={disabled}
         readOnly={readOnly}
         aria-invalid={!!(error || validationError || fieldError)}
@@ -291,6 +291,7 @@ type FormNumberInputProps = {
   setValidationError: (v: boolean) => void
   onValueChange?: (value: number | undefined) => void
   className?: string
+  disabled?: boolean
 }
 
 /** @internal Syncs controlledValue prop with form field and renders the input. */
@@ -303,6 +304,7 @@ function FormNumberInput({
   helperOrDescription,
   error,
   disabledReason,
+  disabled,
   errorMessage,
   validationError,
   setValidationError,
@@ -356,6 +358,7 @@ function FormNumberInput({
         ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
           error: errorText,
           disabledReason,
+          disabled,
           helperText: helperOrDescription,
         })}
       />
@@ -364,6 +367,7 @@ function FormNumberInput({
         id={fieldId}
         error={errorText}
         disabledReason={disabledReason}
+        disabled={disabled}
         helperText={helperOrDescription}
       />
     </div>
@@ -594,6 +598,7 @@ function IGRPInputNumber({
           ariaDescribedBy={igrpFieldDescribedBy(fieldId, {
             error: errorText,
             disabledReason: reason,
+            disabled,
             helperText: helperOrDescription,
           })}
         />
@@ -603,6 +608,7 @@ function IGRPInputNumber({
           id={fieldId}
           error={errorText}
           disabledReason={reason}
+          disabled={disabled}
           helperText={helperOrDescription}
         />
       </div>
@@ -628,6 +634,7 @@ function IGRPInputNumber({
           helperOrDescription={helperOrDescription}
           error={error}
           disabledReason={reason}
+          disabled={disabled}
           errorMessage={resolvedErrorMessage}
           validationError={validationError}
           setValidationError={setValidationError}

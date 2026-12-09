@@ -30,7 +30,7 @@ relate to it. Put rule content in `.agents/rules/`, never in a bridge.
 - `src/app/` — Next.js App Router routes.
 - `src/app/(igrp)/layout.tsx` — runs auth checks, loads session, wraps the route
   group in `IGRPLayoutFull`.
-- `src/middleware.ts` — NextAuth session validation, honors
+- `src/proxy.ts` — NextAuth session validation (Next.js 16 proxy), honors
   `IGRP_PREVIEW_MODE` / `AUTH_PROVIDER=none`.
 - `src/igrp.template.config.ts` — assembles the IGRP runtime config via
   `igrpBuildConfig`.

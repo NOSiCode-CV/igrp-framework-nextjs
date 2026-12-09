@@ -22,6 +22,17 @@ describe("IGRPUnsavedChangesBar", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
+  it("keeps both buttons in one group, so a narrow bar never splits them across lines", () => {
+    // At 375 px the status text and two loose buttons wrapped: «Guardar» fell alone onto a second line.
+    render(<IGRPUnsavedChangesBar submitLabel="Guardar" onCancel={() => {}} />)
+    const cancel = screen.getByRole("button", { name: "Cancelar" })
+    const primary = screen.getByRole("button", { name: "Guardar" })
+    const group = cancel.parentElement!
+    expect(primary.parentElement).toBe(group)
+    expect(group).not.toHaveAttribute("data-slot", "unsaved-changes-bar")
+    expect(screen.getByRole("status").parentElement).toBe(group.parentElement)
+  })
+
   it("submits the form it names when there is no onSubmit", () => {
     render(<IGRPUnsavedChangesBar submitLabel="Guardar" formId="f" onCancel={() => {}} />)
     const primary = screen.getByRole("button", { name: "Guardar" })

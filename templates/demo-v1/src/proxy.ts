@@ -3,17 +3,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { staleAuthCookies } from "@igrp/framework-next-auth/cookies";
 import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
-// Edge runtime: import the instance from its Edge-safe module, NOT "@/lib/auth"
-// (which also carries Node-only session helpers — see lib/auth-instance.ts).
+// Import the instance from its own module, not "@/lib/auth", which also carries
+// the session helpers for server components (see lib/auth-instance.ts).
 import { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 
 /**
- * Content-Security-Policy-Report-Only baseline. Report-only never blocks a
- * request, so it blocks no XSS either: it only collects the data an enforcing
- * policy needs. Violations are POSTed to `/api/csp-report`, which logs them on
- * the server. Switch the header to `Content-Security-Policy` once those logs
- * are clean.
+ * Content-Security-Policy, enforced in production (see `cspHeaderName`).
+ * Violations are POSTed to `/api/csp-report`, which logs them on the server.
  *
  * style-src allows 'unsafe-inline' deliberately and permanently: Radix (used
  * throughout the design system for Popover/DropdownMenu/Tooltip/Select/
@@ -26,12 +23,17 @@ import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
  * headers for its own scripts, and the root layout passes `x-nonce` to
  * IGRPRootLayout for next-themes' theme boot script.
  */
-function buildCspReportOnly(nonce?: string): string {
+function buildCsp(nonce?: string): string {
+  // A bare domain allows both schemes; an entry written as a URL is used as given.
   const imageDomains = (process.env.NEXT_PUBLIC_ALLOWED_DOMAINS ?? "")
     .split(",")
-    .map((domain) => domain.trim())
+    .map((domain) => domain.trim().replace(/\/+$/, ""))
     .filter(Boolean)
-    .flatMap((domain) => [`https://${domain}`, `http://${domain}`]);
+    .flatMap((domain) =>
+      /^https?:\/\//i.test(domain)
+        ? [domain]
+        : [`https://${domain}`, `http://${domain}`],
+    );
 
   // form-action defaults to 'self' and would otherwise silently block the
   // logout page's cross-origin POST to the IdP's end_session_endpoint.
@@ -48,7 +50,8 @@ function buildCspReportOnly(nonce?: string): string {
     "default-src 'self'",
     `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
+    // blob: is the local preview of a file picked for upload (DS file inputs).
+    `img-src 'self' data: blob:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
     "font-src 'self'",
     "connect-src 'self'",
     `form-action 'self'${authIssuerOrigin ? ` ${authIssuerOrigin}` : ""}`,
@@ -62,17 +65,26 @@ function buildCspReportOnly(nonce?: string): string {
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 /**
+ * Enforced unless IGRP_CSP_ENFORCE=false — the per-environment escape hatch
+ * back to report-only if a deploy hits a violation the policy does not list.
+ */
+const cspHeaderName = () =>
+  process.env.IGRP_CSP_ENFORCE === "false"
+    ? "Content-Security-Policy-Report-Only"
+    : "Content-Security-Policy";
+
+/**
  * Adds the CSP in production. Only the CSP lives here because it carries a
  * per-request nonce; the fixed security headers (X-Frame-Options, HSTS, …)
  * are set by `next.config.ts` `headers()`, which also covers the paths this
- * middleware's matcher skips.
+ * proxy's matcher skips.
  */
 function withSecurityHeaders(
   response: NextResponse,
-  csp = buildCspReportOnly(),
+  csp = buildCsp(),
 ): NextResponse {
   if (IS_PRODUCTION) {
-    response.headers.set("Content-Security-Policy-Report-Only", csp);
+    response.headers.set(cspHeaderName(), csp);
   }
   return response;
 }
@@ -87,11 +99,13 @@ const CSP_REPORT_PATH = "/api/csp-report";
 const PUBLIC_PATHS = ["/api/health", CSP_REPORT_PATH];
 
 // Build-time constant — baked in by Next.js for NEXT_PUBLIC_* vars.
-// Needed for raw URL construction in middleware where next/navigation isn't available.
+// Needed for raw URL construction in the proxy, where next/navigation isn't available.
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /**
- * Next.js middleware: auth check + CSP.
+ * Next.js proxy (the `middleware` file before Next.js 16): auth check + CSP.
+ *
+ * Proxy runs on the Node.js runtime only; Next.js 16 rejects a `runtime` export here.
  *
  * The auth decision (bypass, public paths, logout-pending backstop, token,
  * host logout, callbackUrl) is the framework's `igrpMiddlewareDecision`; this
@@ -100,13 +114,13 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
  * x-current-path is injected as a request header on every passing response so
  * server components can build a callbackUrl when they need to redirect to login.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   return expireStaleAuthCookies(request, await handleRequest(request));
 }
 
 /**
  * Expires this app's previous-generation auth cookies on whatever response the
- * middleware produced (pass-through or redirect alike).
+ * proxy produced (pass-through or redirect alike).
  *
  * Auth cookies are now confined to the app's basePath, under a new name. The
  * names this app used to write at `Path=/` are no longer read, but the browser
@@ -134,13 +148,13 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
   // nonce (`x-nonce`, read by the root layout) to server components.
   const nextWithPath = (): NextResponse => {
     const nonce = btoa(crypto.randomUUID());
-    const csp = buildCspReportOnly(nonce);
+    const csp = buildCsp(nonce);
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-current-path", currentPath);
     requestHeaders.set("x-nonce", nonce);
     // Next.js takes the nonce for its own inline scripts from the request's policy.
     if (IS_PRODUCTION) {
-      requestHeaders.set("Content-Security-Policy-Report-Only", csp);
+      requestHeaders.set(cspHeaderName(), csp);
     }
     return withSecurityHeaders(
       NextResponse.next({ request: { headers: requestHeaders } }),
@@ -173,7 +187,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
     return withSecurityHeaders(NextResponse.redirect(decision.url));
   }
 
-  // i18n: this app is cookie-first (no `persistLocale`), so the middleware
+  // i18n: this app is cookie-first (no `persistLocale`), so the proxy
   // leaves the IGRP_LOCALE cookie alone. A session-first app (one with a
   // profile write-back) reads the token itself and ends with
   //   return igrpSyncLocaleCookie(request, nextWithPath(), token.locale, i18n)
@@ -182,7 +196,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * Which requests wake the middleware.
+ * Which requests wake the proxy.
  *
  * MUST be an object literal of string literals: Next reads `config` at BUILD
  * time by parsing this file, without running it. The previous
@@ -193,7 +207,7 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
  * Same values as the framework default (`auth.config.matcher`). Matchers are
  * basePath-relative. Skips `/_next` and `favicon.ico` as whole segments, and
  * static assets by extension — not every path with a dot, so a page route like
- * `/users/john.doe` still goes through the middleware. A route handler outside
+ * `/users/john.doe` still goes through the proxy. A route handler outside
  * `/api` whose path ends in an asset extension (`/reports/q1.pdf`) skips it
  * too, so it must check the session itself. The fixed security headers come
  * from `next.config.ts` `headers()`, so they reach every path regardless.

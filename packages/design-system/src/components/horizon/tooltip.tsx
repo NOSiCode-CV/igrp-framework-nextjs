@@ -7,16 +7,22 @@ import { Slot } from "radix-ui"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip.js"
 
+/** Open delay of every tooltip, in ms (canvas «Tooltip»: `--duration-tooltip`). */
+const IGRP_TOOLTIP_DELAY = 300
+
 /** True inside an `IGRPTooltipProvider`. */
 const IGRPTooltipContext = createContext(false)
+
+/** True under an `IGRPTooltip` with a label: an `IGRPButton` there skips its own tooltip. */
+const IGRPTooltipTriggerContext = createContext(false)
 
 /** Shares one tooltip delay across many `IGRPTooltip`s (e.g. a row of actions). */
 function IGRPTooltipProvider({
   children,
-  delayDuration = 200,
+  delayDuration = IGRP_TOOLTIP_DELAY,
 }: {
   children: ReactNode
-  /** Tooltip delay in ms. */
+  /** Tooltip delay in ms. Default 300. */
   delayDuration?: number
 }) {
   return (
@@ -34,7 +40,7 @@ interface IGRPTooltipProps {
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
   sideOffset?: number
-  /** Open delay in ms for this tooltip. Default: the provider's delay, or 0 with no provider in scope. */
+  /** Open delay in ms for this tooltip. Default: the provider's delay, or 300 with no provider in scope. */
   delayDuration?: number
   /**
    * Classes for the tooltip content. When `IGRPTooltip` is itself the child of an
@@ -59,7 +65,7 @@ function IGRPTooltip({
   children,
   side = "top",
   align = "center",
-  sideOffset = 6,
+  sideOffset = 8,
   delayDuration,
   className,
   disabled: disabledProp,
@@ -96,9 +102,18 @@ function IGRPTooltip({
     </Tooltip>
   )
 
-  if (hasProvider) return tooltipNode
+  const node = <IGRPTooltipTriggerContext value>{tooltipNode}</IGRPTooltipTriggerContext>
 
-  return <IGRPTooltipProvider delayDuration={delayDuration ?? 0}>{tooltipNode}</IGRPTooltipProvider>
+  if (hasProvider) return node
+
+  return <IGRPTooltipProvider delayDuration={delayDuration ?? IGRP_TOOLTIP_DELAY}>{node}</IGRPTooltipProvider>
 }
 
-export { IGRPTooltip, IGRPTooltipContext, IGRPTooltipProvider, type IGRPTooltipProps }
+export {
+  IGRP_TOOLTIP_DELAY,
+  IGRPTooltip,
+  IGRPTooltipContext,
+  IGRPTooltipProvider,
+  IGRPTooltipTriggerContext,
+  type IGRPTooltipProps,
+}

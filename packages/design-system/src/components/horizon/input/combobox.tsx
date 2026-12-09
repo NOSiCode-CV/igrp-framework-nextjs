@@ -17,7 +17,7 @@ import {
 } from "../../primitives/command.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
 import { IGRPButton } from "../button.js"
-import { IGRPFieldDescription } from "../field-description.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
 import { IGRPIcon } from "../icon/index.js"
@@ -423,13 +423,13 @@ function IGRPCombobox({
     }
 
     return (
-      <div data-slot="combobox-chips" className={cn("mt-2 flex flex-wrap gap-1")}>
+      <div data-slot="combobox-chips" className={cn("mt-2 flex flex-wrap gap-2")}>
         {currentValue.map((val) => {
           const selected = options?.find((opt) => opt.value === val)
           if (!selected) return null
 
           return (
-            <span key={val} className={cn("flex items-center gap-1 rounded-md bg-muted px-2 py-1")}>
+            <span key={val} className={cn("flex items-center gap-1 rounded-pill bg-muted px-2 py-1")}>
               {showStatus && selected.status && <IGRPCircleFull className={igrpColorText(selected.status)} />}
               {showStatus && selected.statusLabel && <span className="sr-only">{selected.statusLabel}: </span>}
 
@@ -439,6 +439,7 @@ function IGRPCombobox({
 
               <IGRPButton
                 className={cn("ml-1 rounded-full text-muted-foreground hover:text-destructive")}
+                iconClassName="size-3.5"
                 onClick={(e) => {
                   moveFocusFrom(e.currentTarget)
                   removeValue(val)
@@ -448,7 +449,7 @@ function IGRPCombobox({
                 iconName="X"
                 size="icon-xs"
                 showIcon
-                variant="outline"
+                variant="ghost"
               />
             </span>
           )
@@ -503,6 +504,7 @@ function IGRPCombobox({
         errorText={errorText}
         className={className}
         required={required}
+        disabled={disabled}
         control={formContext.control}
       >
         {(field) => (
@@ -543,7 +545,7 @@ function IGRPCombobox({
   }
 
   return (
-    <Field className={cn("w-full max-w-full min-w-0")}>
+    <Field data-disabled={disabled || undefined} className={cn("w-full max-w-full min-w-0")}>
       {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
 
       <ComboboxField
@@ -575,11 +577,17 @@ function IGRPCombobox({
         loadError={loadError}
         emptyMessage={emptyMessage}
         aria-invalid={!!errorText}
-        aria-describedby={errorText ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error: errorText, helperText, disabled })}
         aria-required={required}
       />
 
-      <IGRPFieldDescription reserve={!!label} id={fieldId} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={fieldId}
+        error={errorText}
+        helperText={helperText}
+        disabled={disabled}
+      />
     </Field>
   )
 }

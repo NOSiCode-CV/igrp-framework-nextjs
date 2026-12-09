@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { render, screen } from "@testing-library/react"
 
 import { IGRPI18nProvider } from "../../../../i18n/index.js"
-import { IGRPDataTableCellDate } from "../cell.js"
+import { IGRPDataTableCellDate, IGRPDataTableCellTooltip } from "../cell.js"
 
 describe("IGRPDataTableCellDate time zone", () => {
   it("renders a date-only cell as that calendar day", () => {
@@ -59,5 +59,26 @@ describe("IGRPDataTableCellDate time zone", () => {
       </IGRPI18nProvider>
     )
     expect(container).toHaveTextContent("13/10/2026 08:30")
+  })
+})
+
+// Canvas «Horizonte e formatos locais»: date and time is «10/11/2026, 10h42».
+describe("IGRPDataTableCellDate with the time", () => {
+  it("writes «dd/mm/aaaa, HHhMM» in Portuguese", () => {
+    render(
+      <IGRPI18nProvider locale="pt-CV" timeZone="Atlantic/Cape_Verde">
+        <IGRPDataTableCellDate date="2026-11-10T11:42:00Z" dateOptions={{ hour: "2-digit", minute: "2-digit" }} />
+      </IGRPI18nProvider>
+    )
+    expect(screen.getByText("10/11/2026, 10h42")).toBeInTheDocument()
+  })
+})
+
+describe("IGRPDataTableCellTooltip", () => {
+  it("wraps to two lines before the ellipsis", () => {
+    render(<IGRPDataTableCellTooltip text="Gabinete de Estudos, Planeamento e Cooperação" />)
+    const button = screen.getByRole("button")
+    expect(button).toHaveClass("line-clamp-2", "whitespace-normal")
+    expect(button).not.toHaveClass("truncate", "whitespace-nowrap")
   })
 })

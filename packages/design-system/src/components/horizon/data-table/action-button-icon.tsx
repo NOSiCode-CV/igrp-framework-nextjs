@@ -34,7 +34,7 @@ function IGRPDataTableActionTooltip({
   tooltipAlign = "center",
   tooltipClassName,
   tooltipSideOffset = 6,
-  tooltipDelayDuration = 0,
+  tooltipDelayDuration,
   disabled,
   ...slotProps
 }: {

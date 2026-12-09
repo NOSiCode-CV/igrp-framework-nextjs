@@ -40,7 +40,7 @@ function TextWithHighlight({ text, highlight }: { text: string; highlight: strin
   return <>{parts}</>
 }
 
-const igrpTextVariants = cva("transition-[font-size,line-height] duration-300 ease-in-out", {
+const igrpTextVariants = cva("transition-[font-size,line-height] duration-(--duration-slow) ease-(--ease-standard)", {
   variants: {
     size: {
       sm: "text-sm leading-5",
@@ -143,7 +143,8 @@ function IGRPText({
     <Component
       className={cn(
         igrpTextVariants({ size, weight, align, spacing }),
-        animate && "animate-[igrp-text-fade-in_0.3s_ease-in-out_0.1s_both] motion-reduce:animate-none",
+        animate &&
+          "animate-[igrp-text-fade-in_var(--duration-slow)_var(--ease-standard)_0.1s_both] motion-reduce:animate-none",
         className
       )}
       style={truncateStyles}

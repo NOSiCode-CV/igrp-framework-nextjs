@@ -5,7 +5,7 @@ import Link from "next/link"
 import type { Row, RowData } from "./tanstack.js"
 
 import { cn } from "../cn.js"
-import { Button } from "../../primitives/button.js"
+import { Button, buttonVariants } from "../../primitives/button.js"
 import { Dialog } from "../../primitives/dialog.js"
 import {
   Drawer,
@@ -36,7 +36,11 @@ const itemClassName = "h-12 w-full justify-start gap-3 px-4 text-base font-norma
  * sheet first and then opens its own dialog, so two modal layers never trap focus at once.
  * @internal
  */
-function IGRPDataTableActionSheet<TData extends RowData>({ row, actions, label }: IGRPDataTableActionSheetProps<TData>) {
+function IGRPDataTableActionSheet<TData extends RowData>({
+  row,
+  actions,
+  label,
+}: IGRPDataTableActionSheetProps<TData>) {
   const [open, setOpen] = useState(false)
   // The alert or modal action whose dialog is open. The action itself, not its position:
   // `actions` can change while the dialog is open (an action hidden after a save).
@@ -53,13 +57,14 @@ function IGRPDataTableActionSheet<TData extends RowData>({ row, actions, label }
     <>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger asChild>
-          {/* The dropdown trigger's box, so rows keep their height; the invisible ::after
-              grows the touch target to 44px. */}
+          {/* The dropdown trigger's box (32 px, 44 px below 768 px), so rows keep their height;
+              from 768 px the invisible ::after grows the 32 px box to a 44 px touch target. */}
           <button
             ref={triggerRef}
             type="button"
             className={cn(
-              "relative flex items-center justify-center after:absolute after:-inset-3.5 after:content-['']"
+              buttonVariants({ variant: "ghost", size: "icon-sm" }),
+              "relative text-muted-foreground md:after:absolute md:after:-inset-1.5 md:after:content-['']"
             )}
             aria-label={label}
           >

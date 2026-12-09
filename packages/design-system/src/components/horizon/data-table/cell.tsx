@@ -19,6 +19,7 @@ import { igrpDateFnsLocale } from "../../../i18n/date-fns-locale.js"
 import { igrpIsDateOnly, parseLocalDate } from "../../../lib/utilities.js"
 import { igrpDateTimeFormat, igrpNumberFormat } from "../../../lib/intl.js"
 import { IGRPMoney } from "../money.js"
+import { igrpFormatDateTime } from "../timestamp.js"
 
 /**
  * Props for the IGRPDataTableCellCheckbox component.
@@ -32,7 +33,12 @@ interface IGRPDataTableCellCheckboxProps<TData extends RowData> extends React.Co
 }
 
 /** Checkbox for row selection. */
-function IGRPDataTableCellCheckbox<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellCheckboxProps<TData>) {
+function IGRPDataTableCellCheckbox<TData extends RowData>({
+  row,
+  label,
+  className,
+  ...props
+}: IGRPDataTableCellCheckboxProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (
@@ -58,7 +64,12 @@ interface IGRPDataTableCellSwitchProps<TData extends RowData> extends React.Comp
 }
 
 /** Switch for row selection. */
-function IGRPDataTableCellSwitch<TData extends RowData>({ row, label, className, ...props }: IGRPDataTableCellSwitchProps<TData>) {
+function IGRPDataTableCellSwitch<TData extends RowData>({
+  row,
+  label,
+  className,
+  ...props
+}: IGRPDataTableCellSwitchProps<TData>) {
   const i18n = useIGRPi18n()
 
   return (
@@ -197,6 +208,8 @@ function IGRPDataTableCellDate({ date, language, dateOptions, dateFormat }: IGRP
     const value = dateOnly ? parseLocalDate(date) : timeZone ? new TZDate(d, timeZone) : d
     return <span>{format(value, dateFormat, { locale: igrpDateFnsLocale(locale) })}</span>
   }
+  // With the time, the Cabo Verde form «10/11/2026, 10h42» (canvas «Horizonte e formatos locais»).
+  if (dateOptions?.hour) return <span>{igrpFormatDateTime(d, language ?? locale, timeZone)}</span>
   return <span>{igrpDateTimeFormat(language ?? locale, { ...dateOptions, timeZone }).format(d)}</span>
 }
 
@@ -258,9 +271,9 @@ type IGRPDataTableCellTooltipProps = {
 function IGRPDataTableCellTooltip({ text, side = "top", align = "start" }: IGRPDataTableCellTooltipProps) {
   return (
     // IGRPTooltip shares the nearest provider instead of mounting one per cell.
-    <IGRPTooltip label={text} side={side} align={align} sideOffset={4} delayDuration={200} className={cn("max-w-sm")}>
-      {/* A button, so keyboard users can focus it and open the tooltip with the full text. */}
-      <button type="button" className={cn("block w-full cursor-help truncate text-left whitespace-nowrap")}>
+    <IGRPTooltip label={text} side={side} align={align} sideOffset={4}>
+      {/* A button, so keyboard users can focus it and open the tooltip with the full text; two lines, then the ellipsis (canvas «Densidade»). */}
+      <button type="button" className={cn("line-clamp-2 w-full cursor-help text-left whitespace-normal")}>
         {text}
       </button>
     </IGRPTooltip>

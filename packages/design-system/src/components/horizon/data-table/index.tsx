@@ -538,6 +538,17 @@ function IGRPDataTable<TData extends RowData, TValue>({
     setScrollBox(element)
   }, [])
   const edges = useIGRPScrollEdges(scrollBox)
+  // The sticky header's height, as the box's scroll padding: a row scrolled into view (focus,
+  // keyboard) stops below the header, not under it (WCAG 2.4.11).
+  useEffect(() => {
+    const head = scrollBox?.querySelector("thead")
+    if (!scrollBox || !head) return
+    const setHeight = () => scrollBox.style.setProperty("--igrp-table-head-h", `${head.offsetHeight}px`)
+    setHeight()
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(setHeight)
+    observer?.observe(head)
+    return () => observer?.disconnect()
+  }, [scrollBox])
   // `mobile="cards"`: null on the server and while hydrating (CSS picks), then the one that shows.
   const wide = useIGRPDataTableWide()
   const modelRows = table.getRowModel().rows
@@ -645,8 +656,10 @@ function IGRPDataTable<TData extends RowData, TValue>({
       {caption && <TableCaption className="sr-only">{caption}</TableCaption>}
       <TableHeader
         className={cn(
-          // Opaque while it sticks: the page's background, or the card's inside a card.
-          virtualConfig && "sticky top-0 z-10 bg-background in-data-[slot=card]:bg-card",
+          // Opaque while it sticks: the page's background, or the card's inside a card. Static
+          // below 480 px of height, where a sticky header would take too much of the box.
+          virtualConfig &&
+            "sticky top-0 z-(--z-sticky) bg-background in-data-[slot=card]:bg-card [@media(max-height:479px)]:static",
           tableHeaderClassName
         )}
       >
@@ -688,7 +701,11 @@ function IGRPDataTable<TData extends RowData, TValue>({
     <div {...scrollFrame} className={cn("group/scroll relative overflow-hidden rounded-inner border bg-card")}>
       {/* The box itself scrolls, so the sticky header holds; `Table` would add its own
           overflow wrapper in between. */}
-      <div ref={attachScrollBox} className={cn("relative overflow-auto")} style={{ maxHeight }}>
+      <div
+        ref={attachScrollBox}
+        className={cn("relative scroll-pt-(--igrp-table-head-h) overflow-auto [@media(max-height:479px)]:scroll-pt-0")}
+        style={{ maxHeight }}
+      >
         <table
           data-slot="table"
           className={cn("w-full caption-bottom text-sm", igrpDataTableTableClassName(layout), tableClassName)}

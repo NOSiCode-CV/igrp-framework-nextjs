@@ -30,7 +30,11 @@ interface IGRPDataTableRowActionsCellProps<TData extends RowData> {
  * because `useReactTable` mutates state in ways the compiler can't reason about.
  * @internal
  */
-function IGRPDataTableRowActionsCell<TData extends RowData>({ row, actions, rowLabel }: IGRPDataTableRowActionsCellProps<TData>) {
+function IGRPDataTableRowActionsCell<TData extends RowData>({
+  row,
+  actions,
+  rowLabel,
+}: IGRPDataTableRowActionsCellProps<TData>) {
   const i18n = useIGRPi18n()
   // Touch screens get a bottom sheet, a mouse gets the dropdown: same name, same order.
   const coarsePointer = useIGRPCoarsePointer()

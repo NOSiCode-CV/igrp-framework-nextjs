@@ -111,6 +111,20 @@ describe("IGRPDataTable adaptive row actions", () => {
     expect(onConfirm).toHaveBeenCalledOnce()
   })
 
+  // Canvas «Ações por linha»: a 32 px target (44 px below 768 px) with the standard focus ring.
+  it.each([
+    ["a mouse", false],
+    ["a touch screen", true],
+  ])("with %s, the ⋯ is a 32 px target, 44 px below 768 px, with the focus ring", (_, coarse) => {
+    usePointer(coarse)
+    render(<IGRPDataTable columns={columns} data={data} actions={actions} getRowLabel={getRowLabel} />)
+    expect(screen.getByRole("button", { name: "Ações para Alice" })).toHaveClass(
+      "size-8",
+      "max-md:size-11",
+      "focus-visible:focus-ring"
+    )
+  })
+
   it("names the actions column header for screen readers", () => {
     usePointer(false)
     render(<IGRPDataTable columns={columns} data={data} actions={actions} />)

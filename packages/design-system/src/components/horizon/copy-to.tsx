@@ -7,7 +7,7 @@ import { useIGRPi18n } from "../../i18n/index.js"
 import { Button } from "../primitives/button.js"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip.js"
 import { IGRPIcon } from "./icon/index.js"
-import { IGRPTooltipContext, IGRPTooltipProvider } from "./tooltip.js"
+import { IGRP_TOOLTIP_DELAY, IGRPTooltipContext, IGRPTooltipProvider } from "./tooltip.js"
 import { useIGRPToast } from "./toaster.js"
 
 /**
@@ -40,7 +40,7 @@ interface IGRPCopyToProps {
  */
 function IGRPCopyTo({
   value,
-  tooltipDelayDuration = 700,
+  tooltipDelayDuration = IGRP_TOOLTIP_DELAY,
   toastDuration = 3500,
   successMessage: successMessageProp,
   errorMessage: errorMessageProp,
@@ -146,7 +146,7 @@ function IGRPCopyTo({
           </div>
         </Button>
       </TooltipTrigger>
-      <TooltipContent className={cn("px-2 py-1 text-xs")}>{tooltipMessage}</TooltipContent>
+      <TooltipContent>{tooltipMessage}</TooltipContent>
     </Tooltip>
   )
 

@@ -60,7 +60,7 @@ function IGRPCardDetails({
       id={ref}
       className={cn(
         "animate-fade-in gap-3 overflow-hidden motion-reduce:animate-none",
-        "transition-[box-shadow,border-color] duration-200 hover:border-primary/20 hover:shadow-lg",
+        "transition-colors duration-(--duration-fast) hover:border-primary/20",
         className
       )}
       {...props}

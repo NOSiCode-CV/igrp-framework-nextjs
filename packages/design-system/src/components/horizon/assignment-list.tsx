@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { cn } from "./cn.js"
-import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../i18n/index.js"
 import { Button } from "../primitives/button.js"
 import { Checkbox } from "../primitives/checkbox.js"
 import { Input } from "../primitives/input.js"
@@ -76,6 +76,7 @@ const fold = (text: string) =>
 function IGRPAssignmentList(props: IGRPAssignmentListProps) {
   const { label, items, loading = false, className } = props
   const i18n = useIGRPi18n()
+  const locale = useIGRPLocale()
   const t = i18n.assignmentList
   const ids = useId()
   const [query, setQuery] = useState("")
@@ -109,8 +110,8 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
       const on = list.filter((change) => change.assigned).length
       const off = list.length - on
       const parts = [
-        on === 0 ? "" : on === 1 ? t.activatedOne : igrpFormatMessage(t.activatedOther, { n: on }),
-        off === 0 ? "" : off === 1 ? t.deactivatedOne : igrpFormatMessage(t.deactivatedOther, { n: off }),
+        on === 0 ? "" : on === 1 ? t.activatedOne : igrpFormatMessage(t.activatedOther, { n: on }, locale),
+        off === 0 ? "" : off === 1 ? t.deactivatedOne : igrpFormatMessage(t.deactivatedOther, { n: off }, locale),
       ]
       // igrp-i18n-ignore -- a list separator, not text
       toast.success(t.saved, { description: parts.filter(Boolean).join(", ") })
@@ -144,7 +145,7 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
         />
         {!loading && items.length > 0 && (
           <span className={cn("text-sm text-muted-foreground tabular-nums")}>
-            {igrpFormatMessage(t.count, { count: onCount, total: items.length })}
+            {igrpFormatMessage(t.count, { count: onCount, total: items.length }, locale)}
           </span>
         )}
       </div>
@@ -163,17 +164,19 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
             const controlId = `${ids}-${item.id}`
             const descriptionId = item.description ? `${controlId}-description` : undefined
             return (
-              <li key={item.id} className={cn("flex min-h-11 items-center gap-3 px-3 py-2")}>
+              <li key={item.id} className={cn("relative flex min-h-11 items-center gap-3 px-3 py-2")}>
                 {props.mode === "batch" ? (
                   <>
                     <Checkbox
                       id={controlId}
+                      className={cn("relative z-10")}
                       checked={isOn(item)}
                       aria-describedby={descriptionId}
                       onCheckedChange={(checked) => set(item, checked === true)}
                     />
                     <div className={cn("min-w-0 flex-1")}>
-                      <Label htmlFor={controlId} className={cn("break-words")}>
+                      {/* The ::after covers the row: a tap anywhere on it reaches the checkbox (44 px target). */}
+                      <Label htmlFor={controlId} className={cn("break-words after:absolute after:inset-0")}>
                         {item.name}
                       </Label>
                       {item.description && (
@@ -223,9 +226,13 @@ function IGRPAssignmentList(props: IGRPAssignmentListProps) {
                   ? ""
                   : pending === 1
                     ? t.pendingOne
-                    : igrpFormatMessage(t.pendingOther, { n: pending })}
+                    : igrpFormatMessage(t.pendingOther, { n: pending }, locale)}
             </p>
-            {failed && <p className={cn("text-sm text-destructive")}>{t.saveFailed}</p>}
+            {failed && (
+              <p role="alert" className={cn("text-sm text-destructive")}>
+                {t.saveFailed}
+              </p>
+            )}
             {pending === 0 && !saving && (
               <p id={nothingId} className={cn("text-sm text-muted-foreground")}>
                 {t.nothingToSave}

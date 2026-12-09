@@ -114,7 +114,7 @@ function RichTextField({
 }: SurfaceProps) {
   const t = useIGRPi18n().richText
   const editable = !readOnly && !disabled
-  const helperId = `${fieldId}-helper`
+  const helperId = `${fieldId}-description`
   const errorId = `${fieldId}-error`
 
   // Placeholder is read once, at schema build time — the caller remounts this
@@ -143,7 +143,8 @@ function RichTextField({
       role: "textbox",
       "aria-multiline": "true",
       "aria-label": label || t.editorLabel,
-      ...(error ? { "aria-describedby": errorId } : helperText ? { "aria-describedby": helperId } : {}),
+      // A disabled editor shows neither help nor error (board «Campo»).
+      ...(disabled ? {} : error ? { "aria-describedby": errorId } : helperText ? { "aria-describedby": helperId } : {}),
       ...(error ? { "aria-invalid": "true" } : {}),
       ...(required ? { "aria-required": "true" } : {}),
       ...(disabled ? { "aria-disabled": "true" } : {}),
@@ -210,7 +211,7 @@ function RichTextField({
           // Canvas «Identidades v3»: the same box as the other fields.
           "rounded-control border border-input bg-card",
           "has-[[contenteditable=true]:focus-visible]:focus-ring",
-          error && "border-destructive has-[[contenteditable=true]:focus-visible]:outline-destructive",
+          error && "border-destructive has-[[contenteditable=true]:focus-visible]:outline-focus-ring-destructive",
           disabled && "cursor-not-allowed bg-muted text-muted-foreground",
           editorClassName
         )}
@@ -242,8 +243,8 @@ function RichTextField({
         ) : null}
       </div>
 
-      {helperText && !error ? <FieldDescription id={helperId}>{helperText}</FieldDescription> : null}
-      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+      {helperText && !error && !disabled ? <FieldDescription id={helperId}>{helperText}</FieldDescription> : null}
+      {error && !disabled ? <FieldError id={errorId}>{error}</FieldError> : null}
     </Field>
   )
 }

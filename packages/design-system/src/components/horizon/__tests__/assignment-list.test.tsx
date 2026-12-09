@@ -17,6 +17,24 @@ const statusWith = (text: string | RegExp) =>
     .find((element) => (typeof text === "string" ? element.textContent === text : text.test(element.textContent ?? "")))
 
 describe("IGRPAssignmentList, modo batch", () => {
+  it("anuncia a falha ao guardar", async () => {
+    const onSave = vi.fn().mockRejectedValue(new Error("500"))
+    render(<IGRPAssignmentList mode="batch" label="Perfis" items={items} onSave={onSave} />)
+    await userEvent.click(screen.getByRole("checkbox", { name: /Gestor de processos/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível guardar. Tente novamente.")
+  })
+
+  it("toda a linha liga e desliga a checkbox (alvo de 44 px a 375 px)", () => {
+    render(<IGRPAssignmentList mode="batch" label="Perfis" items={items} onSave={vi.fn()} />)
+    const checkbox = screen.getByRole("checkbox", { name: /Gestor de processos/ })
+    const row = checkbox.closest("li")!
+    expect(row).toHaveClass("relative", "min-h-11")
+    // The label's ::after covers the row, so a tap anywhere on it reaches the checkbox.
+    expect(within(row).getByText("Gestor de processos")).toHaveClass("after:absolute", "after:inset-0")
+    expect(checkbox).toHaveClass("relative", "z-10")
+  })
+
   it("usa checkboxes e conta as alterações por guardar", async () => {
     render(<IGRPAssignmentList mode="batch" label="Perfis" items={items} onSave={vi.fn()} />)
     await userEvent.click(screen.getByRole("checkbox", { name: /Gestor de processos/ }))
@@ -91,7 +109,7 @@ describe("IGRPAssignmentList, modo immediate", () => {
     const toggle = screen.getByRole("switch", { name: /Gestor de processos/ })
     await userEvent.click(toggle)
     await waitFor(() => expect(toggle).not.toBeChecked())
-    expect(await screen.findByText("Não foi possível guardar. Tente novamente.")).toBeInTheDocument()
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeInTheDocument()
   })
 })
 

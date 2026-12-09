@@ -54,6 +54,25 @@ describe("IGRPDataTable virtualization", () => {
     expect(screen.getByRole("columnheader", { name: "Nome" })).toBeInTheDocument()
   })
 
+  // Canvas «Tabela de dados»: a focused row never hides under the sticky header (WCAG 2.4.11),
+  // and below 480 px of height the header stops sticking.
+  it("pads the scroll box by the sticky header's height, and the header is static on short screens", () => {
+    render(<IGRPDataTable columns={columns} data={data} getRowId={getRowId} virtualize />)
+    const thead = screen.getAllByRole("rowgroup")[0]!
+    expect(thead.tagName).toBe("THEAD")
+    expect(thead).toHaveClass("sticky", "[@media(max-height:479px)]:static")
+    const box = thead.closest("table")!.parentElement!
+    expect(box).toHaveClass("scroll-pt-(--igrp-table-head-h)", "[@media(max-height:479px)]:scroll-pt-0")
+    expect(box.style.getPropertyValue("--igrp-table-head-h")).toBe("45px")
+  })
+
+  it("marks a selected row with data-state=selected", async () => {
+    render(<IGRPDataTable columns={columns} data={data} getRowId={getRowId} virtualize />)
+    await userEvent.click(screen.getAllByRole("checkbox")[2]!)
+    expect(screen.getByText("Pessoa 1").closest("tr")).toHaveAttribute("data-state", "selected")
+    expect(screen.getByText("Pessoa 0").closest("tr")).not.toHaveAttribute("data-state")
+  })
+
   it("select-all selects every row, including the ones not rendered", async () => {
     const onSelectionChange = vi.fn()
     render(

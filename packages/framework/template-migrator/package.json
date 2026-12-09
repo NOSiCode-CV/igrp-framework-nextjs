@@ -1,6 +1,6 @@
 {
   "name": "@igrp/template-migrator",
-  "version": "0.2.0-beta.29",
+  "version": "0.3.0-next.5",
   "description": "CLI to apply IGRP template migrations to consumer apps",
   "author": "IGRP Labs Team",
   "license": "MIT",
@@ -38,7 +38,7 @@
     "sync:template-lock": "tsx scripts/sync-template-lock.ts",
     "test": "vitest run",
     "test:mutation": "stryker run",
-    "release": "pnpm typecheck && pnpm test && pnpm check:drift && pnpm build && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag latest --no-git-checks",
+    "release": "pnpm typecheck && pnpm test && pnpm check:drift && pnpm build && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag next --no-git-checks",
     "clean": "rimraf dist"
   },
   "devDependencies": {
@@ -55,7 +55,7 @@
   },
   "publishConfig": {
     "registry": "https://sonatype.nosi.cv/repository/igrp/",
-    "tag": "latest",
+    "tag": "next",
     "access": "public"
   },
   "files": [

@@ -40,7 +40,7 @@ const tabListVariants = cva("gap-1.5", {
       default: "",
       outline: "bg-transparent",
       pills: "gap-1.5 bg-transparent",
-      underline: "h-auto gap-2 rounded-none border-b bg-transparent text-foreground",
+      underline: "h-auto gap-1 rounded-none border-b bg-transparent text-foreground",
       cards:
         "relative h-auto gap-0.5 bg-transparent p-0 before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-border",
     },
@@ -67,7 +67,9 @@ const tabTriggerVariants = cva("px-4 py-1.5", {
       outline: "data-active:border-transparent! data-active:bg-muted! data-active:shadow-none!",
       pills:
         "rounded-full data-active:border-transparent! data-active:bg-primary! data-active:text-primary-foreground! data-active:shadow-none!",
-      underline: "hover:bg-muted hover:text-foreground data-active:after:bg-active-bar data-active:hover:bg-muted",
+      // Canvas «Horizonte»: 40 px, padding 12, 500 at rest and 600 selected; a 2 px indicator inset 8 px, radius 2.
+      underline:
+        "h-10 px-3 font-medium after:rounded-[2px] group-data-horizontal/tabs:after:inset-x-2 hover:bg-muted hover:text-foreground data-active:font-semibold data-active:after:bg-active-bar data-active:hover:bg-muted",
       cards:
         "overflow-hidden rounded-b-none border-x border-t border-b-0 border-border bg-muted py-2 data-active:z-10 data-active:border-border! data-active:bg-background! data-active:shadow-none!",
     },
@@ -151,7 +153,7 @@ interface IGRPTabsProps extends Omit<React.ComponentProps<typeof Tabs>, "childre
   badgePlacement?: "start" | "end"
   /** Show border around content. */
   contentBorder?: boolean
-  /** Tab list variant (default, outline, pills, underline, cards). */
+  /** Tab list variant (default, outline, pills, underline, cards). Default `underline` (canvas «Horizonte»). */
   variant?: VariantProps<typeof tabListVariants>["variant"]
   /** Full-width tab list. */
   fullWidth?: boolean
@@ -178,7 +180,7 @@ interface IGRPTabsProps extends Omit<React.ComponentProps<typeof Tabs>, "childre
 // Selected indicator: 2px bar plus weight 600, so selection is not shown by colour alone.
 // `data-selected`, not aria-current: a clicked item looks selected while its route loads.
 const navLinkClassName =
-  "relative inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring data-selected:font-semibold data-selected:text-foreground data-selected:after:absolute data-selected:after:inset-x-0 data-selected:after:-bottom-px data-selected:after:h-0.5 data-selected:after:bg-active-bar"
+  "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring data-selected:font-semibold data-selected:text-foreground data-selected:after:absolute data-selected:after:inset-x-2 data-selected:after:-bottom-px data-selected:after:h-0.5 data-selected:after:rounded-[2px] data-selected:after:bg-active-bar"
 
 interface NavMeasure {
   /** Width available in the bar. */
@@ -265,7 +267,7 @@ function IGRPTabs({
   defaultValue,
   value: controlledValue,
   onValueChange,
-  variant,
+  variant = "underline",
   fullWidth,
   id,
   name,
@@ -439,6 +441,8 @@ function IGRPTabs({
   )
 
   if (as === "nav") {
+    // The route moved: the click it answered is done. Without this, Back to `from` revived it.
+    if (pending && pending.from !== currentValue) setPending(null)
     const pendingValue =
       pending && pending.from === currentValue && pending.value !== currentValue ? pending.value : undefined
     const selectedValue = pendingValue ?? currentValue

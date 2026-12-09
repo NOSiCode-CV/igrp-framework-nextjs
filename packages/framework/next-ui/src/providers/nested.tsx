@@ -39,8 +39,9 @@ export function IGRPNestedProviders({
 }: IGRPNestedProvidersArgs) {
   return (
     <IGRPSessionProvider {...sessionArgs} session={session}>
-      {/* IGRPTooltipProvider so every IGRPTooltip in the app shares it instead of mounting its own. */}
-      <IGRPTooltipProvider delayDuration={0}>
+      {/* IGRPTooltipProvider so every IGRPTooltip in the app shares it instead of mounting its own,
+          with the design system's 300 ms delay. */}
+      <IGRPTooltipProvider>
         <IGRPThemeProvider
           attribute="class"
           defaultTheme="system"

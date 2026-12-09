@@ -31,7 +31,7 @@ import { igrpFormatMessage, useIGRPi18n } from "../../i18n/index.js"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip.js"
 import { cn } from "./cn.js"
 import { IGRPIcon } from "./icon/index.js"
-import { IGRPTooltipContext } from "./tooltip.js"
+import { IGRP_TOOLTIP_DELAY, IGRPTooltipContext } from "./tooltip.js"
 
 interface IGRPInfoTipProps {
   /** The label the help explains: the button is named «Mais informação sobre {label}». */
@@ -91,9 +91,11 @@ function IGRPInfoTip({ label, content, side = "top", className }: IGRPInfoTipPro
           }}
           onBlur={close}
           className={cn(
-            // The invisible ::after grows the touch target to 44px without moving the label.
-            "relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
-            "pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']",
+            // The invisible ::after grows the 24px button to a 44px target (below 768px, record 46,
+            // and with any coarse pointer) without moving the label.
+            "relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
+            "max-md:after:absolute max-md:after:-inset-2.5 max-md:after:content-['']",
+            "pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
             className
           )}
         >
@@ -116,7 +118,8 @@ function IGRPInfoTip({ label, content, side = "top", className }: IGRPInfoTipPro
     </Tooltip>
   )
 
-  return hasProvider ? tip : <TooltipProvider delayDuration={0}>{tip}</TooltipProvider>
+  // Hover previews after the shared 300 ms; focus and the pinning press open at once (Radix and `onClick`).
+  return hasProvider ? tip : <TooltipProvider delayDuration={IGRP_TOOLTIP_DELAY}>{tip}</TooltipProvider>
 }
 
 export { IGRPInfoTip, type IGRPInfoTipProps }

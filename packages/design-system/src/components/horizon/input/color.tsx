@@ -16,6 +16,7 @@ import {
 } from "../../primitives/dropdown-menu.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { hexToFormat, formatToHex, detectFormat, type ColorFormat } from "../../../lib/color-utils.js"
 import { Field, FieldError } from "../../primitives/field.js"
@@ -246,7 +247,7 @@ function ColorField({
         {/* Swatch — overflow-hidden removed so focus ring is not clipped */}
         <div
           className={cn(
-            "relative size-9 shrink-0 rounded-md border border-input shadow-xs max-md:size-11",
+            "relative size-(--control-h) shrink-0 rounded-md border border-input",
             "has-[:focus-visible]:focus-ring",
             invalid && "border-destructive",
             disabled && "opacity-50"
@@ -355,14 +356,14 @@ function ColorField({
               ratio: ratioFormat.format(Math.floor(contrastRatio * 10) / 10),
             })}
           </p>
-          {/* A picture of the result, not a control: hidden from the tab order and the accessibility tree. */}
+          {/* A picture of the result, not text: the sample is drawn by a pseudo-element, so a failing pair is
+              not reported by contrast checkers as the page's own text. */}
           <span
             aria-hidden="true"
-            className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium"
+            data-sample={i18n.inputColor.contrastSample}
+            className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium before:content-[attr(data-sample)]"
             style={{ backgroundColor: hexValue, color: contrastHex! }}
-          >
-            {i18n.inputColor.contrastSample}
-          </span>
+          />
         </div>
       )}
     </div>
@@ -427,6 +428,7 @@ function IGRPInputColor({
         helperText={helperText}
         className={className}
         required={required}
+        disabled={disabled}
         control={formContext.control}
       >
         {(field, fieldState) => (
@@ -448,7 +450,7 @@ function IGRPInputColor({
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && <IGRPLabel label={label} className={labelClassName} required={required} id={controlId} />}
 
       <ColorField
@@ -458,20 +460,10 @@ function IGRPInputColor({
         onChange={(display) => onChange?.(display)}
         hasError={!!error}
         aria-required={required}
-        aria-describedby={
-          [helperText && !error ? `${fieldId}-helper` : null, error ? `${fieldId}-error` : null]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled })}
       />
 
-      {helperText && !error && (
-        <p id={`${fieldId}-helper`} className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-          {helperText}
-        </p>
-      )}
-
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription reserve={false} id={fieldId} error={error} helperText={helperText} disabled={disabled} />
     </Field>
   )
 }

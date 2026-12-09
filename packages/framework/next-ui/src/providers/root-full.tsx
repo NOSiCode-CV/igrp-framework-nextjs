@@ -21,7 +21,7 @@ export type IGRPRootProvidersFullProps = {
   /** The toaster element; `null` renders none. Defaults to `IGRPTemplateToaster` with `toasterConfig`. */
   toaster?: React.ReactNode | null;
   children: React.ReactNode;
-  /** Class of the `<main>` around `children` (merged over the canvas padding `px-6 pt-5 pb-6` and `flex flex-col gap-4`). */
+  /** Class of the `<main>` around `children` (merged over the canvas padding `px-4 md:px-6 pt-5 pb-6`, the 1280 px page width and `flex flex-col gap-4`). */
   className?: string;
   /** Text of the skip link. Defaults to the chrome catalog (`shell.skipToContent`). */
   skipToContentLabel?: string;
@@ -35,7 +35,7 @@ export const IGRP_MAIN_CONTENT_ID = 'igrp-main-content';
  * which put the header inside the main landmark. Keep in step with the DS.
  */
 const SIDEBAR_INSET_CLASS =
-  'relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2';
+  'relative flex w-full flex-1 flex-col bg-background lg:peer-data-[variant=inset]:m-2 lg:peer-data-[variant=inset]:ml-0 lg:peer-data-[variant=inset]:rounded-xl lg:peer-data-[variant=inset]:shadow-(--shadow-raised) lg:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2';
 
 export function IGRPRootProvidersFull({
   sidebar,
@@ -58,7 +58,8 @@ export function IGRPRootProvidersFull({
       id={IGRP_MAIN_CONTENT_ID}
       tabIndex={-1}
       className={cn(
-        'flex flex-col gap-4 px-6 pt-5 pb-6 outline-none scroll-mt-28 sm:scroll-mt-16',
+        // Canvas «Forma, ícones e grelha»: 16 px margins below 768 px, 24 px above; the page tops out at 1280 px.
+        'mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-4 pt-5 pb-6 outline-none scroll-mt-28 sm:scroll-mt-16 md:px-6',
         className,
       )}
     >
@@ -68,7 +69,8 @@ export function IGRPRootProvidersFull({
 
   const shell = hasSidebar ? (
     <>
-      <div className="z-45">{sidebar}</div>
+      {/* --z-sticky like the header: under banners, dialogs and popovers (record 67; was z-45, above the dialog overlay). */}
+      <div className="z-(--z-sticky)">{sidebar}</div>
       <div data-slot="sidebar-inset" className={cn(SIDEBAR_INSET_CLASS, 'min-w-0')}>
         {header}
         {main}
@@ -76,7 +78,8 @@ export function IGRPRootProvidersFull({
       </div>
     </>
   ) : (
-    <div className="flex min-h-screen flex-col w-full">
+    // bg-background like SidebarInset: the app's body may be transparent (demo-v1's globals.css).
+    <div className="flex min-h-screen w-full min-w-0 flex-col bg-background">
       {header}
       {main}
       {toasterNode}
@@ -93,7 +96,7 @@ export function IGRPRootProvidersFull({
             <a
               href={`#${IGRP_MAIN_CONTENT_ID}`}
               className={cn(
-                'sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:focus-ring',
+                'sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-(--shadow-raised) focus:focus-ring',
               )}
             >
               {skipToContentLabel ?? chrome.shell.skipToContent}

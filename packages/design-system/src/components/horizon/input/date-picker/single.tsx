@@ -9,15 +9,17 @@ import { toLocalDate } from "../../../../lib/calendar-utils.js"
 import { IGRP_DEFAULT_DATE_FORMAT } from "../../../../lib/utilities.js"
 import { cn } from "../../cn.js"
 import { type IGRPDatePickerBaseProps } from "../../../../types.js"
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../../primitives/form.js"
+import { FormControl, FormField, FormItem, FormLabel } from "../../../primitives/form.js"
 import { Button } from "../../../primitives/button.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover.js"
 import { IGRPButton } from "../../button.js"
 import { IGRPCalendarSingle, type IGRPCalendarSingleProps } from "../../calendar/single.js"
 import { IGRPLabel, IGRPRequiredMark } from "../../label.js"
-import { Field, FieldDescription, FieldError } from "../../../primitives/field.js"
+import { Field } from "../../../primitives/field.js"
 import { useIGRPi18n, useIGRPLocale } from "../../../../i18n/index.js"
 import { igrpDateFnsLocale } from "../../../../i18n/date-fns-locale.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../../field-description.js"
+import { IGRPFormFieldMessage } from "../../form/form-field.js"
 
 /** @internal Popover + calendar + clear button. */
 function DatePickerSingleField({
@@ -84,10 +86,7 @@ function DatePickerSingleField({
             aria-labelledby={labelId ? `${labelId} ${triggerId}-value` : undefined}
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
-            className={cn(
-              "group w-full justify-between border-input font-normal shadow-xs",
-              !value && "text-muted-foreground"
-            )}
+            className={cn("group w-full justify-between border-input font-normal", !value && "text-muted-foreground")}
           >
             <span id={`${triggerId}-value`} className={cn("truncate", !value && "text-muted-foreground")}>
               {displayText}
@@ -187,12 +186,12 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
 
   if (formContext) {
     return (
-      <Field className={className}>
+      <Field data-disabled={disabled || undefined} className={className}>
         <FormField
           control={formContext.control}
           name={fieldName}
-          render={({ field, fieldState }) => (
-            <FormItem>
+          render={({ field }) => (
+            <FormItem data-disabled={disabled || undefined}>
               {label && (
                 <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
                   {label}
@@ -219,8 +218,12 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
                 />
               </FormControl>
 
-              {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-              <FormMessage className={cn("text-xs")} message={error} />
+              <IGRPFormFieldMessage
+                reserve={false}
+                helperText={helperText}
+                error={error}
+                disabled={!!disabled || disabledPicker}
+              />
             </FormItem>
           )}
         />
@@ -229,7 +232,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
   }
 
   return (
-    <Field className={className}>
+    <Field data-disabled={disabled || undefined} className={className}>
       {label && (
         <IGRPLabel
           label={label}
@@ -242,7 +245,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
       <DatePickerSingleField
         {...fieldProps}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+        aria-describedby={igrpFieldDescribedBy(fieldId, { error, helperText, disabled: !!disabled || disabledPicker })}
         value={displayDate}
         onChange={(val) => {
           setLocalDate(val)
@@ -254,8 +257,13 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
         }}
       />
 
-      {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
-      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+      <IGRPFieldDescription
+        reserve={false}
+        id={fieldId}
+        error={error}
+        helperText={helperText}
+        disabled={!!disabled || disabledPicker}
+      />
     </Field>
   )
 }

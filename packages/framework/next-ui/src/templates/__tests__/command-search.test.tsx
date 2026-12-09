@@ -83,7 +83,7 @@ describe('IGRPTemplateCommandSearch', () => {
 
     expect(errors).toEqual([]);
     const input = document.body.querySelector<HTMLInputElement>('[data-slot="command-input"]');
-    expect(input?.placeholder).toBe('Digite um comando ou pesquisa...');
+    expect(input?.placeholder).toBe('Escreva um comando ou pesquise…');
     const items = [...document.body.querySelectorAll('[data-slot="command-item"]')].map(
       (el) => el.textContent,
     );
@@ -189,6 +189,40 @@ describe('IGRPTemplateCommandSearch', () => {
     });
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(document.activeElement).toBe(trigger);
+  });
+
+  describe('trigger', () => {
+    const trigger = () => document.body.querySelector<HTMLButtonElement>('button')!;
+
+    it('names itself with the shortcut and announces the dialog it opens', () => {
+      mount(<IGRPTemplateCommandSearch />);
+      // The name starts with the visible word, so voice control finds it (WCAG 2.5.3).
+      expect(trigger().getAttribute('aria-label')).toBe('Pesquisar (Ctrl+K)');
+      expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+      expect(trigger().getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+    });
+
+    it('shows the pt-PT label and one DS key per shortcut key, hidden from assistive tech', () => {
+      mount(<IGRPTemplateCommandSearch />);
+      expect(trigger().textContent).toContain('Pesquisar…');
+      const keys = [...trigger().querySelectorAll('[data-slot="kbd"]')];
+      expect(keys.map((key) => key.textContent)).toEqual(['Ctrl', 'K']);
+      expect(keys[0]!.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it('matches the other header controls and never fixes a width that clips the shortcut', () => {
+      // size="lg" made it 44 px with 16 px text, and a fixed 160 px width cut the K off
+      // between 640 and 1023 px: the content needs 168 px.
+      mount(<IGRPTemplateCommandSearch />);
+      expect(trigger().dataset.size).toBe('default');
+      expect(trigger().className).not.toMatch(/(^|\s)(sm|md|lg|xl):w-\d/);
+    });
+
+    it('is a tooltip trigger, for the widths that hide the visible label', () => {
+      mount(<IGRPTemplateCommandSearch />);
+      // Radix marks its tooltip trigger with data-state; the plain button has none.
+      expect(trigger().getAttribute('data-state')).toBe('closed');
+    });
   });
 
   it('opens with no commands and shows the pt-PT empty state', async () => {

@@ -192,7 +192,7 @@ interface IGRPDialogFormFooterProps {
   /** `id` of the `<form>` the submit button submits. */
   form: string
   submitLabel: React.ReactNode
-  /** Text while `pending` (e.g. «A criar…»). */
+  /** Text while `pending` (e.g. «A criar…»). Defaults to «A guardar…» (`form.saving`). */
   pendingLabel?: string
   pending?: boolean
   /** Why it cannot be saved yet. Keeps submit focusable but `aria-disabled`, and shows the reason. */
@@ -281,7 +281,7 @@ function IGRPDialogFormFooter({
         form={form}
         className={buttonClassName}
         loading={pending}
-        loadingText={pendingLabel}
+        loadingText={pendingLabel ?? i18n.form.saving}
         aria-disabled={blocked || undefined}
         aria-describedby={blocked ? reasonId : undefined}
         onClick={blockClick}

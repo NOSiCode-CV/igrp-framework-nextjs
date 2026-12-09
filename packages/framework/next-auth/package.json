@@ -1,6 +1,6 @@
 {
   "name": "@igrp/framework-next-auth",
-  "version": "0.2.0-beta.12",
+  "version": "0.3.0-next.1",
   "description": "IGRP Framework for Next.js | Auth",
   "author": "IGRP Team",
   "license": "MIT",
@@ -113,7 +113,7 @@
     "build:js": "tsdown",
     "build": "pnpm clean && pnpm build:js",
     "clean-all": "rimraf node_modules && rimraf dist && rimraf tsconfig.tsbuildinfo",
-    "release": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag latest --no-git-checks",
+    "release": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm publish --registry=https://sonatype.nosi.cv/repository/igrp/ --tag next --no-git-checks",
     "test": "vitest run",
     "test:mutation": "stryker run"
   },
@@ -142,7 +142,7 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://sonatype.nosi.cv/repository/igrp/",
-    "tag": "latest"
+    "tag": "next"
   },
   "keywords": [
     "igrp",

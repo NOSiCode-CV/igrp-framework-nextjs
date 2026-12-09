@@ -16,6 +16,7 @@ import {
   type ColumnDef,
   type IGRPDataTableAction,
   type IGRPDataTableProps,
+  type RowSelectionState,
 } from '@igrp/igrp-framework-react-design-system';
 import { useReducer, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -81,48 +82,78 @@ const columns: ColumnDef<UserRow>[] = [
   },
   {
     accessorKey: 'name',
-    header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Name" />,
+    header: ({ column }) => (
+      <IGRPDataTableHeaderSortToggle
+        column={column}
+        title='Name'
+      />
+    ),
     cell: ({ row }) => row.original.name,
   },
   {
     accessorKey: 'role',
-    header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Role" />,
+    header: ({ column }) => (
+      <IGRPDataTableHeaderSortToggle
+        column={column}
+        title='Role'
+      />
+    ),
     cell: ({ row }) => row.original.role,
   },
   {
     accessorKey: 'status',
     // Without it the auto filter matches by substring, so «Active» also kept «Inactive».
     filterFn: IGRPDataTableFacetedFilterFn,
-    header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Status" />,
+    header: ({ column }) => (
+      <IGRPDataTableHeaderSortToggle
+        column={column}
+        title='Status'
+      />
+    ),
     cell: ({ row }) => (
       <IGRPDataTableCellBadge
         label={row.original.status}
         color={getStatusBadgeColor(row.original.status)}
-        variant="soft"
+        variant='soft'
       />
     ),
   },
   {
     accessorKey: 'amount',
-    header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Amount" />,
+    header: ({ column }) => (
+      <IGRPDataTableHeaderSortToggle
+        column={column}
+        title='Amount'
+      />
+    ),
     cell: ({ row }) => (
       <IGRPDataTableCellAmount
         field={String(row.original.amount)}
-        currency="USD"
-        language="en-US"
+        currency='USD'
+        language='en-US'
       />
     ),
-  },  
+  },
   {
     accessorKey: 'createdAt',
-    header: ({ column }) => <IGRPDataTableHeaderSortToggle column={column} title="Created At" />,
+    header: ({ column }) => (
+      <IGRPDataTableHeaderSortToggle
+        column={column}
+        title='Created At'
+      />
+    ),
     cell: ({ row }) => <IGRPDataTableCellDate date={row.original.createdAt} />,
   },
   {
     accessorKey: 'website',
     header: 'Website',
     cell: ({ row }) => (
-      <IGRPDataTableCellLink href={row.original.website} target="_blank" showIcon iconName="ExternalLink">
+      <IGRPDataTableCellLink
+        href={row.original.website}
+        target='_blank'
+        showIcon
+        iconName='ExternalLink'
+      >
         Profile
       </IGRPDataTableCellLink>
     ),
@@ -149,7 +180,7 @@ export const Default: Story = {
     columns,
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -163,7 +194,12 @@ export const WithClientFilters: Story = {
     clientFilters: [
       {
         columnId: 'name',
-        component: ({ column }) => <IGRPDataTableFilterInput column={column} placeholder="Search by name" />,
+        component: ({ column }) => (
+          <IGRPDataTableFilterInput
+            column={column}
+            placeholder='Search by name'
+          />
+        ),
       },
       {
         columnId: 'role',
@@ -171,8 +207,8 @@ export const WithClientFilters: Story = {
           <IGRPDataTableFilterSelect
             column={column}
             options={roleOptions}
-            placeholder="Select role"
-            className="min-w-44"
+            placeholder='Select role'
+            className='min-w-44'
           />
         ),
       },
@@ -182,15 +218,15 @@ export const WithClientFilters: Story = {
           <IGRPDataTableFilterFaceted
             column={column}
             options={statusOptions}
-            placeholder="Status"
-            iconName="BadgeCheck"
+            placeholder='Status'
+            iconName='BadgeCheck'
           />
         ),
       },
     ],
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -204,7 +240,7 @@ export const WithPagination: Story = {
     pageSizePagination: [5, 10, 20],
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -219,7 +255,7 @@ export const WithNumericPagination: Story = {
     pageSizePagination: [5, 10, 20],
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -233,7 +269,7 @@ export const WithSwitchSelection: Story = {
     selection: 'switch',
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -253,7 +289,7 @@ export const WithToggleColumns: Story = {
     toggleOptionsLabel: 'Show/Hide columns',
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -266,13 +302,13 @@ export const ServerSideFilterMode: Story = {
     isServerSide: true,
     showFilter: true,
     serverFilterComponent: (
-      <div className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
+      <div className='rounded-md border px-3 py-2 text-sm text-muted-foreground'>
         Custom server-side filter UI area
       </div>
     ),
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -282,8 +318,13 @@ const columnsWithExpand: ColumnDef<UserRow>[] = [
   {
     id: 'expand',
     // A header cell needs a name even when it shows nothing.
-    header: () => <span className="sr-only">Expand</span>,
-    cell: ({ row }) => <IGRPDataTableCellExpander row={row} field="user" />,
+    header: () => <span className='sr-only'>Expand</span>,
+    cell: ({ row }) => (
+      <IGRPDataTableCellExpander
+        row={row}
+        field='user'
+      />
+    ),
     enableSorting: false,
     enableHiding: false,
     size: 46,
@@ -297,7 +338,7 @@ export const WithExpandableRows: Story = {
     columns: columnsWithExpand,
     getRowCanExpand: () => true,
     renderSubComponent: (row) => (
-      <div className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm">
+      <div className='grid gap-2 rounded-md bg-muted/40 p-3 text-sm'>
         <p>
           <strong>User:</strong> {row.original.name}
         </p>
@@ -314,7 +355,7 @@ export const WithExpandableRows: Story = {
     ),
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
@@ -333,8 +374,12 @@ export const ColumnModelStable: Story = {
   render: (args) => {
     const [count, bump] = useReducer((n: number) => n + 1, 0);
     return (
-      <div className="mx-auto w-full max-w-7xl p-4">
-        <button type="button" data-testid="bump" onClick={bump}>
+      <div className='mx-auto w-full max-w-7xl p-4'>
+        <button
+          type='button'
+          data-testid='bump'
+          onClick={bump}
+        >
           unrelated re-render: {count}
         </button>
         <IGRPDataTable {...args} />
@@ -370,16 +415,22 @@ export const WithSelectedRows: Story = {
     columns,
   },
   render: function Render(args) {
-    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '0': true, '2': true });
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>({ '0': true, '2': true });
     return (
-      <div className="mx-auto w-full max-w-7xl p-4">
-        <IGRPDataTable {...args} rowSelection={rowSelection} onRowSelectionChange={setRowSelection} />
+      <div className='mx-auto w-full max-w-7xl p-4'>
+        <IGRPDataTable
+          {...args}
+          rowSelection={rowSelection}
+          onRowSelectionChange={setRowSelection}
+        />
       </div>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const boxes = await canvas.findAllByRole('checkbox', { name: /^(Selecionar linha|Select row)$/ });
+    const boxes = await canvas.findAllByRole('checkbox', {
+      name: /^(Selecionar linha|Select row)$/,
+    });
     expect(boxes[0]).toBeChecked();
     expect(boxes[1]).not.toBeChecked();
     expect(boxes[2]).toBeChecked();
@@ -402,11 +453,17 @@ export const Virtualized: Story = {
   render: function Render(args) {
     const [selected, setSelected] = useState(0);
     return (
-      <div className="mx-auto w-full max-w-7xl p-4">
-        <p className="mb-2 text-sm text-muted-foreground" aria-live="polite">
+      <div className='mx-auto w-full max-w-7xl p-4'>
+        <p
+          className='mb-2 text-sm text-muted-foreground'
+          aria-live='polite'
+        >
           {selected} / {manyRows.length}
         </p>
-        <IGRPDataTable {...args} onSelectionChange={(picked) => setSelected(picked.length)} />
+        <IGRPDataTable
+          {...args}
+          onSelectionChange={(picked) => setSelected(picked.length)}
+        />
       </div>
     );
   },
@@ -422,13 +479,31 @@ export const Virtualized: Story = {
 
 const rowActions: IGRPDataTableAction<UserRow>[] = [
   { type: 'link', label: 'Ver', href: (row) => `/users/${row.original.id}`, icon: 'Eye' },
-  { type: 'modal', label: 'Editar', icon: 'Pencil', render: (row, close) => (
-    <div className="flex flex-col gap-3 p-6">
-      <p>{row.original.name}</p>
-      <button type="button" className="self-start underline" onClick={close}>Fechar</button>
-    </div>
-  ) },
-  { type: 'alert', label: 'Eliminar', icon: 'Trash2', title: 'Eliminar utilizador?', description: 'O utilizador perde o acesso.', onConfirm: () => {} },
+  {
+    type: 'modal',
+    label: 'Editar',
+    icon: 'Pencil',
+    render: (row, close) => (
+      <div className='flex flex-col gap-3 p-6'>
+        <p>{row.original.name}</p>
+        <button
+          type='button'
+          className='self-start underline'
+          onClick={close}
+        >
+          Fechar
+        </button>
+      </div>
+    ),
+  },
+  {
+    type: 'alert',
+    label: 'Eliminar',
+    icon: 'Trash',
+    title: 'Eliminar utilizador?',
+    description: 'O utilizador perde o acesso.',
+    onConfirm: () => {},
+  },
 ];
 
 const rowActionsArgs = {
@@ -444,21 +519,27 @@ export const RowActionsWithMouse: Story = {
   // These two stories gate on axe, unlike the rest of the file.
   parameters: { a11y: { test: 'error' } },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(document.body);
-    await userEvent.click(await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }),
+    );
     const menu = await page.findByRole('menu');
-    const items = within(menu).getAllByRole('menuitem').map((item) => item.textContent);
+    const items = within(menu)
+      .getAllByRole('menuitem')
+      .map((item) => item.textContent);
     expect(items).toEqual(['Ver', 'Editar', 'Eliminar']);
     // Close it: an open Radix menu aria-hides the rest of the page, which axe flags on the root.
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: /^(Ações para|Actions for) User 1$/ })).toHaveFocus()
+      expect(
+        canvas.getByRole('button', { name: /^(Ações para|Actions for) User 1$/ }),
+      ).toHaveFocus(),
     );
   },
 };
@@ -490,14 +571,16 @@ export const RowActionsOnTouch: Story = {
     };
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-7xl p-4">
+    <div className='mx-auto w-full max-w-7xl p-4'>
       <IGRPDataTable {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(document.body);
-    await userEvent.click(await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^(Ações para|Actions for) User 1$/ }),
+    );
     const sheet = await page.findByRole('dialog', { name: /^(Ações para|Actions for) User 1$/ });
     expect(page.queryByRole('menu')).toBeNull();
     const items = [...sheet.querySelectorAll('a, button')].map((item) => item.textContent);

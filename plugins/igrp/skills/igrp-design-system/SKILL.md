@@ -62,7 +62,9 @@ Read the reference for the family you're about to write, before you write it. Ea
 | Modal | `IGRPModalDialog` + `IGRPModalDialogContent size` + `IGRPModalDialogTitle` |
 | Confirmation | `IGRPAlertDialog` (controlled: `open` / `onOpenChange`) |
 | Toast | `useIGRPToast()`. The toaster is already mounted. |
-| Inline message | `IGRPAlert`. Top bar or cookie notice: `IGRPBanner`. |
+| Inline message | `IGRPAlert` (`title`, `action`). Top bar or cookie notice: `IGRPBanner`. |
+| Entity state chip | `IGRPStatusBadge status` |
+| Sign-in and verification code | `IGRPSignInForm`, then `IGRPOtpField` |
 | Page title + actions | `IGRPPageHeader` |
 | Tabs / accordion | `IGRPTabs items` / `IGRPAccordion items` |
 | Side panel, tooltip, popover, breadcrumb, skeleton, empty state | Primitives: `Sheet`, `Tooltip`, `Popover`, `Breadcrumb`, `Skeleton`, `Empty` |
@@ -70,6 +72,7 @@ Read the reference for the family you're about to write, before you write it. Ea
 ## Traps that hit almost every screen
 
 - **`IGRPButton` icons:** `iconName` renders only with `showIcon`. Icon-size buttons require `aria-label` (or `aria-labelledby`); the type rejects them without one. For navigation use `IGRPButtonLink`, not `IGRPButton asChild` around a `Link`.
+- **Disabled `IGRPButton` stays focusable** (`aria-disabled`, click cancelled). Pass `disabledReason` so the user learns why; test with `aria-disabled`, not `toBeDisabled()`.
 - **Submit button state:** `IGRPButton` doesn't watch the form. Take `loading` from `useIGRPFormContext().isSubmitting` in a child component.
 - **Loading another record:** pass `resetKey={record.id}` (it resets values and dirty state to the new `defaultValues`).
 - **Date pickers and `IGRPInputNumber` write `null` when cleared,** so schemas need `.nullable()` (`.nullish()` for a number whose untouched default is `undefined`).

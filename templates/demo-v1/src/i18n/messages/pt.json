@@ -86,7 +86,7 @@
     },
     "layers": {
       "middleware": {
-        "name": "Middleware",
+        "name": "Proxy",
         "valueBypass": "Deixa passar todos os pedidos",
         "valueAuth": "Exige sessão iniciada",
         "detailBypass": "A autenticação está desligada neste ambiente.",

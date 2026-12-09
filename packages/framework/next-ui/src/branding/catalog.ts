@@ -1,71 +1,11 @@
-import type {
-  IGRPBrandingTokenCatalogEntry,
-  IGRPBrandingTokenGroup,
-} from '@igrp/framework-next-types';
+import type { IGRPBrandingTokenCatalogEntry } from '@igrp/framework-next-types';
 
-const GROUPS: Record<IGRPBrandingTokenGroup, string[]> = {
-  brand: [
-    '--primary',
-    '--primary-foreground',
-    '--secondary',
-    '--secondary-foreground',
-    '--accent',
-    '--accent-foreground',
-  ],
-  surface: [
-    '--background',
-    '--card',
-    '--card-foreground',
-    '--popover',
-    '--popover-foreground',
-    '--muted',
-    '--border',
-    '--input',
-  ],
-  text: ['--foreground', '--muted-foreground'],
-  status: [
-    '--destructive',
-    '--destructive-solid',
-    '--destructive-foreground',
-    '--success',
-    '--success-foreground',
-    '--warning',
-    '--warning-foreground',
-    '--info',
-    '--info-foreground',
-    '--indigo',
-    '--indigo-foreground',
-    '--highlight',
-    '--highlight-foreground',
-  ],
-  sidebar: [
-    '--sidebar',
-    '--sidebar-foreground',
-    '--sidebar-primary',
-    '--sidebar-primary-foreground',
-    '--sidebar-accent',
-    '--sidebar-accent-foreground',
-    '--sidebar-active',
-    '--sidebar-active-foreground',
-    '--sidebar-border',
-    '--active-bar',
-  ],
-  chart: [
-    '--chart-1',
-    '--chart-2',
-    '--chart-3',
-    '--chart-4',
-    '--chart-5',
-    '--chart-6',
-    '--chart-7',
-    '--chart-8',
-  ],
-  other: ['--ring-invalid', '--process-completed', '--process-active'],
-};
-
-/** The 50 core Tokens a Brand may override, grouped as the editor shows them. */
-export const IGRP_BRANDING_CORE_TOKENS: IGRPBrandingTokenCatalogEntry[] = Object.entries(
-  GROUPS,
-).flatMap(([group, names]) =>
-  names.map((name) => ({ name, group: group as IGRPBrandingTokenGroup })),
-);
+/**
+ * The Tokens a Brand may set, as the editor shows them (canvas «Acento por entidade»): the accent
+ * in both themes, and the link in dark only. `igrpCheckEntityAccent(theme, name, value)` says
+ * whether a value is accepted; `igrpBrandingToCss` emits nothing else.
+ */
+export const IGRP_BRANDING_CORE_TOKENS: IGRPBrandingTokenCatalogEntry[] = [
+  { name: '--primary', group: 'brand' },
+  { name: '--link', group: 'brand' },
+];

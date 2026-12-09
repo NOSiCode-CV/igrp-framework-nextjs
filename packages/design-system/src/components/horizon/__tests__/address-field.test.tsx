@@ -50,6 +50,8 @@ describe("IGRPAddressField", () => {
   it("cada nível fica desativado, com o motivo à vista, até haver o anterior", () => {
     render(<IGRPAddressField name="morada" label="Morada" territory={territory} />)
     expect(select("Concelho")).toHaveAttribute("aria-disabled", "true")
+    // Canvas MoradaTelefone: a blocked level looks blocked (muted, --border), not active.
+    expect(select("Concelho")).toHaveClass("aria-disabled:bg-muted", "aria-disabled:border-border")
     expect(select("Concelho")).toHaveAccessibleDescription("Escolha primeiro a ilha.")
     expect(select("Freguesia")).toHaveAccessibleDescription("Escolha primeiro o concelho.")
   })

@@ -189,9 +189,7 @@ describe("no external TooltipProvider", () => {
         </IGRPStepperProcess>
       </IGRPForm>
     )
-    await userEvent.hover(
-      screen.getByRole("button", { name: "Próximo" }).closest('[data-slot="tooltip-trigger-wrapper"]')!
-    )
+    await userEvent.hover(screen.getByRole("button", { name: "Próximo" }))
     expect((await screen.findAllByRole("tooltip"))[0]).toHaveTextContent("Indique o nome")
   })
 })

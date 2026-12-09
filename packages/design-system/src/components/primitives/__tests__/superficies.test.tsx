@@ -31,7 +31,7 @@ describe("superfícies elevadas", () => {
     expect(overlay?.className).not.toMatch(/bg-black/)
   })
 
-  it("o hover de um item de menu é o muted, não a cor de seleção", () => {
+  it("o item realçado tem a barra e o tint de seleção (quadro «Item atual e realçado», registo 63)", () => {
     render(
       <DropdownMenu open>
         <DropdownMenuTrigger>Ações</DropdownMenuTrigger>
@@ -41,8 +41,8 @@ describe("superfícies elevadas", () => {
       </DropdownMenu>
     )
     const item = screen.getByRole("menuitem", { name: "Editar" })
-    expect(item).toHaveClass("focus:bg-muted")
-    expect(item.className).not.toMatch(/focus:bg-accent/)
+    expect(item).toHaveClass("focus:bg-accent", "focus:before:bg-active-bar")
+    expect(item.className).not.toMatch(/focus:bg-muted/)
   })
 })
 

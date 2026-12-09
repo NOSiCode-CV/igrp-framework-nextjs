@@ -32,10 +32,11 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     expect(box).toHaveClass("bg-card")
   })
 
-  it("header cell: 38px, 13px/600 in muted-fg", () => {
+  it("header cell: 40px, padding 14, 13px/600 in muted-fg", () => {
     render(<IGRPDataTable columns={columns} data={rows(1)} />)
     expect(screen.getByRole("columnheader", { name: "Nome" })).toHaveClass(
-      "h-[38px]",
+      "h-(--th-h)", // 40 px in the normal density
+      "px-3.5",
       "text-[13px]",
       "font-semibold",
       "text-muted-foreground"
@@ -45,7 +46,11 @@ describe("canvas Identidades v3 · list (area 3)", () => {
   it("body cell: 52px tall, padding 0 12", () => {
     render(<IGRPDataTable columns={columns} data={rows(1)} />)
     const td = screen.getByText("Pessoa 1").closest("td")!
-    expect(td).toHaveClass("h-13", "px-3", "py-0")
+    expect(td).toHaveClass(
+      "h-(--row-h)", // 52 px in the normal density
+      "px-3",
+      "py-0"
+    )
     expect(td.className).not.toMatch(/(^|\s)p-3(\s|$)/)
   })
 
@@ -62,7 +67,7 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     expect(trigger).toHaveClass("text-muted-foreground")
   })
 
-  it("soft status badge: padding 0 8, 12/600, 14% tint on the card, no edge", () => {
+  it("soft status badge: padding 0 8, 12/500 (board «Badge e tag»), 10% tint on the card (decision of 01/12/2026), no edge", () => {
     render(
       <>
         <IGRPBadge variant="soft" color="success" dot>
@@ -75,12 +80,12 @@ describe("canvas Identidades v3 · list (area 3)", () => {
     )
     const badgeOf = (text: string) => {
       let el: HTMLElement | null = screen.getByText(text)
-      while (el && !el.className.includes("rounded-full")) el = el.parentElement
+      while (el && !el.className.includes("rounded-pill")) el = el.parentElement
       return el!
     }
-    expect(badgeOf("Ativo")).toHaveClass("px-2", "font-semibold", "border-transparent")
-    expect(badgeOf("Ativo").className).toContain("bg-[color-mix(in_oklch,var(--success)_14%,var(--card))]")
-    expect(badgeOf("Inativo").className).toContain("bg-[color-mix(in_oklch,var(--muted-foreground)_14%,var(--card))]")
+    expect(badgeOf("Ativo")).toHaveClass("px-2", "font-medium", "border-transparent")
+    expect(badgeOf("Ativo").className).toContain("bg-[color-mix(in_oklch,var(--success)_10%,var(--card))]")
+    expect(badgeOf("Inativo").className).toContain("bg-[color-mix(in_oklch,var(--muted-foreground)_10%,var(--card))]")
     expect(badgeOf("Inativo").className).not.toMatch(/border-border|(^|\s)bg-muted(\s|$)/)
   })
 

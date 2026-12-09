@@ -80,7 +80,10 @@ describe("IGRPTextarea counter", () => {
   it("is referenced by the textarea, alongside the helper", () => {
     render(<IGRPTextarea name="f" label="F" helperText="Ajuda" maxLength={10} showCounter />)
     expect(status()).toBeInTheDocument()
-    expect(screen.getByRole("textbox").getAttribute("aria-describedby")?.split(" ")).toEqual(["f-helper", "f-counter"])
+    expect(screen.getByRole("textbox").getAttribute("aria-describedby")?.split(" ")).toEqual([
+      "f-description",
+      "f-counter",
+    ])
   })
 
   it("form: error and counter are both referenced", () => {

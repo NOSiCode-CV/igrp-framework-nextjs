@@ -18,15 +18,7 @@ import { Circle } from "lucide-react"
 import { igrpColorText } from "../../../lib/colors.js"
 import { cn } from "../cn.js"
 import type { IGRPInputProps, IGRPOptionsProps } from "../../../types.js"
-import {
-  useFormField,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../../primitives/form.js"
+import { useFormField, FormControl, FormField, FormItem, FormLabel } from "../../primitives/form.js"
 import { Input } from "../../primitives/input.js"
 import {
   Select,
@@ -40,8 +32,10 @@ import {
 import { IGRPButton } from "../button.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
-import { Field, FieldDescription } from "../../primitives/field.js"
+import { Field } from "../../primitives/field.js"
 import { useIGRPi18n } from "../../../i18n/index.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
+import { IGRPFormFieldMessage } from "../form/form-field.js"
 
 type SelectState = {
   selected: string
@@ -319,7 +313,7 @@ function IGRPSelect({
 
   if (!formContext) {
     return (
-      <Field className={className} data-invalid={error ? true : undefined}>
+      <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
         <IGRPLabel id={fieldId} className={labelClassName} required={required} label={label} />
 
         <div className={cn("relative")}>
@@ -329,17 +323,11 @@ function IGRPSelect({
             onChange={handleChange}
             triggerId={fieldId}
             triggerAriaInvalid={!!error}
-            triggerAriaDescribedBy={error ? `${fieldId}-error` : helperText ? `${fieldId}-helper` : undefined}
+            triggerAriaDescribedBy={igrpFieldDescribedBy(fieldId, { error, helperText, disabled })}
           />
         </div>
 
-        {helperText && !error && <FieldDescription id={`${fieldId}-helper`}>{helperText}</FieldDescription>}
-
-        {error && (
-          <p id={`${fieldId}-error`} className={cn("mt-1 text-xs text-destructive")} role="alert">
-            {error}
-          </p>
-        )}
+        <IGRPFieldDescription reserve={false} id={fieldId} error={error} helperText={helperText} disabled={disabled} />
       </Field>
     )
   }
@@ -348,8 +336,8 @@ function IGRPSelect({
     <FormField
       control={formContext.control}
       name={fieldName}
-      render={({ field, fieldState }) => (
-        <FormItem className={cn(className)}>
+      render={({ field }) => (
+        <FormItem data-disabled={disabled || undefined} className={cn(className)}>
           {label && (
             <FormLabel id={`${fieldId}-label`} className={cn(labelClassName)}>
               {label}
@@ -376,8 +364,7 @@ function IGRPSelect({
             />
           </FormControl>
 
-          {helperText && !fieldState.error && !error && <FormDescription>{helperText}</FormDescription>}
-          <FormMessage className={cn("text-xs")} message={error} />
+          <IGRPFormFieldMessage reserve={false} helperText={helperText} error={error} disabled={disabled} />
         </FormItem>
       )}
     />

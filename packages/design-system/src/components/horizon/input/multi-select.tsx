@@ -19,7 +19,7 @@ import {
 } from "../../primitives/command.js"
 import { Field } from "../../primitives/field.js"
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover.js"
-import { IGRPFieldDescription } from "../field-description.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 import { IGRPFormField } from "../form/form-field.js"
 import { IGRPLabel } from "../label.js"
 import { IGRPIcon } from "../icon/index.js"
@@ -233,8 +233,7 @@ function MultiSelectControl({
             disabled={disabled}
             className={cn(
               "w-full min-w-0 justify-between gap-2 border-input font-normal",
-              selection.length === 0 && "text-muted-foreground",
-              isInvalid && "border-destructive"
+              selection.length === 0 && "text-muted-foreground"
             )}
           >
             <span className={cn("truncate")}>{summary}</span>
@@ -339,14 +338,19 @@ function MultiSelectControl({
 
       {/* Chips live outside the trigger: a remove button inside a <button> is invalid HTML. */}
       {!hideChips && selection.length > 0 && (
-        <ul className={cn("flex flex-wrap gap-1.5")}>
+        // Canvas «Alvos de toque»: 8 px between chips, so two targets never overlap.
+        <ul className={cn("flex flex-wrap gap-2")}>
           {selection.map((code) => {
             const option = optionByValue.get(code)
             const label = labelOf(code)
             return (
               <li key={code}>
-                <Badge variant="secondary" className={cn("gap-1 py-1 pr-1 pl-2 font-normal")}>
-                  <span className={cn("truncate", option?.color)}>{label}</span>
+                <Badge
+                  variant="secondary"
+                  className={cn("gap-1 rounded-pill py-1 pr-1 pl-2 font-normal whitespace-normal")}
+                >
+                  {/* The label wraps, never cut. */}
+                  <span className={cn("break-words", option?.color)}>{label}</span>
                   {!disabled && !option?.disabled && (
                     <Button
                       type="button"
@@ -356,7 +360,7 @@ function MultiSelectControl({
                       aria-label={fill(removeChipLabel ?? i18n.removeChip, { label })}
                       className={cn("text-muted-foreground hover:text-foreground")}
                     >
-                      <IGRPIcon iconName="X" className={cn("size-3")} />
+                      <IGRPIcon iconName="X" className={cn("size-3.5")} />
                     </Button>
                   )}
                 </Badge>
@@ -409,6 +413,7 @@ function IGRPMultiSelect({
         errorText={errorText}
         className={cn("w-full min-w-0", className)}
         required={required}
+        disabled={controlProps.disabled}
         control={formContext.control}
       >
         {(field, fieldState) => (
@@ -434,7 +439,7 @@ function IGRPMultiSelect({
   }
 
   return (
-    <Field className={cn("w-full min-w-0", className)}>
+    <Field data-disabled={controlProps.disabled || undefined} className={cn("w-full min-w-0", className)}>
       {label && <IGRPLabel label={label} required={required} id={triggerId} />}
       <MultiSelectControl
         {...controlProps}
@@ -444,9 +449,19 @@ function IGRPMultiSelect({
         commit={commit}
         invalid={Boolean(errorText)}
         aria-required={required || undefined}
-        aria-describedby={errorText ? `${triggerId}-error` : helperText ? `${triggerId}-helper` : undefined}
+        aria-describedby={igrpFieldDescribedBy(triggerId, {
+          error: errorText,
+          helperText,
+          disabled: controlProps.disabled,
+        })}
       />
-      <IGRPFieldDescription reserve={!!label} id={triggerId} error={errorText} helperText={helperText} />
+      <IGRPFieldDescription
+        reserve={!!label}
+        id={triggerId}
+        error={errorText}
+        helperText={helperText}
+        disabled={controlProps.disabled}
+      />
     </Field>
   )
 }

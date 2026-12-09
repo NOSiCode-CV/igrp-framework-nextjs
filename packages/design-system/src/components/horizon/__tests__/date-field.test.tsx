@@ -188,3 +188,31 @@ describe("IGRPDateField, defeitos da revisão final", () => {
     expect(field()).not.toHaveAttribute("aria-invalid", "true")
   })
 })
+
+describe("IGRPDateField, quadro «Escudos e datas»", () => {
+  it("o campo tem o fundo dos outros campos (card), não o da página", () => {
+    render(<IGRPDateField name="nascimento" label="Data de nascimento" />)
+    expect(field()).not.toHaveClass("bg-background")
+  })
+
+  it("só de leitura: mostra a data, não se edita e não tem o botão do calendário", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <IGRPDateField
+        name="nascimento"
+        label="Data de nascimento"
+        defaultValue="2026-11-10"
+        readOnly
+        onValueChange={onValueChange}
+      />
+    )
+    expect(field()).toHaveAttribute("readonly")
+    expect(field()).not.toBeDisabled()
+    expect(field()).toHaveClass("read-only:bg-muted")
+    expect(field()).toHaveValue("10/11/2026")
+    expect(screen.queryByRole("button")).toBeNull()
+    await userEvent.type(field(), "1")
+    expect(field()).toHaveValue("10/11/2026")
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+})

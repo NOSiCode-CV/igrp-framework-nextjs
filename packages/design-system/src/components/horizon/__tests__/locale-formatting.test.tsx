@@ -69,7 +69,7 @@ describe("locale-aware formatting", () => {
         <IGRPInputFile name="f" variant="dropzone" maxSize={1572864} maxSizeLabel="Max" />
       </IGRPI18nProvider>
     )
-    expect(screen.getByText(/Max .*1,5/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Max .*1,5/)[0]).toBeInTheDocument()
   })
 
   it("compact chart values follow the locale", () => {
@@ -79,10 +79,10 @@ describe("locale-aware formatting", () => {
   it("phone country names follow the locale", () => {
     render(
       <IGRPI18nProvider locale="fr-FR">
-        <IGRPInputPhone name="p" />
+        <IGRPInputPhone name="p" defaultCountry="CV" />
       </IGRPI18nProvider>
     )
-    expect(screen.getByRole("option", { name: /Cap-Vert/ })).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: /Cap-Vert/ })).toBeInTheDocument()
   })
 
   it("amount cell without currency shows no currency symbol", () => {
@@ -94,7 +94,7 @@ describe("locale-aware formatting", () => {
   it("phone hydrates against server markup, then shows localized country names", async () => {
     const tree = (
       <IGRPI18nProvider locale="fr-FR">
-        <IGRPInputPhone name="p" />
+        <IGRPInputPhone name="p" defaultCountry="CV" />
       </IGRPI18nProvider>
     )
     const container = document.createElement("div")
@@ -107,7 +107,9 @@ describe("locale-aware formatting", () => {
     await act(async () => {
       root = hydrateRoot(container, tree)
     })
-    await waitFor(() => expect(container.querySelector("select")?.textContent).toContain("Cap-Vert"))
+    await waitFor(() =>
+      expect(container.querySelector("[role=combobox]")?.getAttribute("aria-label")).toContain("Cap-Vert")
+    )
     expect(errors).not.toHaveBeenCalled()
     errors.mockRestore()
     act(() => root?.unmount())
@@ -117,15 +119,15 @@ describe("locale-aware formatting", () => {
   it("phone country names follow a locale change after mount", () => {
     const { container, rerender } = render(
       <IGRPI18nProvider locale="en-GB">
-        <IGRPInputPhone name="p" />
+        <IGRPInputPhone name="p" defaultCountry="CV" />
       </IGRPI18nProvider>
     )
-    expect(container.querySelector("select")?.textContent).toContain("Cape Verde")
+    expect(container.querySelector("[role=combobox]")?.getAttribute("aria-label")).toContain("Cape Verde")
     rerender(
       <IGRPI18nProvider locale="fr-FR">
-        <IGRPInputPhone name="p" />
+        <IGRPInputPhone name="p" defaultCountry="CV" />
       </IGRPI18nProvider>
     )
-    expect(container.querySelector("select")?.textContent).toContain("Cap-Vert")
+    expect(container.querySelector("[role=combobox]")?.getAttribute("aria-label")).toContain("Cap-Vert")
   })
 })

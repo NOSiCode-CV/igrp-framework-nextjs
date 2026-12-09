@@ -13,7 +13,6 @@ import {
   Field,
   FieldContent,
   FieldDescription,
-  FieldError,
   FieldLabel,
   FieldLegend,
   FieldSet,
@@ -22,6 +21,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "../../primitives/radio-group.js"
 import { IGRPIcon } from "../icon/index.js"
 import { IGRPLabel, IGRPRequiredMark } from "../label.js"
+import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description.js"
 
 /**
  * Option for radio group.
@@ -257,9 +257,7 @@ function RadioGroupFieldSet({
   const i18n = useIGRPi18n().radioGroup
   const { groupId, options, required, disabled } = optionsProps
   const legendId = `${groupId}-legend`
-  const helperId = `${groupId}-helper`
-  const errorId = `${groupId}-error`
-  const describedById = error ? errorId : helperText ? helperId : undefined
+  const describedById = igrpFieldDescribedBy(groupId, { error, helperText, disabled })
 
   return (
     <FieldSet
@@ -294,17 +292,7 @@ function RadioGroupFieldSet({
         />
       )}
 
-      {error ? (
-        <FieldError id={errorId} className="text-xs">
-          {error}
-        </FieldError>
-      ) : (
-        helperText && (
-          <FieldDescription id={helperId} className="text-xs">
-            {helperText}
-          </FieldDescription>
-        )
-      )}
+      <IGRPFieldDescription reserve={false} id={groupId} error={error} helperText={helperText} disabled={disabled} />
     </FieldSet>
   )
 }

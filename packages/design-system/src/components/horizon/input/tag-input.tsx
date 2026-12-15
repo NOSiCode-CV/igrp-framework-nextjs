@@ -102,7 +102,7 @@ function IGRPTagInput({
 
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
-      <IGRPLabel label={label} required={required} id={fieldId} />
+      <IGRPLabel label={label} required={required} htmlFor={fieldId} />
       <div
         className={cn(
           "flex min-h-(--control-h) flex-wrap items-center gap-2 rounded-md border border-input bg-transparent px-2 py-1 has-[input:focus-visible]:focus-ring",

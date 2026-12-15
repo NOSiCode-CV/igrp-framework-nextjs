@@ -20,8 +20,15 @@ export const HelperText: Story = {
   },
   render: (args) => (
     <div className='p-6 max-w-sm grid gap-1.5'>
-      <IGRPLabel label='Email' id='email' />
-      <Input id='email' type='email' placeholder='you@example.com' />
+      <IGRPLabel
+        label='Email'
+        htmlFor='email'
+      />
+      <Input
+        id='email'
+        type='email'
+        placeholder='you@example.com'
+      />
       <IGRPFieldDescription {...args} />
     </div>
   ),
@@ -34,8 +41,16 @@ export const Error: Story = {
   },
   render: (args) => (
     <div className='p-6 max-w-sm grid gap-1.5'>
-      <IGRPLabel label='Email' id='email-error' />
-      <Input id='email-error' type='email' defaultValue='not-an-email' aria-invalid />
+      <IGRPLabel
+        label='Email'
+        htmlFor='email-error'
+      />
+      <Input
+        id='email-error'
+        type='email'
+        defaultValue='not-an-email'
+        aria-invalid
+      />
       <IGRPFieldDescription {...args} />
     </div>
   ),
@@ -49,8 +64,16 @@ export const ErrorOverridesHelper: Story = {
   },
   render: (args) => (
     <div className='p-6 max-w-sm grid gap-1.5'>
-      <IGRPLabel label='Password' id='password' />
-      <Input id='password' type='password' defaultValue='123' aria-invalid />
+      <IGRPLabel
+        label='Password'
+        htmlFor='password'
+      />
+      <Input
+        id='password'
+        type='password'
+        defaultValue='123'
+        aria-invalid
+      />
       <IGRPFieldDescription {...args} />
     </div>
   ),

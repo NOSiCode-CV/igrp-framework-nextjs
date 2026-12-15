@@ -229,7 +229,7 @@ function NumberInputField({
 
   return (
     <Field data-disabled={disabled || undefined}>
-      {label ? <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} /> : null}
+      {label ? <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} /> : null}
       <Input
         id={fieldId}
         // With a reason the field is read-only, not disabled: keep it out of the form data like a disabled one.

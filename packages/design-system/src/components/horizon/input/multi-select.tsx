@@ -440,7 +440,7 @@ function IGRPMultiSelect({
 
   return (
     <Field data-disabled={controlProps.disabled || undefined} className={cn("w-full min-w-0", className)}>
-      {label && <IGRPLabel label={label} required={required} id={triggerId} />}
+      {label && <IGRPLabel label={label} required={required} htmlFor={triggerId} />}
       <MultiSelectControl
         {...controlProps}
         triggerId={triggerId}

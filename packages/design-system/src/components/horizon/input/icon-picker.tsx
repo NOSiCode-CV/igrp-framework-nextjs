@@ -66,7 +66,7 @@ function IGRPIconPicker({
 
   return (
     <Field data-disabled={disabled || undefined} className={className}>
-      <IGRPLabel id={fieldId} labelId={`${fieldId}-label`} label={label ?? i18n.iconPicker.label} />
+      <IGRPLabel htmlFor={fieldId} labelId={`${fieldId}-label`} label={label ?? i18n.iconPicker.label} />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <IGRPButton

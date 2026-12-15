@@ -201,7 +201,7 @@ function RichTextField({
           label={label}
           className={labelClassName}
           required={required}
-          id={fieldId}
+          htmlFor={fieldId}
           onClick={() => editor?.commands.focus()}
         />
       ) : null}

@@ -546,7 +546,7 @@ function IGRPCombobox({
 
   return (
     <Field data-disabled={disabled || undefined} className={cn("w-full max-w-full min-w-0")}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
       <ComboboxField
         fieldId={fieldId}

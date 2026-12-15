@@ -164,7 +164,11 @@ function IGRPTemplateBreadcrumbs({
           <BreadcrumbPage className={cn('text-sm font-medium')}>{item.label}</BreadcrumbPage>
         ) : (
           <BreadcrumbLink asChild>
-            <Link href={item.href} className={cn('text-sm')}>
+            {/* 44 px tall below 768 px (record 46); the header row is 52 px. */}
+            <Link
+              href={item.href}
+              className={cn('text-sm max-md:inline-flex max-md:min-h-11 max-md:items-center')}
+            >
               {item.label}
             </Link>
           </BreadcrumbLink>
@@ -201,7 +205,7 @@ function IGRPTemplateBreadcrumbs({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   className={cn(
-                    'flex items-center gap-1 rounded-sm outline-none focus-visible:focus-ring',
+                    'flex items-center justify-center gap-1 rounded-sm outline-none focus-visible:focus-ring max-md:min-h-11 max-md:min-w-11',
                   )}
                 >
                   <BreadcrumbEllipsis />

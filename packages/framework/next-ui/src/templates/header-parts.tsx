@@ -4,7 +4,7 @@ import { createContext, use, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { IGRPHeaderDataArgs } from '@igrp/framework-next-types';
-import { cn, IGRPIcon, SidebarTrigger } from '@igrp/igrp-framework-react-design-system';
+import { Button, cn, IGRPIcon, SidebarTrigger } from '@igrp/igrp-framework-react-design-system';
 
 import { useIGRPBranding } from '../branding/provider.js';
 import { resolveHeaderLogo } from '../branding/resolve.js';
@@ -317,9 +317,12 @@ export function IGRPHeaderSettings({ label }: { label?: string }) {
   return (
     // `aria-label` IS the accessible name here — it overrides element
     // content, so an additional sr-only span would never be announced.
-    <Link href={data?.settingsUrl || '/settings'} aria-label={label ?? chrome.header.settings}>
-      <IGRPIcon iconName={data?.settingsIcon ?? 'Settings'} aria-hidden="true" />
-    </Link>
+    // The DS icon button: 24 px here, 44 px below 768 px, with the DS focus ring (was a bare 16 px link).
+    <Button asChild variant="ghost" size="icon-xs">
+      <Link href={data?.settingsUrl || '/settings'} aria-label={label ?? chrome.header.settings}>
+        <IGRPIcon iconName={data?.settingsIcon ?? 'Settings'} aria-hidden="true" />
+      </Link>
+    </Button>
   );
 }
 

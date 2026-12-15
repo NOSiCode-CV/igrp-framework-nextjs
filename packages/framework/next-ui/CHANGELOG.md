@@ -1,5 +1,11 @@
 # @igrp/framework-next-ui
 
+## 0.3.0-next.6
+
+### Patch Changes
+
+- 3063ba5: - Header controls (theme switcher, notifications, language, settings) and breadcrumb links keep the design system's 44 px touch target below 768 px; they were forced to 24 px (settings 16 px).
+
 ## 0.3.0-next.5
 
 ### Patch Changes

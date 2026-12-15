@@ -1,5 +1,11 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.8
+
+### Patch Changes
+
+- Migration 128 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.3` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.7` (drawer focus, 44 px touch targets).
+
 ## 0.3.0-next.7
 
 ### Patch Changes

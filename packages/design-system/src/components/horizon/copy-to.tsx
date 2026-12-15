@@ -122,7 +122,7 @@ function IGRPCopyTo({
         <Button
           variant="ghost"
           size="icon"
-          className={cn("size-7 disabled:opacity-100", triggerClassName)}
+          className={cn("size-7 disabled:opacity-100 max-md:size-11", triggerClassName)}
           onClick={handleCopy}
           aria-label={copied ? successMessage : tooltipMessage}
           // aria-disabled, not disabled: a disabled button drops keyboard focus to <body>.

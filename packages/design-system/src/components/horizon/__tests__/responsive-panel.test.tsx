@@ -108,6 +108,15 @@ describe("IGRPResponsivePanel", () => {
     expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
   })
 
+  // vaul defaults autoFocus to false: focus stayed on the trigger behind the open drawer.
+  it("below sm moves focus into the drawer when it opens from the trigger", async () => {
+    useWidth(375)
+    render(<Harness initialOpen={false} />)
+    await userEvent.click(trigger())
+    const dialog = await screen.findByRole("dialog", { name: "Departamentos" })
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+  })
+
   it("on the server renders the inline layout", () => {
     const html = renderToString(<Harness />)
     expect(html).toContain("<aside")

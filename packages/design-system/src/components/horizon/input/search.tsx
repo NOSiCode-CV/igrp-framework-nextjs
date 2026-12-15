@@ -406,7 +406,7 @@ function IGRPInputSearch({
 
   return (
     <Field data-disabled={disabled || undefined} className={className}>
-      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} required={required} htmlFor={fieldId} />}
 
       <SearchInputDecoration
         {...decorationProps}

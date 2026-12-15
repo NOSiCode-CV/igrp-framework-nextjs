@@ -284,7 +284,7 @@ function IGRPIdentifierField({
   const hint = missingText(number) || helperText
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
-      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} required={required} htmlFor={fieldId} />}
       {control(number, setLocal, {
         id: fieldId,
         name: fieldName,

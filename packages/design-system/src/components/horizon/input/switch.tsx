@@ -135,7 +135,7 @@ function IGRPSwitch({
               label={label}
               className={cn("text-sm font-normal", labelClassName, shownError && "text-destructive")}
               required={required}
-              id={fieldId}
+              htmlFor={fieldId}
             />
           )}
         </div>

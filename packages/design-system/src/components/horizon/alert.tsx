@@ -109,8 +109,12 @@ function IGRPAlert({
   const iconDefault = igrpAlertIconMappings[color]
   const tint = variant === "tint"
   const colors = tint ? null : IGRPColors[variant][color]
-  const boxClassName = tint ? cn("text-foreground", TINT[color].box) : colors?.alert
-  const iconColorClassName = tint ? TINT[color].icon : colors?.text
+  // Without its fill, a solid alert sits on the page: use the role text, not *-foreground (DS1).
+  const onPage = !tint && !bgColored
+  const boxClassName = tint
+    ? cn("text-foreground", TINT[color].box)
+    : cn(colors?.alert, onPage && IGRPColors.outline[color].text)
+  const iconColorClassName = tint ? TINT[color].icon : onPage ? IGRPColors.outline[color].text : colors?.text
   const alertIcon = iconName !== undefined ? iconName : iconDefault
   const alignmentClass = alignment === "start" ? "items-start" : alignment === "center" ? "items-center" : "items-end"
   const trailing = showLink || action

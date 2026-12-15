@@ -269,7 +269,7 @@ function IGRPDatePickerMultiple(allProps: IGRPDatePickerMultipleProps) {
         <IGRPLabel
           label={label}
           required={required}
-          id={fieldId}
+          htmlFor={fieldId}
           labelId={`${fieldId}-label`}
           className={labelClassName}
         />

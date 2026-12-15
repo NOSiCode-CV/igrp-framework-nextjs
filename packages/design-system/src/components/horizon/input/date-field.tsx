@@ -380,7 +380,7 @@ function IGRPDateField({
   const iso = value !== undefined ? value : local
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={shownError ? true : undefined}>
-      {label && <IGRPLabel label={label} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} required={required} htmlFor={fieldId} />}
       <DateInput
         {...inputProps}
         id={fieldId}

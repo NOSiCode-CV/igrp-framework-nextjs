@@ -355,7 +355,7 @@ function IGRPDatePickerInputSingle(allProps: IGRPDatePickerInputSingleProps) {
 
   return (
     <Field className={className}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
       <DatePickerInputSingleField
         {...sharedProps}

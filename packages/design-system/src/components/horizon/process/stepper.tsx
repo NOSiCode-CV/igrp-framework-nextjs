@@ -225,7 +225,7 @@ function IGRPStepperProcess({
     <IGRPTooltipProvider>
       <div className={cn("flex w-full flex-col gap-8")} id={ref}>
         <div className={cn("relative flex items-center justify-center gap-4")}>
-          <div ref={scrollAreaRef} className={cn("w-[90vw]")}>
+          <div ref={scrollAreaRef} className={cn("w-full min-w-0")}>
             <ScrollArea className={cn("w-full")}>
               <Stepper
                 value={validCurrentStep}

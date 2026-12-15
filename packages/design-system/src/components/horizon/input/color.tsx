@@ -451,7 +451,7 @@ function IGRPInputColor({
 
   return (
     <Field data-disabled={disabled || undefined} className={className}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={controlId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={controlId} />}
 
       <ColorField
         {...shared}

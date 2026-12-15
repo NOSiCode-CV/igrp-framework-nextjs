@@ -776,7 +776,7 @@ function IGRPInputFile({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
         <Input
           ref={inputRef}
           id={fieldId}
@@ -816,7 +816,7 @@ function IGRPInputFile({
         const fieldIsEmpty = field.value === undefined || field.value === null || field.value?.length === 0
         return (
           <Field data-disabled={disabled || undefined}>
-            {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+            {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
             <Input
               ref={igrpMergeRefs(inputRef, field.ref, ref, (node: HTMLInputElement | null) => {
                 // A file input is uncontrolled: after `form.reset()` it would keep showing the old

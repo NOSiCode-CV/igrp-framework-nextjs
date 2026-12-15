@@ -63,7 +63,7 @@ function IGRPInputTime({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
         <div className={cn("relative")}>
           <Input
@@ -106,7 +106,7 @@ function IGRPInputTime({
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
         <Field data-disabled={disabled || undefined}>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
           <div className={cn("relative")}>
             <Input

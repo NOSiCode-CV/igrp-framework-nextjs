@@ -105,7 +105,7 @@ function IGRPDateTimeInput({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined} className={className}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
         <Input
           id={fieldId}
@@ -160,7 +160,7 @@ function IGRPDateTimeInput({
 
         return (
           <Field data-disabled={disabled || undefined} className={className}>
-            {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+            {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
             <Input
               id={fieldId}

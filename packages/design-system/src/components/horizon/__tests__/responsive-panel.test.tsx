@@ -117,6 +117,15 @@ describe("IGRPResponsivePanel", () => {
     await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
   })
 
+  it("below sm returns focus to the trigger when «Fechar» closes the drawer", async () => {
+    useWidth(375)
+    render(<Harness initialOpen={false} />)
+    await userEvent.click(trigger())
+    await screen.findByRole("dialog", { name: "Departamentos" })
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
+    await waitFor(() => expect(trigger()).toHaveFocus())
+  })
+
   it("on the server renders the inline layout", () => {
     const html = renderToString(<Harness />)
     expect(html).toContain("<aside")

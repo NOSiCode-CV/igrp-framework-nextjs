@@ -104,7 +104,7 @@ function IGRPTemplateNotifications({
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-6 relative">
+        <Button variant="ghost" size="icon-xs" className="relative">
           <BellIcon size={16} strokeWidth={2} />
           {unreadCount > 0 && (
             // The badge is a fixed 14px circle, so a three-digit count would

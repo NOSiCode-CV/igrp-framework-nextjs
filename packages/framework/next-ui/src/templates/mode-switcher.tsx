@@ -60,8 +60,8 @@ function IGRPTemplateModeSwitcher({ labels: labelOverrides }: IGRPTemplateModeSw
   return (
     <Button
       variant="ghost"
-      size="icon"
-      className={cn('size-6 relative overflow-hidden')}
+      size="icon-xs"
+      className={cn('relative overflow-hidden')}
       onClick={toggleTheme}
       aria-label={actionLabel}
     >

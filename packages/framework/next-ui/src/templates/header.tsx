@@ -53,7 +53,7 @@ export type IGRPHeaderSlots = {
 
 /** Minimal icon-sized placeholder shown while an injected slot streams in. */
 function HeaderSlotFallback() {
-  return <Skeleton aria-hidden className={cn('size-6')} />;
+  return <Skeleton aria-hidden className={cn('size-6 max-md:size-11')} />;
 }
 
 /** Gives each injected slot its own boundary, so one slow slot can't delay the header. */

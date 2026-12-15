@@ -74,8 +74,8 @@ export function IGRPLocaleSwitcher({ action, onChanged, className }: IGRPLocaleS
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className={cn('relative size-6', className)}
+            size="icon-xs"
+            className={cn('relative', className)}
             disabled={isPending}
             aria-label={label}
             title={label}

@@ -69,7 +69,7 @@ const tabTriggerVariants = cva("px-4 py-1.5", {
         "rounded-full data-active:border-transparent! data-active:bg-primary! data-active:text-primary-foreground! data-active:shadow-none!",
       // Canvas «Horizonte»: 40 px, padding 12, 500 at rest and 600 selected; a 2 px indicator inset 8 px, radius 2.
       underline:
-        "h-10 px-3 font-medium after:rounded-[2px] group-data-horizontal/tabs:after:inset-x-2 hover:bg-muted hover:text-foreground data-active:font-semibold data-active:after:bg-active-bar data-active:hover:bg-muted",
+        "h-10 px-3 font-medium after:rounded-[2px] group-data-horizontal/tabs:after:inset-x-2 hover:bg-muted hover:text-foreground max-md:h-11 data-active:font-semibold data-active:after:bg-active-bar data-active:hover:bg-muted",
       cards:
         "overflow-hidden rounded-b-none border-x border-t border-b-0 border-border bg-muted py-2 data-active:z-10 data-active:border-border! data-active:bg-background! data-active:shadow-none!",
     },
@@ -180,7 +180,7 @@ interface IGRPTabsProps extends Omit<React.ComponentProps<typeof Tabs>, "childre
 // Selected indicator: 2px bar plus weight 600, so selection is not shown by colour alone.
 // `data-selected`, not aria-current: a clicked item looks selected while its route loads.
 const navLinkClassName =
-  "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring data-selected:font-semibold data-selected:text-foreground data-selected:after:absolute data-selected:after:inset-x-2 data-selected:after:-bottom-px data-selected:after:h-0.5 data-selected:after:rounded-[2px] data-selected:after:bg-active-bar"
+  "relative inline-flex h-10 shrink-0 items-center max-md:h-11 gap-1.5 rounded-sm px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:focus-ring data-selected:font-semibold data-selected:text-foreground data-selected:after:absolute data-selected:after:inset-x-2 data-selected:after:-bottom-px data-selected:after:h-0.5 data-selected:after:rounded-[2px] data-selected:after:bg-active-bar"
 
 interface NavMeasure {
   /** Width available in the bar. */

@@ -37,3 +37,15 @@ describe('IGRPTemplateBreadcrumbs: códigos não são humanizados (B5)', () => {
     ]);
   });
 });
+
+// Record 46: every breadcrumb link, the home one included, is 44 px tall below 768 px.
+describe('IGRPTemplateBreadcrumbs: alvos de toque', () => {
+  it('todos os links têm 44 px no telemóvel', () => {
+    segments.value = ['settings', 'users', 'edit'];
+    const html = renderToString(<IGRPTemplateBreadcrumbs maxItems={10} />);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const links = [...doc.querySelectorAll('[data-slot="breadcrumb-link"]')];
+    expect(links.length).toBeGreaterThan(1);
+    for (const link of links) expect(link.className).toContain('max-md:min-h-11');
+  });
+});

@@ -4,8 +4,11 @@ import * as React from "react"
 import { cn } from "cn"
 import { Drawer as DrawerPrimitive } from "vaul"
 
-function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />
+// IGRP: vaul 1.x defaults autoFocus to false, which left keyboard focus behind an open
+// drawer (Tab walked the page underneath). A modal drawer moves focus inside, like a Dialog.
+function Drawer({ autoFocus = true, ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+  // eslint-disable-next-line jsx-a11y/no-autofocus -- vaul's focus-on-open option, not the DOM autofocus attribute.
+  return <DrawerPrimitive.Root data-slot="drawer" autoFocus={autoFocus} {...props} />
 }
 
 function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {

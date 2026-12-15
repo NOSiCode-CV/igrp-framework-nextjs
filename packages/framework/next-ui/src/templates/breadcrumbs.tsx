@@ -188,7 +188,7 @@ function IGRPTemplateBreadcrumbs({
             <Link
               href={homeHref}
               className={cn(
-                'text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
+                'text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors max-md:min-h-11',
               )}
             >
               {homeLabel ?? chrome.breadcrumbs.home}

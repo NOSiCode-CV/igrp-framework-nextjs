@@ -25,9 +25,16 @@ import { useIGRPi18n } from "../../i18n/index.js"
 
 type IGRPEmptyStateInput = Omit<IGRPEmptyStateProps, "kind"> & Partial<Pick<IGRPEmptyStateProps, "kind">>
 
+// A standalone link (not inside text), so it keeps the 44 px touch target below 768 px (record 46).
 function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <IGRPLink href={href} iconName="ArrowLeft" size="sm" underline="none" className="self-start text-muted-foreground">
+    <IGRPLink
+      href={href}
+      iconName="ArrowLeft"
+      size="sm"
+      underline="none"
+      className="self-start text-muted-foreground max-md:min-h-11"
+    >
       {label}
     </IGRPLink>
   )

@@ -757,6 +757,12 @@
       "cliVersion": "0.3.0-next.5",
       "manifestHash": "eb7b7a7a7d6feed0",
       "payloadHash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "126-resync-framework-next-0-3-0-next-5",
+      "cliVersion": "0.3.0-next.6",
+      "manifestHash": "3db46b5d8320d1cc",
+      "payloadHash": "e3b0c44298fc1c14"
     }
   ]
 }

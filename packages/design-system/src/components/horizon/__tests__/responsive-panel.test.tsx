@@ -25,6 +25,10 @@ function useWidth(width: number) {
 
 afterEach(() => vi.restoreAllMocks())
 
+// jsdom has no pointer capture; vaul calls it when a click lands inside the drawer.
+HTMLElement.prototype.setPointerCapture ??= () => {}
+HTMLElement.prototype.releasePointerCapture ??= () => {}
+
 function Harness({ initialOpen = true, breakpoint }: { initialOpen?: boolean; breakpoint?: "sm" | "md" | "lg" }) {
   const [open, setOpen] = useState(initialOpen)
   return (

@@ -17,6 +17,7 @@ export const IGRP_I18N_DEFAULTS_FR: IGRPI18nStrings = {
     selectAll: "Tout sélectionner",
     selectRow: "Sélectionner la ligne",
     toggleRow: "Basculer la ligne",
+    selectRowFor: "Sélectionner {name}",
     openActions: "Ouvrir les actions",
     actionsFor: "Actions pour {name}",
     actionsColumn: "Actions",

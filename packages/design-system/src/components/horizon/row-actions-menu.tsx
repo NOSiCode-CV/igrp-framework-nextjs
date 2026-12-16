@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useId, useState } from "react"
+import { useId, useState } from "react"
 import Link from "next/link"
 import { EllipsisIcon } from "lucide-react"
 
@@ -49,6 +49,46 @@ function ordered(actions: IGRPRowAction[]) {
     regular: visible.filter((action) => action.tone !== "destructive"),
     destructive: visible.filter((action) => action.tone === "destructive"),
   }
+}
+
+/** The action's icon and label, with its `disabledReason` under them while it is disabled. */
+function RowActionBody({ action, reasonId }: { action: IGRPRowAction; reasonId: string }) {
+  return (
+    <span className="flex flex-col">
+      <span className="flex items-center gap-2.5">
+        {action.iconName && <IGRPIcon iconName={action.iconName} size={16} aria-hidden="true" />}
+        {action.label}
+      </span>
+      {action.disabled && action.disabledReason && (
+        <span id={reasonId} className="text-xs text-muted-foreground">
+          {action.disabledReason}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/**
+ * @internal One action of a ⋯ menu (`IGRPRowActions`, `IGRPEntityHeader`). A disabled action stays
+ * focusable (`aria-disabled`, not Radix's `disabled`), so arrow keys reach it and its reason is read.
+ */
+function IGRPRowActionMenuItem({ action, className }: { action: IGRPRowAction; className?: string }) {
+  const reasonId = `${useId()}-reason`
+  const link = !!action.href && !action.disabled
+  const body = <RowActionBody action={action} reasonId={reasonId} />
+  return (
+    <DropdownMenuItem
+      variant={action.tone === "destructive" ? "destructive" : "default"}
+      aria-disabled={action.disabled || undefined}
+      aria-describedby={action.disabled && action.disabledReason ? reasonId : undefined}
+      // Keeps the menu open and runs nothing: the reason stays on screen.
+      onSelect={action.disabled ? (event) => event.preventDefault() : action.onSelect}
+      className={cn("aria-disabled:text-muted-foreground", className)}
+      asChild={link}
+    >
+      {link ? <Link href={action.href!}>{body}</Link> : body}
+    </DropdownMenuItem>
+  )
 }
 
 /** The row's actions: a direct button when there is one, a ⋯ menu (a bottom sheet on touch screens) otherwise. */
@@ -101,19 +141,7 @@ function IGRPRowActions({ itemLabel, actions, className }: IGRPRowActionsProps) 
   )
   const reasonId = (action: IGRPRowAction) => `${baseId}-${action.id}-reason`
 
-  const itemBody = (action: IGRPRowAction) => (
-    <span className="flex flex-col">
-      <span className="flex items-center gap-2.5">
-        {action.iconName && <IGRPIcon iconName={action.iconName} size={16} aria-hidden="true" />}
-        {action.label}
-      </span>
-      {action.disabled && action.disabledReason && (
-        <span id={reasonId(action)} className="text-xs text-muted-foreground">
-          {action.disabledReason}
-        </span>
-      )}
-    </span>
-  )
+  const itemBody = (action: IGRPRowAction) => <RowActionBody action={action} reasonId={reasonId(action)} />
 
   if (coarse) {
     // Touch: a bottom sheet with 44px targets, same names and order.
@@ -162,31 +190,20 @@ function IGRPRowActions({ itemLabel, actions, className }: IGRPRowActionsProps) 
     )
   }
 
-  const menuItem = (action: IGRPRowAction) => (
-    <DropdownMenuItem
-      key={action.id}
-      variant={action.tone === "destructive" ? "destructive" : "default"}
-      disabled={action.disabled}
-      aria-describedby={action.disabled && action.disabledReason ? reasonId(action) : undefined}
-      onSelect={action.onSelect}
-      asChild={!!action.href && !action.disabled}
-    >
-      {action.href && !action.disabled ? <Link href={action.href}>{itemBody(action)}</Link> : itemBody(action)}
-    </DropdownMenuItem>
-  )
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {regular.map(menuItem)}
+        {regular.map((action) => (
+          <IGRPRowActionMenuItem key={action.id} action={action} />
+        ))}
         {destructive.length > 0 && regular.length > 0 && <DropdownMenuSeparator />}
         {destructive.map((action) => (
-          <Fragment key={action.id}>{menuItem(action)}</Fragment>
+          <IGRPRowActionMenuItem key={action.id} action={action} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-export { IGRPRowActions, type IGRPRowActionsProps, type IGRPRowAction }
+export { IGRPRowActions, IGRPRowActionMenuItem, type IGRPRowActionsProps, type IGRPRowAction }

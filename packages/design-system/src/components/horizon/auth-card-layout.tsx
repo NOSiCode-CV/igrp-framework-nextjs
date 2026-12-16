@@ -19,6 +19,12 @@ interface IGRPAuthCardLayoutProps {
   eyebrow?: string
   /** The page h1. */
   title: string
+  /**
+   * Moves focus to the h1 on mount and whenever `title` or `current` changes, so a screen reader
+   * reads the new step. Pass `false` for the first step of a flow, `true` after it. A blocking
+   * `error` still takes focus over it.
+   */
+  autoFocusTitle?: boolean
   description?: React.ReactNode
   /** Compact progress «Etapa n de m»; the dots mark state by shape. */
   steps?: { id: string; title: string }[]
@@ -46,6 +52,7 @@ function IGRPAuthCardLayout({
   controls,
   eyebrow,
   title,
+  autoFocusTitle,
   description,
   steps,
   current,
@@ -57,7 +64,13 @@ function IGRPAuthCardLayout({
 }: IGRPAuthCardLayoutProps) {
   const i18n = useIGRPi18n()
   const alertRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const lastError = useRef("")
+
+  // Declared before the error effect, so a blocking error that appears with the new step wins focus.
+  useEffect(() => {
+    if (autoFocusTitle) titleRef.current?.focus()
+  }, [autoFocusTitle, title, current])
 
   // Compares the rendered text, so a parent re-render with an equal JSX error does not steal focus again.
   useEffect(() => {
@@ -85,7 +98,13 @@ function IGRPAuthCardLayout({
         <IGRPCard data-slot="auth-card" className="w-full max-w-[440px] gap-4 px-(--card-spacing) py-6">
           <div className="flex flex-col gap-1">
             {eyebrow && <p className="text-xs text-muted-foreground">{eyebrow}</p>}
-            <h1 className="font-heading text-xl font-bold">{title}</h1>
+            <h1
+              ref={titleRef}
+              tabIndex={autoFocusTitle ? -1 : undefined}
+              className="font-heading text-xl font-bold outline-none"
+            >
+              {title}
+            </h1>
             {description && <div className="text-sm text-muted-foreground">{description}</div>}
           </div>
           {steps && index >= 0 && (

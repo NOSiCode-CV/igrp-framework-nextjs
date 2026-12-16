@@ -17,6 +17,7 @@ export const IGRP_I18N_DEFAULTS_EN: IGRPI18nStrings = {
     selectAll: "Select all",
     selectRow: "Select row",
     toggleRow: "Toggle row",
+    selectRowFor: "Select {name}",
     openActions: "Open actions",
     actionsFor: "Actions for {name}",
     actionsColumn: "Actions",

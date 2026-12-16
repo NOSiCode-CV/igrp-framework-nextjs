@@ -21,7 +21,7 @@ import {
 } from "./tanstack.js"
 import { useVirtualizer } from "@tanstack/react-virtual"
 
-import { useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
 import { cn } from "../cn.js"
 import { TableBody, TableCaption, TableHeader } from "../../primitives/table.js"
 import { IGRPDataTableBulkBar } from "./bulk-bar.js"
@@ -203,7 +203,9 @@ interface IGRPDataTableProps<TData extends RowData, TValue> {
   onSelectionChange?: (rows: TData[]) => void
   /**
    * The row's name, for the row actions' ⋯ trigger: «Ações para {name}» (i18n
-   * `dataTable.actionsFor`). Without it the trigger keeps «Abrir ações». The latest
+   * `dataTable.actionsFor`), and for the `selection` column's checkbox or switch:
+   * «Selecionar {name}» (`dataTable.selectRowFor`). Without it they keep «Abrir ações»
+   * and «Selecionar linha». The latest
    * function is used, so an inline one does not rebuild the columns.
    */
   getRowLabel?: (row: TData) => string
@@ -369,13 +371,22 @@ function IGRPDataTable<TData extends RowData, TValue>({
     columnFilters: [],
     columnVisibility: {},
     pagination: {
-      pageIndex: 0,
+      pageIndex: pagination?.pageIndex ?? 0,
       pageSize: pagination?.defaultPageSize ?? pagination?.pageSizeOptions?.[0] ?? pageSizePagination?.[0] ?? 50,
     },
     sorting: [],
     expanded: {},
     rowSelection: {},
   })
+
+  // A new `pagination.pageIndex` (the URL changed) moves the table there; adjusting during render, like the clamp below.
+  const pageIndexProp = pagination?.pageIndex
+  const [lastPageIndexProp, setLastPageIndexProp] = useState(pageIndexProp)
+  if (pageIndexProp !== lastPageIndexProp) {
+    setLastPageIndexProp(pageIndexProp)
+    if (pageIndexProp !== undefined)
+      dispatch({ type: "pagination", payload: (p) => ({ ...p, pageIndex: pageIndexProp }) })
+  }
 
   const controlledSelection = rowSelectionProp !== undefined
   const rowSelection = rowSelectionProp ?? state.rowSelection
@@ -414,6 +425,7 @@ function IGRPDataTable<TData extends RowData, TValue>({
   // "use no memo", so React's own useMemo owns stabilization).
   const tableHelper = useMemo(() => createColumnHelper<IGRPDataTableFeatures, TData>(), [])
   const actionsColumnLabel = i18n.dataTable.actionsColumn
+  const selectRowFor = i18n.dataTable.selectRowFor
 
   // allColumns is rebuilt only when the caller's columns or actions change.
   // Re-running this every render forces useTable to reset its column model
@@ -447,8 +459,16 @@ function IGRPDataTable<TData extends RowData, TValue>({
           tableHelper.display({
             id: "__igrp_select__",
             header: ({ table }) => <IGRPDataTableHeaderRowsSelect table={table} />,
-            cell: ({ row }) =>
-              selection === "switch" ? <IGRPDataTableCellSwitch row={row} /> : <IGRPDataTableCellCheckbox row={row} />,
+            // Named after the row when there is a getRowLabel (read through meta, like the actions column).
+            cell: ({ row, table }) => {
+              const rowLabel = (table.options.meta as IGRPDataTableMeta<TData> | undefined)?.getRowLabel?.(row.original)
+              const label = rowLabel ? igrpFormatMessage(selectRowFor, { name: rowLabel }) : undefined
+              return selection === "switch" ? (
+                <IGRPDataTableCellSwitch row={row} label={label} />
+              ) : (
+                <IGRPDataTableCellCheckbox row={row} label={label} />
+              )
+            },
             enableSorting: false,
             enableHiding: false,
             // Same shrink-to-fit sizing as the actions column.
@@ -463,7 +483,7 @@ function IGRPDataTable<TData extends RowData, TValue>({
       return filterFn ? { ...col, filterFn } : col
     })
     return [...selectionColumn, ...withFilterFns, ...actionColumn] as ColumnDef<TData, TValue>[]
-  }, [columns, actions, selection, tableHelper, actionsColumnLabel])
+  }, [columns, actions, selection, tableHelper, actionsColumnLabel, selectRowFor])
 
   useIGRPDataTableRowIdWarning(
     "IGRPDataTable",

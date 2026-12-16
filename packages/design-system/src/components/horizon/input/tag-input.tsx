@@ -28,6 +28,13 @@ interface IGRPTagInputProps {
   validate?: (text: string) => string | undefined
   /** No tag is added past this count. */
   maxTags?: number
+  /** Leaving the input adds the typed text, as Enter would, so it is not lost when the form is submitted. */
+  commitOnBlur?: boolean
+  /**
+   * Pasted text with commas, spaces or line breaks adds one tag per piece. A piece that is
+   * refused (duplicate, `validate`, `maxTags`) stays in the input with the first message.
+   */
+  splitOnPaste?: boolean
   id?: string
   name?: string
   className?: string
@@ -35,7 +42,8 @@ interface IGRPTagInputProps {
 
 /**
  * Free-text values as removable tags (OAuth scopes, keywords). Enter or comma adds the
- * trimmed text, Backspace in the empty input removes the last tag. Adds and removes are
+ * trimmed text (and leaving the input, with `commitOnBlur`; a paste is split with `splitOnPaste`),
+ * Backspace in the empty input removes the last tag. Adds and removes are
  * announced. For a closed list of options use IGRPMultiSelect.
  */
 function IGRPTagInput({
@@ -49,6 +57,8 @@ function IGRPTagInput({
   disabled,
   validate,
   maxTags,
+  commitOnBlur,
+  splitOnPaste,
   id,
   name,
   className,
@@ -63,15 +73,18 @@ function IGRPTagInput({
   const listRef = useRef<HTMLUListElement>(null)
   const shownError = error ?? message
 
+  /** Why `next` cannot join `tags`, or undefined. */
+  const problemOf = (next: string, tags: string[]) =>
+    maxTags !== undefined && tags.length >= maxTags
+      ? igrpFormatMessage(i18n.max, { max: maxTags })
+      : tags.includes(next)
+        ? igrpFormatMessage(i18n.duplicate, { value: next })
+        : validate?.(next)
+
   const add = () => {
     const next = text.trim()
     if (!next) return
-    const problem =
-      maxTags !== undefined && value.length >= maxTags
-        ? igrpFormatMessage(i18n.max, { max: maxTags })
-        : value.includes(next)
-          ? igrpFormatMessage(i18n.duplicate, { value: next })
-          : validate?.(next)
+    const problem = problemOf(next, value)
     if (problem) {
       setMessage(problem)
       return
@@ -79,6 +92,29 @@ function IGRPTagInput({
     onValueChange([...value, next])
     setText("")
     setAnnouncement(igrpFormatMessage(i18n.added, { value: next }))
+  }
+
+  const onPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text")
+    if (!splitOnPaste || !/[\s,]/.test(pasted.trim())) return
+    event.preventDefault()
+    const tags = [...value]
+    const refused: string[] = []
+    let problem: string | undefined
+    for (const piece of pasted.split(/[\s,]+/).filter(Boolean)) {
+      const why = problemOf(piece, tags)
+      if (why) {
+        refused.push(piece)
+        problem ??= why
+      } else tags.push(piece)
+    }
+    const added = tags.slice(value.length)
+    if (added.length > 0) {
+      onValueChange(tags)
+      setAnnouncement(igrpFormatMessage(i18n.added, { value: added.join(", ") }))
+    }
+    setText(refused.join(" "))
+    setMessage(problem)
   }
 
   const remove = (index: number) => {
@@ -132,6 +168,8 @@ function IGRPTagInput({
             setMessage(undefined)
           }}
           onKeyDown={onKeyDown}
+          onPaste={onPaste}
+          onBlur={commitOnBlur ? add : undefined}
           placeholder={placeholder ?? i18n.placeholder}
           disabled={disabled}
           required={required && value.length === 0}

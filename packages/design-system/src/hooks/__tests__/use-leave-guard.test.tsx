@@ -161,6 +161,30 @@ describe("useIGRPLeaveGuard", () => {
       expect(window.history.back).toHaveBeenCalledTimes(1)
     })
 
+    it("a guard armed while another removes its trap does not take that back() for Back", async () => {
+      function Two({ a, b }: { a: boolean; b: boolean }) {
+        const first = useIGRPLeaveGuard(a)
+        const second = useIGRPLeaveGuard(b)
+        return (
+          <>
+            {first.dialog}
+            {second.dialog}
+          </>
+        )
+      }
+      const push = vi.spyOn(window.history, "pushState")
+      const { rerender } = render(<Two a b={false} />)
+      rerender(<Two a={false} b />) // the form's guard disarms as the result page's arms
+      expect(window.history.back).toHaveBeenCalledTimes(1)
+      window.history.replaceState({ __NA: true }, "", window.location.href) // the cleanup back() lands
+      pressBack()
+      await new Promise((r) => setTimeout(r, 0))
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+      expect(push).toHaveBeenCalledTimes(2) // the second guard pushes its own trap
+      pressBack() // now a real Back
+      expect(await screen.findByRole("alertdialog")).toBeInTheDocument()
+    })
+
     it("leaves history alone on unmount after a link navigation", () => {
       const { unmount } = render(<Page dirty />)
       window.history.pushState({ __NA: true }, "", "/departamentos") // next/link's push

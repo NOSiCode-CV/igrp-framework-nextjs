@@ -80,6 +80,11 @@ interface IGRPMultiSelectProps {
   options: IGRPOptionsProps[]
   required?: boolean
   disabled?: boolean
+  /**
+   * Why the field is disabled. Used only with `disabled`: it replaces the helper text, is the
+   * trigger's description, and the trigger stays focusable (`aria-disabled`) without opening.
+   */
+  disabledReason?: string
   helperText?: string
   /** Error message that replaces the form's own message for `name`; always shown when set. */
   errorText?: string
@@ -112,7 +117,12 @@ interface IGRPMultiSelectProps {
   onChange?: (value: string[]) => void
 }
 
-type ControlProps = Omit<IGRPMultiSelectProps, "name" | "label" | "helperText" | "errorText" | "value"> & {
+type ControlProps = Omit<
+  IGRPMultiSelectProps,
+  "name" | "label" | "helperText" | "errorText" | "value" | "disabledReason"
+> & {
+  /** A disabled trigger stays focusable (`aria-disabled`) and does not open: it has a reason to read. */
+  focusableWhenDisabled?: boolean
   triggerId: string
   selection: string[]
   /** The selection as it is right now, not as of this render. */
@@ -140,6 +150,7 @@ function MultiSelectControl({
   triggerRef,
   invalid,
   disabled,
+  focusableWhenDisabled,
   placeholder,
   emptyLabel,
   searchPlaceholder,
@@ -201,6 +212,7 @@ function MultiSelectControl({
     )
 
   const onOpenChange = (next: boolean) => {
+    if (next && disabled) return
     setOpen(next)
     if (!next) onClose?.()
   }
@@ -230,9 +242,11 @@ function MultiSelectControl({
             aria-invalid={isInvalid || undefined}
             aria-describedby={ariaDescribedBy}
             aria-required={ariaRequired || undefined}
-            disabled={disabled}
+            aria-disabled={(disabled && focusableWhenDisabled) || undefined}
+            disabled={disabled && !focusableWhenDisabled}
             className={cn(
               "w-full min-w-0 justify-between gap-2 border-input font-normal",
+              "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground",
               selection.length === 0 && "text-muted-foreground"
             )}
           >
@@ -391,8 +405,10 @@ function IGRPMultiSelect({
   className,
   value,
   onChange,
+  disabledReason,
   ...controlProps
 }: IGRPMultiSelectProps) {
+  const reason = controlProps.disabled ? disabledReason : undefined
   const _id = useId()
   const triggerId = id ?? name ?? _id
   const formContext = useFormContext()
@@ -414,11 +430,13 @@ function IGRPMultiSelect({
         className={cn("w-full min-w-0", className)}
         required={required}
         disabled={controlProps.disabled}
+        disabledReason={reason}
         control={formContext.control}
       >
         {(field, fieldState) => (
           <MultiSelectControl
             {...controlProps}
+            focusableWhenDisabled={!!reason}
             triggerId={triggerId}
             selection={toSelection(field.value)}
             readNow={readNow}
@@ -443,6 +461,7 @@ function IGRPMultiSelect({
       {label && <IGRPLabel label={label} required={required} htmlFor={triggerId} />}
       <MultiSelectControl
         {...controlProps}
+        focusableWhenDisabled={!!reason}
         triggerId={triggerId}
         selection={selection}
         readNow={() => selection}
@@ -451,6 +470,7 @@ function IGRPMultiSelect({
         aria-required={required || undefined}
         aria-describedby={igrpFieldDescribedBy(triggerId, {
           error: errorText,
+          disabledReason: reason,
           helperText,
           disabled: controlProps.disabled,
         })}
@@ -459,6 +479,7 @@ function IGRPMultiSelect({
         reserve={!!label}
         id={triggerId}
         error={errorText}
+        disabledReason={reason}
         helperText={helperText}
         disabled={controlProps.disabled}
       />

@@ -11,13 +11,12 @@ import { Button } from "../primitives/button.js"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../primitives/dropdown-menu.js"
 import { IGRPIcon } from "./icon/index.js"
 import { IGRPInlineEdit, type IGRPInlineEditProps } from "./inline-edit.js"
-import type { IGRPRowAction } from "./row-actions-menu.js"
+import { IGRPRowActionMenuItem, type IGRPRowAction } from "./row-actions-menu.js"
 
 // Canvas «Horizon Templates v3 · Organismos», IGRPEntityHeader: one header for every detail page
 // (user, OAuth client, department, application). Stacks in a column on phones; the title wraps, never truncates.
@@ -113,19 +112,6 @@ function IGRPEntityHeader({
   const regular = visible.filter((action) => action.tone !== "destructive")
   const destructive = visible.filter((action) => action.tone === "destructive")
 
-  const menuItem = (action: IGRPRowAction, extra?: string) => (
-    <DropdownMenuItem
-      key={action.id}
-      variant={action.tone === "destructive" ? "destructive" : "default"}
-      disabled={action.disabled}
-      onSelect={action.onSelect}
-      className={extra}
-      asChild={!!action.href && !action.disabled}
-    >
-      {action.href && !action.disabled ? <Link href={action.href}>{action.label}</Link> : action.label}
-    </DropdownMenuItem>
-  )
-
   return (
     <header className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -194,9 +180,13 @@ function IGRPEntityHeader({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {regular.map((action) => menuItem(action, "sm:hidden"))}
+                  {regular.map((action) => (
+                    <IGRPRowActionMenuItem key={action.id} action={action} className="sm:hidden" />
+                  ))}
                   {destructive.length > 0 && regular.length > 0 && <DropdownMenuSeparator className="sm:hidden" />}
-                  {destructive.map((action) => menuItem(action))}
+                  {destructive.map((action) => (
+                    <IGRPRowActionMenuItem key={action.id} action={action} />
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}

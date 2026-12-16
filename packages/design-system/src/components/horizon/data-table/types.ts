@@ -72,6 +72,12 @@ export interface IGRPDataTablePaginationConfig {
   type?: "simple" | "numeric"
   pageSizeOptions?: number[]
   defaultPageSize?: number
+  /**
+   * 0-based page to show, e.g. read from the URL of a server-paginated list. Seeds the table and,
+   * when it changes, moves it there (back/forward). The pager still moves on its own and reports
+   * through `onQueryChange`; sorting or filtering still returns to page 0.
+   */
+  pageIndex?: number
 }
 
 // ─── Virtualization ──────────────────────────────────────────────────────────

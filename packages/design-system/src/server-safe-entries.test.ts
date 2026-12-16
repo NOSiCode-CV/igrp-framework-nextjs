@@ -30,7 +30,8 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const distRoot = path.join(packageRoot, "dist")
 
 /** Entries that consumers may import from server components / server modules. */
-const SERVER_SAFE_ENTRIES = ["cn.js"]
+// lib/contrast.js: reached through the barrel, so server code gets igrpContrastRatio itself.
+const SERVER_SAFE_ENTRIES = ["cn.js", "lib/contrast.js"]
 
 const CLIENT_DIRECTIVE = /^\s*(["'])use client\1/
 

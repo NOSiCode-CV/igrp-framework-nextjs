@@ -26,6 +26,13 @@ interface IGRPLeaveGuard {
   confirmLeave: () => Promise<boolean>
 }
 
+/**
+ * A guard's cleanup `back()` that has not landed yet. Shared by every guard: one that arms while
+ * another removes its trap (a form page handing over to a result page) must not read that popstate
+ * as the user pressing Back.
+ */
+let trapRemovalInFlight = false
+
 /** A plain left click on a same-origin `<a href>` that leaves the current page. */
 function inAppLink(event: MouseEvent): HTMLAnchorElement | null {
   if (event.defaultPrevented || event.button !== 0) return null
@@ -112,14 +119,18 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
       window.history.pushState({ ...window.history.state, __igrpLeaveGuard: true }, "", window.location.href)
     const onTrap = () => window.history.state?.__igrpLeaveGuard === true
     if (onTrap()) {
-      // A cleanup back() is still in flight (Strict Mode remount): re-push when it lands.
+      // A cleanup back() is still in flight, this guard's (Strict Mode remount) or another's that
+      // disarmed as this one armed: re-push when it lands, and do not take it for Back.
+      if (trapRemovalInFlight) ignorePopRef.current = true
     } else {
+      trapRemovalInFlight = false
       ignorePopRef.current = false
       pushTrap()
     }
     const onPopState = () => {
       if (ignorePopRef.current) {
         ignorePopRef.current = false
+        trapRemovalInFlight = false
         if (!onTrap()) pushTrap()
         return
       }
@@ -139,6 +150,7 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
       // Saved (or unmounted) on the trap: drop it. Same URL, so the App Router shows nothing.
       if (onTrap()) {
         ignorePopRef.current = true
+        trapRemovalInFlight = true
         window.history.back()
       }
     }

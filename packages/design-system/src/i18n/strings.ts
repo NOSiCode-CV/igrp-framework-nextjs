@@ -37,6 +37,8 @@ export interface IGRPI18nStrings {
     selectRow: string
     /** aria-label for a row-selection switch. */
     toggleRow: string
+    /** aria-label for a row's selection checkbox or switch when the row has a label (`{name}`). */
+    selectRowFor: string
     /** aria-label for the per-row actions trigger. */
     openActions: string
     /** Name of the per-row actions trigger, and title of its bottom sheet, when the row has a label (`{name}`). */
@@ -1299,6 +1301,7 @@ export const IGRP_I18N_DEFAULTS_PT: IGRPI18nStrings = {
     selectAll: "Selecionar tudo",
     selectRow: "Selecionar linha",
     toggleRow: "Alternar linha",
+    selectRowFor: "Selecionar {name}",
     openActions: "Abrir ações",
     actionsFor: "Ações para {name}",
     actionsColumn: "Ações",

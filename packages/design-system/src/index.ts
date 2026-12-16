@@ -713,13 +713,9 @@ export {
 export { IGRPCheckbox, type IGRPCheckboxProps } from "./components/horizon/input/checkbox.js"
 export { igrpCheckboxParentState } from "./lib/checkbox-group.js"
 
-export {
-  IGRPInputColor,
-  igrpContrastRatio,
-  igrpContrastLevel,
-  type IGRPInputColorProps,
-  type IGRPContrastLevel,
-} from "./components/horizon/input/color.js"
+export { IGRPInputColor, type IGRPInputColorProps } from "./components/horizon/input/color.js"
+// Directive-free, so server code gets the real functions.
+export { igrpContrastRatio, igrpContrastLevel, type IGRPContrastLevel } from "./lib/contrast.js"
 
 export {
   IGRPCombobox,

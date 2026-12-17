@@ -23,7 +23,7 @@ import { igrpDataTableTableClassName } from "./layout.js"
 import { Spinner } from "../../primitives/spinner.js"
 import { IGRPDataTablePagination, IGRPDataTablePaginationNumeric } from "./pagination.js"
 import { IGRPDataTableBodyRows, IGRPDataTableHeaderRows, useIGRPDataTableRowIdWarning } from "./table-rows.js"
-import type { IGRPDataTableLayout, IGRPServerPaginationState } from "./types.js"
+import type { IGRPDataTableItemNoun, IGRPDataTableLayout, IGRPServerPaginationState } from "./types.js"
 
 /**
  * Props for the IGRPServerDataTable component.
@@ -44,6 +44,12 @@ interface IGRPServerDataTableProps<TData extends RowData, TValue> {
   enablePagination?: boolean
   /** Pagination bar style: previous/next ("simple", default) or numbered pages. */
   paginationType?: "simple" | "numeric"
+  /** Appended to the range line, singular when the total is 1: «1 de 1 evento». */
+  itemNoun?: IGRPDataTableItemNoun
+  /** `paginationType="numeric"`: first and last page buttons. The simple pagination always has them. */
+  showFirstLast?: boolean
+  /** Disables the pagination controls, e.g. while the next page loads. `isLoading` alone leaves them on. */
+  paginationPending?: boolean
   /** Overlay a spinner and mark the table busy; rows stay rendered. */
   isLoading?: boolean
   /** Controlled sorting; together with `onSortingChange` the rows are not sorted here. */
@@ -79,6 +85,9 @@ function IGRPServerDataTable<TData extends RowData, TValue>({
   pageSizeOptions = [5, 10, 30, 50],
   enablePagination = true,
   paginationType = "simple",
+  itemNoun,
+  showFirstLast,
+  paginationPending,
   isLoading = false,
   sorting,
   onSortingChange,
@@ -180,12 +189,17 @@ function IGRPServerDataTable<TData extends RowData, TValue>({
             table={table}
             pageSize={pageSizeOptions}
             className={cn("justify-between max-sm:flex-col max-sm:items-stretch", paginationClassName)}
+            itemNoun={itemNoun}
+            pending={paginationPending}
+            showFirstLast={showFirstLast}
           />
         ) : (
           <IGRPDataTablePagination
             table={table}
             pageSize={pageSizeOptions}
             className={cn("justify-between max-sm:flex-col max-sm:items-stretch", paginationClassName)}
+            itemNoun={itemNoun}
+            pending={paginationPending}
           />
         ))}
     </div>

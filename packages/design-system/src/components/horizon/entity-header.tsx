@@ -168,13 +168,14 @@ function IGRPEntityHeader({
             {visible.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
+                  {/* Outlined like the secondary actions beside it (boards: detail header next to «Editar»). */}
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     aria-label={i18n.entityHeader.moreActions}
                     // Only the regular actions use the menu below sm; with no destructive ones it hides from sm up.
-                    className={cn("text-muted-foreground", destructive.length === 0 && "sm:hidden")}
+                    className={cn(destructive.length === 0 && "sm:hidden")}
                   >
                     <EllipsisIcon aria-hidden="true" />
                   </Button>

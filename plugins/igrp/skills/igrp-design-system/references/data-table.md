@@ -202,6 +202,9 @@ A controlled table for server-paginated data. The caller owns the page index; th
 | `pageSizeOptions` | `[5, 10, 30, 50]` | |
 | `enablePagination` | `true` | The bar shows whenever `totalElements > 0`, so an empty page past the end (after a delete) still offers the way back. |
 | `paginationType` | `"simple"` | `"numeric"` for numbered pages. |
+| `itemNoun` | — | `{ one, other }` appended to the range line: «1–20 de 12.345 eventos», «1 de 1 evento». Same field in `IGRPDataTable`'s `pagination`. |
+| `showFirstLast` | `false` | `paginationType="numeric"`: first and last page buttons (the simple bar always has them). |
+| `paginationPending` | `false` | Disables the pagination controls while the next page loads (`pagination.pending` in `IGRPDataTable`). |
 | `isLoading` | `false` | Spinner overlay and `aria-busy`; rows stay rendered. The pagination bar stays interactive, so guard in the parent if needed. |
 | `sorting`, `onSortingChange` | | Manual sorting only when both are given; otherwise rows sort client-side within the page. |
 | `layout` | `"auto"` | See Column layout. |

@@ -895,9 +895,22 @@ function IGRPDataTable<TData extends RowData, TValue>({
       {table.getRowCount() > Math.min(pageSize, ...pageSizeOptions) &&
         showPagination &&
         (isNumericPagination || pagination?.type === "numeric" ? (
-          <IGRPDataTablePaginationNumeric table={table} pageSize={pageSizeOptions} className={paginationClassName} />
+          <IGRPDataTablePaginationNumeric
+            table={table}
+            pageSize={pageSizeOptions}
+            className={paginationClassName}
+            itemNoun={pagination?.itemNoun}
+            pending={pagination?.pending}
+            showFirstLast={pagination?.showFirstLast}
+          />
         ) : (
-          <IGRPDataTablePagination table={table} pageSize={pageSizeOptions} className={paginationClassName} />
+          <IGRPDataTablePagination
+            table={table}
+            pageSize={pageSizeOptions}
+            className={paginationClassName}
+            itemNoun={pagination?.itemNoun}
+            pending={pagination?.pending}
+          />
         ))}
     </div>
   )

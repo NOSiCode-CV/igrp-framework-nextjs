@@ -40,6 +40,11 @@ type IGRPRowActionsProps = {
   itemLabel: string
   actions: IGRPRowAction[]
   className?: string
+  /**
+   * The ⋯ trigger's look: `ghost` (default) inside rows, `outline` next to outlined or primary
+   * buttons (a detail page's header), at their height. 44 px below 768 px either way.
+   */
+  triggerVariant?: "ghost" | "outline"
 }
 
 function ordered(actions: IGRPRowAction[]) {
@@ -92,7 +97,7 @@ function IGRPRowActionMenuItem({ action, className }: { action: IGRPRowAction; c
 }
 
 /** The row's actions: a direct button when there is one, a ⋯ menu (a bottom sheet on touch screens) otherwise. */
-function IGRPRowActions({ itemLabel, actions, className }: IGRPRowActionsProps) {
+function IGRPRowActions({ itemLabel, actions, className, triggerVariant = "ghost" }: IGRPRowActionsProps) {
   const i18n = useIGRPi18n()
   const coarse = useIGRPCoarsePointer()
   const baseId = useId()
@@ -131,10 +136,10 @@ function IGRPRowActions({ itemLabel, actions, className }: IGRPRowActionsProps) 
   const trigger = (
     <Button
       type="button"
-      variant="ghost"
-      size="icon-sm"
+      variant={triggerVariant}
+      size={triggerVariant === "outline" ? "icon" : "icon-sm"}
       aria-label={name}
-      className={cn("text-muted-foreground", className)}
+      className={cn(triggerVariant === "ghost" && "text-muted-foreground", className)}
     >
       <EllipsisIcon aria-hidden="true" />
     </Button>

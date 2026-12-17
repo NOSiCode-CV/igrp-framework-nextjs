@@ -6,7 +6,7 @@
 
 **Duas bases:** a nova versão do DS aceita **Radix UI e Base UI**. Cada componente importado vem nas duas versões, como no ReUI. No futuro entra também o [ui-sdk](https://ui-sdk.dev/) como fonte; este documento ainda não o cobre.
 
-**Outras fontes:** o [coss ui](https://coss.com/ui) (§8) é a fonte da versão Base UI de alguns componentes. O processo da §4 aplica-se igual. O [React Bits](https://reactbits.dev) é **proibido** como fonte de código (§9).
+**Outras fontes:** o [coss ui](https://coss.com/ui) (§8) é a fonte da versão Base UI de alguns componentes. O processo da §4 aplica-se igual. O [React Bits](https://reactbits.dev) e o [transitions.dev](https://transitions.dev) são **proibidos** como fonte de código (§9).
 
 > **Decisões:** Q6, Q27 e Q34 do [desenho](registry-igrp-desenho.md), revistas em 2026-12-16. O trabalho está na fase 3B do [plano](registry-igrp-plano.md) (Tarefa 3B.3).
 
@@ -236,7 +236,20 @@ Uma fonte é proibida quando a licença não permite redistribuir o código num 
 - **Para levantar a proibição:** autorização escrita de David Haz para o registry `@igrp`, validada pelo jurídico. Guarde a autorização junto do `NOTICE`.
 - **Alternativa:** as peças úteis numa app de governo (contador numérico, transição de texto subtil, loader) escrevem-se no IGRP com CSS ou `motion`, com `prefers-reduced-motion` e textos do catálogo i18n.
 
-### 9.2 Antes de adotar uma fonte nova
+### 9.2 transitions.dev (verificado em 2026-12-17)
+
+- **O que é:** biblioteca de transições CSS, Builder (agente de IA que gera HTML/CSS ou React), CLI (`npx transitions-dev add <nome>`), skill e MCP de Jakub Antalik. Repositório: https://github.com/Jakubantalik/transitions.dev. Criado em 2026-04-21, um só contribuidor, **sem releases nem tags**.
+- **Licença:** [Transitions.dev License](https://github.com/Jakubantalik/transitions.dev/blob/main/LICENSE), não MIT. Cobre `transitions/`, `skills/` e os snippets do site. Permite usar e modificar as transições num produto. Proíbe redistribuir a biblioteca, ou uma parte substancial, como "transitions library, motion pack, or animation kit". Os [termos](https://transitions.dev/terms) dizem: "Use them in your products, not as a product of their own".
+- **Só a tooling é MIT:** `agent/`, `cli/`, `refine/`, `build/`, `scripts/`. As transições que a CLI instala continuam sob a licença própria.
+- **Porque é proibido:** o registry `@igrp` redistribui transições convertidas. É um "animation kit". Um UI kit com transições exige plano pago; uma empresa precisa do plano Business, um lugar por pessoa.
+- **Partes pagas:** transições "Pro only" e créditos do Builder. A adaptação a um design system (tokens, screenshot) só existe nos planos Pro e Business.
+- **Formato:** snippets CSS com custom properties em `:root` e classes `t-*`. Sem Tailwind, sem `motion`, sem registry shadcn nas páginas lidas.
+- **Não verificado:** registo em `ui.shadcn.com/r/registries.json`; guard `prefers-reduced-motion` nos snippets (fontes contraditórias); cores do palette e `dark:`; dependências do React gerado pelo Builder; ficheiros que a CLI escreve.
+- **Permitido:** uma app pode usar uma transição dentro do seu próprio código, com o comentário `transitions.dev` mantido. Essa transição nunca sobe para o DS.
+- **Para levantar a proibição:** autorização escrita de Jakub Antalik (email do suporte) para o registry `@igrp`, validada pelo jurídico. Guarde-a junto do `NOTICE`.
+- **Alternativa:** escreva as transições no IGRP com CSS nativo, `tw-animate`/Tailwind v4 ou `motion`, com `prefers-reduced-motion` e tokens semânticos.
+
+### 9.3 Antes de adotar uma fonte nova
 
 1. Leia o ficheiro `LICENSE` do repositório, não só o README ou o site.
 2. Se a licença for MIT, Apache-2.0 ou BSD sem cláusulas extra, siga a §4.

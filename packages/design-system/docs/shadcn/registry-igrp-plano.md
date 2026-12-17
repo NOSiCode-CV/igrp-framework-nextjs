@@ -2,9 +2,9 @@
 
 > **Estado:** documento de brainstorming. Nada disto está autorizado para execução. Quando a equipa decidir avançar, cada fase é executada num branch próprio a partir de `refactor/ds-v3`, com `superpowers:subagent-driven-development` ou `superpowers:executing-plans`. Os passos usam checkboxes (`- [ ]`).
 
-**Objetivo:** distribuir os componentes IGRP como registry shadcn público `@igrp`, sobre primitives `radix-nova` do upstream, com um pacote núcleo `@igrp/design-system-core`, sem duplicar contextos no chrome.
+**Objetivo:** distribuir os componentes IGRP como registry shadcn público `@igrp`, sobre primitives `radix-nova` (Radix UI) e `base-nova` (Base UI) do upstream, com um pacote núcleo `@igrp/design-system-core`, sem duplicar contextos no chrome.
 
-**Arquitetura:** o core (npm) guarda o mecanismo i18n, o locale e o catálogo de tokens. O chrome desacopla-se do pacote do DS com uma cópia interna gerada. Os primitives passam a vir do `radix-nova`; as correções IGRP passam para os componentes IGRP. Os componentes IGRP são publicados como itens de registry num site público de documentação. O template e as apps adotam o registry com uma migração declarativa e `igrp-migrate registry adopt`.
+**Arquitetura:** o core (npm) guarda o mecanismo i18n, o locale e o catálogo de tokens. O chrome desacopla-se do pacote do DS com uma cópia interna gerada. Os primitives passam a vir do `radix-nova` (fase 3) e do `base-nova` (fase 3B); cada componente IGRP existe nas duas bases, com a mesma API; as correções IGRP passam para os componentes IGRP. Os componentes IGRP são publicados como itens de registry num site público de documentação. O template e as apps adotam o registry com uma migração declarativa e `igrp-migrate registry adopt`.
 
 **Tecnologias:** pnpm workspaces, Babel 7 + React Compiler, TypeScript, Vitest, CLI `shadcn` (versão fixa), Storybook, GitLab CI, Biome (template), ESLint + Prettier (pacotes).
 
@@ -20,7 +20,9 @@
 - Ordem de dependências (§7.2): `framework-next-auth → framework-next-types → design-system-core → framework-next-ui → framework-next`.
 - Strings visíveis: nunca fixas; catálogo com defaults pt-PT (§7.1).
 - Regras do `packages/design-system/CLAUDE.md` aplicam-se ao core.
-- Itens `@igrp`: kebab-case; dependências entre itens `@igrp/<nome>`; primitives **só** pelo URL `https://ui.shadcn.com/r/styles/radix-nova/<nome>.json`, nunca `@shadcn/<nome>` nem nome simples.
+- Itens `@igrp`: kebab-case; dependências entre itens `@igrp/<nome>`; primitives **só** pelo URL do mesmo estilo, `https://ui.shadcn.com/r/styles/<radix-nova|base-nova>/<nome>.json`, nunca `@shadcn/<nome>` nem nome simples.
+- Duas bases (Q6, Q27, Q34 revistas em 2026-12-16): cada componente IGRP tem versão `radix-nova` e `base-nova`, com a mesma API pública e um teste de paridade.
+- Componentes de terceiros (ReUI, ui-sdk) seguem [reui-importacao.md](reui-importacao.md).
 - Ficheiros do upstream instalam-se **sempre pelo CLI `shadcn`** (copiar à mão não compila).
 - Versão do registry: CalVer `AAAA.MM.N`. Carimbo `// @igrp/registry: <item>@<versão>`.
 - Cada mudança no `demo-v1` sai como migração do `template-migrator`.
@@ -32,8 +34,9 @@
 1. **Override i18n da app chega ao chrome** (cópias diferentes). → teste `chrome reads app i18n override`, Tarefa 2.2.
 2. **Correção de segurança perdida na troca de primitive** (chart). → teste `chart sanitises id, keys and colours`, Tarefa 3.3.
 3. **Ficheiro editado pela app, depois `adopt`/Studio outra vez**: não muda. → teste `adopt never overwrites an existing item`, Tarefa 6.2.
-4. **App com `components.json` próprio e estilo diferente** (`radix-luma`): a adoção funde e avisa do estilo. → testes `adopt merges existing components.json` e `status reports non radix-nova primitives`, Tarefa 6.2.
-5. **Texto em inglês do upstream visível numa app pt-PT.** → teste `no upstream English accessible names in IGRP components`, Tarefa 3.4.
+4. **App com `components.json` próprio e estilo diferente** (`radix-luma`): a adoção funde e avisa do estilo. → testes `adopt merges existing components.json` e `status reports primitives outside the app style`, Tarefa 6.2.
+5. **As duas bases afastam-se** (props, chaves i18n ou correções diferentes). → teste `radix and base versions have the same public API`, Tarefa 3B.2.
+6. **Texto em inglês do upstream visível numa app pt-PT.** → teste `no upstream English accessible names in IGRP components`, Tarefa 3.4.
 
 ## Mapa de ficheiros
 
@@ -41,7 +44,8 @@
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ---- |
 | `packages/design-system-core/`                                                 | i18n (mecanismo), locale, intl, meta colors, catálogo de tokens   | 1    |
 | `packages/framework/next-ui/src/internal/ui/` + `scripts/sync-internal-ui.mjs` | Cópia interna gerada (CLI)                                        | 2    |
-| `packages/design-system/src/components/ui/`                                    | Cópia de desenvolvimento dos primitives `radix-nova`              | 3    |
+| `packages/design-system/src/components/ui/radix/`                              | Cópia de desenvolvimento dos primitives `radix-nova`              | 3    |
+| `packages/design-system/src/components/ui/base/`                               | Cópia de desenvolvimento dos primitives `base-nova`               | 3B   |
 | `packages/design-system/src/components/{horizon,custom}/`                      | Componentes IGRP com as correções                                 | 3    |
 | `packages/design-system/registry.json`, `scripts/registry/`                    | Manifesto, carimbos, `symbols.json`, `meta.studio`, smoke install | 4    |
 | `packages/design-system-storybook/` + `.gitlab-ci.yml`                         | Site público com `/r`                                             | 5    |
@@ -58,10 +62,10 @@
 - [ ] **Passo 3:** Confirme a chave do React Compiler no `next@15.5.x` do template (`experimental.reactCompiler`). Registe na §9.1.
 - [ ] **Passo 4:** Commit: `docs(ds): verificações da fase 0 do registry`.
 
-### Tarefa 0.2: Comparação visual dos 8 estilos Radix (descartável)
+### Tarefa 0.2: Comparação visual dos estilos (descartável)
 
-- [ ] **Passo 1:** Numa pasta de scratch fora do repo, crie uma app Next com os tokens IGRP (`tokens.css`). Para cada um dos 8 estilos `radix-*`, instale com o CLI os primitives usados pelos componentes IGRP e mostre-os lado a lado (botões, inputs, dialog, sidebar, tabela, tabs).
-- [ ] **Passo 2:** Mostre a página à equipa. Registe o estilo escolhido na Q27 (proposta: `radix-nova`). Apague a app.
+- [ ] **Passo 1:** Numa pasta de scratch fora do repo, crie uma app Next com os tokens IGRP (`tokens.css`). Para cada um dos 8 estilos `radix-*`, instale com o CLI os primitives usados pelos componentes IGRP e mostre-os lado a lado (botões, inputs, dialog, sidebar, tabela, tabs). Acrescente o `base-nova` ao lado do `radix-nova`.
+- [ ] **Passo 2:** Mostre a página à equipa. Registe na Q27 a família escolhida (proposta: `nova`, isto é `radix-nova` + `base-nova`) e confirme que as duas bases ficam visualmente iguais com os tokens IGRP. Apague a app.
 
 ---
 
@@ -151,9 +155,9 @@ Início: o pacote do DS congela (`"private": true`, sem `release`; README aponta
 
 ### Tarefa 3.1: Cópia de desenvolvimento `radix-nova`
 
-**Ficheiros:** `packages/design-system/components.json` (só para o CLI, `style: "radix-nova"`, alias `ui` → `src/components/ui`), `src/components/ui/**` (instalado), `scripts/check-shadcn-drift.mjs` (URL `radix-nova`), `shadcn-upstream.lock.json`.
+**Ficheiros:** `packages/design-system/components.json` (só para o CLI, `style: "radix-nova"`, alias `ui` → `src/components/ui/radix`), `src/components/ui/radix/**` (instalado), `scripts/check-shadcn-drift.mjs` (URL `radix-nova`), `shadcn-upstream.lock.json`.
 
-- [ ] **Passo 1:** Instale com o CLI os 54 primitives `radix-nova` em `src/components/ui/`. **Não** apague ainda `src/components/primitives/`.
+- [ ] **Passo 1:** Instale com o CLI os 54 primitives `radix-nova` em `src/components/ui/radix/`. **Não** apague ainda `src/components/primitives/`.
 - [ ] **Passo 2:** Aponte o drift checker para `radix-nova`; re-baseline.
 - [ ] **Passo 3:** `pnpm drift:shadcn`. Esperado: tudo `in-sync`.
 - [ ] **Passo 4:** Commit: `chore(ds): cópia de desenvolvimento radix-nova`.
@@ -164,7 +168,7 @@ Para **cada** primitive, nesta ordem: os 4 iguais ao upstream primeiro, depois o
 
 - [ ] **Passo 1:** Escreva o teste que fixa cada correção da §3.3 desse primitive, no componente IGRP que o usa (por exemplo `tabs: vertical arrow keys`, `progress: exposes aria-valuenow`, `sidebar skeleton: same width on server and client`, `carousel: removes reInit listener`, `command: only the active row is highlighted` (passa só com `shadcn/tailwind.css` importado no CSS do Storybook e dos testes; ver nota da §3.3), `calendar: pt-PT month names on server and client`).
 - [ ] **Passo 2:** Corra contra o primitive IGRP. Esperado: PASS.
-- [ ] **Passo 3:** Troque os imports do componente IGRP para `components/ui/<nome>` e leve a correção para o componente IGRP.
+- [ ] **Passo 3:** Troque os imports do componente IGRP para `components/ui/radix/<nome>` e leve a correção para o componente IGRP.
 - [ ] **Passo 4:** Esperado: PASS. Storybook build verde.
 - [ ] **Passo 5:** Apague `src/components/primitives/<nome>.tsx`. Commit: `refactor(ds): <nome> sobre radix-nova`.
 
@@ -205,7 +209,36 @@ Para **cada** primitive, nesta ordem: os 4 iguais ao upstream primeiro, depois o
 - [ ] **Passo 1:** O componente IGRP de accordion passa a ter `iconName`, `showIcon`, `iconPlacement`, `headerAction` (antes no primitive). Corrija a classe `"pb-4 [&_a]:underline"`.
 - [ ] **Passo 2:** O `sync:internal-ui` do chrome passa a ler a fonte nova e a instalar os primitives pelo CLI.
 - [ ] **Passo 3:** Corra o sync; reveja o diff do chrome; e2e com preview ligado e desligado.
-- [ ] **Passo 4:** Changeset `patch` no `next-ui`. Commit: `refactor(next-ui): chrome sobre componentes IGRP e radix-nova`.
+- [ ] **Passo 4:** Changeset `patch` no `next-ui`. Commit: `refactor(next-ui): chrome sobre componentes IGRP e radix-nova`. A cópia interna do chrome fica só em `radix-nova`.
+
+---
+
+## Fase 3B — Base UI (Q6, Q34)
+
+Critério de saída: cada componente IGRP tem versão `base-nova`; teste de paridade verde em todos; Storybook das duas bases verde; nenhuma correção da tabela §3.3 perdida na versão Base UI.
+
+### Tarefa 3B.1: Cópia de desenvolvimento `base-nova`
+
+**Ficheiros:** `packages/design-system/components.base.json` (só para o CLI, `style: "base-nova"`, alias `ui` → `src/components/ui/base`), `src/components/ui/base/**` (instalado), `scripts/check-shadcn-drift.mjs` (URLs `radix-nova` e `base-nova`), `shadcn-upstream.lock.json` (uma entrada por estilo).
+
+- [ ] **Passo 1:** Instale com o CLI os primitives `base-nova` em `src/components/ui/base/`.
+- [ ] **Passo 2:** Aponte o drift checker também para `base-nova`; re-baseline.
+- [ ] **Passo 3:** `pnpm drift:shadcn`. Esperado: tudo `in-sync` nos dois estilos.
+- [ ] **Passo 4:** Commit: `chore(ds): cópia de desenvolvimento base-nova`.
+
+### Tarefa 3B.2: Versão Base UI de cada componente IGRP
+
+Para **cada** componente IGRP, pela mesma ordem da Tarefa 3.2:
+
+- [ ] **Passo 1:** Teste de paridade `"radix and base versions have the same public API"` (Foco 6): mesmos exports, mesmas props públicas (pela API `typescript`), mesmas chaves i18n. Asserta que comparou mais de 0 props.
+- [ ] **Passo 2:** Corra os testes de correção da Tarefa 3.2 contra a versão Base UI. Esperado: FAIL (ainda não existe).
+- [ ] **Passo 3:** Crie a versão em `components/{horizon,custom}/base/<nome>` sobre `components/ui/base/*`. A API IGRP nunca expõe `render` nem `asChild`.
+- [ ] **Passo 4:** Esperado: PASS. Storybook com seletor de base (Radix / Base UI) verde.
+- [ ] **Passo 5:** Commit: `feat(ds): <nome> sobre base-nova`.
+
+### Tarefa 3B.3: Componentes de terceiros
+
+- [ ] Para cada componente ReUI (ou ui-sdk) aprovado, siga [reui-importacao.md](reui-importacao.md): versão `radix-nova` e `base-nova`, textos no catálogo, tokens, carimbo `reui:`, `NOTICE` MIT. Commit por componente: `feat(ds): <nome> a partir do ReUI`.
 
 ---
 
@@ -215,7 +248,7 @@ Critério de saída: `shadcn build` gera todos os itens; app de teste com `@igrp
 
 ### Tarefa 4.1: Imports por alias e itens
 
-**Produz:** `discoverItems(root): Promise<IGRPRegistryItemSource[]>` (`{ name, layer: "horizon" | "custom" | "hooks" | "lib" | "legacy", files, entry }`); imports entre itens `@/registry/igrp/<camada>/<nome>`; primitives `@/components/ui/<nome>`.
+**Produz:** `discoverItems(root): Promise<IGRPRegistryItemSource[]>` (`{ name, layer: "horizon" | "custom" | "hooks" | "lib" | "legacy", files, entry }`); imports entre itens `@/registry/igrp/<camada>/<nome>`; primitives `@/components/ui/<nome>` (o build resolve `ui/radix` ou `ui/base` conforme o estilo do item).
 
 - [ ] **Passo 1:** Teste `"no relative import crosses an item boundary"` (`checked > 0`). FAIL.
 - [ ] **Passo 2:** Codemod de uma vez (`rewrite-imports.mjs`, API `typescript`); alias em `tsconfig`, Vitest e Storybook.
@@ -227,13 +260,13 @@ Critério de saída: `shadcn build` gera todos os itens; app de teste com `@igrp
 
 ### Tarefa 4.3: Manifesto, carimbos, `symbols.json`, `meta.studio`
 
-**Produz:** itens com `type`/`target` da §6.2; primitives em `registryDependencies` pelo URL `radix-nova`; `stampItem(item, version)`; `dist/registry/symbols.json` (`Record<string, { item; path } | { primitive; path } | { package }>`; `ColumnDef`/`Row`/`Column` → `@tanstack/react-table`; `cn` → `cn`); `meta.studio = { schemaVersion: 1, category, symbols, props }` (API `typescript`); `docs` de sidebar, toaster e form-legacy.
+**Produz:** itens com `type`/`target` da §6.2, um por estilo (`r/radix-nova/<nome>.json`, `r/base-nova/<nome>.json`); primitives em `registryDependencies` pelo URL do mesmo estilo; `stampItem(item, version)`; `dist/registry/symbols.json` (`Record<string, { item; path } | { primitive; path } | { package }>`; `ColumnDef`/`Row`/`Column` → `@tanstack/react-table`; `cn` → `cn`); `meta.studio = { schemaVersion: 1, category, symbols, props }` (API `typescript`); `docs` de sidebar, toaster e form-legacy.
 
-- [ ] Testes: `"every source item has a manifest entry"`, `"primitives only via the radix-nova URL"`, `"every npm import is declared"`, `"stamp is idempotent"`, `"every export of src/index.ts is mapped"`, `"IGRPInputText exposes its props schema"`. FAIL → implementar → PASS. Commit.
+- [ ] Testes: `"every source item has a manifest entry"`, `"primitives only via the URL of the item style"`, `"every item exists in radix-nova and base-nova"`, `"every npm import is declared"`, `"stamp is idempotent"`, `"every export of src/index.ts is mapped"`, `"IGRPInputText exposes its props schema"`. FAIL → implementar → PASS. Commit.
 
 ### Tarefa 4.4: `@igrp/base`, agregados e `form-legacy`
 
-**Produz:** `@igrp/base` (`config.style: "radix-nova"`, CSS base `radix-nova` com `@import "shadcn/tailwind.css"`, tokens IGRP sem as variantes `data-open`/`data-closed` duplicadas, `cn`, `shadcn` (dev), core, `docs`); agregados `@igrp/all`, `horizon`, `forms`, `data-table`, `charts`, `screen-list`, `screen-form`; `@igrp/form-legacy` (deprecated).
+**Produz:** `@igrp/base`, uma versão por estilo (`config.style: "radix-nova"` ou `"base-nova"`, CSS base do estilo com `@import "shadcn/tailwind.css"`, tokens IGRP sem as variantes `data-open`/`data-closed` duplicadas, `cn`, `shadcn` (dev), core, `docs`); agregados `@igrp/all`, `horizon`, `forms`, `data-table`, `charts`, `screen-list`, `screen-form`; `@igrp/form-legacy` (deprecated).
 
 - [ ] Testes `"base defines every catalog token in light and dark"` e `"base imports shadcn/tailwind.css and data-selected compiles to [data-selected=true]"` (compila `data-selected:bg-muted` com o CSS do `@igrp/base` e confirma o seletor `:where([data-selected="true"])`). FAIL → implementar → PASS. Commit.
 
@@ -256,7 +289,7 @@ Critério de saída: `shadcn view @igrp/<item>` funciona sem credenciais.
 
 ### Tarefa 5.2: Drift semanal
 
-- [ ] Job agendado semanal: `pnpm drift:shadcn`; se o `radix-nova` mudou, abre um MR que atualiza `src/components/ui/`, com testes e Storybook. Commit.
+- [ ] Job agendado semanal: `pnpm drift:shadcn`; se o `radix-nova` ou o `base-nova` mudou, abre um MR que atualiza `src/components/ui/radix/` ou `src/components/ui/base/`, com testes de paridade e Storybook das duas bases. Commit.
 
 ### Tarefa 5.3: Primeira publicação (com autorização)
 
@@ -270,13 +303,13 @@ Critério de saída: `check:drift` e e2e verdes; zip sem o pacote do DS.
 
 ### Tarefa 6.1: Migração declarativa
 
-- [ ] Migração `ds-registry-config`: `components.json` (`radix-nova`, `@igrp`), `next.config.ts` (React Compiler, sem o DS em `optimizePackageImports`, alias lucide da app), `globals.css` (sem `@source` do DS), `deps.bump` (core, `cn`, `babel-plugin-react-compiler`, `shadcn`). Testes `"applies cleanly"` e `"is idempotent"`; `sync:template-lock`; `check:drift`. Changeset `patch`. Commit.
+- [ ] Migração `ds-registry-config`: `components.json` (`radix-nova` por defeito, `base-nova` aceite; `@igrp` com `{style}` no URL), `next.config.ts` (React Compiler, sem o DS em `optimizePackageImports`, alias lucide da app), `globals.css` (sem `@source` do DS), `deps.bump` (core, `cn`, `babel-plugin-react-compiler`, `shadcn`). Testes `"applies cleanly"` e `"is idempotent"`; `sync:template-lock`; `check:drift`. Changeset `patch`. Commit.
 
 ### Tarefa 6.2: `registry adopt` e `registry status`
 
 **Produz:** `igrp-migrate registry adopt [--items] [--dry-run] [--registry-dir]` (funde o `components.json`; calcula itens pelo `symbols.json`; `shadcn add` sem `--overwrite`; codemod `rewriteDsImports`; remove o pacote do DS quando já não há imports); `igrp-migrate registry status [--json]` (`readStamps`; desatualizados; `BREAKING`; editados; primitives de outro estilo; React Compiler; uso de `form-legacy`).
 
-- [ ] Testes: `"adopt merges existing components.json"` (Foco 4), `"adopt never overwrites an existing item"` (Foco 3), `"codemod maps third-party re-exports"`, `"adopt fails fast when the registry is unreachable"`, `"status reports non radix-nova primitives"` (Foco 4), `"status flags missing react compiler"`, `"status lists form-legacy usages"`. FAIL → implementar → PASS. Changeset `patch`. Commit.
+- [ ] Testes: `"adopt merges existing components.json"` (Foco 4), `"adopt never overwrites an existing item"` (Foco 3), `"codemod maps third-party re-exports"`, `"adopt fails fast when the registry is unreachable"`, `"status reports primitives outside the app style"` (Foco 4), `"adopt keeps the app style radix-nova or base-nova"`, `"status flags missing react compiler"`, `"status lists form-legacy usages"`. FAIL → implementar → PASS. Changeset `patch`. Commit.
 
 ### Tarefa 6.3: Adotar no `demo-v1`
 
@@ -305,5 +338,6 @@ Critério de saída: `check:drift` e e2e verdes; zip sem o pacote do DS.
 - Chrome em blocos (§12).
 - Releases e publicação do site (cada um com autorização explícita).
 - Passar o `igrp-application-center` de `Form*` para `Field` e remover `@igrp/form-legacy`.
-- Base UI (Q6).
+- Cópia interna do chrome em `base-nova` (fica em `radix-nova`).
+- Avaliação do ui-sdk (https://ui-sdk.dev/) como fonte de componentes.
 - Reportar ao upstream a injeção de CSS do chart (Q25).

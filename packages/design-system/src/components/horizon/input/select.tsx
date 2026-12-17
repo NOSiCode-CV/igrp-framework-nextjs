@@ -314,7 +314,7 @@ function IGRPSelect({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
-        <IGRPLabel id={fieldId} className={labelClassName} required={required} label={label} />
+        <IGRPLabel htmlFor={fieldId} className={labelClassName} required={required} label={label} />
 
         <div className={cn("relative")}>
           <IGRPSelectField

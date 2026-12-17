@@ -99,7 +99,8 @@ interface IGRPInputFileProps extends IGRPInputProps {
   resumable?: boolean
   /**
    * Called whenever the file list changes in `variant="dropzone"`.
-   * Use this instead of `onChange` when in dropzone mode.
+   * Use this instead of `onChange` when in dropzone mode. Inside a form, a dropzone with
+   * `onFilesChange` and no `name` is not bound to the form: this callback drives it.
    */
   onFilesChange?: (files: File[]) => void
 }
@@ -702,7 +703,7 @@ function IGRPInputFile({
 
   // ── Dropzone variant ─────────────────────────────────────────────────────
   if (variant === "dropzone") {
-    if (!formContext) {
+    if (!formContext || (onFilesChange && name === undefined)) {
       return (
         <IGRPDropzoneInternal
           id={fieldId}
@@ -776,7 +777,7 @@ function IGRPInputFile({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
         <Input
           ref={inputRef}
           id={fieldId}
@@ -816,7 +817,7 @@ function IGRPInputFile({
         const fieldIsEmpty = field.value === undefined || field.value === null || field.value?.length === 0
         return (
           <Field data-disabled={disabled || undefined}>
-            {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+            {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
             <Input
               ref={igrpMergeRefs(inputRef, field.ref, ref, (node: HTMLInputElement | null) => {
                 // A file input is uncontrolled: after `form.reset()` it would keep showing the old

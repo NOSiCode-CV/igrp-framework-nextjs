@@ -20,11 +20,15 @@ import { IGRPFieldDescription, igrpFieldDescribedBy } from "../field-description
 import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
 import { hexToFormat, formatToHex, detectFormat, type ColorFormat } from "../../../lib/color-utils.js"
 import { Field, FieldError } from "../../primitives/field.js"
+import { igrpContrastLevel, igrpContrastRatio, type IGRPContrastLevel } from "../../../lib/contrast.js"
 
 interface IGRPInputColorProps extends Omit<IGRPInputProps, "onChange" | "value" | "defaultValue"> {
   /** Initial color in any supported format. Default: "#000000" */
   defaultValue?: string
-  /** Controlled color value in the active format. */
+  /**
+   * Controlled color value in the active format. Inside a form too: a field given `value` is not
+   * bound to the form (as `IGRPMultiSelect`), so `value` + `onChange` drive it.
+   */
   value?: string
   /** Fires on every confirmed change; emits in the active format. */
   onChange?: (value: string) => void
@@ -45,28 +49,6 @@ interface IGRPInputColorProps extends Omit<IGRPInputProps, "onChange" | "value" 
   contrastWith?: string
   /** Fires when the contrast ratio or level changes, so a form can block saving on "fail". */
   onContrastChange?: (ratio: number, level: IGRPContrastLevel) => void
-}
-
-/** WCAG level of a contrast ratio: "pass" ≥ 4.5, "warn" 3–4.5 (large text, icons), "fail" < 3. */
-type IGRPContrastLevel = "pass" | "warn" | "fail"
-
-/** sRGB relative luminance of a `#rrggbb` colour (WCAG 2.x). */
-function relativeLuminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
-}
-
-/** WCAG contrast ratio (1–21) between two `#rrggbb` colours, in either order. */
-function igrpContrastRatio(a: string, b: string): number {
-  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x)
-  return (hi! + 0.05) / (lo! + 0.05)
-}
-
-function igrpContrastLevel(ratio: number): IGRPContrastLevel {
-  return ratio >= 4.5 ? "pass" : ratio >= 3 ? "warn" : "fail"
 }
 
 const CONTRAST_MESSAGE = { pass: "contrastPass", warn: "contrastWarn", fail: "contrastFail" } as const
@@ -372,8 +354,8 @@ function ColorField({
 
 /**
  * Color input with a native picker, an editable value field and a format selector.
- * Inside an IGRP form it binds to the field value; standalone it works controlled
- * (`value` + `onChange`) or uncontrolled (`defaultValue`).
+ * Inside an IGRP form it binds to the field value, unless `value` is given; standalone (or with
+ * `value`) it works controlled (`value` + `onChange`) or uncontrolled (`defaultValue`).
  */
 function IGRPInputColor({
   name,
@@ -419,7 +401,7 @@ function IGRPInputColor({
     inputProps: toInputProps(props),
   }
 
-  if (formContext) {
+  if (formContext && controlledValue === undefined) {
     return (
       <IGRPFormField
         errorText={error}
@@ -451,7 +433,7 @@ function IGRPInputColor({
 
   return (
     <Field data-disabled={disabled || undefined} className={className}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={controlId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={controlId} />}
 
       <ColorField
         {...shared}

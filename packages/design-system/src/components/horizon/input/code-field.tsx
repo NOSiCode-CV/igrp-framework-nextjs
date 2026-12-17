@@ -78,7 +78,7 @@ function IGRPCodeField({
 
   return (
     <Field className={className} data-invalid={error ? true : undefined}>
-      <IGRPLabel id={fieldId} label={label ?? i18n.codeField.label} />
+      <IGRPLabel htmlFor={fieldId} label={label ?? i18n.codeField.label} />
       <Input
         id={fieldId}
         name={name}

@@ -112,7 +112,7 @@ function IGRPSignInForm({
     >
       <form noValidate onSubmit={handleSubmit} data-state={state} className="flex flex-col gap-4">
         <Field>
-          <IGRPLabel id={usernameId} label={usernameLabel ?? i18n.signIn.username} />
+          <IGRPLabel htmlFor={usernameId} label={usernameLabel ?? i18n.signIn.username} />
           <Input
             id={usernameId}
             name="username"
@@ -125,7 +125,7 @@ function IGRPSignInForm({
           />
         </Field>
         <Field>
-          <IGRPLabel id={passwordId} label={i18n.signIn.password} />
+          <IGRPLabel htmlFor={passwordId} label={i18n.signIn.password} />
           <div className="flex gap-2">
             <Input
               id={passwordId}

@@ -238,7 +238,7 @@ function IGRPDatePickerSingle(allProps: IGRPDatePickerSingleProps) {
           label={label}
           className={labelClassName}
           required={required}
-          id={fieldId}
+          htmlFor={fieldId}
           labelId={`${fieldId}-label`}
         />
       )}

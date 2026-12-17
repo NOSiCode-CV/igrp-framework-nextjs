@@ -68,10 +68,25 @@ export interface IGRPDataTableFilterDescriptor {
 
 // ─── Pagination ──────────────────────────────────────────────────────────────
 
+/** What the pagination's range line counts, e.g. `{ one: "evento", other: "eventos" }`: «1–20 de 12.345 eventos». */
+export type IGRPDataTableItemNoun = { one: string; other: string }
+
 export interface IGRPDataTablePaginationConfig {
   type?: "simple" | "numeric"
   pageSizeOptions?: number[]
   defaultPageSize?: number
+  /**
+   * 0-based page to show, e.g. read from the URL of a server-paginated list. Seeds the table and,
+   * when it changes, moves it there (back/forward). The pager still moves on its own and reports
+   * through `onQueryChange`; sorting or filtering still returns to page 0.
+   */
+  pageIndex?: number
+  /** Appended to the range line, singular when the total is 1: «1 de 1 evento». */
+  itemNoun?: IGRPDataTableItemNoun
+  /** Disables the pagination controls, e.g. while the next page loads (`onQueryChange`). */
+  pending?: boolean
+  /** `type: "numeric"`: first and last page buttons. The simple pagination always has them. */
+  showFirstLast?: boolean
 }
 
 // ─── Virtualization ──────────────────────────────────────────────────────────

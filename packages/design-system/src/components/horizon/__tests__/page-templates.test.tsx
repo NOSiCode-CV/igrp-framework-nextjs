@@ -78,6 +78,8 @@ describe("IGRPDetailPage", () => {
       </IGRPDetailPage>
     )
     expect(screen.getByRole("link", { name: "Voltar a Utilizadores" })).toHaveAttribute("href", "/utilizadores")
+    // Record 46: a standalone link keeps 44 px below 768 px.
+    expect(screen.getByRole("link", { name: "Voltar a Utilizadores" }).className).toContain("max-md:min-h-11")
     expect(screen.getByRole("heading", { level: 1, name: "Ana Lopes" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Perfis" })).toHaveAttribute("aria-current", "page")
     expect(screen.getByText("painel dos perfis")).toBeInTheDocument()

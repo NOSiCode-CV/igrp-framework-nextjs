@@ -17,7 +17,7 @@ import { cn } from "cn"
 import { Button } from "../primitives/button.js"
 import { useIGRPi18n } from "../../i18n/index.js"
 
-const igrpModalDialogContentVariants = cva("max-h-[90vh] w-full overflow-auto", {
+const igrpModalDialogContentVariants = cva("flex max-h-[90vh] w-full flex-col overflow-hidden", {
   variants: {
     size: {
       sm: "sm:max-w-[440px]",
@@ -74,6 +74,16 @@ function IGRPModalDialogContent({
       (child.props as IGRPModalDialogFooterProps).stickyFooter === true
   )
 
+  // Header and footer stay put; only the body scrolls (D38#2). Leading headers and
+  // trailing footers are lifted out of the scroller; anything else is body.
+  const items = Children.toArray(children)
+  const isHeader = (c: unknown) => isValidElement(c) && c.type === IGRPModalDialogHeader
+  const isFooter = (c: unknown) => isValidElement(c) && c.type === IGRPModalDialogFooter
+  let start = 0
+  while (start < items.length && isHeader(items[start])) start++
+  let end = items.length
+  while (end > start && isFooter(items[end - 1])) end--
+
   return (
     <DialogContent
       className={cn(
@@ -86,7 +96,14 @@ function IGRPModalDialogContent({
       // The deprecated class needs a close button we render ourselves — the primitive's takes none.
       showCloseButton={showCloseButton && !showCloseButtonClassName}
     >
-      <div className={cn("flex flex-col gap-4", contentClassName)}>{children}</div>
+      <div className={cn("flex min-h-0 flex-1 flex-col gap-4", contentClassName)}>
+        {items.slice(0, start)}
+        {/* -m-1 p-1 keeps the focus ring of the body's controls inside the scroller. */}
+        <div data-igrp-slot="modal-dialog-body" className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-1">
+          {items.slice(start, end)}
+        </div>
+        {items.slice(end)}
+      </div>
       {showCloseButton && showCloseButtonClassName && (
         <IGRPModalDialogClose data-slot="dialog-close" asChild>
           <Button variant="ghost" className={cn("absolute top-4 right-4", showCloseButtonClassName)} size="icon-sm">
@@ -117,7 +134,8 @@ function IGRPModalDialogHeader({ className, stickyHeader, ...props }: IGRPModalD
       data-igrp-slot="modal-dialog-header"
       className={cn(
         stickyHeader &&
-          "sticky top-0 z-10 -mx-6 border-b bg-background/80 px-6 py-3 backdrop-blur-2xl [@media(max-height:479px)]:static",
+          // pr-12 leaves room for the close button, drawn above it (D38#1).
+          "sticky top-0 z-10 -mx-6 border-b bg-background/80 py-3 pr-12 pl-6 backdrop-blur-2xl [@media(max-height:479px)]:static",
         className
       )}
       {...props}

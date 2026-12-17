@@ -25,6 +25,10 @@ function useWidth(width: number) {
 
 afterEach(() => vi.restoreAllMocks())
 
+// jsdom has no pointer capture; vaul calls it when a click lands inside the drawer.
+HTMLElement.prototype.setPointerCapture ??= () => {}
+HTMLElement.prototype.releasePointerCapture ??= () => {}
+
 function Harness({ initialOpen = true, breakpoint }: { initialOpen?: boolean; breakpoint?: "sm" | "md" | "lg" }) {
   const [open, setOpen] = useState(initialOpen)
   return (
@@ -106,6 +110,24 @@ describe("IGRPResponsivePanel", () => {
     expect(dialog).toHaveAttribute("data-slot", "drawer-content")
     expect(screen.getAllByRole("dialog")).toHaveLength(1)
     expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
+  })
+
+  // vaul defaults autoFocus to false: focus stayed on the trigger behind the open drawer.
+  it("below sm moves focus into the drawer when it opens from the trigger", async () => {
+    useWidth(375)
+    render(<Harness initialOpen={false} />)
+    await userEvent.click(trigger())
+    const dialog = await screen.findByRole("dialog", { name: "Departamentos" })
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+  })
+
+  it("below sm returns focus to the trigger when «Fechar» closes the drawer", async () => {
+    useWidth(375)
+    render(<Harness initialOpen={false} />)
+    await userEvent.click(trigger())
+    await screen.findByRole("dialog", { name: "Departamentos" })
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
+    await waitFor(() => expect(trigger()).toHaveFocus())
   })
 
   it("on the server renders the inline layout", () => {

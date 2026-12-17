@@ -80,7 +80,7 @@ function IGRPInputPassword({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
         <InputGroup>
           <InputGroupInput
@@ -142,7 +142,7 @@ function IGRPInputPassword({
           className={className}
           data-invalid={fieldState.error || error ? true : undefined}
         >
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
           <InputGroup>
             <InputGroupInput

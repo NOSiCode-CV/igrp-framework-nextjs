@@ -58,6 +58,8 @@ interface IGRPFormFieldProps {
   labelClassName?: string
   /** A disabled field shows neither help nor error (board «Campo»). */
   disabled?: boolean
+  /** Why the field is disabled: shown in place of the helper text while `disabled`. */
+  disabledReason?: string
 }
 
 /**
@@ -111,6 +113,7 @@ function IGRPFormField({
   isToggle = false,
   labelClassName,
   disabled,
+  disabledReason,
 }: IGRPFormFieldProps) {
   return (
     <FormField
@@ -133,7 +136,13 @@ function IGRPFormField({
             </div>
 
             {/* The line is reserved, so nothing below moves when the error appears. errorText replaces the form's message. */}
-            <IGRPFormFieldMessage reserve={!!label} helperText={helperText} error={errorText} disabled={disabled} />
+            <IGRPFormFieldMessage
+              reserve={!!label}
+              helperText={helperText}
+              error={errorText}
+              disabled={disabled}
+              disabledReason={disabled ? disabledReason : undefined}
+            />
           </FormItem>
         </div>
       )}

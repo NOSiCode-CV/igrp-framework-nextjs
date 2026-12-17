@@ -1,5 +1,35 @@
 # @igrp/template-migrator
 
+## 0.3.0-next.10
+
+### Patch Changes
+
+- Migration 130 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.5` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.9`.
+
+## 0.3.0-next.9
+
+### Patch Changes
+
+- Migration 129 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.4` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.8`.
+
+## 0.3.0-next.8
+
+### Patch Changes
+
+- Migration 128 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.3` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.7` (drawer focus, 44 px touch targets).
+
+## 0.3.0-next.7
+
+### Patch Changes
+
+- Migration 127 moves `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.6` (header controls with the 44 px touch target).
+
+## 0.3.0-next.6
+
+### Patch Changes
+
+- Migration 126 moves `@igrp/igrp-framework-react-design-system` to `0.3.0-next.2` and `@igrp/framework-next` and `@igrp/framework-next-ui` to `0.3.0-next.5` (`IGRPLabel` with `htmlFor`, `IGRPModalDialog` with a scrolling body, `IGRPInputAddOn` bound to the form).
+
 ## 0.3.0-next.5
 
 ### Patch Changes

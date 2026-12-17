@@ -1,5 +1,41 @@
 # @igrp/framework-next-ui
 
+## 0.3.0-next.9
+
+### Patch Changes
+
+- Updated dependencies [759e5ed]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.5
+
+## 0.3.0-next.8
+
+### Patch Changes
+
+- Updated dependencies [51be192]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.4
+
+## 0.3.0-next.7
+
+### Patch Changes
+
+- c67ddcb: - A drawer moves keyboard focus inside when it opens (vaul defaulted `autoFocus` to false, so Tab walked the page behind it).
+  - Below 768 px, `as="nav"` tabs, the copy button, `Toggle size="lg"`, the page back link and the breadcrumb home link keep the 44 px touch target.
+- Updated dependencies [c67ddcb]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.3
+
+## 0.3.0-next.6
+
+### Patch Changes
+
+- 3063ba5: - Header controls (theme switcher, notifications, language, settings) and breadcrumb links keep the design system's 44 px touch target below 768 px; they were forced to 24 px (settings 16 px).
+
+## 0.3.0-next.5
+
+### Patch Changes
+
+- Updated dependencies [87fe36b]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.2
+
 ## 0.3.0-next.4
 
 ### Patch Changes

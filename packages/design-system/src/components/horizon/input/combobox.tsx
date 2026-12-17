@@ -51,7 +51,7 @@ function ComboboxOptionsList({
         <div key={groupName}>
           {showGroup && index > 0 && <CommandSeparator />}
           <CommandGroup heading={showGroup ? groupName : ""}>
-            {groupOptions.map(({ label, value, status, statusLabel, icon }) => (
+            {groupOptions.map(({ label, value, status, statusLabel, icon, depth }) => (
               <CommandItem
                 key={`${groupName}-${value}`}
                 onSelect={() => onSelectHandler(value)}
@@ -59,6 +59,8 @@ function ComboboxOptionsList({
                 // cmdk uses aria-selected for the highlighted option, so the chosen one is exposed as checked.
                 aria-checked={isSelected(value, currentValue)}
                 className={cn("flex cursor-pointer items-center justify-between gap-4")}
+                // A tree level: 1rem per level on top of the item's own padding.
+                style={depth ? { paddingInlineStart: `calc(var(--spacing) * ${2 + 4 * depth})` } : undefined}
               >
                 <div className={cn("flex items-center gap-2")}>
                   {showStatus && status && <IGRPCircleFull className={igrpColorText(status)} />}
@@ -93,6 +95,7 @@ function ComboboxField({
   selectLabel,
   selectClassName,
   disabled,
+  focusableWhenDisabled,
   className,
   onOptionsChangeHandler,
   isSelected,
@@ -124,6 +127,8 @@ function ComboboxField({
   selectLabel?: string
   selectClassName?: string
   disabled?: boolean
+  /** With a `disabledReason`: the trigger stays focusable (`aria-disabled`) and does not open. */
+  focusableWhenDisabled?: boolean
   className?: string
   onOptionsChangeHandler: (
     selectedValue: string,
@@ -150,6 +155,7 @@ function ComboboxField({
   const i18n = useIGRPi18n()
   const [query, setQuery] = useState("")
   const onOpenChange = (next: boolean) => {
+    if (next && disabled) return
     setOpen(next)
     if (!next) {
       setQuery("")
@@ -178,11 +184,13 @@ function ComboboxField({
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
             aria-required={ariaRequired || undefined}
-            disabled={disabled}
+            aria-disabled={(disabled && focusableWhenDisabled) || undefined}
+            disabled={disabled && !focusableWhenDisabled}
             className={cn(
               "w-full max-w-full justify-between overflow-hidden border-input text-left",
               className,
-              "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+              "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100",
+              "aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground"
             )}
             iconName="ChevronsUpDown"
             iconPlacement="end"
@@ -303,6 +311,11 @@ interface IGRPComboboxProps extends Omit<IGRPInputProps, "onChange"> {
   loadError?: IGRPComboboxLoadError
   /** Text when the search matches nothing; a function receives the query. Defaults to the catalog. */
   emptyMessage?: string | ((query: string) => string)
+  /**
+   * Why the combobox is disabled. Used only with `disabled`: it replaces the helper text, is the
+   * trigger's description, and the trigger stays focusable (`aria-disabled`) without opening.
+   */
+  disabledReason?: string
 }
 
 /** Load failure shown by `IGRPCombobox`; `message` defaults to the catalog text. */
@@ -339,7 +352,9 @@ function IGRPCombobox({
   loading,
   loadError,
   emptyMessage,
+  disabledReason,
 }: IGRPComboboxProps) {
+  const reason = disabled ? disabledReason : undefined
   const i18n = useIGRPi18n()
   const placeholder = placeholderProp ?? i18n.combobox.placeholder
   const _id = useId()
@@ -505,6 +520,7 @@ function IGRPCombobox({
         className={className}
         required={required}
         disabled={disabled}
+        disabledReason={reason}
         control={formContext.control}
       >
         {(field) => (
@@ -528,6 +544,7 @@ function IGRPCombobox({
             selectLabel={selectLabel}
             selectClassName={selectClassName}
             disabled={disabled}
+            focusableWhenDisabled={!!reason}
             className={className}
             onOptionsChangeHandler={onOptionsChangeHandler}
             isSelected={isSelected}
@@ -546,7 +563,7 @@ function IGRPCombobox({
 
   return (
     <Field data-disabled={disabled || undefined} className={cn("w-full max-w-full min-w-0")}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
       <ComboboxField
         fieldId={fieldId}
@@ -568,6 +585,7 @@ function IGRPCombobox({
         selectLabel={selectLabel}
         selectClassName={selectClassName}
         disabled={disabled}
+        focusableWhenDisabled={!!reason}
         className={className}
         onOptionsChangeHandler={onOptionsChangeHandler}
         isSelected={isSelected}
@@ -577,7 +595,12 @@ function IGRPCombobox({
         loadError={loadError}
         emptyMessage={emptyMessage}
         aria-invalid={!!errorText}
-        aria-describedby={igrpFieldDescribedBy(fieldId, { error: errorText, helperText, disabled })}
+        aria-describedby={igrpFieldDescribedBy(fieldId, {
+          error: errorText,
+          disabledReason: reason,
+          helperText,
+          disabled,
+        })}
         aria-required={required}
       />
 
@@ -585,6 +608,7 @@ function IGRPCombobox({
         reserve={!!label}
         id={fieldId}
         error={errorText}
+        disabledReason={reason}
         helperText={helperText}
         disabled={disabled}
       />

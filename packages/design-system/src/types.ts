@@ -68,6 +68,11 @@ export type IGRPOptionsProps = {
   disabled?: boolean
   /** Short tag next to the label. Rendered only by option cards (`IGRPRadioGroup variant="card"`). */
   badge?: string
+  /**
+   * Tree level, 0 for the root: `IGRPCombobox` indents the option 1rem per level. Order the options
+   * parent first; the indent is visual only, so the label must still read alone. Other fields ignore it.
+   */
+  depth?: number
 }
 
 export type IGRPCalendarProps = Omit<React.ComponentProps<typeof Calendar>, "mode"> & {

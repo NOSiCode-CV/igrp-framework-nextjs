@@ -110,7 +110,7 @@ function LookupView({
   return (
     <Field data-disabled={disabled || undefined} className={className} data-invalid={error ? true : undefined}>
       <div className="flex items-center justify-between gap-2">
-        <IGRPLabel label={label} id={name} required={required} />
+        <IGRPLabel label={label} htmlFor={name} required={required} />
         {labelTooltip && (
           <IGRPTooltip label={labelTooltip}>
             <button type="button" aria-label={i18n.lookupField.moreInfo}>

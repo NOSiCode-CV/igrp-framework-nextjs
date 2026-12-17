@@ -134,7 +134,7 @@ function IGRPInputText({
 
   return (
     <Field className={className} data-invalid={error ? true : undefined} data-disabled={disabled || undefined}>
-      {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+      {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
       <div className={cn("relative")}>
         <Input

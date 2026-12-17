@@ -385,7 +385,6 @@ function IGRPStatsCard({
 
   const isInteractive = !!onClick
   const outlineColors = IGRPColors["outline"][cardVariant]
-  const solidColors = IGRPColors["solid"][cardVariant]
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -426,7 +425,7 @@ function IGRPStatsCard({
           <p
             className={cn(
               igrpStatsCardTitleVariants({ size: titleSize }),
-              titleColored && solidColors.text,
+              titleColored && outlineColors.text,
               titleClassName
             )}
           >
@@ -437,7 +436,7 @@ function IGRPStatsCard({
           <div
             className={cn(
               igrpStatsCardValueVariants({ size: valueSize }),
-              valueColored && solidColors.text,
+              valueColored && outlineColors.text,
               valueClassName
             )}
           >

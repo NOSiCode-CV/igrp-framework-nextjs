@@ -66,7 +66,7 @@ function IGRPCheckbox({
               label={label}
               className={cn("text-sm", labelClassName, error && "text-destructive")}
               required={required}
-              id={fieldId}
+              htmlFor={fieldId}
             />
           )}
         </div>

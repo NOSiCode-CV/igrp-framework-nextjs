@@ -293,7 +293,7 @@ function IGRPInputPhone({
   if (!formContext) {
     return (
       <Field data-disabled={disabled || undefined} className={className} dir={dir}>
-        {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+        {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
         <RPNInput.default
           className={cn("flex gap-2")}
@@ -346,7 +346,7 @@ function IGRPInputPhone({
       defaultValue={defaultValue || ""}
       render={({ field, fieldState }) => (
         <Field data-disabled={disabled || undefined} className={className} dir={dir}>
-          {label && <IGRPLabel label={label} className={labelClassName} required={required} id={fieldId} />}
+          {label && <IGRPLabel label={label} className={labelClassName} required={required} htmlFor={fieldId} />}
 
           <RPNInput.default
             className={cn("flex gap-2")}

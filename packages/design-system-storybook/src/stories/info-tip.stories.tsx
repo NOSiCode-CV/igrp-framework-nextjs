@@ -17,7 +17,8 @@ export default {
 
 type Story = StoryObj;
 
-const AJUDA = 'Usada para calcular a idade na data do pedido. Não é partilhada com outros serviços.';
+const AJUDA =
+  'Usada para calcular a idade na data do pedido. Não é partilhada com outros serviços.';
 
 /**
  * The InfoTip only adds context. What the user needs to fill the field (the format, here)
@@ -27,11 +28,23 @@ export const JuntoAoRotulo: Story = {
   render: () => (
     <div className='grid gap-1.5'>
       <div className='flex items-center gap-1'>
-        <IGRPLabel label='Data de nascimento' id='nascimento' />
-        <IGRPInfoTip label='Data de nascimento' content={AJUDA} />
+        <IGRPLabel
+          label='Data de nascimento'
+          htmlFor='nascimento'
+        />
+        <IGRPInfoTip
+          label='Data de nascimento'
+          content={AJUDA}
+        />
       </div>
-      <Input id='nascimento' aria-describedby='nascimento-ajuda' />
-      <p id='nascimento-ajuda' className='text-sm text-muted-foreground'>
+      <Input
+        id='nascimento'
+        aria-describedby='nascimento-ajuda'
+      />
+      <p
+        id='nascimento-ajuda'
+        className='text-sm text-muted-foreground'
+      >
         Formato dd/mm/aaaa.
       </p>
     </div>
@@ -64,7 +77,10 @@ export const Fechado: Story = {
   render: () => (
     <p className='flex items-center gap-1 text-sm font-medium'>
       Tempo médio de resposta
-      <IGRPInfoTip label='Tempo médio de resposta' content='Média dos últimos 30 dias, em dias úteis.' />
+      <IGRPInfoTip
+        label='Tempo médio de resposta'
+        content='Média dos últimos 30 dias, em dias úteis.'
+      />
     </p>
   ),
 };

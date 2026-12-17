@@ -1,5 +1,45 @@
 # @igrp/framework-next
 
+## 0.3.0-next.9
+
+### Patch Changes
+
+- Updated dependencies [759e5ed]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.5
+  - @igrp/framework-next-ui@0.3.0-next.9
+
+## 0.3.0-next.8
+
+### Patch Changes
+
+- Updated dependencies [51be192]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.4
+  - @igrp/framework-next-ui@0.3.0-next.8
+
+## 0.3.0-next.7
+
+### Patch Changes
+
+- Updated dependencies [c67ddcb]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.3
+  - @igrp/framework-next-ui@0.3.0-next.7
+
+## 0.3.0-next.6
+
+### Patch Changes
+
+- 3063ba5: - Header controls (theme switcher, notifications, language, settings) and breadcrumb links keep the design system's 44 px touch target below 768 px; they were forced to 24 px (settings 16 px).
+- Updated dependencies [3063ba5]
+  - @igrp/framework-next-ui@0.3.0-next.6
+
+## 0.3.0-next.5
+
+### Patch Changes
+
+- Updated dependencies [87fe36b]
+  - @igrp/igrp-framework-react-design-system@0.3.0-next.2
+  - @igrp/framework-next-ui@0.3.0-next.5
+
 ## 0.3.0-next.4
 
 ### Patch Changes

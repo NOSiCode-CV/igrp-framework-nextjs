@@ -1,5 +1,44 @@
 # @igrp/igrp-framework-react-design-system
 
+## 0.3.0-next.5
+
+### Patch Changes
+
+- 759e5ed: - The data-table pager groups numbers and names the items (`itemNoun`), adds first/last page buttons (`showFirstLast`) and disables itself while a page loads (`pending`, `paginationPending` on `IGRPServerDataTable`).
+  - `IGRPOtpField` forwards `autoFocusTitle`, `eyebrow`, `steps` and `current` to its card.
+  - `useIGRPLeaveGuard` returns `disarmThen(navigate)`, which navigates only after the trap is gone.
+  - `IGRPRowActions` takes `triggerVariant`; the entity header's ⋯ is outlined like the actions beside it.
+
+## 0.3.0-next.4
+
+### Patch Changes
+
+- 51be192: - `IGRPDataTable` pagination takes a `pageIndex`; `getRowLabel` names each selection checkbox.
+  - `IGRPCombobox`, `IGRPMultiSelect` and `IGRPFormField` take `disabledReason`; combobox options take `depth`.
+  - `IGRPTagInput` adds `commitOnBlur` and `splitOnPaste`; `IGRPAuthCardLayout` adds `autoFocusTitle`.
+  - Row actions and the entity header menu keep disabled items focusable and show `disabledReason`.
+  - `IGRPInputColor` honours a controlled `value` in a form; a dropzone with `onFilesChange` and no `name` is not bound to the form.
+  - `igrpContrastRatio` and `igrpContrastLevel` come from a server-safe module; `useIGRPLeaveGuard` handles a guard armed while another tears down.
+
+## 0.3.0-next.3
+
+### Patch Changes
+
+- c67ddcb: - A drawer moves keyboard focus inside when it opens (vaul defaulted `autoFocus` to false, so Tab walked the page behind it).
+  - Below 768 px, `as="nav"` tabs, the copy button, `Toggle size="lg"`, the page back link and the breadcrumb home link keep the 44 px touch target.
+
+## 0.3.0-next.2
+
+### Patch Changes
+
+- 87fe36b: Fecha os 8 achados Crítico/Alto que a auditoria v3 do App Center encontrou em aberto no código:
+  
+  - `IGRPLabel`: liga-se ao controlo com `htmlFor`; `id` passa a ser o id do `<label>`. `id`/`name` sem `htmlFor` continuam a funcionar como alvo, com aviso de depreciação. Sem alvo, o rótulo já não aponta para um id que nenhum controlo tem. Mostra `children` quando não há `label` (D35#2, D35#3, DS11). Os campos do DS passam `htmlFor`.
+  - `IGRPModalDialog`: só o corpo faz scroll; cabeçalho, X e rodapé ficam visíveis. O X fica por cima do cabeçalho fixo, que lhe deixa espaço (D38#1, D38#2).
+  - `IGRPInputAddOn`: o input recebe `name` e liga-se ao `IGRPForm` (D34#2).
+  - `IGRPStepperProcess`: ocupa a largura do contentor em vez de `90vw` (D10#3).
+  - `IGRPStatsCard` (`titleColored`, `valueColored`) e `IGRPAlert` sólido com `bgColored={false}` usam o texto do papel, não `*-foreground` (DS1).
+
 ## 0.3.0-next.1
 
 ### Patch Changes

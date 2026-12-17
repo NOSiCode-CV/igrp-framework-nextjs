@@ -15,7 +15,10 @@ type IGRPOtpResult = { ok: true } | { error: "invalid" } | { error: "expired" }
 
 type IGRPOtpState = "idle" | "verifying" | "invalid" | "expired" | "resent"
 
-interface IGRPOtpFieldProps extends Pick<IGRPAuthCardLayoutProps, "brand" | "controls" | "className"> {
+interface IGRPOtpFieldProps extends Pick<
+  IGRPAuthCardLayoutProps,
+  "brand" | "controls" | "className" | "autoFocusTitle" | "eyebrow" | "steps" | "current"
+> {
   /** Called only on «Verificar» or Enter, never when the last digit is typed. */
   onSubmit: (code: string) => IGRPOtpResult | Promise<IGRPOtpResult>
   /** Sends a new code; the countdown restarts when it resolves. */
@@ -52,6 +55,10 @@ function IGRPOtpField({
   brand,
   controls,
   className,
+  autoFocusTitle,
+  eyebrow,
+  steps,
+  current,
 }: IGRPOtpFieldProps) {
   const i18n = useIGRPi18n()
   const locale = useIGRPLocale()
@@ -119,6 +126,10 @@ function IGRPOtpField({
       brand={brand}
       controls={controls}
       className={className}
+      autoFocusTitle={autoFocusTitle}
+      eyebrow={eyebrow}
+      steps={steps}
+      current={current}
       title={i18n.otp.title}
       description={igrpFormatMessage(
         i18n.otp.sent,

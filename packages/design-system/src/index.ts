@@ -641,6 +641,7 @@ export type {
   IGRPDataTableFilterType,
   IGRPDataTableLayout,
   IGRPDataTablePaginationConfig,
+  IGRPDataTableItemNoun,
   IGRPDataTableQuery,
   IGRPServerPaginationState,
   IGRPDataTableVirtualizeConfig,

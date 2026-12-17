@@ -24,6 +24,12 @@ interface IGRPLeaveGuard {
   dialog: React.ReactNode
   /** For programmatic leaves (a Cancel button): `true` when clean or when the user chose to leave. */
   confirmLeave: () => Promise<boolean>
+  /**
+   * Runs `navigate` once the guard's history trap is gone, so a `router.push` right after
+   * disarming is not undone by the trap's pending `back()`. Call it in the same handler that
+   * makes `dirty` false: while dirty it waits for the disarm, when clean it runs at once.
+   */
+  disarmThen: (navigate: () => void) => void
 }
 
 /**
@@ -68,6 +74,7 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
   const resolveRef = React.useRef<((leave: boolean) => void) | null>(null)
   const bypassRef = React.useRef(false)
   const ignorePopRef = React.useRef(false) // the popstate our own cleanup back() causes
+  const afterDisarmRef = React.useRef<(() => void) | null>(null) // disarmThen's navigate, while still dirty
 
   const settle = React.useCallback((leave: boolean) => {
     setOpen(false)
@@ -83,6 +90,16 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
       resolveRef.current = resolve
     })
   }, [dirty])
+
+  const disarmThen = React.useCallback(
+    (navigate: () => void) => {
+      if (dirty) afterDisarmRef.current = navigate
+      // Clean, but a cleanup back() has not landed: navigating now would be undone by it.
+      else if (trapRemovalInFlight) window.addEventListener("popstate", () => navigate(), { once: true })
+      else navigate()
+    },
+    [dirty]
+  )
 
   React.useEffect(() => {
     if (!dirty) return
@@ -147,12 +164,22 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
     window.addEventListener("popstate", onPopState)
     return () => {
       window.removeEventListener("popstate", onPopState)
+      const afterDisarm = afterDisarmRef.current
+      afterDisarmRef.current = null
       // Saved (or unmounted) on the trap: drop it. Same URL, so the App Router shows nothing.
       if (onTrap()) {
         ignorePopRef.current = true
         trapRemovalInFlight = true
+        window.addEventListener(
+          "popstate",
+          () => {
+            trapRemovalInFlight = false
+            afterDisarm?.()
+          },
+          { once: true }
+        )
         window.history.back()
-      }
+      } else afterDisarm?.()
     }
   }, [dirty, confirmLeave])
 
@@ -174,7 +201,7 @@ function useIGRPLeaveGuard(dirty: boolean, options: IGRPLeaveGuardOptions = {}):
     </AlertDialog>
   )
 
-  return { dialog, confirmLeave }
+  return { dialog, confirmLeave, disarmThen }
 }
 
 export { useIGRPLeaveGuard, type IGRPLeaveGuard, type IGRPLeaveGuardOptions }

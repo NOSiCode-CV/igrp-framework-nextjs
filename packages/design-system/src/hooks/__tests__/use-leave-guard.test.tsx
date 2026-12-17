@@ -1,3 +1,4 @@
+import * as React from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -190,6 +191,49 @@ describe("useIGRPLeaveGuard", () => {
       window.history.pushState({ __NA: true }, "", "/departamentos") // next/link's push
       unmount()
       expect(window.history.back).not.toHaveBeenCalled()
+    })
+  })
+  describe("disarmThen", () => {
+    function Saved({ navigate }: { navigate: () => void }) {
+      const [dirty, setDirty] = React.useState(true)
+      const guard = useIGRPLeaveGuard(dirty)
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setDirty(false)
+            guard.disarmThen(navigate)
+          }}
+        >
+          Já guardei
+        </button>
+      )
+    }
+
+    it("navigates only after the trap's cleanup back() lands", async () => {
+      const navigate = vi.fn()
+      render(<Saved navigate={navigate} />)
+      await userEvent.click(screen.getByRole("button", { name: "Já guardei" }))
+      expect(window.history.back).toHaveBeenCalledTimes(1)
+      expect(navigate).not.toHaveBeenCalled() // a push now would be undone by that back()
+      window.history.replaceState({ __NA: true }, "", window.location.href)
+      pressBack() // the cleanup back() lands
+      expect(navigate).toHaveBeenCalledTimes(1)
+    })
+
+    it("navigates at once when there is no trap", async () => {
+      const navigate = vi.fn()
+      function Clean() {
+        const { disarmThen } = useIGRPLeaveGuard(false)
+        return (
+          <button type="button" onClick={() => disarmThen(navigate)}>
+            Sair
+          </button>
+        )
+      }
+      render(<Clean />)
+      await userEvent.click(screen.getByRole("button", { name: "Sair" }))
+      expect(navigate).toHaveBeenCalledTimes(1)
     })
   })
 })

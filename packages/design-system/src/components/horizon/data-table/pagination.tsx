@@ -11,7 +11,9 @@ import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } fro
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select.js"
 import { usePagination } from "./hooks/use-pagination.js"
 import { cn } from "../cn.js"
-import { igrpFormatMessage, useIGRPi18n } from "../../../i18n/index.js"
+import { igrpFormatMessage, useIGRPi18n, useIGRPLocale } from "../../../i18n/index.js"
+import { igrpNumberFormat } from "../../../lib/intl.js"
+import type { IGRPDataTableItemNoun } from "./types.js"
 
 /**
  * Props for the IGRPDataTablePagination components.
@@ -25,6 +27,37 @@ interface IGRPDataTablePaginationProps<TData extends RowData> {
   pageSize?: number[]
   /** Additional CSS classes. */
   className?: string
+  /** Appended to the range line, singular when the total is 1: «1 de 1 evento». */
+  itemNoun?: IGRPDataTableItemNoun
+  /** Disables every control, e.g. while the next page loads; the range line stays. */
+  pending?: boolean
+  /** Numeric pagination only: first and last page buttons around previous and next. */
+  showFirstLast?: boolean
+}
+
+/** «1–20 de 12.345 eventos», «1 de 1 evento»: numbers in the locale's grouping, a single row without a range. */
+function IGRPRangeLine({
+  start,
+  end,
+  total,
+  itemNoun,
+  className,
+}: {
+  start: number
+  end: number
+  total: number
+  itemNoun?: IGRPDataTableItemNoun
+  className?: string
+}) {
+  const i18n = useIGRPi18n()
+  const number = igrpNumberFormat(useIGRPLocale())
+  const range = start === end && start > 0 ? number.format(start) : `${number.format(start)}–${number.format(end)}`
+  const noun = itemNoun && (total === 1 ? itemNoun.one : itemNoun.other)
+  return (
+    <p className={className} aria-live="polite">
+      {[range, i18n.dataTable.rangeOf, number.format(total), noun].filter(Boolean).join(" ")}
+    </p>
+  )
 }
 
 /**
@@ -34,9 +67,13 @@ function IGRPDataTablePagination<TData extends RowData>({
   table,
   pageSize = [50, 100, 150, 200],
   className,
+  itemNoun,
+  pending = false,
 }: IGRPDataTablePaginationProps<TData>) {
   const i18n = useIGRPi18n()
   const id = useId()
+  const canPrevious = !pending && table.getCanPreviousPage()
+  const canNext = !pending && table.getCanNextPage()
 
   const rowCount = table.getRowCount()
   const start = rowCount === 0 ? 0 : table.store.state.pagination.pageIndex * table.store.state.pagination.pageSize + 1
@@ -52,6 +89,7 @@ function IGRPDataTablePagination<TData extends RowData>({
         </Label>
         <Select
           value={table.store.state.pagination.pageSize.toString()}
+          disabled={pending}
           onValueChange={(value) => {
             table.setPageSize(Number(value))
           }}
@@ -76,9 +114,13 @@ function IGRPDataTablePagination<TData extends RowData>({
       </div>
 
       <div className={cn("text-sm whitespace-nowrap text-muted-foreground")}>
-        <p className={cn("text-[13px] whitespace-nowrap text-muted-foreground")} aria-live="polite">
-          {start}–{end} {i18n.dataTable.rangeOf} {table.getRowCount()}
-        </p>
+        <IGRPRangeLine
+          start={start}
+          end={end}
+          total={rowCount}
+          itemNoun={itemNoun}
+          className={cn("text-[13px] whitespace-nowrap text-muted-foreground")}
+        />
       </div>
 
       <div>
@@ -91,7 +133,7 @@ function IGRPDataTablePagination<TData extends RowData>({
                 variant="outline"
                 className={cn("disabled:pointer-events-none disabled:opacity-50")}
                 onClick={() => table.setPageIndex(0)}
-                disabled={!table.getCanPreviousPage()}
+                disabled={!canPrevious}
                 aria-label={i18n.dataTable.firstPage}
               >
                 <ChevronFirst size={16} aria-hidden="true" />
@@ -105,7 +147,7 @@ function IGRPDataTablePagination<TData extends RowData>({
                 variant="outline"
                 className={cn("disabled:pointer-events-none disabled:opacity-50")}
                 onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
+                disabled={!canPrevious}
                 aria-label={i18n.dataTable.previousPage}
               >
                 <ChevronLeft size={16} aria-hidden="true" />
@@ -119,7 +161,7 @@ function IGRPDataTablePagination<TData extends RowData>({
                 variant="outline"
                 className={cn("disabled:pointer-events-none disabled:opacity-50")}
                 onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
+                disabled={!canNext}
                 aria-label={i18n.dataTable.nextPage}
               >
                 <ChevronRight size={16} aria-hidden="true" />
@@ -133,7 +175,7 @@ function IGRPDataTablePagination<TData extends RowData>({
                 variant="outline"
                 className={cn("disabled:pointer-events-none disabled:opacity-50")}
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-                disabled={!table.getCanNextPage()}
+                disabled={!canNext}
                 aria-label={i18n.dataTable.lastPage}
               >
                 <ChevronLast size={16} aria-hidden="true" />
@@ -153,9 +195,14 @@ function IGRPDataTablePaginationNumeric<TData extends RowData>({
   table,
   pageSize = [50, 100, 150, 200],
   className,
+  itemNoun,
+  pending = false,
+  showFirstLast = false,
 }: IGRPDataTablePaginationProps<TData>) {
   const i18n = useIGRPi18n()
   const id = useId()
+  const canPrevious = !pending && table.getCanPreviousPage()
+  const canNext = !pending && table.getCanNextPage()
   const { pages, showLeftEllipsis, showRightEllipsis } = usePagination({
     currentPage: table.store.state.pagination.pageIndex + 1,
     totalPages: table.getPageCount(),
@@ -171,20 +218,39 @@ function IGRPDataTablePaginationNumeric<TData extends RowData>({
 
   return (
     <div id={id} className={cn("flex items-center justify-between gap-3 max-sm:flex-col", className)}>
-      <p className={cn("flex-1 text-[13px] whitespace-nowrap text-muted-foreground")} aria-live="polite">
-        {start}–{end} {i18n.dataTable.rangeOf} {table.getRowCount()}
-      </p>
+      <IGRPRangeLine
+        start={start}
+        end={end}
+        total={table.getRowCount()}
+        itemNoun={itemNoun}
+        className={cn("flex-1 text-[13px] whitespace-nowrap text-muted-foreground")}
+      />
 
       <div className={cn("grow")}>
         <Pagination>
           <PaginationContent>
+            {showFirstLast && (
+              <PaginationItem>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className={cn(pageButton, "disabled:pointer-events-none disabled:opacity-50")}
+                  onClick={() => table.setPageIndex(0)}
+                  disabled={!canPrevious}
+                  aria-label={i18n.dataTable.firstPage}
+                >
+                  <ChevronFirst size={16} aria-hidden="true" />
+                </Button>
+              </PaginationItem>
+            )}
             <PaginationItem>
               <Button
                 type="button"
                 variant="ghost"
                 className={cn(stepButton)}
                 onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
+                disabled={!canPrevious}
               >
                 <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
                 {i18n.dataTable.previous}
@@ -206,6 +272,7 @@ function IGRPDataTablePaginationNumeric<TData extends RowData>({
                     size="icon"
                     variant="ghost"
                     className={cn(pageButton, isActive && "border-input bg-transparent font-bold")}
+                    disabled={pending && !isActive}
                     onClick={() => table.setPageIndex(page - 1)}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={igrpFormatMessage(i18n.dataTable.goToPage, { page })}
@@ -228,12 +295,27 @@ function IGRPDataTablePaginationNumeric<TData extends RowData>({
                 variant="ghost"
                 className={cn(stepButton)}
                 onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
+                disabled={!canNext}
               >
                 {i18n.dataTable.next}
                 <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
               </Button>
             </PaginationItem>
+            {showFirstLast && (
+              <PaginationItem>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className={cn(pageButton, "disabled:pointer-events-none disabled:opacity-50")}
+                  onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                  disabled={!canNext}
+                  aria-label={i18n.dataTable.lastPage}
+                >
+                  <ChevronLast size={16} aria-hidden="true" />
+                </Button>
+              </PaginationItem>
+            )}
           </PaginationContent>
         </Pagination>
       </div>
@@ -241,6 +323,7 @@ function IGRPDataTablePaginationNumeric<TData extends RowData>({
       <div className={cn("flex flex-1 justify-end")}>
         <Select
           value={table.store.state.pagination.pageSize.toString()}
+          disabled={pending}
           onValueChange={(value) => {
             table.setPageSize(Number(value))
           }}
